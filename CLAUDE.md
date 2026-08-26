@@ -25,6 +25,10 @@ No React, no TypeScript, no ORM — raw SQL via mysql2 so the queries are visibl
 - Uploads go to `storage/`, never `public/`. They are served only via an authorised route.
 - Reference UI lives in `docs/wireframes/` — match that markup and CSS, don't invent new styles.
 - Schema lives in `docs/db/insurance_db.sql` — don't change it without saying so explicitly.
+- Never read, write, or edit `.env`. It holds real DB credentials and a session secret
+  (enforced via `.claude/settings.local.json` deny rules). Use `.env.example` as the
+  template for what keys belong there; tell the user what to add or change and let them
+  edit `.env` themselves.
 
 ## Where things are
 

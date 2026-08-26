@@ -1,0 +1,16 @@
+/* CLAIM DETAIL */
+.cd-hero { margin-bottom: 22px; padding: 30px; }
+.cd-hero h1 { font-size: 34px; letter-spacing: -.3px; margin-bottom: 10px; }
+.cd-ref { font-size: 21px; font-weight: 500; margin-bottom: 26px; }
+.cd-info { margin-top: 6px; }
+
+.cd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.cd-desc { font-size: 15px; color: var(--muted-2); line-height: 1.75; margin-bottom: 28px; }
+.cd-files-label { margin-bottom: 4px; }
+
+.cd-policy { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.rp-company { font-size: 15px; color: var(--muted-2); margin-bottom: 3px; }
+.rp-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+.cd-facts { margin-top: 10px; }
+
+@media (max-width: 1020px) { .cd-grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Register</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/register.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+    <div class="nav-links">
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+      <a href="#">Language (EN)</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-light" href="login.html">Log In</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page auth-page">
+  <div class="auth-card wide">
+    <h1 class="serif">Create account</h1>
+    <div class="field-row">
+      <div class="field">
+        <label for="fn">First Name</label>
+        <input id="fn" type="text"/>
+      </div>
+      <div class="field">
+        <label for="ln">Last Name</label>
+        <input id="ln" type="text"/>
+      </div>
+    </div>
+    <div class="field">
+      <label for="em">Email</label>
+      <input id="em" type="email"/>
+    </div>
+    <div class="field">
+      <label for="ph">Phone Number</label>
+      <input id="ph" type="tel"/>
+    </div>
+    <div class="field">
+      <label for="pw">Password</label>
+      <input id="pw" type="password"/>
+    </div>
+    <label class="check auth-check">
+      <input type="checkbox"/>
+      <span>I accept with <a href="privacy-policy.html">term of services</a> and <a href="privacy-policy.html">privacy policy</a></span>
+    </label>
+    <button class="btn btn-primary btn-block btn-lg">Sign Up</button>
+    <p class="auth-alt">Already have an account? <a href="login.html">Log In →</a></p>
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/register.js" defer></script>
+</body>
+</html>

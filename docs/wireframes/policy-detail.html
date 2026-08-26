@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Policy Detail</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/policy-detail.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+    <div class="nav-links">
+      <a href="policy-browse.html" class="active">Policies</a>
+      <a href="company-list.html">Companies</a>
+      <a href="#">Language (EN)</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-light" href="login.html">Log In</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="wrap detail-grid">
+
+    <div class="detail-main">
+
+      <div class="card">
+        <div class="pd-head">
+          <div class="logo-tile">🏛</div>
+          <div>
+            <div class="pd-company">Ararat Insurance · ★ 9.2</div>
+            <h1 class="pd-name">Comprehensive Auto Shield</h1>
+          </div>
+        </div>
+        <div class="type-pill">🚗 Auto</div>
+        <p class="pd-desc">Full coverage for your vehicle including collision, liability, theft, and natural disaster protection. Designed for drivers who want complete peace of mind on Armenian roads and beyond.</p>
+        <div class="pd-stats">
+          <div><div class="s-v">10M AMD</div><div class="s-k">Max Coverage</div></div>
+          <div><div class="s-v">365 Day</div><div class="s-k">Duration</div></div>
+          <div><div class="s-v">24 Hours</div><div class="s-k">Claim Response</div></div>
+          <div><div class="s-v">28,000 AMD</div><div class="s-k">Base Price / Mo</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="cov-title">What's Covered</h2>
+        <ul class="cov-list">
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Collision damage</div><div class="cov-s">Up to 10,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Third-party liability</div><div class="cov-s">Up to 5,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Theft &amp; vandalism</div><div class="cov-s">Up to 8,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Natural disasters (flood, hail, fire)</div><div class="cov-s">Up to 10,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">24/7 roadside assistance</div><div class="cov-s">Included</div></div></li>
+        </ul>
+
+        <h2 class="cov-title mt">Not Covered</h2>
+        <ul class="cov-list">
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Driving under influence</div></div></li>
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Intentional damage</div></div></li>
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Racing or off-road events</div></div></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Premium Calculator</h2>
+        <p class="card-sub">Estimate your monthly premium based on your vehicle and coverage needs.</p>
+        <div class="field-row">
+          <div class="field">
+            <label for="vt">Vehicle Type</label>
+            <select id="vt"><option>Sedan</option><option>SUV</option><option>Truck</option></select>
+          </div>
+          <div class="field">
+            <label for="vy">Vehicle Year</label>
+            <input id="vy" type="number" value="2020"/>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ca">Coverage Amount (AMD)</label>
+            <input id="ca" type="text" value="5,000,000"/>
+          </div>
+          <div class="field">
+            <label for="dm">Duration (Months)</label>
+            <input id="dm" type="number" value="12"/>
+          </div>
+        </div>
+        <div class="calc-result">
+          <span>Estimated monthly premium</span>
+          <span class="calc-val serif">31,200 <small>AMD / mo</small></span>
+        </div>
+      </div>
+
+    </div>
+
+    <aside class="detail-side">
+      <div class="card side-card">
+        <div class="side-from">Starting from</div>
+        <div class="side-price serif">31,200 <small>AMD / mo</small></div>
+        <div class="side-note">Final price calculated based on your details</div>
+
+        <div class="field">
+          <label for="pdur">Policy Duration</label>
+          <select id="pdur">
+            <option>6 months</option>
+            <option>12 months</option>
+            <option>24 months</option>
+          </select>
+        </div>
+
+        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
+        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
+        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
+        <div class="kv total"><span class="k">Total</span><span class="v">162,100 AMD</span></div>
+
+        <a class="btn btn-primary btn-block btn-lg side-buy" href="payment.html">Buy Policy</a>
+        <button class="btn btn-outline btn-block">Add to Compare</button>
+
+        <ul class="side-perks">
+          <li>Secure payment</li>
+          <li>14-day cancellation</li>
+          <li>Instant policy document</li>
+        </ul>
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/policy-detail.js" defer></script>
+</body>
+</html>

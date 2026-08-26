@@ -1,0 +1,11 @@
+/* LOGIN */
+.auth-page { display: flex; align-items: center; justify-content: center; padding: 80px 24px; }
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 40px; width: 100%; max-width: 420px;
+  box-shadow: var(--shadow);
+}
+.auth-card h1 { font-size: 34px; text-align: center; margin-bottom: 28px; letter-spacing: -.3px; }
+.auth-check { margin-bottom: 22px; }
+.auth-alt { text-align: center; font-size: 15px; margin-top: 18px; }
+.auth-alt a { color: var(--accent); text-decoration: underline; }

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Profile</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/profile.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="profile.html" class="active">Profile</a>
+      <a href="#">Language (EN)</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-light" href="submit-claim.html">New Claim</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="wrap">
+
+    <div class="card prof-hero">
+      <h1 class="serif">Ruben Vardanyan</h1>
+      <p>rubenvardanyan@example.com · +374 91 123 456</p>
+    </div>
+
+    <div class="prof-grid">
+
+      <div class="card">
+        <h2 class="card-title">Basic Information</h2>
+        <p class="card-sub">Provide accurate information about the incident.</p>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="pfn">First Name</label>
+            <input id="pfn" type="text" value="Ruben"/>
+          </div>
+          <div class="field">
+            <label for="pln">Last Name</label>
+            <input id="pln" type="text" value="Vardanyan"/>
+          </div>
+        </div>
+        <div class="field">
+          <label for="pem">Email</label>
+          <input id="pem" type="email" value="rubenvardanyan@gmail.com"/>
+        </div>
+        <div class="field">
+          <label for="pph">Phone Number</label>
+          <input id="pph" type="tel" value="+374 91 123 456"/>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="pdob">Date Of Birth</label>
+            <input id="pdob" type="text" value="16/03/2005"/>
+          </div>
+          <div class="field">
+            <label for="pg">Gender</label>
+            <select id="pg"><option>Male</option><option>Female</option><option>Prefer not to say</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="padr">Address</label>
+          <input id="padr" type="text" value="Armenia, Yerevan, Center"/>
+        </div>
+
+        <button class="btn btn-outline btn-block">Save Changes</button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Notification Preferences</h2>
+        <p class="card-sub">Choose what updates you'd like to receive.</p>
+        <div class="pref-row">
+          <div>
+            <div class="pref-t">Policy renewal reminders</div>
+            <div class="pref-d">Get notified 30, 14, and 7 days before expiry.</div>
+          </div>
+          <button class="toggle on" aria-label="Policy renewal reminders"></button>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-t">Claim status updates</div>
+            <div class="pref-d">Be notified when your claim status changes.</div>
+          </div>
+          <button class="toggle on" aria-label="Claim status updates"></button>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-t">Payment confirmations</div>
+            <div class="pref-d">Receive a confirmation after each successful payment.</div>
+          </div>
+          <button class="toggle on" aria-label="Payment confirmations"></button>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-t">New policy recommendations</div>
+            <div class="pref-d">Personalized suggestions based on your profile.</div>
+          </div>
+          <button class="toggle off" aria-label="New policy recommendations"></button>
+        </div>
+        <div class="pref-row">
+          <div>
+            <div class="pref-t">Promotional offers</div>
+            <div class="pref-d">Discounts and special offers from partner companies.</div>
+          </div>
+          <button class="toggle off" aria-label="Promotional offers"></button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/profile.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+/* POLICY DETAIL */
+.detail-grid { display: grid; grid-template-columns: 1fr 400px; gap: 26px; align-items: start; }
+.detail-main { display: flex; flex-direction: column; gap: 22px; }
+
+.pd-head { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
+.pd-company { font-size: 16px; color: var(--muted-2); margin-bottom: 4px; }
+.pd-name { font-size: 30px; font-weight: 600; letter-spacing: -.4px; }
+.pd-desc { font-size: 16px; color: var(--muted-2); margin: 16px 0 24px; max-width: 720px; }
+.pd-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.pd-stats .s-v { font-size: 21px; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
+.pd-stats .s-k { font-size: 13px; color: var(--muted-2); font-weight: 500; }
+
+.cov-title { font-size: 21px; font-weight: 500; margin-bottom: 18px; }
+.cov-title.mt { margin-top: 28px; }
+.cov-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.cov-list li { display: flex; gap: 14px; align-items: flex-start; }
+.cov-n { font-size: 16px; font-weight: 500; }
+.cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
+
+.calc-result {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--accent-l); border-radius: var(--radius-sm);
+  padding: 18px 22px; margin-top: 6px;
+}
+.calc-result span:first-child { color: var(--accent); font-size: 15px; }
+.calc-val { font-size: 28px; color: var(--accent); }
+.calc-val small { font-size: 16px; }
+
+/* sidebar */
+.detail-side { position: sticky; top: 24px; }
+.side-from { font-size: 15px; color: var(--muted-2); margin-bottom: 6px; }
+.side-price { font-size: 40px; color: var(--accent); line-height: 1; margin-bottom: 8px; }
+.side-price small { font-size: 20px; }
+.side-note { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+.side-buy { margin: 22px 0 12px; }
+.side-perks { list-style: none; margin-top: 20px; display: flex; flex-direction: column; gap: 9px; }
+.side-perks li { font-size: 14px; color: var(--muted-2); }
+
+@media (max-width: 1020px) {
+  .detail-grid { grid-template-columns: 1fr; }
+  .detail-side { position: static; }
+  .pd-stats { grid-template-columns: repeat(2, 1fr); }
+}

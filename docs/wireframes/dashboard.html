@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/dashboard.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+    <div class="nav-links">
+      <a href="dashboard.html" class="active">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="profile.html">Profile</a>
+      <a href="#">Language (EN)</a>
+    </div>
+    <div class="nav-actions">
+      <a class="btn btn-light" href="submit-claim.html">New Claim</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1>Dashboard</h1>
+      <p>Here's an overview of your insurance account.</p>
+    </div>
+
+    <div class="dash-stats">
+      <div class="ds-card"><div class="ds-ico">🛡</div><div class="ds-v">3</div><div class="ds-k">Active Policies</div></div>
+      <div class="ds-card"><div class="ds-ico">💰</div><div class="ds-v">162,000 AMD</div><div class="ds-k">Total Paid</div></div>
+      <div class="ds-card"><div class="ds-ico">‼️</div><div class="ds-v">2</div><div class="ds-k">Active Claims</div></div>
+    </div>
+
+    <div class="dash-grid">
+
+      <div class="card">
+        <h2 class="card-title dash-h">My Policies</h2>
+        <div class="dp-row">
+          <div class="dp-top">
+            <div class="logo-tile sm">🏛</div>
+            <div class="dp-titles">
+              <div class="dp-company">Ararat Insurance · ★ 9.2</div>
+              <div class="dp-name">Comprehensive Auto Shield</div>
+            </div>
+            <span class="status-pill status-active">Active</span>
+          </div>
+          <div class="type-pill">🚗 Auto</div>
+          <div class="price dp-price">28,000 AMD/mo.</div>
+        </div>
+        <div class="dp-row">
+          <div class="dp-top">
+            <div class="logo-tile sm">🏛</div>
+            <div class="dp-titles">
+              <div class="dp-company">Ararat Insurance · ★ 9.2</div>
+              <div class="dp-name">Comprehensive Auto Shield</div>
+            </div>
+            <span class="status-pill status-active">Active</span>
+          </div>
+          <div class="type-pill">🚗 Auto</div>
+          <div class="price dp-price">28,000 AMD/mo.</div>
+        </div>
+        <div class="dp-row">
+          <div class="dp-top">
+            <div class="logo-tile sm">🏛</div>
+            <div class="dp-titles">
+              <div class="dp-company">Ararat Insurance · ★ 9.2</div>
+              <div class="dp-name">Comprehensive Auto Shield</div>
+            </div>
+            <span class="status-pill status-active">Active</span>
+          </div>
+          <div class="type-pill">🚗 Auto</div>
+          <div class="price dp-price">28,000 AMD/mo.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title dash-h">Notifications</h2>
+        <div class="nt-row">
+          <span class="nt-dot"></span>
+          <div>
+            <div class="nt-msg">Your claim #CLM-0042 has been approved.</div>
+            <div class="nt-when">2 hours ago</div>
+          </div>
+        </div>
+        <div class="nt-row">
+          <span class="nt-dot"></span>
+          <div>
+            <div class="nt-msg">Payment of 162,100 AMD confirmed for Auto Shield policy.</div>
+            <div class="nt-when">Yesterday</div>
+          </div>
+        </div>
+        <div class="nt-row">
+          <span class="nt-dot"></span>
+          <div>
+            <div class="nt-msg">Your Home Guard policy expired. Renew now</div>
+            <div class="nt-when">3 days ago</div>
+          </div>
+        </div>
+        <div class="nt-row">
+          <span class="nt-dot"></span>
+          <div>
+            <div class="nt-msg">Claim #CLM-0038 is under review.</div>
+            <div class="nt-when">1 week ago</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card claims-card">
+      <h2 class="card-title dash-h">Recent Claims</h2>
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="claim-detail.html">#CLM-0042</a></td>
+            <td class="strong">Comprehensive Auto Shield</td>
+            <td>Jan 10, 2025</td><td>Jan 12, 2025</td>
+            <td class="st-approved">Approved</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">#CLM-0039</a></td>
+            <td class="strong">Essential Health Plan</td>
+            <td>Dec 28, 2024</td><td>Dec 30, 2024</td>
+            <td class="st-reviewing">Reviewing</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">#CLM-0035</a></td>
+            <td class="strong">Home Guard Premium</td>
+            <td>Nov 15, 2024</td><td>Nov 17, 2024</td>
+            <td class="st-rejected">Rejected</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/dashboard.js" defer></script>
+</body>
+</html>

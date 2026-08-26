@@ -1,0 +1,44 @@
+/* SUBMIT CLAIM */
+.claim-hero { margin-bottom: 22px; padding: 30px; }
+.claim-hero h1 { font-size: 34px; letter-spacing: -.3px; margin-bottom: 10px; }
+.claim-hero p { font-size: 15px; color: var(--muted-2); }
+
+.claim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.claim-main, .claim-side { display: flex; flex-direction: column; gap: 22px; }
+
+/* dropzone */
+.dropzone {
+  border: 2px dashed var(--border-2);
+  border-radius: 12px;
+  padding: 46px 20px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+.dropzone label { color: var(--muted); font-size: 17px; cursor: pointer; }
+.dropzone:hover { border-color: var(--accent); }
+.up-label { font-size: 17px; font-weight: 400; color: var(--muted-2); margin-bottom: 6px; }
+
+/* related policy */
+.rp-row {
+  display: flex; align-items: center; gap: 16px;
+  padding: 16px 0; border-bottom: 1px solid var(--border); cursor: pointer;
+}
+.rp-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--green); flex-shrink: 0; }
+.rp-info { flex: 1; min-width: 0; }
+.rp-company { font-size: 14px; color: var(--muted-2); margin-bottom: 3px; }
+.rp-name { font-size: 19px; font-weight: 600; margin-bottom: 8px; }
+.rp-facts { margin-top: 10px; }
+
+/* documents checklist */
+.doc-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.doc-row:last-child { border-bottom: none; }
+.doc-l { font-size: 16px; text-align: right; flex: 1; }
+
+.claim-submit { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+
+@media (max-width: 1020px) {
+  .claim-grid, .claim-submit { grid-template-columns: 1fr; }
+}

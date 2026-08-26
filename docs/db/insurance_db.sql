@@ -1,0 +1,208 @@
+-- ============================================================
+--  Online Insurance System — MySQL Database Schema
+--  Ticket #48
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS insurance_system
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE insurance_system;
+
+-- ============================================================
+-- 1. STATUS TYPE  (claim | purchase | payment)
+-- ============================================================
+CREATE TABLE status_type (
+  id        TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name      VARCHAR(50) NOT NULL UNIQUE   -- 'claim', 'purchase', 'payment'
+);
+
+-- ============================================================
+-- 2. STATUS  (reusable across claims / purchases / payments)
+-- ============================================================
+CREATE TABLE status (
+  id             SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  status_type_id TINYINT UNSIGNED  NOT NULL,
+  name           VARCHAR(50)       NOT NULL,   -- e.g. 'active', 'submitted', 'pending'
+  description    VARCHAR(255),
+  CONSTRAINT fk_status_type FOREIGN KEY (status_type_id)
+    REFERENCES status_type(id) ON UPDATE CASCADE,
+  UNIQUE KEY uq_status_type_name (status_type_id, name)
+);
+
+-- ============================================================
+-- 3. POLICY TYPE
+-- ============================================================
+CREATE TABLE policy_type (
+  id          TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name        VARCHAR(100) NOT NULL UNIQUE,  -- 'Auto', 'Health', 'Life', 'Property' …
+  description TEXT
+);
+
+-- ============================================================
+-- 4. INSURANCE COMPANY
+-- ============================================================
+CREATE TABLE insurance_company (
+  id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name     VARCHAR(150) NOT NULL,
+  rating   DECIMAL(3,1)  CHECK (rating BETWEEN 0 AND 10),
+  site_url VARCHAR(255),
+  email    VARCHAR(150),
+  phone    VARCHAR(30),
+  logo_url VARCHAR(255),
+  INDEX idx_company_name (name)
+);
+
+-- ============================================================
+-- 5. POLICY
+-- ============================================================
+CREATE TABLE policy (
+  id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company_id          INT UNSIGNED     NOT NULL,
+  policy_type_id      TINYINT UNSIGNED NOT NULL,
+  title               VARCHAR(200)     NOT NULL,
+  details             TEXT,
+  max_coverage_amount DECIMAL(15,2)    NOT NULL,
+  min_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 30,
+  max_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 365,
+  base_price          DECIMAL(10,2)    NOT NULL,
+  is_active           BOOLEAN          NOT NULL DEFAULT TRUE,
+  created_at          TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_policy_company    FOREIGN KEY (company_id)     REFERENCES insurance_company(id) ON DELETE CASCADE  ON UPDATE CASCADE,
+  CONSTRAINT fk_policy_type       FOREIGN KEY (policy_type_id) REFERENCES policy_type(id)       ON UPDATE CASCADE,
+  INDEX idx_policy_active     (is_active),
+  INDEX idx_policy_type       (policy_type_id),
+  INDEX idx_policy_company    (company_id)
+);
+
+-- ============================================================
+-- 6. USER  (customer or admin — distinguished by `role`)
+-- ============================================================
+CREATE TABLE `user` (
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  email        VARCHAR(150) NOT NULL UNIQUE,
+  phone        VARCHAR(30),
+  password     VARCHAR(255) NOT NULL,          -- store hashed (bcrypt/argon2)
+  first_name   VARCHAR(80)  NOT NULL,
+  last_name    VARCHAR(80)  NOT NULL,
+  role         ENUM('customer','admin') NOT NULL DEFAULT 'customer',
+  is_active    BOOLEAN      NOT NULL DEFAULT TRUE,
+  created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_user_email (email),
+  INDEX idx_user_role  (role)
+);
+
+-- ============================================================
+-- 7. PURCHASED POLICY
+-- ============================================================
+CREATE TABLE purchased_policy (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id          INT UNSIGNED  NOT NULL,
+  policy_id        INT UNSIGNED  NOT NULL,
+  start_date       DATE          NOT NULL,
+  end_date         DATE          NOT NULL,
+  status_id        SMALLINT UNSIGNED NOT NULL,   -- active / expired / cancelled
+  calculated_price DECIMAL(10,2) NOT NULL,
+  purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
+  CONSTRAINT fk_pp_status   FOREIGN KEY (status_id)   REFERENCES status(id)    ON UPDATE CASCADE,
+  CONSTRAINT chk_pp_dates   CHECK (end_date > start_date),
+  INDEX idx_pp_user     (user_id),
+  INDEX idx_pp_policy   (policy_id),
+  INDEX idx_pp_status   (status_id)
+);
+
+-- ============================================================
+-- 8. PAYMENT
+-- ============================================================
+CREATE TABLE payment (
+  id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  purchased_policy_id  INT UNSIGNED  NOT NULL,
+  payment_date         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  status_id            SMALLINT UNSIGNED NOT NULL,   -- pending/completed/failed/refunded
+  payment_method       ENUM('card','bank_transfer','cash','online_wallet') NOT NULL,
+  amount               DECIMAL(10,2) NOT NULL,
+  CONSTRAINT fk_payment_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_payment_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
+  INDEX idx_payment_pp     (purchased_policy_id),
+  INDEX idx_payment_status (status_id),
+  INDEX idx_payment_date   (payment_date)
+);
+
+-- ============================================================
+-- 9. CLAIM
+-- ============================================================
+CREATE TABLE claim (
+  id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  purchased_policy_id  INT UNSIGNED  NOT NULL,
+  description          TEXT          NOT NULL,
+  incident_date        DATE          NOT NULL,
+  claim_date           TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  status_id            SMALLINT UNSIGNED NOT NULL,  -- submitted/reviewing/approved/rejected
+  CONSTRAINT fk_claim_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_claim_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
+  INDEX idx_claim_pp     (purchased_policy_id),
+  INDEX idx_claim_status (status_id),
+  INDEX idx_claim_date   (claim_date)
+);
+
+-- ============================================================
+-- 10. CLAIM DOCUMENT
+-- ============================================================
+CREATE TABLE claim_document (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  claim_id    INT UNSIGNED  NOT NULL,
+  file_path   VARCHAR(500)  NOT NULL,
+  file_name   VARCHAR(255),
+  mime_type   VARCHAR(100),
+  uploaded_at TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_doc_claim FOREIGN KEY (claim_id) REFERENCES claim(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_doc_claim (claim_id)
+);
+
+-- ============================================================
+-- 11. NOTIFICATION
+-- ============================================================
+CREATE TABLE notification (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED  NOT NULL,
+  message     TEXT          NOT NULL,
+  is_read     BOOLEAN       NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES `user`(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_notif_user (user_id),
+  INDEX idx_notif_read (is_read)
+);
+
+-- ============================================================
+-- SEED  — status types & statuses
+-- ============================================================
+INSERT INTO status_type (name) VALUES ('purchase'), ('payment'), ('claim');
+
+INSERT INTO status (status_type_id, name, description) VALUES
+  -- purchase statuses (type 1)
+  (1, 'active',    'Policy is currently active'),
+  (1, 'expired',   'Policy period has ended'),
+  (1, 'cancelled', 'Policy was cancelled by customer or system'),
+  -- payment statuses (type 2)
+  (2, 'pending',   'Payment initiated but not confirmed'),
+  (2, 'completed', 'Payment successfully processed'),
+  (2, 'failed',    'Payment attempt failed'),
+  (2, 'refunded',  'Payment was refunded'),
+  -- claim statuses (type 3)
+  (3, 'submitted', 'Claim submitted, awaiting review'),
+  (3, 'reviewing', 'Claim is under review'),
+  (3, 'approved',  'Claim approved for payout'),
+  (3, 'rejected',  'Claim was rejected');
+
+-- ============================================================
+-- SEED  — policy types
+-- ============================================================
+INSERT INTO policy_type (name, description) VALUES
+  ('Auto',     'Vehicle insurance — collision, liability, comprehensive'),
+  ('Health',   'Medical and dental coverage'),
+  ('Life',     'Term and whole-life insurance'),
+  ('Property', 'Home and real-estate coverage'),
+  ('Travel',   'Short-term travel and accident coverage');

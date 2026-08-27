@@ -9,12 +9,16 @@ const session = require('express-session');
 const csrf = require('csurf');
 
 const pagesRouter = require('./routes/pages');
+const authRouter = require('./routes/auth');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
     errorHandler
 } = require('./middleware/errorHandlers');
+const { attachCurrentUser } = require('./middleware/auth');
 const { checkConnection } = require('./config/db');
+const sessionStore = require('./config/sessionStore');
+const { SESSION_MAX_AGE_DEFAULT } = require('./config/sessionDuration');
 
 const app = express();
 const isProduction = Boolean(Number(process.env.IS_PRODUCTION));
@@ -38,6 +42,8 @@ app.use(
     session({
         // signs the session cookie
         secret: process.env.SESSION_SECRET,
+        // persist sessions in MySQL so logins and CSRF secrets survive a restart
+        store: sessionStore,
         // don't re-save session if nothing changed
         resave: false,
         // don't create a session until something is stored in it
@@ -49,9 +55,16 @@ app.use(
             sameSite: 'lax',
             // cookie only sent over HTTPS in production
             secure: isProduction,
+            // default lifetime; login upgrades this when "Remember me" is ticked
+            maxAge: SESSION_MAX_AGE_DEFAULT,
         },
     })
 );
+
+// make req.session.user available to every view as res.locals.currentUser/loggedIn.
+// Runs BEFORE csrf() so these locals still exist when a CSRF failure has to
+// re-render a page from the error handler.
+app.use(attachCurrentUser);
 
 // require a valid CSRF token on state-changing requests
 app.use(csrf());
@@ -67,6 +80,8 @@ app.use(
     }
 );
 
+// auth routes (register/login/logout)
+app.use('/', authRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

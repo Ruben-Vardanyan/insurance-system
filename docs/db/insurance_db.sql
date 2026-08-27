@@ -177,6 +177,20 @@ CREATE TABLE notification (
 );
 
 -- ============================================================
+-- 12. SESSION  (server-side session storage)
+--     Written/read by express-mysql-session, not by application SQL.
+--     Sessions live in the database rather than in the Node process's memory so
+--     that a login (and the CSRF secret stored alongside it) survives a server
+--     restart. Column names/types are fixed by the express-mysql-session driver.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS sessions (
+  session_id  VARCHAR(128) COLLATE utf8mb4_bin NOT NULL,
+  expires     INT UNSIGNED NOT NULL,
+  data        MEDIUMTEXT   COLLATE utf8mb4_bin,
+  PRIMARY KEY (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+
+-- ============================================================
 -- SEED  — status types & statuses
 -- ============================================================
 INSERT INTO status_type (name) VALUES ('purchase'), ('payment'), ('claim');

@@ -36,6 +36,7 @@ No React, no TypeScript, no ORM — raw SQL via mysql2 so the queries are visibl
 |---|---|
 | `docs/BUILD_PLAN.md` | The 12 build tasks, in order. One task per session. |
 | `docs/WORKFLOW.md` | How to run Claude Code sessions on this project. |
+| `docs/AUTH.md` | Auth architecture: sessions, CSRF, roles, security decisions (Task 4). |
 | `docs/wireframes/` | 14 static HTML pages — the visual reference. Open `index.html`. |
 | `docs/db/` | Schema and seed data. |
 

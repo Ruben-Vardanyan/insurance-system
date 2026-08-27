@@ -1,11 +1,29 @@
 /* LOGIN */
-.auth-page { display: flex; align-items: center; justify-content: center; padding: 80px 24px; }
+/* Vertical padding is fluid (vh-based) rather than a fixed 80px so the card can
+   sit comfortably on a short viewport — e.g. a phone in landscape — without
+   pushing the page into a scroll it doesn't need. */
+.auth-page {
+  display: flex; align-items: center; justify-content: center;
+  padding: clamp(20px, 8vh, 80px) 16px;
+}
 .auth-card {
   background: var(--surface); border: 1px solid var(--border);
-  border-radius: 16px; padding: 40px; width: 100%; max-width: 420px;
+  border-radius: 16px; padding: clamp(24px, 5vw, 40px); width: 100%; max-width: 420px;
   box-shadow: var(--shadow);
 }
-.auth-card h1 { font-size: 34px; text-align: center; margin-bottom: 28px; letter-spacing: -.3px; }
+.auth-card h1 {
+  font-size: clamp(26px, 6vw, 34px); text-align: center;
+  margin-bottom: clamp(18px, 4vh, 28px); letter-spacing: -.3px;
+}
 .auth-check { margin-bottom: 22px; }
 .auth-alt { text-align: center; font-size: 15px; margin-top: 18px; }
 .auth-alt a { color: var(--accent); text-decoration: underline; }
+
+/* Short viewports: tighten everything so the whole form fits without scrolling. */
+@media (max-height: 700px) {
+  .auth-page { padding: 16px; }
+  .auth-card h1 { margin-bottom: 16px; }
+  .field { margin-bottom: 12px; }
+  .auth-check { margin-bottom: 14px; }
+  .auth-alt { margin-top: 12px; }
+}

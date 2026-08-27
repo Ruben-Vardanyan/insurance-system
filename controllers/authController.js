@@ -1,0 +1,185 @@
+const bcrypt = require('bcrypt');
+const { body, validationResult } = require('express-validator');
+const pool = require('../config/db');
+const renderPage = require('../utils/renderPage');
+const {
+    SESSION_MAX_AGE_DEFAULT,
+    SESSION_MAX_AGE_REMEMBER,
+} = require('../config/sessionDuration');
+
+const BCRYPT_ROUNDS = 12;
+
+// Same generic message for "no such user" and "wrong password" — telling an attacker
+// which one it was tells them whether an email is registered at all.
+const INVALID_LOGIN_MESSAGE = 'Invalid email or password.';
+
+const registerValidators = [
+    body('firstName').trim().notEmpty().withMessage('First name is required.'),
+    body('lastName').trim().notEmpty().withMessage('Last name is required.'),
+    // No normalizeEmail(): it strips dots and +tags from Gmail addresses, which
+    // rewrites what the user typed, stores a different address than they entered,
+    // and echoes the mangled value back into the form on a validation error.
+    // MySQL's case-insensitive collation still makes the UNIQUE index on email
+    // catch case-only duplicates.
+    body('email').trim().isEmail().withMessage('Enter a valid email address.'),
+    body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage('Enter a valid phone number.'),
+    body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters.'),
+    body('acceptTerms').equals('on').withMessage('You must accept the terms of service and privacy policy.'),
+    body('email').custom(async (email) => {
+        const [rows] = await pool.query('SELECT id FROM `user` WHERE email = ?', [email]);
+        if (rows.length > 0) {
+            throw new Error('An account with this email already exists.');
+        }
+    }),
+];
+
+const loginValidators = [
+    // Must match registerValidators: normalizing here but not there (or vice versa)
+    // would mean the lookup never finds the row that registration inserted.
+    body('email').trim().isEmail().withMessage('Enter a valid email address.'),
+    body('password').notEmpty().withMessage('Password is required.'),
+];
+
+function fieldErrors(validationErrorArray) {
+    const errors = {};
+    for (const err of validationErrorArray) {
+        if (!errors[err.path]) {
+            errors[err.path] = err.msg;
+        }
+    }
+    return errors;
+}
+
+async function register(req, res, next) {
+    const result = validationResult(req);
+
+    if (!result.isEmpty()) {
+        res.status(400);
+        return renderPage(res, next, 'register', {
+            title: 'Register',
+            activeNav: null,
+            compareCount: 2,
+            errors: fieldErrors(result.array()),
+            formData: req.body,
+        });
+    }
+
+    try {
+        const { firstName, lastName, email, phone, password } = req.body;
+        const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+
+        // role is a literal in the SQL, never a bound value from req.body — a client
+        // cannot register itself as 'admin' no matter what the form submits.
+        const [insertResult] = await pool.query(
+            "INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_active) VALUES (?, ?, ?, ?, ?, 'customer', TRUE)",
+            [email, phone, passwordHash, firstName, lastName]
+        );
+
+        req.session.regenerate((err) => {
+            if (err) return next(err);
+            req.session.user = {
+                id: insertResult.insertId,
+                email,
+                firstName,
+                lastName,
+                role: 'customer',
+            };
+            // registration has no "Remember me"; the default lifetime applies
+            req.session.save((saveErr) => {
+                if (saveErr) return next(saveErr);
+                res.redirect('/dashboard');
+            });
+        });
+    } catch (err) {
+        // The uniqueness validator above is a SELECT, so two concurrent registrations
+        // for the same address can both pass it and race to the INSERT. The UNIQUE
+        // index on email is what actually guarantees correctness; this turns the
+        // resulting driver error into the same friendly message the pre-check gives,
+        // instead of a 500 that leaks the constraint name.
+        if (err.code === 'ER_DUP_ENTRY') {
+            res.status(400);
+            return renderPage(res, next, 'register', {
+                title: 'Register',
+                activeNav: null,
+                compareCount: 2,
+                errors: { email: 'An account with this email already exists.' },
+                formData: req.body,
+            });
+        }
+        next(err);
+    }
+}
+
+async function login(req, res, next) {
+    const result = validationResult(req);
+
+    if (!result.isEmpty()) {
+        res.status(400);
+        return renderPage(res, next, 'login', {
+            title: 'Login',
+            activeNav: null,
+            compareCount: 2,
+            error: INVALID_LOGIN_MESSAGE,
+            formData: req.body,
+        });
+    }
+
+    try {
+        const { email, password } = req.body;
+        const [rows] = await pool.query(
+            'SELECT id, email, password, first_name, last_name, role, is_active FROM `user` WHERE email = ?',
+            [email]
+        );
+        const user = rows[0];
+
+        const passwordMatches = user ? await bcrypt.compare(password, user.password) : false;
+
+        if (!user || !user.is_active || !passwordMatches) {
+            res.status(400);
+            return renderPage(res, next, 'login', {
+                title: 'Login',
+                activeNav: null,
+                compareCount: 2,
+                error: INVALID_LOGIN_MESSAGE,
+                formData: { email },
+            });
+        }
+
+        req.session.regenerate((err) => {
+            if (err) return next(err);
+            req.session.user = {
+                id: user.id,
+                email: user.email,
+                firstName: user.first_name,
+                lastName: user.last_name,
+                role: user.role,
+            };
+
+            // "Remember me" only changes how long the session lives: six months
+            // when ticked, one day otherwise. The checkbox is never trusted for
+            // anything beyond this.
+            req.session.cookie.maxAge = req.body.remember
+                ? SESSION_MAX_AGE_REMEMBER
+                : SESSION_MAX_AGE_DEFAULT;
+
+            // write the session row before redirecting, so the very next request
+            // (the redirect's GET /dashboard) is guaranteed to find it in MySQL
+            req.session.save((saveErr) => {
+                if (saveErr) return next(saveErr);
+                res.redirect('/dashboard');
+            });
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+function logout(req, res, next) {
+    req.session.destroy((err) => {
+        if (err) return next(err);
+        res.clearCookie('connect.sid');
+        res.redirect('/');
+    });
+}
+
+module.exports = { registerValidators, loginValidators, register, login, logout };

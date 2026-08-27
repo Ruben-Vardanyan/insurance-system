@@ -10,6 +10,10 @@
       </div>
       <div class="nav-actions">
         <a class="btn btn-light" href="/claims/new">New Claim</a><a class="btn btn-primary" href="/compare">Compare <%= compareCount %>/3</a>
+        <form method="post" action="/logout">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-light" type="submit">Log Out</button>
+        </form>
       </div>
     <% } else { %>
       <div class="nav-links">

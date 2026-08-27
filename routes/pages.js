@@ -1,15 +1,8 @@
 const express = require('express');
 const router = express.Router();
 
-// Renders the page-specific content template first, then wraps the resulting
-// HTML in views/layout.ejs (head/nav/footer + shared scripts). This gives us
-// layout reuse across all 14 pages without adding a layout-engine dependency.
-function renderPage(res, next, page, locals) {
-    res.render(page, locals, (err, html) => {
-        if (err) return next(err);
-        res.render('layout', {...locals, page, body: html});
-    });
-}
+const renderPage = require('../utils/renderPage');
+const { requireAuth } = require('../middleware/auth');
 
 // ---- placeholder data (Task 3: static only, no DB yet) ----------------
 
@@ -146,7 +139,6 @@ const compareRows = [
 router.get('/', (req, res, next) => {
     renderPage(res, next, 'home', {
         title: 'Home',
-        loggedIn: false,
         activeNav: null,
         compareCount: 2,
         topCompanies: companies.slice(0, 3),
@@ -157,7 +149,6 @@ router.get('/', (req, res, next) => {
 router.get('/login', (req, res, next) => {
     renderPage(res, next, 'login', {
         title: 'Login',
-        loggedIn: false,
         activeNav: null,
         compareCount: 2,
     });
@@ -166,7 +157,6 @@ router.get('/login', (req, res, next) => {
 router.get('/register', (req, res, next) => {
     renderPage(res, next, 'register', {
         title: 'Register',
-        loggedIn: false,
         activeNav: null,
         compareCount: 2,
     });
@@ -175,7 +165,6 @@ router.get('/register', (req, res, next) => {
 router.get('/policies', (req, res, next) => {
     renderPage(res, next, 'policy-browse', {
         title: 'Browse Policies',
-        loggedIn: false,
         activeNav: 'Policies',
         compareCount: 2,
         policies,
@@ -192,7 +181,6 @@ router.get('/policies/:id', (req, res, next) => {
     const policy = policies.find(p => p.id === Number(req.params.id)) || policies[0];
     renderPage(res, next, 'policy-detail', {
         title: policy.name,
-        loggedIn: false,
         activeNav: null,
         compareCount: 2,
         policy,
@@ -202,7 +190,6 @@ router.get('/policies/:id', (req, res, next) => {
 router.get('/compare', (req, res, next) => {
     renderPage(res, next, 'compare', {
         title: 'Compare Policies',
-        loggedIn: false,
         activeNav: null,
         compareCount: 2,
         comparedPolicies: [
@@ -216,7 +203,6 @@ router.get('/compare', (req, res, next) => {
 router.get('/companies', (req, res, next) => {
     renderPage(res, next, 'company-list', {
         title: 'Insurance Companies',
-        loggedIn: false,
         activeNav: 'Companies',
         compareCount: 2,
         companies,
@@ -226,17 +212,15 @@ router.get('/companies', (req, res, next) => {
 router.get('/privacy-policy', (req, res, next) => {
     renderPage(res, next, 'privacy-policy', {
         title: 'Privacy Policy',
-        loggedIn: false,
         activeNav: null,
         compareCount: 2,
         lastUpdated: 'January 15, 2025',
     });
 });
 
-router.get('/dashboard', (req, res, next) => {
+router.get('/dashboard', requireAuth, (req, res, next) => {
     renderPage(res, next, 'dashboard', {
         title: 'Dashboard',
-        loggedIn: true,
         activeNav: 'Dashboard',
         compareCount: 2,
         stats: {activePolicies: 3, totalPaid: '162,000 AMD', activeClaims: 2},
@@ -259,10 +243,9 @@ router.get('/dashboard', (req, res, next) => {
     });
 });
 
-router.get('/profile', (req, res, next) => {
+router.get('/profile', requireAuth, (req, res, next) => {
     renderPage(res, next, 'profile', {
         title: 'Profile',
-        loggedIn: true,
         activeNav: 'Profile',
         compareCount: 2,
         user: {
@@ -287,7 +270,6 @@ router.get('/profile', (req, res, next) => {
 router.get('/payment', (req, res, next) => {
     renderPage(res, next, 'payment', {
         title: 'Payment',
-        loggedIn: true,
         activeNav: null,
         compareCount: 2,
         order: {
@@ -306,7 +288,6 @@ router.get('/payment', (req, res, next) => {
 router.get('/confirmation', (req, res, next) => {
     renderPage(res, next, 'confirmation', {
         title: 'Confirmation',
-        loggedIn: true,
         activeNav: null,
         compareCount: 2,
         purchase: {
@@ -330,7 +311,6 @@ router.get('/confirmation', (req, res, next) => {
 router.get('/claims/new', (req, res, next) => {
     renderPage(res, next, 'submit-claim', {
         title: 'Submit a Claim',
-        loggedIn: true,
         activeNav: null,
         compareCount: 2,
         form: {incidentDate: '01/10/2026'},
@@ -363,7 +343,6 @@ router.get('/claims/new', (req, res, next) => {
 router.get('/claims/:id', (req, res, next) => {
     renderPage(res, next, 'claim-detail', {
         title: 'Claim Details',
-        loggedIn: true,
         activeNav: null,
         compareCount: 2,
         claim: {

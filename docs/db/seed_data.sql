@@ -43,20 +43,22 @@ INSERT INTO policy (company_id, policy_type_id, title, details, max_coverage_amo
 
 -- ============================================================
 -- USERS  (customers + admins, distinguished by `role`)
+-- All seeded users share one dev password: InsureNow2026!
+-- (bcrypt, 12 rounds — see docs/BUILD_PLAN.md Task 4)
 -- ============================================================
 INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_active) VALUES
   -- customers (ids 1-8, same order/ids as before — purchased_policy/notification refs below rely on this)
-  ('aram.petrosyan@mail.am',   '+374 91 111 001', '$2b$12$hashedpassword1', 'Արամ',    'Պետրոսյան',   'customer', TRUE),
-  ('narine.hakobyan@mail.am',  '+374 93 111 002', '$2b$12$hashedpassword2', 'Նարինե',  'Հակոբյան',    'customer', TRUE),
-  ('vardan.sargsyan@mail.am',  '+374 94 111 003', '$2b$12$hashedpassword3', 'Վարդան',  'Սարգսյան',    'customer', TRUE),
-  ('mari.avetisyan@mail.am',   '+374 95 111 004', '$2b$12$hashedpassword4', 'Մարի',    'Ավետիսյան',   'customer', TRUE),
-  ('hovhannes.grigoryan@mail.am', '+374 77 111 005', '$2b$12$hashedpassword5', 'Հովհաննես', 'Գրիգորյան', 'customer', TRUE),
-  ('anna.karapetyan@mail.am',  '+374 91 111 006', '$2b$12$hashedpassword6', 'Աննա',    'Կարապետյան',  'customer', TRUE),
-  ('karen.mkrtchyan@mail.am',  '+374 93 111 007', '$2b$12$hashedpassword7', 'Կարեն',   'Մկրտչյան',    'customer', TRUE),
-  ('lusine.danielyan@mail.am', '+374 94 111 008', '$2b$12$hashedpassword8', 'Լուսինե', 'Դանիելյան',   'customer', TRUE),
+  ('aram.petrosyan@mail.am',   '+374 91 111 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Արամ',    'Պետրոսյան',   'customer', TRUE),
+  ('narine.hakobyan@mail.am',  '+374 93 111 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Նարինե',  'Հակոբյան',    'customer', TRUE),
+  ('vardan.sargsyan@mail.am',  '+374 94 111 003', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Վարդան',  'Սարգսյան',    'customer', TRUE),
+  ('mari.avetisyan@mail.am',   '+374 95 111 004', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Մարի',    'Ավետիսյան',   'customer', TRUE),
+  ('hovhannes.grigoryan@mail.am', '+374 77 111 005', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Հովհաննես', 'Գրիգորյան', 'customer', TRUE),
+  ('anna.karapetyan@mail.am',  '+374 91 111 006', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Աննա',    'Կարապետյան',  'customer', TRUE),
+  ('karen.mkrtchyan@mail.am',  '+374 93 111 007', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Կարեն',   'Մկրտչյան',    'customer', TRUE),
+  ('lusine.danielyan@mail.am', '+374 94 111 008', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Լուսինե', 'Դանիելյան',   'customer', TRUE),
   -- admins (ids 9-10)
-  ('admin@insurenow.am',       '+374 10 000 001', '$2b$12$hashedpasswordA1', 'Տիգրան',  'Ադմինյան',    'admin',    TRUE),
-  ('moderator@insurenow.am',   '+374 10 000 002', '$2b$12$hashedpasswordA2', 'Սոնա',    'Հայրապետյան', 'admin',    TRUE);
+  ('admin@insurenow.am',       '+374 10 000 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Տիգրան',  'Ադմինյան',    'admin',    TRUE),
+  ('moderator@insurenow.am',   '+374 10 000 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Սոնա',    'Հայրապետյան', 'admin',    TRUE);
 
 -- ============================================================
 -- PURCHASED POLICIES

@@ -1,0 +1,36 @@
+<div class="page auth-page">
+  <div class="auth-card wide">
+    <h1 class="serif">Create account</h1>
+    <form method="post" action="/register">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field-row">
+        <div class="field">
+          <label for="fn">First Name</label>
+          <input id="fn" name="firstName" type="text"/>
+        </div>
+        <div class="field">
+          <label for="ln">Last Name</label>
+          <input id="ln" name="lastName" type="text"/>
+        </div>
+      </div>
+      <div class="field">
+        <label for="em">Email</label>
+        <input id="em" name="email" type="email"/>
+      </div>
+      <div class="field">
+        <label for="ph">Phone Number</label>
+        <input id="ph" name="phone" type="tel"/>
+      </div>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" name="password" type="password"/>
+      </div>
+      <label class="check auth-check">
+        <input type="checkbox" name="acceptTerms"/>
+        <span>I accept with <a href="/privacy-policy">term of services</a> and <a href="/privacy-policy">privacy policy</a></span>
+      </label>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Sign Up</button>
+    </form>
+    <p class="auth-alt">Already have an account? <a href="/login">Log In →</a></p>
+  </div>
+</div>

@@ -1,0 +1,113 @@
+<section class="browse-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Browse Policies</h1>
+      <p>Compare policies from 50+ insurance companies and find the right coverage.</p>
+    </div>
+    <div class="search-row">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search by policy name, company, or type..."/>
+      </div>
+      <button class="btn-search">Search</button>
+    </div>
+    <div class="chip-row">
+      <button class="chip active">All Types</button>
+      <button class="chip">🚗 Auto</button>
+      <button class="chip">🏥 Health</button>
+      <button class="chip">🏠 Property</button>
+      <button class="chip">✈️ Travel</button>
+      <button class="chip">💼 Life</button>
+    </div>
+  </div>
+</section>
+
+<div class="browse-body">
+  <div class="wrap browse-grid">
+
+    <aside class="filters">
+      <h2 class="f-title">Filters</h2>
+      <div class="f-count"><%= policies.length %> policies found</div>
+
+      <div class="f-group">
+        <div class="f-head"><span>Company</span><button class="f-clear">Clear</button></div>
+        <% filterCompanies.forEach(company => { %>
+          <label class="check f-check"><input type="checkbox" <%= company.checked ? 'checked' : '' %>/> <%= company.name %></label>
+        <% }) %>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span>Monthly Premium</span><button class="f-clear">Clear</button></div>
+        <input class="f-range" type="range" min="15000" max="150000" value="150000"/>
+        <div class="f-range-labels"><span>15,000 AMD</span><span>150,000 AMD</span></div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span>Coverage Amount</span><button class="f-clear">Clear</button></div>
+        <label class="check f-check"><input type="checkbox"/> Up to 1M</label>
+        <label class="check f-check"><input type="checkbox" checked/> 1M – 10M</label>
+        <label class="check f-check"><input type="checkbox"/> 10M+</label>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span>Min. Company Rating</span></div>
+        <div class="rating-row">
+          <button class="rating-btn">★ 7+</button>
+          <button class="rating-btn">★ 8+</button>
+          <button class="rating-btn">★ 9+</button>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span>Duration</span></div>
+        <label class="check f-check"><input type="checkbox"/> Short-term (≤ 90 days)</label>
+        <label class="check f-check"><input type="checkbox" checked/> Annual (1 year)</label>
+        <label class="check f-check"><input type="checkbox"/> Multi-year</label>
+      </div>
+
+      <button class="btn btn-primary btn-block">Apply Filters</button>
+      <button class="btn btn-outline btn-block f-reset">Reset</button>
+    </aside>
+
+    <div>
+      <div class="results-grid">
+        <% policies.forEach(policy => { %>
+          <div class="policy-card">
+            <div class="pc-head">
+              <div class="logo-tile sm"><%= policy.company.icon %></div>
+              <div class="pc-titles">
+                <div class="pc-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+                <div class="pc-name"><%= policy.name %></div>
+              </div>
+              <% if (policy.topPick) { %><div class="top-pick">⭐ Top Pick</div><% } %>
+            </div>
+            <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
+            <div class="pc-stats">
+              <div><div class="s-v"><%= policy.stats.maxCoverage %></div><div class="s-k">Max Coverage</div></div>
+              <div><div class="s-v"><%= policy.stats.duration %></div><div class="s-k">Duration</div></div>
+              <div><div class="s-v"><%= policy.stats.claimResponse %></div><div class="s-k">Claim Response</div></div>
+            </div>
+            <div class="pc-foot">
+              <div class="price"><%= policy.price %></div>
+              <div class="pc-actions">
+                <button class="btn btn-outline btn-sm">Compare +</button>
+                <a class="btn btn-primary btn-sm" href="/policies/<%= policy.id %>">View →</a>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="pager">
+        <button class="pg">←</button>
+        <button class="pg active">1</button>
+        <button class="pg">2</button>
+        <button class="pg">3</button>
+        <button class="pg dots">…</button>
+        <button class="pg">8</button>
+        <button class="pg">→</button>
+      </div>
+    </div>
+
+  </div>
+</div>

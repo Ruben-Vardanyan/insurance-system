@@ -1,0 +1,72 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1>Dashboard</h1>
+      <p>Here's an overview of your insurance account.</p>
+    </div>
+
+    <div class="dash-stats">
+      <div class="ds-card"><div class="ds-ico">🛡</div><div class="ds-v"><%= stats.activePolicies %></div><div class="ds-k">Active Policies</div></div>
+      <div class="ds-card"><div class="ds-ico">💰</div><div class="ds-v"><%= stats.totalPaid %></div><div class="ds-k">Total Paid</div></div>
+      <div class="ds-card"><div class="ds-ico">‼️</div><div class="ds-v"><%= stats.activeClaims %></div><div class="ds-k">Active Claims</div></div>
+    </div>
+
+    <div class="dash-grid">
+
+      <div class="card">
+        <h2 class="card-title dash-h">My Policies</h2>
+        <% myPolicies.forEach(policy => { %>
+          <div class="dp-row">
+            <div class="dp-top">
+              <div class="logo-tile sm"><%= policy.company.icon %></div>
+              <div class="dp-titles">
+                <div class="dp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+                <div class="dp-name"><%= policy.name %></div>
+              </div>
+              <span class="status-pill status-<%= policy.statusClass %>"><%= policy.statusLabel %></span>
+            </div>
+            <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
+            <div class="price dp-price"><%= policy.price %></div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title dash-h">Notifications</h2>
+        <% notifications.forEach(n => { %>
+          <div class="nt-row">
+            <span class="nt-dot"></span>
+            <div>
+              <div class="nt-msg"><%= n.message %></div>
+              <div class="nt-when"><%= n.when %></div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+    </div>
+
+    <div class="card claims-card">
+      <h2 class="card-title dash-h">Recent Claims</h2>
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% recentClaims.forEach(claim => { %>
+            <tr>
+              <td><a href="/claims/<%= claim.id %>">#<%= claim.ref %></a></td>
+              <td class="strong"><%= claim.policyName %></td>
+              <td><%= claim.incidentDate %></td><td><%= claim.submittedDate %></td>
+              <td class="st-<%= claim.statusClass %>"><%= claim.statusLabel %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>

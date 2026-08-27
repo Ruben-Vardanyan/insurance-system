@@ -1,0 +1,65 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="card cd-hero">
+      <h1 class="serif">Claim Details</h1>
+      <div class="cd-ref">#<%= claim.ref %> &nbsp; <%= claim.policyName %></div>
+
+      <div class="info-grid cd-info">
+        <div class="info-box"><div class="k">Status</div><div class="v green">● <%= claim.policyStatus %></div></div>
+        <div class="info-box"><div class="k">Start Date</div><div class="v"><%= claim.policyStartDate %></div></div>
+        <div class="info-box"><div class="k">End Date</div><div class="v"><%= claim.policyEndDate %></div></div>
+        <div class="info-box"><div class="k">Duration</div><div class="v"><%= claim.policyDuration %></div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v"><%= claim.policyMaxCoverage %></div></div>
+        <div class="info-box"><div class="k">Claim Response</div><div class="v"><%= claim.claimResponse %></div></div>
+      </div>
+    </div>
+
+    <div class="cd-grid">
+
+      <div class="card">
+        <div class="card-label">Incident Description</div>
+        <p class="cd-desc"><%= claim.description %></p>
+
+        <div class="card-label cd-files-label">Uploaded Files</div>
+        <% claim.documents.forEach(doc => { %>
+          <div class="file-row">
+            <div class="file-thumb">📄</div>
+            <div class="file-meta">
+              <div class="file-name"><%= doc.fileName %></div>
+              <div class="file-sub"><%= doc.summary %></div>
+            </div>
+            <div class="file-actions">
+              <a class="link-btn" href="/claims/<%= claim.id %>/documents/<%= doc.id %>">View</a>
+              <a class="link-btn" href="/claims/<%= claim.id %>/documents/<%= doc.id %>">Download</a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="card">
+        <div class="card-label">Related Policy</div>
+
+        <div class="cd-policy">
+          <div class="logo-tile"><%= claim.relatedPolicy.company.icon %></div>
+          <div>
+            <div class="rp-company"><%= claim.relatedPolicy.company.name %> · ★ <%= claim.relatedPolicy.company.rating %></div>
+            <div class="rp-name"><%= claim.relatedPolicy.name %></div>
+            <div class="type-pill"><%= claim.relatedPolicy.typePill.icon %> <%= claim.relatedPolicy.typePill.label %></div>
+          </div>
+        </div>
+
+        <div class="cd-facts">
+          <div class="kv"><span class="k">Policy #</span><span class="v"><%= claim.relatedPolicy.policyNumber %></span></div>
+          <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active"><%= claim.relatedPolicy.status %></span></span></div>
+          <div class="kv"><span class="k">Max Coverage</span><span class="v"><%= claim.relatedPolicy.maxCoverage %></span></div>
+          <div class="kv"><span class="k">Valid Until</span><span class="v"><%= claim.relatedPolicy.validUntil %></span></div>
+          <div class="kv"><span class="k">Discount (5%)</span><span class="v green"><%= claim.relatedPolicy.discount %></span></div>
+          <div class="kv"><span class="k">Claimed Amount</span><span class="v accent"><%= claim.claimedAmount %></span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>

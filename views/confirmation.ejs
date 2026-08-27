@@ -1,0 +1,49 @@
+<div class="page">
+  <div class="wrap conf-wrap">
+
+    <div class="card conf-hero">
+      <div class="conf-check">✓</div>
+      <h1 class="serif">You're covered!</h1>
+      <p>Your policy has been successfully purchased. A confirmation email has been sent to <strong><%= purchase.userEmail %></strong></p>
+      <div class="conf-ref">
+        <div class="ref-k">Policy Reference</div>
+        <div class="ref-v"><%= purchase.reference %></div>
+      </div>
+    </div>
+
+    <div class="conf-actions">
+      <a class="btn btn-primary btn-lg" href="/dashboard">Go to Dashboard</a>
+      <a class="btn btn-outline btn-lg" href="#">Download PDF</a>
+    </div>
+
+    <div class="card">
+      <div class="conf-policy">
+        <div class="logo-tile"><%= purchase.policy.company.icon %></div>
+        <div>
+          <div class="cp-company"><%= purchase.policy.company.name %> · ★ <%= purchase.policy.company.rating %></div>
+          <h2 class="cp-title"><%= purchase.policy.name %></h2>
+        </div>
+      </div>
+      <div class="type-pill"><%= purchase.policy.typePill.icon %> <%= purchase.policy.typePill.label %></div>
+
+      <div class="info-grid conf-info">
+        <div class="info-box"><div class="k">Status</div><div class="v green">● <%= purchase.status %></div></div>
+        <div class="info-box"><div class="k">Start Date</div><div class="v"><%= purchase.startDate %></div></div>
+        <div class="info-box"><div class="k">End Date</div><div class="v"><%= purchase.endDate %></div></div>
+        <div class="info-box"><div class="k">Duration</div><div class="v"><%= purchase.duration %></div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v"><%= purchase.policy.maxCoverage %></div></div>
+        <div class="info-box"><div class="k">Claim Response</div><div class="v"><%= purchase.policy.claimResponse %></div></div>
+      </div>
+
+      <div class="conf-pay">
+        <div class="kv"><span class="k">Payment method</span><span class="v"><%= purchase.paymentMethod %></span></div>
+        <div class="kv"><span class="k">Payment date</span><span class="v"><%= purchase.paymentDate %></span></div>
+        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v"><%= purchase.basePrice %></span></div>
+        <div class="kv"><span class="k">Processing fee</span><span class="v"><%= purchase.processingFee %></span></div>
+        <div class="kv"><span class="k">Discount (5%)</span><span class="v green"><%= purchase.discount %></span></div>
+        <div class="kv"><span class="k">Total Paid</span><span class="v accent"><%= purchase.total %></span></div>
+      </div>
+    </div>
+
+  </div>
+</div>

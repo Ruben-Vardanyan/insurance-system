@@ -1,0 +1,103 @@
+<div class="page">
+  <div class="wrap detail-grid">
+
+    <div class="detail-main">
+
+      <div class="card">
+        <div class="pd-head">
+          <div class="logo-tile"><%= policy.company.icon %></div>
+          <div>
+            <div class="pd-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+            <h1 class="pd-name"><%= policy.name %></h1>
+          </div>
+        </div>
+        <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
+        <p class="pd-desc"><%= policy.description %></p>
+        <div class="pd-stats">
+          <div><div class="s-v"><%= policy.stats.maxCoverage %></div><div class="s-k">Max Coverage</div></div>
+          <div><div class="s-v"><%= policy.stats.duration %></div><div class="s-k">Duration</div></div>
+          <div><div class="s-v"><%= policy.stats.claimResponse %></div><div class="s-k">Claim Response</div></div>
+          <div><div class="s-v"><%= policy.stats.basePrice %></div><div class="s-k">Base Price / Mo</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="cov-title">What's Covered</h2>
+        <ul class="cov-list">
+          <% policy.covered.forEach(item => { %>
+            <li><span class="icon-dot yes">✓</span><div><div class="cov-n"><%= item.name %></div><div class="cov-s"><%= item.limit %></div></div></li>
+          <% }) %>
+        </ul>
+
+        <h2 class="cov-title mt">Not Covered</h2>
+        <ul class="cov-list">
+          <% policy.notCovered.forEach(name => { %>
+            <li><span class="icon-dot no">✕</span><div><div class="cov-n"><%= name %></div></div></li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Premium Calculator</h2>
+        <p class="card-sub">Estimate your monthly premium based on your vehicle and coverage needs.</p>
+        <div class="field-row">
+          <div class="field">
+            <label for="vt">Vehicle Type</label>
+            <select id="vt"><option>Sedan</option><option>SUV</option><option>Truck</option></select>
+          </div>
+          <div class="field">
+            <label for="vy">Vehicle Year</label>
+            <input id="vy" type="number" value="2020"/>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ca">Coverage Amount (AMD)</label>
+            <input id="ca" type="text" value="5,000,000"/>
+          </div>
+          <div class="field">
+            <label for="dm">Duration (Months)</label>
+            <input id="dm" type="number" value="12"/>
+          </div>
+        </div>
+        <div class="calc-result">
+          <span>Estimated monthly premium</span>
+          <span class="calc-val serif">31,200 <small>AMD / mo</small></span>
+        </div>
+      </div>
+
+    </div>
+
+    <aside class="detail-side">
+      <div class="card side-card">
+        <div class="side-from">Starting from</div>
+        <div class="side-price serif">31,200 <small>AMD / mo</small></div>
+        <div class="side-note">Final price calculated based on your details</div>
+
+        <div class="field">
+          <label for="pdur">Policy Duration</label>
+          <select id="pdur">
+            <option>6 months</option>
+            <option>12 months</option>
+            <option>24 months</option>
+          </select>
+        </div>
+
+        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
+        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
+        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
+        <div class="kv total"><span class="k">Total</span><span class="v">162,100 AMD</span></div>
+
+        <a class="btn btn-primary btn-block btn-lg side-buy" href="/payment">Buy Policy</a>
+        <button class="btn btn-outline btn-block">Add to Compare</button>
+
+        <ul class="side-perks">
+          <li>Secure payment</li>
+          <li>14-day cancellation</li>
+          <li>Instant policy document</li>
+        </ul>
+      </div>
+    </aside>
+
+  </div>
+</div>

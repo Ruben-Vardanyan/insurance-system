@@ -1,0 +1,46 @@
+/* COMPARE */
+.cmp-head { background: var(--surface); border-bottom: 1px solid var(--border); }
+.cmp-card { padding: 22px; }
+
+.cmp-top { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 16px; align-items: stretch; }
+.cmp-slots { display: flex; align-items: center; justify-content: center; font-size: 14px; color: var(--muted); text-align: center; }
+.cmp-pick { background: #FAFBFE; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+.cp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.cp-company { font-size: 14px; color: var(--muted-2); line-height: 1.35; }
+.cp-name { font-size: 16px; font-weight: 500; margin: 12px 0 10px; }
+.cp-price { font-size: 24px; color: var(--accent); }
+.cmp-add {
+  border: 2px dashed var(--border-2); border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; text-decoration: none; color: var(--muted-2); font-size: 17px;
+}
+.cmp-add:hover { border-color: var(--accent); color: var(--accent); }
+.add-icon {
+  width: 34px; height: 34px; border: 1px solid var(--border-2); border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+
+/* table */
+.cmp-table { width: 100%; border-collapse: collapse; margin-top: 26px; }
+.cmp-table th, .cmp-table td {
+  padding: 16px 18px; text-align: center; font-size: 16px; font-weight: 400;
+  border-bottom: 1px solid var(--border);
+}
+.cmp-table th { text-align: right; width: 26%; color: var(--text); }
+.cmp-table tr.sec td {
+  text-align: center; font-size: 14px; color: var(--muted-2);
+  background: none; border-bottom: none; padding: 22px 0 10px;
+}
+.cmp-table td.best, .cmp-table td.col-a {
+  color: var(--green); font-weight: 500;
+  border-left: 2px solid var(--accent); border-right: 2px solid var(--accent);
+}
+.cmp-table td.col-a { color: inherit; }
+
+.cmp-foot { display: grid; grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 16px; margin-top: 24px; }
+.cmp-btns { display: flex; flex-direction: column; gap: 10px; }
+
+@media (max-width: 1020px) {
+  .cmp-top, .cmp-foot { grid-template-columns: 1fr; }
+  .cmp-table th { width: auto; }
+}

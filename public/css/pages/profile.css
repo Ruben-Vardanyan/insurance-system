@@ -1,0 +1,16 @@
+/* PROFILE */
+.prof-hero { margin-bottom: 22px; padding: 28px 30px; }
+.prof-hero h1 { font-size: 32px; letter-spacing: -.3px; margin-bottom: 6px; }
+.prof-hero p { font-size: 15px; color: var(--muted-2); }
+
+.prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+
+.pref-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.pref-row:last-child { border-bottom: none; }
+.pref-t { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+.pref-d { font-size: 15px; color: var(--muted-2); }
+
+@media (max-width: 1020px) { .prof-grid { grid-template-columns: 1fr; } }

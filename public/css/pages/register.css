@@ -1,0 +1,13 @@
+/* REGISTER */
+.auth-page { display: flex; align-items: center; justify-content: center; padding: 60px 24px; }
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 40px; width: 100%; max-width: 420px;
+  box-shadow: var(--shadow);
+}
+.auth-card.wide { max-width: 560px; }
+.auth-card h1 { font-size: 34px; text-align: center; margin-bottom: 28px; letter-spacing: -.3px; }
+.auth-check { margin-bottom: 22px; align-items: flex-start; }
+.auth-check a { color: var(--muted-2); text-decoration: underline; }
+.auth-alt { text-align: center; font-size: 15px; margin-top: 18px; }
+.auth-alt a { color: var(--accent); text-decoration: underline; }

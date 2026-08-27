@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+
+<%- include('partials/nav') %>
+
+<%- body %>
+
+<%- include('partials/footer') %>
+
+<script src="/js/main.js" defer></script>
+<script src="/js/pages/<%= page %>.js" defer></script>
+</body>
+</html>

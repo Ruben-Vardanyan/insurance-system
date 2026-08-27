@@ -1,0 +1,98 @@
+<div class="page">
+  <form class="wrap pay-grid" method="post" action="/purchase">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <div class="pay-main">
+
+      <div class="card">
+        <h1 class="card-title">Payment Method</h1>
+        <p class="card-sub">Choose how you'd like to pay for your policy.</p>
+
+        <div class="method-grid">
+          <button type="button" class="method active"><div class="m-ico">💳</div><div class="m-lbl">Credit / Debit</div></button>
+          <button type="button" class="method"><div class="m-ico">🏦</div><div class="m-lbl">Bank Transfer</div></button>
+          <button type="button" class="method"><div class="m-ico">📱</div><div class="m-lbl">Online Wallet</div></button>
+          <button type="button" class="method"><div class="m-ico">💵</div><div class="m-lbl">Cash</div></button>
+        </div>
+
+        <div class="field">
+          <label for="chn">Cardholder Name</label>
+          <input id="chn" name="cardholderName" type="text" value="Ruben Vardanyan"/>
+        </div>
+        <div class="field">
+          <label for="cnum">Card Number</label>
+          <input id="cnum" name="cardNumber" type="text" value="1234 1234 1234 1234"/>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="exp">Expiry Date</label>
+            <input id="exp" name="expiry" type="text" value="12 / 27"/>
+          </div>
+          <div class="field">
+            <label for="cvv">CVV</label>
+            <input id="cvv" name="cvv" type="text" value="206"/>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Billing Information</h2>
+        <p class="card-sub">Enter the address associated with your payment method.</p>
+        <div class="field">
+          <label for="fname">Full Name</label>
+          <input id="fname" name="billingName" type="text" value="Ruben Vardanyan"/>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="country">Country</label>
+            <input id="country" name="country" type="text" value="Armenia"/>
+          </div>
+          <div class="field">
+            <label for="city">City</label>
+            <input id="city" name="city" type="text" value="Yerevan"/>
+          </div>
+        </div>
+        <div class="field">
+          <label for="addr">Address</label>
+          <input id="addr" name="address" type="text" value="Cascade"/>
+        </div>
+      </div>
+
+    </div>
+
+    <aside class="pay-side">
+      <div class="card">
+        <h2 class="card-title">Order Summary</h2>
+
+        <div class="os-policy">
+          <div class="logo-tile sm"><%= order.policy.company.icon %></div>
+          <div>
+            <div class="os-company"><%= order.policy.company.name %> · ★ <%= order.policy.company.rating %></div>
+            <div class="os-name"><%= order.policy.name %></div>
+          </div>
+        </div>
+
+        <div class="kv"><span class="k">Start date</span><span class="v"><%= order.startDate %></span></div>
+        <div class="kv"><span class="k">End date</span><span class="v"><%= order.endDate %></span></div>
+        <div class="kv"><span class="k">Duration</span><span class="v"><%= order.duration %></span></div>
+
+        <div class="os-gap"></div>
+
+        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v"><%= order.basePrice %></span></div>
+        <div class="kv"><span class="k">Processing fee</span><span class="v"><%= order.processingFee %></span></div>
+        <div class="kv"><span class="k">Discount (5%)</span><span class="v green"><%= order.discount %></span></div>
+        <div class="kv total"><span class="k">Total</span><span class="v"><%= order.total %></span></div>
+
+        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit">Pay</button>
+
+        <div class="os-trust">
+          <span>SSL Secured</span>
+          <span>14-day refund</span>
+          <span>Instant policy</span>
+        </div>
+        <p class="os-terms">By completing payment you agree to our <a href="/privacy-policy">Terms of Service</a> and <a href="/privacy-policy">Privacy Policy</a>.</p>
+      </div>
+    </aside>
+
+  </form>
+</div>

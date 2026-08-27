@@ -1,0 +1,25 @@
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="/">InsureNow</a>
+    <% if (loggedIn) { %>
+      <div class="nav-links">
+        <a href="/dashboard" class="<%= activeNav === 'Dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>">Policies</a>
+        <a href="/profile" class="<%= activeNav === 'Profile' ? 'active' : '' %>">Profile</a>
+        <a href="#">Language (EN)</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-light" href="/claims/new">New Claim</a><a class="btn btn-primary" href="/compare">Compare <%= compareCount %>/3</a>
+      </div>
+    <% } else { %>
+      <div class="nav-links">
+        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>">Policies</a>
+        <a href="/companies" class="<%= activeNav === 'Companies' ? 'active' : '' %>">Companies</a>
+        <a href="#">Language (EN)</a>
+      </div>
+      <div class="nav-actions">
+        <a class="btn btn-light" href="/login">Log In</a><a class="btn btn-primary" href="/compare">Compare <%= compareCount %>/3</a>
+      </div>
+    <% } %>
+  </div>
+</nav>

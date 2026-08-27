@@ -1,0 +1,72 @@
+<section class="cmp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Compare Policies</h1>
+      <p>Side-by-side comparison of up to 3 insurance policies.</p>
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <div class="wrap">
+    <div class="card cmp-card">
+
+      <div class="cmp-top">
+        <div class="cmp-slots">Comparing <%= comparedPolicies.length %> of 3 slots used</div>
+
+        <% comparedPolicies.forEach(policy => { %>
+          <div class="cmp-pick">
+            <div class="cp-head">
+              <div class="logo-tile sm"><%= policy.company.icon %></div>
+              <div class="cp-company"><%= policy.company.name %><br/>★ <%= policy.company.rating %></div>
+            </div>
+            <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
+            <div class="cp-name"><%= policy.name %></div>
+            <div class="cp-price serif"><%= policy.price %></div>
+          </div>
+        <% }) %>
+
+        <a class="cmp-add" href="/policies">
+          <div class="add-icon">＋</div>
+          <div>Add a policy</div>
+        </a>
+      </div>
+
+      <table class="cmp-table">
+        <tbody>
+        <% compareRows.forEach(row => { %>
+          <% if (row.type === 'section') { %>
+            <tr class="sec"><td colspan="3"><%= row.label %></td></tr>
+          <% } else if (row.type === 'feature') { %>
+            <tr>
+              <th><%= row.label %></th>
+              <% row.cells.forEach((yes, i) => { %>
+                <td class="<%= i === 0 ? 'col-a' : '' %>"><span class="icon-dot <%= yes ? 'yes' : 'no' %>"><%= yes ? '✓' : '✕' %></span></td>
+              <% }) %>
+            </tr>
+          <% } else { %>
+            <tr>
+              <th><%= row.label %></th>
+              <% row.cells.forEach((value, i) => { %>
+                <td class="<%= i === row.bestIndex ? 'best' : '' %>"><%= value %></td>
+              <% }) %>
+            </tr>
+          <% } %>
+        <% }) %>
+        </tbody>
+      </table>
+
+      <div class="cmp-foot">
+        <div></div>
+        <% comparedPolicies.forEach((policy, i) => { %>
+          <div class="cmp-btns">
+            <a class="btn <%= i === 0 ? 'btn-primary' : 'btn-dark' %> btn-block" href="/payment">Buy Policy</a>
+            <a class="btn btn-outline btn-block" href="/policies/<%= policy.id %>">View Details</a>
+          </div>
+        <% }) %>
+        <div></div>
+      </div>
+
+    </div>
+  </div>
+</div>

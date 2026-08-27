@@ -1,0 +1,41 @@
+<section class="co-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Insurance Companies</h1>
+      <p>Browse and compare Armenia's top insurance providers.</p>
+    </div>
+    <div class="search-row">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search company"/>
+      </div>
+      <button class="btn-search">Search</button>
+    </div>
+    <div class="chip-row">
+      <button class="chip active">All Types</button>
+      <button class="chip">🚗 Auto</button>
+      <button class="chip">🏥 Health</button>
+      <button class="chip">🏠 Property</button>
+      <button class="chip">✈️ Travel</button>
+      <button class="chip">💼 Life</button>
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <div class="wrap">
+    <div class="company-grid">
+      <% companies.forEach(company => { %>
+        <div class="company-card">
+          <div class="cc-top">
+            <div class="logo-tile"><%= company.icon %></div>
+            <div class="rating-badge">★ <%= company.rating %></div>
+          </div>
+          <div class="cc-name"><%= company.name %></div>
+          <div class="cc-meta"><%= company.activePolicyCount %> active policies · Since <%= company.foundedYear %></div>
+          <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,103 @@
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="hero-tag"><span></span>ARMENIA'S INSURANCE MARKETPLACE</div>
+      <h1 class="serif">Find the right<br/>coverage, <em>fast.</em></h1>
+      <p>Compare insurance policies from top companies, calculate your premium, and get covered — all in one place.</p>
+      <div class="hero-btns">
+        <a class="btn btn-primary btn-lg" href="/policies">Browse Policies</a>
+        <a class="btn btn-outline btn-lg" href="/compare">Compare</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-card filled">
+        <div class="stat-num serif">50+</div>
+        <div class="stat-lbl">Insurance Companies</div>
+        <span class="stat-chip light">Verified</span>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num serif">200+</div>
+        <div class="stat-lbl">Active Policies</div>
+        <span class="stat-chip green">This month</span>
+      </div>
+      <div class="stat-card wide">
+        <div>
+          <div class="stat-num serif">98%</div>
+          <div class="stat-lbl">Customer Satisfaction</div>
+        </div>
+        <div class="stars">★★★★★</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="band-label">Browse by type</div>
+    <div class="type-grid">
+      <a class="type-tile" href="/policies"><div class="ti">🚗</div><div class="tl">Auto</div></a>
+      <a class="type-tile" href="/policies"><div class="ti">🏥</div><div class="tl">Health</div></a>
+      <a class="type-tile" href="/policies"><div class="ti">🏠</div><div class="tl">Property</div></a>
+      <a class="type-tile" href="/policies"><div class="ti">✈️</div><div class="tl">Travel</div></a>
+      <a class="type-tile" href="/policies"><div class="ti">💼</div><div class="tl">Life</div></a>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="serif">Top Insurance Companies</h2>
+      <a class="sec-link" href="/companies">View All Companies →</a>
+    </div>
+    <div class="company-grid">
+      <% topCompanies.forEach(company => { %>
+        <div class="company-card">
+          <div class="cc-top">
+            <div class="logo-tile"><%= company.icon %></div>
+            <div class="rating-badge">★ <%= company.rating %></div>
+          </div>
+          <div class="cc-name"><%= company.name %></div>
+          <div class="cc-meta"><%= company.activePolicyCount %> active policies · Since <%= company.foundedYear %></div>
+          <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<section class="band last">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2 class="serif">Top Policies</h2>
+      <a class="sec-link" href="/policies">Browse More Policies →</a>
+    </div>
+    <div class="policy-grid">
+      <% topPolicies.forEach(policy => { %>
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><%= policy.company.icon %></div>
+            <div class="pc-titles">
+              <div class="pc-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+              <div class="pc-name"><%= policy.name %></div>
+            </div>
+            <% if (policy.topPick) { %><div class="top-pick">⭐ Top Pick</div><% } %>
+          </div>
+          <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
+          <div class="pc-stats">
+            <div><div class="s-v"><%= policy.stats.maxCoverage %></div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v"><%= policy.stats.duration %></div><div class="s-k">Duration</div></div>
+            <div><div class="s-v"><%= policy.stats.claimResponse %></div><div class="s-k">Claim Response</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price"><%= policy.price %></div>
+            <div class="pc-actions">
+              <button class="btn btn-outline btn-sm">Compare +</button>
+              <a class="btn btn-primary btn-sm" href="/policies/<%= policy.id %>">View →</a>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</section>

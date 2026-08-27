@@ -9,10 +9,12 @@ const session = require('express-session');
 const csrf = require('csurf');
 
 const pagesRouter = require('./routes/pages');
+const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
     errorHandler
 } = require('./middleware/errorHandlers');
+const { checkConnection } = require('./config/db');
 
 const app = express();
 const isProduction = Boolean(Number(process.env.IS_PRODUCTION));
@@ -67,6 +69,8 @@ app.use(
 
 // page routes
 app.use('/', pagesRouter);
+// TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12
+app.use('/', debugRouter);
 
 // 404 - no route matched
 app.use(notFoundHandler);
@@ -74,6 +78,15 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`InsureNow listening on http://localhost:${PORT}`);
-});
+
+(async () => {
+    // fail fast on a bad DB connection instead of serving an app that 500s on every route
+    const connected = await checkConnection();
+    if (!connected) {
+        process.exit(1);
+    }
+
+    app.listen(PORT, () => {
+        console.log(`InsureNow listening on http://localhost:${PORT}`);
+    });
+})();

@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "nodemon server.js",
     "start": "node server.js",
+    "db:setup": "node scripts/db-setup.js",
+    "db:seed": "node scripts/db-seed.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

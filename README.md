@@ -41,6 +41,43 @@ transactions and UI simplicity.
    single most important task in the plan.
 2. **UI simplicity.** Already solved by the wireframes. The job is not to regress it.
 
+## Running the app
+
+```bash
+npm install
+npm run db:setup && npm run db:seed   # first time only
+npm run dev                           # nodemon, restarts on save
+```
+
+On startup the server prints every URL it can be reached on:
+
+```
+InsureNow running:
+  Local:    http://localhost:3000
+  Network:  http://192.168.x.x:3000
+```
+
+Demo login for all seeded accounts — password **`InsureNow2026!`**
+(`aram.petrosyan@mail.am` for a customer, `admin@insurenow.am` for an admin).
+
+### Viewing it on your phone
+
+Use the `Network:` URL from the banner, with the phone on the same Wi-Fi. The address is
+DHCP-assigned, so re-read the banner if it stops working — or reserve a fixed IP in your
+router.
+
+If the page loads but appears unstyled, or the phone can't connect:
+
+- **Type `http://` explicitly.** Phone browsers like to auto-upgrade to `https://`, which
+  this dev server doesn't speak.
+- **Don't set `IS_PRODUCTION=1` while testing over the network.** That flips the session
+  cookie to `secure: true` (HTTPS-only), so the cookie is never sent and **login fails
+  silently** with no error message.
+- **Check the phone is on Wi-Fi, not mobile data**, and not on a guest SSID — many routers
+  isolate guest clients from each other.
+- **Windows Firewall** must allow inbound TCP for `node.exe` (usually prompted for on first
+  run).
+
 ## Database quick start
 
 ```bash

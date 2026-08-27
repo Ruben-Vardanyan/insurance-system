@@ -2,6 +2,7 @@
 require('dotenv').config();
 
 const path = require('path');
+const os = require('os');
 const express = require('express');
 const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
@@ -28,7 +29,22 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
 // security headers (CSP, X-Frame-Options, etc.)
-app.use(helmet());
+app.use(
+    helmet({
+        contentSecurityPolicy: {
+            useDefaults: true,
+            directives: {
+                // Helmet's default CSP includes upgrade-insecure-requests, which tells the
+                // browser to rewrite every http:// subresource to https://. Browsers exempt
+                // localhost, so it is invisible in local dev — but over a LAN IP (testing on
+                // a phone) it makes every stylesheet and script fail, leaving unstyled HTML.
+                // Keep it in production, where TLS terminates in front of the app; drop it
+                // otherwise. Every other default directive is left intact.
+                'upgrade-insecure-requests': isProduction ? [] : null,
+            },
+        },
+    })
+);
 // serve public/ files directly (css, client js, images)
 app.use(express.static(path.join(__dirname, 'public')));
 // parse cookies into req.cookies
@@ -94,6 +110,17 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 3000;
 
+// Every non-internal IPv4 address of this machine, so the startup banner can print a URL
+// that works from another device on the same network (e.g. a phone). Auto-detected rather
+// than hardcoded, because the address is DHCP-assigned and can change.
+function lanAddresses() {
+    return Object.values(os.networkInterfaces())
+        .flat()
+        // Node has shipped `family` as both the string 'IPv4' and the number 4
+        .filter((ni) => ni && !ni.internal && (ni.family === 'IPv4' || ni.family === 4))
+        .map((ni) => ni.address);
+}
+
 (async () => {
     // fail fast on a bad DB connection instead of serving an app that 500s on every route
     const connected = await checkConnection();
@@ -101,7 +128,13 @@ const PORT = process.env.PORT || 3000;
         process.exit(1);
     }
 
+    // no host argument: binds all interfaces (dual-stack), so the app is reachable
+    // both on localhost and from other devices on the network
     app.listen(PORT, () => {
-        console.log(`InsureNow listening on http://localhost:${PORT}`);
+        console.log('InsureNow running:');
+        console.log(`  Local:    http://localhost:${PORT}`);
+        for (const address of lanAddresses()) {
+            console.log(`  Network:  http://${address}:${PORT}`);
+        }
     });
 })();

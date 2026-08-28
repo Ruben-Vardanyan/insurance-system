@@ -28,5 +28,31 @@
     "reviewing": "Reviewing",
     "approved": "Approved",
     "rejected": "Rejected"
+  },
+  "notification": {
+    "claim": {
+      "approved": "Your \"{{policyTitle}}\" claim has been approved. Reimbursement will be processed within {{days}} business days.",
+      "approved_amount": "Your \"{{policyTitle}}\" claim has been approved. {{amount}} will be reimbursed.",
+      "reviewing": "Your \"{{policyTitle}}\" claim is under review. We'll be in touch within {{days}} business days.",
+      "rejected": "Your \"{{policyTitle}}\" claim has been rejected. The reported damage isn't covered.",
+      "submitted": "Your \"{{policyTitle}}\" claim has been submitted and is awaiting review."
+    },
+    "purchase": {
+      "confirmed": "Congratulations — your \"{{policyTitle}}\" policy has been successfully purchased."
+    },
+    "payment": {
+      "annual_received": "Your annual payment for \"{{policyTitle}}\" has been received. Thank you."
+    },
+    "welcome": {
+      "policy_active": "Welcome to InsureNow. Your \"{{policyTitle}}\" policy is now active."
+    },
+    "policy": {
+      "active_wish": "Your \"{{policyTitle}}\" policy is active. Have a great trip.",
+      "expiring_soon": "Your \"{{policyTitle}}\" policy expires in {{days}} days. Please renew.",
+      "cancelled_refunded": "Your \"{{policyTitle}}\" policy has been cancelled at your request. Your payment has been refunded."
+    },
+    "admin": {
+      "claim_status_changed": "Your \"{{policyTitle}}\" claim status has changed to: {{status}}."
+    }
   }
 }

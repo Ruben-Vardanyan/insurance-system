@@ -1,6 +1,7 @@
 const am = require('../locales/am.json');
 const en = require('../locales/en.json');
 const ru = require('../locales/ru.json');
+const { localize } = require('../utils/localize');
 
 // require() caches JSON on first load, so this satisfies "load once at startup,
 // not per-request" without any extra file-watching machinery.
@@ -72,6 +73,9 @@ function attachI18n(req, res, next) {
     const locale = resolveLocale(req);
     res.locals.locale = locale;
     res.locals.t = (key, params) => translate(locale, key, params);
+    // policy/policy_type/insurance_company have no bare title/name column (see
+    // docs/db/insurance_db.sql) — every read of one goes through this instead
+    res.locals.localize = (row, field) => localize(row, field, locale);
     // nav.ejs's language-switcher form needs the current path to redirect back to
     res.locals.originalUrl = req.originalUrl;
     next();

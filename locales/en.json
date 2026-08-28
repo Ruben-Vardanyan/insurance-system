@@ -1,0 +1,32 @@
+{
+  "nav": {
+    "dashboard": "Dashboard",
+    "policies": "Policies",
+    "profile": "Profile",
+    "companies": "Companies",
+    "newClaim": "New Claim",
+    "compare": "Compare {{count}}/3",
+    "logOut": "Log Out",
+    "logIn": "Log In"
+  },
+  "footer": {
+    "privacyPolicy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "about": "About",
+    "contact": "Contact",
+    "copyright": "© 2026 InsureNow. All rights reserved."
+  },
+  "status": {
+    "active": "Active",
+    "expired": "Expired",
+    "cancelled": "Cancelled",
+    "pending": "Pending",
+    "completed": "Completed",
+    "failed": "Failed",
+    "refunded": "Refunded",
+    "submitted": "Submitted",
+    "reviewing": "Reviewing",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  }
+}

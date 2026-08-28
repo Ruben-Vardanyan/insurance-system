@@ -11,12 +11,14 @@ const csrf = require('csurf');
 
 const pagesRouter = require('./routes/pages');
 const authRouter = require('./routes/auth');
+const langRouter = require('./routes/lang');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
     errorHandler
 } = require('./middleware/errorHandlers');
 const { attachCurrentUser } = require('./middleware/auth');
+const { attachI18n } = require('./middleware/i18n');
 const { checkConnection } = require('./config/db');
 const sessionStore = require('./config/sessionStore');
 const { SESSION_MAX_AGE_DEFAULT } = require('./config/sessionDuration');
@@ -82,6 +84,10 @@ app.use(
 // re-render a page from the error handler.
 app.use(attachCurrentUser);
 
+// same reasoning as attachCurrentUser above: locale/t/originalUrl must exist before
+// csrf() so nav.ejs can still render on a CSRF-failure re-render.
+app.use(attachI18n);
+
 // require a valid CSRF token on state-changing requests
 app.use(csrf());
 app.use(
@@ -98,6 +104,8 @@ app.use(
 
 // auth routes (register/login/logout)
 app.use('/', authRouter);
+// language switcher
+app.use('/', langRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

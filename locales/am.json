@@ -1,0 +1,32 @@
+{
+  "nav": {
+    "dashboard": "Վահանակ",
+    "policies": "Պոլիսներ",
+    "profile": "Պրոֆիլ",
+    "companies": "Ընկերություններ",
+    "newClaim": "Նոր հայց",
+    "compare": "Համեմատել {{count}}/3",
+    "logOut": "Դուրս գալ",
+    "logIn": "Մուտք գործել"
+  },
+  "footer": {
+    "privacyPolicy": "Գաղտնիության քաղաքականություն",
+    "terms": "Ծառայության պայմաններ",
+    "about": "Մեր մասին",
+    "contact": "Կապ",
+    "copyright": "© 2026 InsureNow. Բոլոր իրավունքները պաշտպանված են։"
+  },
+  "status": {
+    "active": "Ակտիվ",
+    "expired": "Ժամկետանց",
+    "cancelled": "Չեղարկված",
+    "pending": "Սպասման մեջ",
+    "completed": "Կատարված",
+    "failed": "Ձախողված",
+    "refunded": "Վերադարձված",
+    "submitted": "Ներկայացված",
+    "reviewing": "Դիտարկման փուլում",
+    "approved": "Հաստատված",
+    "rejected": "Մերժված"
+  }
+}

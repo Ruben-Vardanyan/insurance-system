@@ -3,26 +3,42 @@
     <a class="logo" href="/">InsureNow</a>
     <% if (loggedIn) { %>
       <div class="nav-links">
-        <a href="/dashboard" class="<%= activeNav === 'Dashboard' ? 'active' : '' %>">Dashboard</a>
-        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>">Policies</a>
-        <a href="/profile" class="<%= activeNav === 'Profile' ? 'active' : '' %>">Profile</a>
-        <a href="#">Language (EN)</a>
+        <a href="/dashboard" class="<%= activeNav === 'Dashboard' ? 'active' : '' %>"><%= t('nav.dashboard') %></a>
+        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>"><%= t('nav.policies') %></a>
+        <a href="/profile" class="<%= activeNav === 'Profile' ? 'active' : '' %>"><%= t('nav.profile') %></a>
+        <form method="post" action="/lang" class="lang-switcher">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+          <select name="code" onchange="this.form.submit()">
+            <option value="am" <%= locale === 'am' ? 'selected' : '' %>>Հայ</option>
+            <option value="en" <%= locale === 'en' ? 'selected' : '' %>>EN</option>
+            <option value="ru" <%= locale === 'ru' ? 'selected' : '' %>>RU</option>
+          </select>
+        </form>
       </div>
       <div class="nav-actions">
-        <a class="btn btn-light" href="/claims/new">New Claim</a><a class="btn btn-primary" href="/compare">Compare <%= compareCount %>/3</a>
+        <a class="btn btn-light" href="/claims/new"><%= t('nav.newClaim') %></a><a class="btn btn-primary" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
         <form method="post" action="/logout">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button class="btn btn-light" type="submit">Log Out</button>
+          <button class="btn btn-light" type="submit"><%= t('nav.logOut') %></button>
         </form>
       </div>
     <% } else { %>
       <div class="nav-links">
-        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>">Policies</a>
-        <a href="/companies" class="<%= activeNav === 'Companies' ? 'active' : '' %>">Companies</a>
-        <a href="#">Language (EN)</a>
+        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>"><%= t('nav.policies') %></a>
+        <a href="/companies" class="<%= activeNav === 'Companies' ? 'active' : '' %>"><%= t('nav.companies') %></a>
+        <form method="post" action="/lang" class="lang-switcher">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+          <select name="code" onchange="this.form.submit()">
+            <option value="am" <%= locale === 'am' ? 'selected' : '' %>>Հայ</option>
+            <option value="en" <%= locale === 'en' ? 'selected' : '' %>>EN</option>
+            <option value="ru" <%= locale === 'ru' ? 'selected' : '' %>>RU</option>
+          </select>
+        </form>
       </div>
       <div class="nav-actions">
-        <a class="btn btn-light" href="/login">Log In</a><a class="btn btn-primary" href="/compare">Compare <%= compareCount %>/3</a>
+        <a class="btn btn-light" href="/login"><%= t('nav.logIn') %></a><a class="btn btn-primary" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
       </div>
     <% } %>
   </div>

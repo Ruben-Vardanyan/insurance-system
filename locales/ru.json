@@ -1,0 +1,32 @@
+{
+  "nav": {
+    "dashboard": "Панель управления",
+    "policies": "Полисы",
+    "profile": "Профиль",
+    "companies": "Компании",
+    "newClaim": "Новая заявка",
+    "compare": "Сравнить {{count}}/3",
+    "logOut": "Выйти",
+    "logIn": "Войти"
+  },
+  "footer": {
+    "privacyPolicy": "Политика конфиденциальности",
+    "terms": "Условия обслуживания",
+    "about": "О нас",
+    "contact": "Контакты",
+    "copyright": "© 2026 InsureNow. Все права защищены."
+  },
+  "status": {
+    "active": "Активен",
+    "expired": "Истёк",
+    "cancelled": "Отменён",
+    "pending": "В ожидании",
+    "completed": "Завершён",
+    "failed": "Неудачно",
+    "refunded": "Возвращён",
+    "submitted": "Подана",
+    "reviewing": "На рассмотрении",
+    "approved": "Одобрена",
+    "rejected": "Отклонена"
+  }
+}

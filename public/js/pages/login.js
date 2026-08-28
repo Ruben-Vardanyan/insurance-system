@@ -7,6 +7,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('form[action="/login"]');
     if (!form) return;
 
+    // Rendered server-side (login.ejs) via t(), in the viewer's current
+    // locale — this file has no way to call t() itself.
+    const messages = JSON.parse(form.dataset.messages || '{}');
     const card = form.closest('.auth-card');
 
     function showError(message) {
@@ -33,13 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             event.preventDefault();
-            showError('Enter a valid email address.');
+            showError(messages.invalidEmail);
             return;
         }
 
         if (!password) {
             event.preventDefault();
-            showError('Password is required.');
+            showError(messages.passwordRequired);
         }
     });
 });

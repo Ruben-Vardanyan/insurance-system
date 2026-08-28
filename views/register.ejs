@@ -4,7 +4,20 @@
     <% if (typeof error !== 'undefined' && error) { %>
       <p class="form-error"><%= error %></p>
     <% } %>
-    <form method="post" action="/register" novalidate>
+    <%
+      // register.js can't call t() itself — it's a static file, no EJS. Its
+      // client-side pre-check messages are handed over here instead of being
+      // hardcoded there, so they stay in the viewer's locale.
+      const validationMessages = {
+        firstNameRequired: t('validation.firstNameRequired'),
+        lastNameRequired: t('validation.lastNameRequired'),
+        invalidEmail: t('validation.invalidEmail'),
+        invalidPhone: t('validation.invalidPhone'),
+        passwordMinLength: t('validation.passwordMinLength'),
+        acceptTermsRequired: t('validation.acceptTermsRequired'),
+      };
+    %>
+    <form method="post" action="/register" novalidate data-messages="<%= JSON.stringify(validationMessages) %>">
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="field-row">
         <div class="field">

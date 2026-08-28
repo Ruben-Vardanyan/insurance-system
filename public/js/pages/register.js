@@ -7,12 +7,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = document.querySelector('form[action="/register"]');
     if (!form) return;
 
+    // Rendered server-side (register.ejs) via t(), in the viewer's current
+    // locale — this file has no way to call t() itself.
+    const messages = JSON.parse(form.dataset.messages || '{}');
+
     const rules = {
-        firstName: { test: (v) => v.trim().length > 0, message: 'First name is required.' },
-        lastName: { test: (v) => v.trim().length > 0, message: 'Last name is required.' },
-        email: { test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), message: 'Enter a valid email address.' },
-        phone: { test: (v) => /^[0-9+\-() ]{7,20}$/.test(v.trim()), message: 'Enter a valid phone number.' },
-        password: { test: (v) => v.length >= 8, message: 'Password must be at least 8 characters.' },
+        firstName: { test: (v) => v.trim().length > 0, message: messages.firstNameRequired },
+        lastName: { test: (v) => v.trim().length > 0, message: messages.lastNameRequired },
+        email: { test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), message: messages.invalidEmail },
+        phone: { test: (v) => /^[0-9+\-() ]{7,20}$/.test(v.trim()), message: messages.invalidPhone },
+        password: { test: (v) => v.length >= 8, message: messages.passwordMinLength },
     };
 
     function fieldWrap(input) {
@@ -64,7 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (acceptTermsInput.checked) {
                 clearError(acceptTermsInput);
             } else {
-                showError(acceptTermsInput, 'You must accept the terms of service and privacy policy.');
+                showError(acceptTermsInput, messages.acceptTermsRequired);
                 valid = false;
             }
         }

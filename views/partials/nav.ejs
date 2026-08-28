@@ -9,7 +9,7 @@
         <form method="post" action="/lang" class="lang-switcher">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <input type="hidden" name="returnTo" value="<%= originalUrl %>">
-          <select name="code" onchange="this.form.submit()">
+          <select name="code">
             <option value="am" <%= locale === 'am' ? 'selected' : '' %>>Հայ</option>
             <option value="en" <%= locale === 'en' ? 'selected' : '' %>>EN</option>
             <option value="ru" <%= locale === 'ru' ? 'selected' : '' %>>RU</option>
@@ -30,7 +30,7 @@
         <form method="post" action="/lang" class="lang-switcher">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <input type="hidden" name="returnTo" value="<%= originalUrl %>">
-          <select name="code" onchange="this.form.submit()">
+          <select name="code">
             <option value="am" <%= locale === 'am' ? 'selected' : '' %>>Հայ</option>
             <option value="en" <%= locale === 'en' ? 'selected' : '' %>>EN</option>
             <option value="ru" <%= locale === 'ru' ? 'selected' : '' %>>RU</option>

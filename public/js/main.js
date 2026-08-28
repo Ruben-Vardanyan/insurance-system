@@ -8,6 +8,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (href && href !== '#' && href === current) link.classList.add('active');
   });
 
+  // Language switcher — submits on change. Not an inline onchange attribute:
+  // the app's CSP sets script-src-attr 'none', which silently blocks those.
+  document.querySelectorAll('.lang-switcher select').forEach(select => {
+    select.addEventListener('change', () => select.form.submit());
+  });
+
   // Type/filter chips — single select within a row
   document.querySelectorAll('.chip-row').forEach(row => {
     row.querySelectorAll('.chip').forEach(chip => {

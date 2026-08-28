@@ -148,7 +148,7 @@ router.get('/', (req, res, next) => {
 
 router.get('/login', (req, res, next) => {
     renderPage(res, next, 'login', {
-        title: 'Login',
+        title: res.locals.t('auth.loginTitle'),
         activeNav: null,
         compareCount: 2,
     });
@@ -156,7 +156,7 @@ router.get('/login', (req, res, next) => {
 
 router.get('/register', (req, res, next) => {
     renderPage(res, next, 'register', {
-        title: 'Register',
+        title: res.locals.t('auth.registerTitle'),
         activeNav: null,
         compareCount: 2,
     });

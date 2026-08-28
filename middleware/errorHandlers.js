@@ -1,10 +1,11 @@
 const renderPage = require('../utils/renderPage');
 
 // Pages that should recover from a stale CSRF token by re-rendering themselves
-// with a fresh one, instead of showing a raw 403.
+// with a fresh one, instead of showing a raw 403. titleKey is resolved through
+// res.locals.t at render time, not here — there's no request yet at module load.
 const CSRF_RECOVERABLE_PAGES = {
-  '/login': {page: 'login', title: 'Login'},
-  '/register': {page: 'register', title: 'Register'},
+  '/login': {page: 'login', titleKey: 'auth.loginTitle'},
+  '/register': {page: 'register', titleKey: 'auth.registerTitle'},
 };
 
 function notFoundHandler(req, res) {
@@ -32,13 +33,13 @@ function errorHandler(err, req, res, next) {
     if (target) {
       res.status(403);
       return renderPage(res, next, target.page, {
-        title: target.title,
+        title: res.locals.t(target.titleKey),
         activeNav: null,
         compareCount: 2,
         // csurf attaches req.csrfToken before verifying, so this issues a token
         // derived from the session's current secret — valid for the next attempt.
         csrfToken: req.csrfToken(),
-        error: 'Your session expired. Please try again.',
+        error: res.locals.t('validation.sessionExpired'),
         formData: req.body,
       });
     }

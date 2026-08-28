@@ -2,6 +2,7 @@ const bcrypt = require('bcrypt');
 const { body, validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
+const { resolveLocale, translate } = require('../middleware/i18n');
 const {
     SESSION_MAX_AGE_DEFAULT,
     SESSION_MAX_AGE_REMEMBER,
@@ -9,26 +10,28 @@ const {
 
 const BCRYPT_ROUNDS = 12;
 
-// Same generic message for "no such user" and "wrong password" — telling an attacker
-// which one it was tells them whether an email is registered at all.
-const INVALID_LOGIN_MESSAGE = 'Invalid email or password.';
+// express-validator evaluates withMessage() per-request, so it can resolve the
+// viewer's locale itself — there's no res.locals.t here, only req.
+function tReq(req, key) {
+    return translate(resolveLocale(req), key);
+}
 
 const registerValidators = [
-    body('firstName').trim().notEmpty().withMessage('First name is required.'),
-    body('lastName').trim().notEmpty().withMessage('Last name is required.'),
+    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired')),
+    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired')),
     // No normalizeEmail(): it strips dots and +tags from Gmail addresses, which
     // rewrites what the user typed, stores a different address than they entered,
     // and echoes the mangled value back into the form on a validation error.
     // MySQL's case-insensitive collation still makes the UNIQUE index on email
     // catch case-only duplicates.
-    body('email').trim().isEmail().withMessage('Enter a valid email address.'),
-    body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage('Enter a valid phone number.'),
-    body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters.'),
-    body('acceptTerms').equals('on').withMessage('You must accept the terms of service and privacy policy.'),
-    body('email').custom(async (email) => {
+    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail')),
+    body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage((v, { req }) => tReq(req, 'validation.invalidPhone')),
+    body('password').isLength({ min: 8 }).withMessage((v, { req }) => tReq(req, 'validation.passwordMinLength')),
+    body('acceptTerms').equals('on').withMessage((v, { req }) => tReq(req, 'validation.acceptTermsRequired')),
+    body('email').custom(async (email, { req }) => {
         const [rows] = await pool.query('SELECT id FROM `user` WHERE email = ?', [email]);
         if (rows.length > 0) {
-            throw new Error('An account with this email already exists.');
+            throw new Error(tReq(req, 'validation.emailExists'));
         }
     }),
 ];
@@ -36,8 +39,8 @@ const registerValidators = [
 const loginValidators = [
     // Must match registerValidators: normalizing here but not there (or vice versa)
     // would mean the lookup never finds the row that registration inserted.
-    body('email').trim().isEmail().withMessage('Enter a valid email address.'),
-    body('password').notEmpty().withMessage('Password is required.'),
+    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail')),
+    body('password').notEmpty().withMessage((v, { req }) => tReq(req, 'validation.passwordRequired')),
 ];
 
 function fieldErrors(validationErrorArray) {
@@ -56,7 +59,7 @@ async function register(req, res, next) {
     if (!result.isEmpty()) {
         res.status(400);
         return renderPage(res, next, 'register', {
-            title: 'Register',
+            title: res.locals.t('auth.registerTitle'),
             activeNav: null,
             compareCount: 2,
             errors: fieldErrors(result.array()),
@@ -99,10 +102,10 @@ async function register(req, res, next) {
         if (err.code === 'ER_DUP_ENTRY') {
             res.status(400);
             return renderPage(res, next, 'register', {
-                title: 'Register',
+                title: res.locals.t('auth.registerTitle'),
                 activeNav: null,
                 compareCount: 2,
-                errors: { email: 'An account with this email already exists.' },
+                errors: { email: res.locals.t('validation.emailExists') },
                 formData: req.body,
             });
         }
@@ -116,10 +119,10 @@ async function login(req, res, next) {
     if (!result.isEmpty()) {
         res.status(400);
         return renderPage(res, next, 'login', {
-            title: 'Login',
+            title: res.locals.t('auth.loginTitle'),
             activeNav: null,
             compareCount: 2,
-            error: INVALID_LOGIN_MESSAGE,
+            error: res.locals.t('validation.invalidLogin'),
             formData: req.body,
         });
     }
@@ -137,10 +140,10 @@ async function login(req, res, next) {
         if (!user || !user.is_active || !passwordMatches) {
             res.status(400);
             return renderPage(res, next, 'login', {
-                title: 'Login',
+                title: res.locals.t('auth.loginTitle'),
                 activeNav: null,
                 compareCount: 2,
-                error: INVALID_LOGIN_MESSAGE,
+                error: res.locals.t('validation.invalidLogin'),
                 formData: { email },
             });
         }

@@ -1,27 +1,27 @@
 <div class="page auth-page">
   <div class="auth-card">
-    <h1 class="serif">Login</h1>
+    <h1 class="serif"><%= t('auth.loginTitle') %></h1>
     <% if (typeof error !== 'undefined' && error) { %>
       <p class="form-error"><%= error %></p>
     <% } %>
     <form method="post" action="/login" novalidate>
       <input type="hidden" name="_csrf" value="<%= csrfToken %>">
       <div class="field">
-        <label for="email">Email</label>
+        <label for="email"><%= t('auth.email') %></label>
         <input id="email" name="email" type="text" autocomplete="email" value="<%= typeof formData !== 'undefined' ? formData.email : '' %>"/>
       </div>
       <div class="field">
-        <label for="password">Password</label>
+        <label for="password"><%= t('auth.password') %></label>
         <div class="password-wrap">
           <input id="password" name="password" type="password"/>
-          <button type="button" class="password-toggle" aria-label="Show password"></button>
+          <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
         </div>
       </div>
       <label class="check auth-check">
-        <input type="checkbox" name="remember"/> Remember me
+        <input type="checkbox" name="remember"/> <%= t('auth.rememberMe') %>
       </label>
-      <button class="btn btn-primary btn-block btn-lg" type="submit">Log In</button>
+      <button class="btn btn-primary btn-block btn-lg" type="submit"><%= t('auth.loginButton') %></button>
     </form>
-    <p class="auth-alt">Don't have an account? <a href="/register">Sign up →</a></p>
+    <p class="auth-alt"><%= t('auth.noAccount') %> <a href="/register"><%= t('auth.signUpLink') %></a></p>
   </div>
 </div>

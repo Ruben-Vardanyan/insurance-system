@@ -29,6 +29,40 @@
     "approved": "Approved",
     "rejected": "Rejected"
   },
+  "auth": {
+    "loginTitle": "Login",
+    "registerTitle": "Create account",
+    "email": "Email",
+    "password": "Password",
+    "firstName": "First Name",
+    "lastName": "Last Name",
+    "phone": "Phone Number",
+    "rememberMe": "Remember me",
+    "loginButton": "Log In",
+    "registerButton": "Sign Up",
+    "noAccount": "Don't have an account?",
+    "signUpLink": "Sign up →",
+    "haveAccount": "Already have an account?",
+    "logInLink": "Log In →",
+    "acceptPrefix": "I accept the",
+    "termsLink": "terms of service",
+    "and": "and",
+    "privacyLink": "privacy policy",
+    "showPassword": "Show password"
+  },
+  "validation": {
+    "firstNameRequired": "First name is required.",
+    "lastNameRequired": "Last name is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidPhone": "Enter a valid phone number.",
+    "passwordMinLength": "Password must be at least 8 characters.",
+    "acceptTermsRequired": "You must accept the terms of service and privacy policy.",
+    "emailExists": "An account with this email already exists.",
+    "passwordRequired": "Password is required.",
+    "invalidLogin": "Invalid email or password.",
+    "sessionExpired": "Your session expired. Please try again.",
+    "tooManyAttempts": "Too many attempts. Please try again in 15 minutes."
+  },
   "notification": {
     "claim": {
       "approved": "Your \"{{policyTitle}}\" claim has been approved. Reimbursement will be processed within {{days}} business days.",

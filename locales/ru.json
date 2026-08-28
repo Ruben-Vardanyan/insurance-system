@@ -29,6 +29,40 @@
     "approved": "Одобрена",
     "rejected": "Отклонена"
   },
+  "auth": {
+    "loginTitle": "Вход",
+    "registerTitle": "Создать аккаунт",
+    "email": "Email",
+    "password": "Пароль",
+    "firstName": "Имя",
+    "lastName": "Фамилия",
+    "phone": "Номер телефона",
+    "rememberMe": "Запомнить меня",
+    "loginButton": "Войти",
+    "registerButton": "Зарегистрироваться",
+    "noAccount": "Нет аккаунта?",
+    "signUpLink": "Зарегистрироваться →",
+    "haveAccount": "Уже есть аккаунт?",
+    "logInLink": "Войти →",
+    "acceptPrefix": "Я принимаю",
+    "termsLink": "условия обслуживания",
+    "and": "и",
+    "privacyLink": "политику конфиденциальности",
+    "showPassword": "Показать пароль"
+  },
+  "validation": {
+    "firstNameRequired": "Имя обязательно для заполнения.",
+    "lastNameRequired": "Фамилия обязательна для заполнения.",
+    "invalidEmail": "Введите корректный адрес электронной почты.",
+    "invalidPhone": "Введите корректный номер телефона.",
+    "passwordMinLength": "Пароль должен содержать не менее 8 символов.",
+    "acceptTermsRequired": "Вы должны принять условия обслуживания и политику конфиденциальности.",
+    "emailExists": "Аккаунт с этим email уже существует.",
+    "passwordRequired": "Пароль обязателен для заполнения.",
+    "invalidLogin": "Неверный email или пароль.",
+    "sessionExpired": "Ваша сессия истекла. Пожалуйста, попробуйте снова.",
+    "tooManyAttempts": "Слишком много попыток. Пожалуйста, попробуйте снова через 15 минут."
+  },
   "notification": {
     "claim": {
       "approved": "Ваша заявка по полису «{{policyTitle}}» одобрена. Возмещение будет выплачено в течение {{days}} рабочих дней.",

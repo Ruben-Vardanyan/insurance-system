@@ -32,7 +32,7 @@
   "auth": {
     "loginTitle": "Вход",
     "registerTitle": "Создать аккаунт",
-    "email": "Email",
+    "email": "Эл. почта",
     "password": "Пароль",
     "firstName": "Имя",
     "lastName": "Фамилия",

@@ -8,10 +8,39 @@ document.addEventListener('DOMContentLoaded', () => {
     if (href && href !== '#' && href === current) link.classList.add('active');
   });
 
-  // Language switcher — submits on change. Not an inline onchange attribute:
-  // the app's CSP sets script-src-attr 'none', which silently blocks those.
-  document.querySelectorAll('.lang-switcher select').forEach(select => {
-    select.addEventListener('change', () => select.form.submit());
+  // Language switcher — a custom trigger + menu, not <select>: see base.css for
+  // why. Not inline onclick attributes either — the app's CSP sets
+  // script-src-attr 'none', which silently blocks those.
+  document.querySelectorAll('.lang-switcher').forEach(switcher => {
+    const trigger = switcher.querySelector('.lang-trigger');
+    const menu = switcher.querySelector('.lang-menu');
+    const form = switcher.querySelector('.lang-form');
+    const codeInput = switcher.querySelector('.lang-code-input');
+
+    const close = () => {
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.addEventListener('click', () => {
+      const opening = menu.hidden;
+      menu.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+    });
+
+    menu.querySelectorAll('li').forEach(option => {
+      option.addEventListener('click', () => {
+        codeInput.value = option.dataset.code;
+        form.submit();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!switcher.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
   });
 
   // Type/filter chips — single select within a row

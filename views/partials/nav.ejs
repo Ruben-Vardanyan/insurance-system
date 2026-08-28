@@ -1,3 +1,4 @@
+<% const langLabels = { am: 'Հայ', en: 'EN', ru: 'Рус' }; %>
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="/">InsureNow</a>
@@ -8,13 +9,13 @@
         <a href="/profile" class="<%= activeNav === 'Profile' ? 'active' : '' %>"><%= t('nav.profile') %></a>
         <div class="lang-switcher">
           <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
-            <span><%= locale === 'am' ? 'Հայ' : locale.toUpperCase() %></span>
+            <span><%= langLabels[locale] %></span>
             <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <ul class="lang-menu" role="listbox" hidden>
             <li role="option" data-code="am" class="<%= locale === 'am' ? 'active' : '' %>">Հայ</li>
             <li role="option" data-code="en" class="<%= locale === 'en' ? 'active' : '' %>">EN</li>
-            <li role="option" data-code="ru" class="<%= locale === 'ru' ? 'active' : '' %>">RU</li>
+            <li role="option" data-code="ru" class="<%= locale === 'ru' ? 'active' : '' %>">Рус</li>
           </ul>
           <form method="post" action="/lang" class="lang-form">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
@@ -36,13 +37,13 @@
         <a href="/companies" class="<%= activeNav === 'Companies' ? 'active' : '' %>"><%= t('nav.companies') %></a>
         <div class="lang-switcher">
           <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
-            <span><%= locale === 'am' ? 'Հայ' : locale.toUpperCase() %></span>
+            <span><%= langLabels[locale] %></span>
             <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
           <ul class="lang-menu" role="listbox" hidden>
             <li role="option" data-code="am" class="<%= locale === 'am' ? 'active' : '' %>">Հայ</li>
             <li role="option" data-code="en" class="<%= locale === 'en' ? 'active' : '' %>">EN</li>
-            <li role="option" data-code="ru" class="<%= locale === 'ru' ? 'active' : '' %>">RU</li>
+            <li role="option" data-code="ru" class="<%= locale === 'ru' ? 'active' : '' %>">Рус</li>
           </ul>
           <form method="post" action="/lang" class="lang-form">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">

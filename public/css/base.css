@@ -125,7 +125,7 @@ nav.topbar {
   top: calc(100% + 8px);
   left: 50%;
   transform: translateX(-50%);
-  min-width: 120px;
+  width: max-content;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);

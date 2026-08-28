@@ -8,38 +8,86 @@ USE insurance_system;
 -- ============================================================
 -- INSURANCE COMPANIES
 -- ============================================================
-INSERT INTO insurance_company (name, rating, site_url, email, phone, logo_url) VALUES
-  ('Արարատ Ինշուրանս', 9.2, 'https://ararat-insurance.am', 'info@ararat-insurance.am', '+374 10 511 100', NULL),
-  ('Կասկադ Լայֆ', 8.8, 'https://cascadelife.am', 'support@cascadelife.am', '+374 10 522 200', NULL),
-  ('Շիլդ Արմենիա', 8.5, 'https://shield.am', 'contact@shield.am', '+374 10 533 300', NULL),
-  ('ՎիտաՍեքյուր', 8.1, 'https://vitasecure.am', 'hello@vitasecure.am', '+374 10 544 400', NULL),
-  ('ՊրոԳարդ ԱՄ', 7.9, 'https://proguard.am', 'info@proguard.am', '+374 10 555 500', NULL);
+INSERT INTO insurance_company (name_am, name_en, name_ru, rating, site_url, email, phone, logo_url) VALUES
+  ('Արարատ Ինշուրանս', 'Ararat Insurance', 'Арарат Иншуранс', 9.2, 'https://ararat-insurance.am', 'info@ararat-insurance.am', '+374 10 511 100', NULL),
+  ('Կասկադ Լայֆ',      'Cascade Life',     'Каскад Лайф',     8.8, 'https://cascadelife.am',     'support@cascadelife.am',   '+374 10 522 200', NULL),
+  ('Շիլդ Արմենիա',      'Shield Armenia',   'Шилд Армения',    8.5, 'https://shield.am',          'contact@shield.am',        '+374 10 533 300', NULL),
+  ('ՎիտաՍեքյուր',       'VitaSecure',       'ВитаСекьюр',      8.1, 'https://vitasecure.am',      'hello@vitasecure.am',      '+374 10 544 400', NULL),
+  ('ՊրոԳարդ ԱՄ',        'ProGuard AM',      'ПроГард АМ',      7.9, 'https://proguard.am',        'info@proguard.am',         '+374 10 555 500', NULL);
 
 -- ============================================================
 -- POLICIES
 -- ============================================================
-INSERT INTO policy (company_id, policy_type_id, title, details, max_coverage_amount, min_duration_days, max_duration_days, base_price, is_active) VALUES
+INSERT INTO policy (company_id, policy_type_id, title_am, title_en, title_ru, details_am, details_en, details_ru, max_coverage_amount, min_duration_days, max_duration_days, base_price, is_active) VALUES
   -- Auto policies
-  (1, 1, 'Ավտո Ստանդարտ', 'Ստանդարտ ավտոմեքենայի ապահովագրություն՝ բախման և վնասի ծածկույթով։', 5000000.00, 30, 365, 45000.00, TRUE),
-  (1, 1, 'Ավտո Պրեմիում', 'Լրիվ ծածկույթ՝ ԿԱՍԿO + OSAGO + ճանապարհային օգնություն 24/7։', 15000000.00, 30, 365, 120000.00, TRUE),
-  (3, 1, 'Ավտո Բեյսիք', 'Հիմնական OSAGO ապահովագրություն երրորդ կողմի համար։', 2000000.00, 30, 365, 25000.00, TRUE),
+  (1, 1, 'Ավտո Ստանդարտ', 'Auto Standard', 'Авто Стандарт',
+   'Ստանդարտ ավտոմեքենայի ապահովագրություն՝ բախման և վնասի ծածկույթով։',
+   'Standard auto insurance with collision and damage coverage.',
+   'Стандартное автострахование с покрытием ДТП и ущерба.',
+   5000000.00, 30, 365, 45000.00, TRUE),
+  (1, 1, 'Ավտո Պրեմիում', 'Auto Premium', 'Авто Премиум',
+   'Լրիվ ծածկույթ՝ ԿԱՍԿO + OSAGO + ճանապարհային օգնություն 24/7։',
+   'Full coverage: CASCO + OSAGO + 24/7 roadside assistance.',
+   'Полное покрытие: КАСКО + ОСАГО + круглосуточная помощь на дороге.',
+   15000000.00, 30, 365, 120000.00, TRUE),
+  (3, 1, 'Ավտո Բեյսիք', 'Auto Basic', 'Авто Базовый',
+   'Հիմնական OSAGO ապահովագրություն երրորդ կողմի համար։',
+   'Basic third-party liability (OSAGO) insurance.',
+   'Базовое страхование ОСАГО (ответственность перед третьими лицами).',
+   2000000.00, 30, 365, 25000.00, TRUE),
 
   -- Health policies
-  (2, 2, 'Առողջ Ընտանիք', 'Ընտանեկան բժշկական ապահովագրություն՝ 4 հոգու համար։', 3000000.00, 90, 365, 85000.00, TRUE),
-  (2, 2, 'Անհատ Պլյուս', 'Անհատական բժշկական ծածկույթ՝ ատամնաբուժության ներառումով։', 1500000.00, 30, 365, 55000.00, TRUE),
-  (4, 2, 'Բժշկական Բեյսիք', 'Հիմնական բժշկական ծածկույթ արտակարգ իրավիճակների համար։', 800000.00, 30, 365, 30000.00, TRUE),
+  (2, 2, 'Առողջ Ընտանիք', 'Family Health', 'Семейное здоровье',
+   'Ընտանեկան բժշկական ապահովագրություն՝ 4 հոգու համար։',
+   'Family medical insurance for 4 people.',
+   'Семейная медицинская страховка на 4 человека.',
+   3000000.00, 90, 365, 85000.00, TRUE),
+  (2, 2, 'Անհատ Պլյուս', 'Individual Plus', 'Индивидуальный Плюс',
+   'Անհատական բժշկական ծածկույթ՝ ատամնաբուժության ներառումով։',
+   'Individual medical coverage including dental care.',
+   'Индивидуальное медицинское покрытие, включая стоматологию.',
+   1500000.00, 30, 365, 55000.00, TRUE),
+  (4, 2, 'Բժշկական Բեյսիք', 'Medical Basic', 'Медицинский Базовый',
+   'Հիմնական բժշկական ծածկույթ արտակարգ իրավիճակների համար։',
+   'Basic medical coverage for emergencies.',
+   'Базовое медицинское покрытие для экстренных случаев.',
+   800000.00, 30, 365, 30000.00, TRUE),
 
   -- Life policies
-  (2, 3, 'Կյանքի Վահան', 'Կյանքի ապահովագրություն 20 տարի ժամկետով։', 50000000.00, 365, 7300, 75000.00, TRUE),
-  (5, 3, 'Ժամկետային Կյանք', '10 տարի ժամկետով կյանքի ապահովագրություն։', 20000000.00, 365, 3650, 40000.00, TRUE),
+  (2, 3, 'Կյանքի Վահան', 'Life Shield', 'Щит жизни',
+   'Կյանքի ապահովագրություն 20 տարի ժամկետով։',
+   'Life insurance with a 20-year term.',
+   'Страхование жизни сроком на 20 лет.',
+   50000000.00, 365, 7300, 75000.00, TRUE),
+  (5, 3, 'Ժամկետային Կյանք', 'Term Life', 'Срочное страхование жизни',
+   '10 տարի ժամկետով կյանքի ապահովագրություն։',
+   'Life insurance with a 10-year term.',
+   'Страхование жизни сроком на 10 лет.',
+   20000000.00, 365, 3650, 40000.00, TRUE),
 
   -- Property policies
-  (1, 4, 'Տուն Պրեմիում', 'Անշարժ գույքի ամբողջական ապահովագրություն՝ հրդեհ, ջրհեղեղ, գողություն։', 80000000.00, 90, 365, 95000.00, TRUE),
-  (3, 4, 'Բնակարան Ստանդարտ', 'Բնակարանի ապահովագրություն հրդեհի և բնական աղետների դեպքում։', 30000000.00, 90, 365, 50000.00, TRUE),
+  (1, 4, 'Տուն Պրեմիում', 'Home Premium', 'Дом Премиум',
+   'Անշարժ գույքի ամբողջական ապահովագրություն՝ հրդեհ, ջրհեղեղ, գողություն։',
+   'Full property insurance: fire, flood, theft.',
+   'Полное страхование недвижимости: пожар, наводнение, кража.',
+   80000000.00, 90, 365, 95000.00, TRUE),
+  (3, 4, 'Բնակարան Ստանդարտ', 'Apartment Standard', 'Квартира Стандарт',
+   'Բնակարանի ապահովագրություն հրդեհի և բնական աղետների դեպքում։',
+   'Apartment insurance against fire and natural disasters.',
+   'Страхование квартиры от пожара и стихийных бедствий.',
+   30000000.00, 90, 365, 50000.00, TRUE),
 
   -- Travel policies
-  (4, 5, 'Ճամփորդ Եվրոպա', 'Եվրոպայում ճամփորդության ապահովագրություն Շենգեն վիզայի համար։', 10000000.00, 7, 90, 8000.00, TRUE),
-  (5, 5, 'Ճամփորդ Գլոբալ', 'Համաշխարհային ճամփորդության ապահովագրություն ցանկացած երկրի համար։', 20000000.00, 7, 180, 15000.00, TRUE);
+  (4, 5, 'Ճամփորդ Եվրոպա', 'Traveler Europe', 'Путешественник Европа',
+   'Եվրոպայում ճամփորդության ապահովագրություն Շենգեն վիզայի համար։',
+   'Travel insurance for Europe, valid for Schengen visa purposes.',
+   'Страхование путешествий по Европе для шенгенской визы.',
+   10000000.00, 7, 90, 8000.00, TRUE),
+  (5, 5, 'Ճամփորդ Գլոբալ', 'Traveler Global', 'Путешественник Глобал',
+   'Համաշխարհային ճամփորդության ապահովագրություն ցանկացած երկրի համար։',
+   'Worldwide travel insurance for any country.',
+   'Всемирное страхование путешествий в любую страну.',
+   20000000.00, 7, 180, 15000.00, TRUE);
 
 -- ============================================================
 -- USERS  (customers + admins, distinguished by `role`)
@@ -48,6 +96,7 @@ INSERT INTO policy (company_id, policy_type_id, title, details, max_coverage_amo
 -- ============================================================
 INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_active) VALUES
   -- customers (ids 1-8, same order/ids as before — purchased_policy/notification refs below rely on this)
+  -- password for test users InsureNow2026!
   ('aram.petrosyan@mail.am',   '+374 91 111 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Արամ',    'Պետրոսյան',   'customer', TRUE),
   ('narine.hakobyan@mail.am',  '+374 93 111 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Նարինե',  'Հակոբյան',    'customer', TRUE),
   ('vardan.sargsyan@mail.am',  '+374 94 111 003', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Վարդան',  'Սարգսյան',    'customer', TRUE),
@@ -127,16 +176,20 @@ INSERT INTO claim_document (claim_id, file_path, file_name, mime_type) VALUES
 
 -- ============================================================
 -- NOTIFICATIONS
+-- template_key + params, NOT a fixed sentence — see Task 4.6. Each params object
+-- references purchasedPolicyId so the render step can join to policy for a LOCALIZED
+-- title; the sentence itself is assembled at read time via t(template_key, params) in
+-- whatever locale the viewer currently has active. purchasedPolicyId values below match
+-- the auto-increment order of the purchased_policy INSERT above (1-11).
 -- ============================================================
-INSERT INTO notification (user_id, message, is_read) VALUES
-  (1, 'Ձեր «Ավտո Ստանդարտ» պոլիսի հայցը հաստատվել է։ Փոխհատուցումը կատարվելու է 3 աշխատանքային օրվա ընթացքում։', TRUE),
-  (1, 'Ձեր «Ավտո Ստանդարտ» պոլիսի ժամկետը 30 օրից կավարտվի։ Խնդրում ենք երկարաձգել։', FALSE),
-  (2, 'Ձեր «Ճամփորդ Եվրոպա» պոլիսի հայցը հաստատվել է։ €180 գումարը փոխհատուցվելու է։', TRUE),
-  (3, 'Ձեր «Տուն Պրեմիում» հայցը դիտարկման փուլում է։ Կկապնվենք 2 աշխատանքային օրվա ընթացքում։', FALSE),
-  (3, 'Շնորհավոր, Ձեր «Ավտո Պրեմիում» պոլիսը հաջողությամբ ձևակերպվել է։', TRUE),
-  (4, 'Ձեր «Կյանքի Վահան» պոլիսի տարեկան վճարումն ընդունված է։ Շնորհակալություն։', TRUE),
-  (6, 'Բարի գալուստ InsureNow։ Ձեր «Բժշկական Բեյսիք» պոլիսն ակտիվ է։', TRUE),
-  (7, 'Ձեր «Ճամփորդ Գլոբալ» պոլիսն ակտիվ է։ Լավ ճամփորդություն։', FALSE),
-  (7, 'Ձեր ավտոյի հայցը մերժվել է. ձեռք բերված վնասը ծածկույթի մեջ չի մտնում։', FALSE),
-  (5, 'Ձեր «Ավտո Բեյսիք» պոլիսը չեղյալ է հայտարարվել Ձեր խնդրանքով։ Վճարումը վերադարձվել է։', TRUE);
-
+INSERT INTO notification (user_id, template_key, params, is_read) VALUES
+  (1, 'claim.approved',            '{"purchasedPolicyId": 1, "days": 3}',        TRUE),   -- Aram: Auto Standard claim approved
+  (1, 'policy.expiring_soon',      '{"purchasedPolicyId": 1, "days": 30}',       FALSE),  -- Aram: Auto Standard expiring
+  (2, 'claim.approved_amount',     '{"purchasedPolicyId": 3, "amount": "€180"}', TRUE),   -- Narine: Traveler Europe claim approved
+  (3, 'claim.reviewing',           '{"purchasedPolicyId": 5, "days": 2}',        FALSE),  -- Vardan: Home Premium claim under review
+  (3, 'purchase.confirmed',        '{"purchasedPolicyId": 6}',                   TRUE),   -- Vardan: Auto Premium purchased
+  (4, 'payment.annual_received',   '{"purchasedPolicyId": 7}',                   TRUE),   -- Mari: Life Shield annual payment
+  (6, 'welcome.policy_active',     '{"purchasedPolicyId": 9}',                   TRUE),   -- Anna: welcome + Medical Basic active
+  (7, 'policy.active_wish',        '{"purchasedPolicyId": 10}',                  FALSE),  -- Karen: Traveler Global active
+  (7, 'claim.rejected',            '{"purchasedPolicyId": 11}',                  FALSE),  -- Karen: Auto Standard claim rejected
+  (5, 'policy.cancelled_refunded', '{"purchasedPolicyId": 8}',                   TRUE);   -- Hovhannes: Auto Basic cancelled + refunded

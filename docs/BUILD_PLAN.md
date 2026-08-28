@@ -76,7 +76,21 @@ No React, no TypeScript, no ORM — raw SQL via mysql2 so the queries are visibl
 - Uploads go to storage/, never public/. They are served only via an authorised route.
 - Reference UI lives in docs/wireframes/ — match that markup and CSS, don't invent new styles.
 - Schema lives in docs/db/insurance_db.sql — don't change it without saying so explicitly.
+- UI text is never hardcoded in views. Use t('key') from locales/{am,en,ru}.json (Task 4.5).
+- policy/policy_type/insurance_company content is per-locale (title_am/en/ru, etc). Always
+  read through the localize() helper (Task 4.6) — never the bare title/name column, it
+  doesn't exist.
+- notification has no message column. Use template_key + params (JSON), rendered via
+  t() at read time in the viewer's current locale — never a pre-built sentence.
+- status/status_type stay single-column; translated via locales/*.json keyed by
+  status.name, not by adding DB columns.
+- claim.description is free-text, single column, never translated — it's the customer's
+  own words, not authored content.
 ```
+
+> **Note:** this block is the reference copy shown here in the plan. If Task 1 is already
+> done, your real repo's `CLAUDE.md` was created before these rules existed — copy the six
+> new bullet points above into it by hand so Claude Code actually loads them every session.
 
 ---
 
@@ -187,6 +201,143 @@ of a known dev password and tell me what that password is.
 
 ---
 
+## Task 4.5 — Multi-language infrastructure (am / en / ru)
+
+```
+Add server-side UI translation for Armenian (am, default), English (en), and Russian (ru).
+Scope: static UI text only — nav, buttons, headings, form labels, empty states, flash and
+validation messages. Do NOT touch data read from the database — that's Task 4.6.
+No route in the app is ever prefixed by locale (no /en/..., /ru/...). The language never
+appears in any URL, including the switcher itself.
+
+- Create locales/am.json, locales/en.json, locales/ru.json. Each is a nested JSON object,
+  e.g. { "nav": { "policies": "..." }, "auth": { "loginTitle": "..." } }. Extract every
+  hardcoded UI string currently in views/partials/ and views/*.ejs into am.json FIRST,
+  preserving exact current wording, then translate that same key set into en.json and
+  ru.json. Every key must exist in all three files — no partial coverage.
+
+- Also add a status.* namespace with one key per row currently in the status table
+  (active, expired, cancelled, pending, completed, failed, refunded, submitted, reviewing,
+  approved, rejected), translated in all three files. status/status_type stay single-column
+  in the DB (see Task 4.6) — these badges are translated through this JSON, not a DB column.
+  Wherever a status is displayed, render t('status.' + status.name), never the raw DB value.
+
+- middleware/i18n.js: on every request, resolve the active locale in this order:
+    1. the `locale` cookie, if set and one of 'am' | 'en' | 'ru'
+    2. best match from the Accept-Language header against ['am','en','ru']
+    3. fallback to 'am'
+
+  IMPORTANT — 'am' here is a project-specific code, not the real ISO 639-1 code for
+  Armenian (that's 'hy'; 'am' is actually the ISO code for Amharic). This only matters
+  in ONE place: a real browser/OS set to Armenian sends 'hy' or 'hy-AM' in the
+  Accept-Language header, never 'am'. So step 2 must map incoming 'hy'/'hy-*' tags to
+  the app's internal 'am' code explicitly — e.g. a small lookup
+  { hy: 'am', en: 'en', ru: 'ru' } — rather than comparing the raw header value against
+  ['am','en','ru'] directly. If you skip this mapping, Accept-Language detection will
+  silently never match a real Armenian user and everyone lands on the 'am' fallback by
+  accident rather than by correct detection. Everywhere else (cookie value, JSON
+  filenames, DB column suffixes) just uses 'am' directly, no mapping needed.
+  Load the three JSON files once at startup (not per-request) and cache them in memory.
+  Attach res.locals.locale = resolved code, and res.locals.t = a function with signature
+  t(key, params?) that looks up a dot-notation key in the active locale's JSON (e.g.
+  t('nav.policies')), falls back to the same key in am.json if missing in the target
+  locale, returns the raw key string (never throws) if missing everywhere, and — when a
+  params object is passed — replaces {{token}} placeholders in the string with matching
+  values from params (needed by Task 4.6 for notifications).
+
+- POST /lang: reads `code` and `returnTo` from req.body (form-encoded, protected by the
+  existing CSRF middleware like every other POST route). Validate code is one of
+  am/en/ru (400 otherwise). Set a `locale` cookie (httpOnly, 1 year maxAge). Redirect to
+  returnTo only if it starts with '/' and does NOT start with '//' (same-site relative path
+  only), otherwise redirect to '/'. This is the only route involved in language switching —
+  it never appears in the URL bar after redirect, and nothing else in the app changes path.
+
+- Update views/partials/nav.ejs: replace the existing static "Language" control with:
+    <form method="POST" action="/lang">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+      <select name="code" onchange="this.form.submit()">
+        <option value="am" <%= locale === 'am' ? 'selected' : '' %>>Հայ</option>
+        <option value="en" <%= locale === 'en' ? 'selected' : '' %>>EN</option>
+        <option value="ru" <%= locale === 'ru' ? 'selected' : '' %>>RU</option>
+      </select>
+    </form>
+  Make sure `originalUrl` (req.originalUrl) is available in res.locals on every request so
+  this partial can always fill in the correct returnTo without each route passing it manually.
+
+- Update views/layout.ejs: set <html lang="<%= locale %>"> from res.locals.locale.
+
+- Sweep every partial and all 14 views: replace every hardcoded UI string with
+  <%= t('the.key') %>. Leave any output of database fields untouched — that's Task 4.6.
+
+- Route through t() as well: express-validator error messages, and any server-generated
+  flash/success messages (e.g. "Registration successful", "Password updated").
+
+If this session runs long, stop after the middleware + locale files + nav.ejs are working
+and committed, and do the remaining 13 views as a follow-up session — don't let one session
+sprawl across the whole view tree.
+```
+
+---
+
+## Task 4.6 — Translated content (companies, policies, policy types) and notification rework
+
+```
+Builds on Task 4.5's t() helper. Adds real per-locale content for insurance_company,
+policy, and policy_type, and reworks how notification text is produced so it always
+renders in the CURRENT viewer's locale — not the locale that happened to be active when
+the row was written.
+
+Scope: catalog/business content (companies, policies, policy types) and system-generated
+notifications. Does NOT include claim.description — that stays one free-text column. It's
+the customer's own words about their own incident, not authored content to translate.
+Leave the claim table exactly as it is.
+
+Schema — already applied in docs/db/insurance_db.sql and docs/db/seed_data.sql (read them,
+don't regenerate):
+- insurance_company.name -> name_am (NOT NULL, source of truth), name_en, name_ru (nullable)
+- policy_type.name/description -> name_am/en/ru, description_am/en/ru (am columns NOT NULL)
+- policy.title/details -> title_am/en/ru, details_am/en/ru (am columns NOT NULL)
+- notification.message -> template_key VARCHAR(100) NOT NULL, params JSON
+- status and status_type are UNCHANGED — translated via locales/*.json (Task 4.5), not DB
+  columns. Do not touch those two tables in this task.
+
+Application layer:
+- Write one small helper, e.g. localize(row, field) -> row[field + '_' + locale] ||
+  row[field + '_am'], and use it EVERYWHERE a policy/policy_type/insurance_company field
+  is displayed. Never read title/details/name directly — those bare column names no
+  longer exist.
+- notification rendering (used by GET /notifications and the dashboard notification list
+  once Task 10 exists): for each row, if params contains a purchasedPolicyId, join
+  purchased_policy -> policy to get that policy's LOCALIZED title via localize(), merge
+  it into the params object as policyTitle, then call t('notification.' + row.template_key,
+  mergedParams) to produce the sentence. Never write a fully-rendered sentence into
+  notification again — that reintroduces the exact bug this redesign avoids.
+- Add a notification.* namespace to locales/am.json, locales/en.json, locales/ru.json with
+  these template keys (the seed data already uses these exact keys and params, so you can
+  verify your output against it directly):
+    claim.approved             — {{policyTitle}}, {{days}}
+    claim.approved_amount      — {{policyTitle}}, {{amount}}
+    claim.reviewing            — {{policyTitle}}, {{days}}
+    claim.rejected             — {{policyTitle}}
+    claim.submitted            — {{policyTitle}}
+    purchase.confirmed         — {{policyTitle}}
+    payment.annual_received    — {{policyTitle}}
+    welcome.policy_active      — {{policyTitle}}
+    policy.active_wish         — {{policyTitle}}
+    policy.expiring_soon       — {{policyTitle}}, {{days}}
+    policy.cancelled_refunded  — {{policyTitle}}
+    admin.claim_status_changed — {{policyTitle}}, {{status}}
+  Write natural Armenian, English, and Russian wording for every key — am.json is not
+  optional just because it's the seed source; every locale needs every key.
+
+Verify against the seed data: query the 10 seeded notification rows through your new
+render path in all three locales and confirm each one produces a sensible sentence with
+the correct policy title substituted in.
+```
+
+---
+
 ## Task 5 — Policies, companies, browse
 
 ```
@@ -198,6 +349,10 @@ Make the policy pages read from the database.
 - GET /policies/:id: full detail page, including the company info.
 - GET /companies: list all insurance companies with a count of their active policies.
 - Replace the hardcoded cards in the home page with the top-rated companies from the DB.
+
+Every policy title/details, policy_type name, and company name shown to the user goes
+through the localize() helper from Task 4.6 (e.g. localize(policy, 'title')) — never read
+the title/details/name columns directly, they no longer exist as single columns.
 
 Use parameterized queries only — no string concatenation into SQL.
 ```
@@ -236,6 +391,9 @@ Build the policy comparison feature.
 - GET /compare?ids=1,2,3 fetches those policies and renders the existing compare table.
 - Highlight the best value per row (lowest price, highest coverage).
 - Handle the empty state and the "more than 3 selected" case gracefully.
+
+Policy titles, details, and company names in the table go through localize() (Task 4.6),
+same as the browse page.
 ```
 
 ---
@@ -249,7 +407,9 @@ POST /purchase must run inside a single explicit MySQL transaction:
   1. Recalculate the price server-side (never trust the client's number).
   2. INSERT into purchased_policy with status 'active'.
   3. INSERT into payment linked to that purchased_policy, status 'completed'.
-  4. INSERT a notification for the user confirming the purchase.
+  4. INSERT a notification: template_key = 'purchase.confirmed', params =
+     JSON_OBJECT('purchasedPolicyId', <the id from step 2>). NOT a pre-built sentence —
+     see Task 4.6 for why and how this renders at read time.
   5. COMMIT. On ANY error, ROLLBACK and surface a clean error to the user.
 
 Use pool.getConnection() + connection.beginTransaction() / commit() / rollback(),
@@ -273,7 +433,11 @@ would look like without it, and the isolation level being used.
 Implement the claims feature.
 
 - GET /claims/new: form listing the user's active policies to claim against.
-- POST /claims: transaction that inserts the claim (status 'submitted') AND a notification.
+- POST /claims: transaction that inserts the claim (status 'submitted') AND a notification
+  with template_key = 'claim.submitted', params = JSON_OBJECT('purchasedPolicyId', <id>).
+  claim.description itself is stored exactly as the customer typed it — one plain-text
+  column, no per-locale variants. It's their own words about their own incident, not
+  content the site authors or translates (see Task 4.6's scope note).
 - Configure multer: store into storage/uploads/claims/<claim_id>/ — OUTSIDE public/.
   Accept jpg/png/pdf only, 5MB limit, max 5 files per claim.
 - Validate the file type by inspecting the actual file signature, not just the extension
@@ -302,7 +466,9 @@ Build the customer dashboard.
 
 - GET /dashboard: the user's active policies, recent payments, open claims, and unread
   notification count, using the existing dashboard markup.
-- GET /notifications: full list, newest first, paginated.
+- GET /notifications: full list, newest first, paginated. Render each row's text via the
+  t(template_key, resolvedParams) path from Task 4.6 — never display template_key or the
+  raw params JSON to the user.
 - POST /notifications/:id/read: mark as read (verify ownership before updating).
 - Show the unread count as a badge in the sidebar partial on every page.
 - Add GET /api/notifications/unread-count returning JSON, and poll it from
@@ -333,10 +499,15 @@ no extra dependency. Keep it strictly additive on top of the DB write.
 Build the admin panel, gated behind requireAdmin.
 
 - GET /admin: summary stats (user count, active policies, pending claims, revenue).
-- CRUD for insurance companies and policies.
+- CRUD for insurance companies and policies. Each translatable field (company name, policy
+  title, policy details) gets three inputs in the form — am/en/ru — not one. am is required;
+  en/ru may be left blank (the site falls back to am via localize() until they're filled in).
 - GET /admin/claims: all claims, filterable by status.
 - POST /admin/claims/:id/status: change a claim's status — in a transaction that also
-  inserts a notification to the claim's owner explaining the decision.
+  inserts a notification to the claim's owner: template_key = 'admin.claim_status_changed',
+  params = JSON_OBJECT('purchasedPolicyId', <id>, 'status', <the new status.name>). The
+  status value itself renders through t('status.' + status.name) at read time, same as
+  every other status badge in the app.
 - Read-only user list.
 
 Reuse the existing sidebar/dashboard styling; add an "Admin" section to the sidebar that
@@ -357,6 +528,11 @@ Correctness
   stack traces or SQL in production.
 - Verify every multi-table write is inside a transaction with a rollback path.
 - Remove the /debug/db route from Task 2.
+- Grep for any route that still writes a rendered sentence into notification.params or
+  a raw string into notification — every insert must use template_key + params (Task 4.6).
+- Grep for any read of policy.title / policy.details / policy_type.name /
+  insurance_company.name — those bare columns no longer exist; every read should go
+  through localize().
 
 Security audit
 - Every SQL query is parameterized. Grep for string concatenation into SQL.
@@ -397,6 +573,13 @@ Tasks 1–3 are setup and mostly mechanical. Tasks 4–5 unlock everything else.
 the most care. Task 11 is the one to trim if time gets short — a polished customer flow with a
 solid transaction story beats a half-finished admin panel. Don't trim Task 12; the security
 audit is fast and it's exactly the kind of thing an examiner probes.
+
+Tasks 4.5 and 4.6 (multi-language) sit between Task 4 and Task 5 deliberately — nothing built
+in Task 5 onward has touched the old single-column title/details/name/message shape yet, so
+this is the cheapest point in the whole plan to make that change. Doing it later means finding
+and rewriting every query and view that assumed one language. Do 4.5 and 4.6 as two separate
+Claude Code sessions — 4.6 is schema-level and deserves its own careful review, same spirit
+as Task 8.
 
 ---
 

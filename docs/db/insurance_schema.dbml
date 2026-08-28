@@ -1,0 +1,262 @@
+Enum "user_role_enum" {
+  "customer"
+  "admin"
+}
+
+Enum "payment_payment_method_enum" {
+  "card"
+  "bank_transfer"
+  "cash"
+  "online_wallet"
+}
+
+Table "status_type" {
+  "id" TINYINT [pk, increment]
+  "name" VARCHAR(50) [unique, not null]
+}
+
+Table "status" {
+  "id" SMALLINT [pk, increment]
+  "status_type_id" TINYINT [not null]
+  "name" VARCHAR(50) [not null]
+  "description" VARCHAR(255)
+
+  Note: '''
+  i18n (Task 4.6): deliberately UNCHANGED. Small fixed vocabulary (11 rows,
+  never added to at runtime) — translated via locales/*.json keyed by
+  status.name, not by adding name_am/en/ru columns here.
+  '''
+
+  Indexes {
+    (status_type_id, name) [unique, name: "uq_status_type_name"]
+  }
+}
+
+Table "policy_type" {
+  "id" TINYINT [pk, increment]
+  "name_am" VARCHAR(100) [not null, note: "source of truth"]
+  "name_en" VARCHAR(100) [note: "nullable, falls back to name_am"]
+  "name_ru" VARCHAR(100) [note: "nullable, falls back to name_am"]
+  "description_am" TEXT
+  "description_en" TEXT
+  "description_ru" TEXT
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: name -> name_am/en/ru, description -> description_am/en/ru.
+  '''
+
+  Indexes {
+    name_am [unique, name: "uq_policy_type_name_am"]
+  }
+}
+
+Table "insurance_company" {
+  "id" INT [pk, increment]
+  "name_am" VARCHAR(150) [not null, note: "source of truth"]
+  "name_en" VARCHAR(150) [note: "nullable, falls back to name_am"]
+  "name_ru" VARCHAR(150) [note: "nullable, falls back to name_am"]
+  "rating" DECIMAL(3,1) [check: `rating BETWEEN 0 AND 10`]
+  "site_url" VARCHAR(255)
+  "email" VARCHAR(150)
+  "phone" VARCHAR(30)
+  "logo_url" VARCHAR(255)
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: name -> name_am/en/ru. Closer to transliteration
+  than translation (e.g. "Կասկադ Լայֆ" -> "Cascade Life") — same company,
+  readable in each script.
+  '''
+
+  Indexes {
+    name_am [name: "idx_company_name_am"]
+  }
+}
+
+Table "policy" {
+  "id" INT [pk, increment]
+  "company_id" INT [not null]
+  "policy_type_id" TINYINT [not null]
+  "title_am" VARCHAR(200) [not null, note: "source of truth"]
+  "title_en" VARCHAR(200) [note: "nullable, falls back to title_am"]
+  "title_ru" VARCHAR(200) [note: "nullable, falls back to title_am"]
+  "details_am" TEXT
+  "details_en" TEXT
+  "details_ru" TEXT
+  "max_coverage_amount" DECIMAL(15,2) [not null]
+  "min_duration_days" SMALLINT [not null, default: 30]
+  "max_duration_days" SMALLINT [not null, default: 365]
+  "base_price" DECIMAL(10,2) [not null]
+  "is_active" BOOLEAN [not null, default: TRUE]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: title -> title_am/en/ru, details -> details_am/en/ru.
+  '''
+
+  Indexes {
+    is_active [name: "idx_policy_active"]
+    policy_type_id [name: "idx_policy_type"]
+    company_id [name: "idx_policy_company"]
+  }
+}
+
+Table "user" {
+  "id" INT [pk, increment]
+  "email" VARCHAR(150) [unique, not null]
+  "phone" VARCHAR(30)
+  "password" VARCHAR(255) [not null]
+  "first_name" VARCHAR(80) [not null]
+  "last_name" VARCHAR(80) [not null]
+  "role" user_role_enum [not null, default: 'customer']
+  "is_active" BOOLEAN [not null, default: TRUE]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    email [name: "idx_user_email"]
+    role [name: "idx_user_role"]
+  }
+}
+
+Table "purchased_policy" {
+  "id" INT [pk, increment]
+  "user_id" INT [not null]
+  "policy_id" INT [not null]
+  "start_date" DATE [not null]
+  "end_date" DATE [not null]
+  "status_id" SMALLINT [not null]
+  "calculated_price" DECIMAL(10,2) [not null]
+  "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Checks {
+    `end_date > start_date` [name: 'chk_pp_dates']
+  }
+
+  Indexes {
+    user_id [name: "idx_pp_user"]
+    policy_id [name: "idx_pp_policy"]
+    status_id [name: "idx_pp_status"]
+  }
+}
+
+Table "payment" {
+  "id" INT [pk, increment]
+  "purchased_policy_id" INT [not null]
+  "payment_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "status_id" SMALLINT [not null]
+  "payment_method" payment_payment_method_enum [not null]
+  "amount" DECIMAL(10,2) [not null]
+
+  Indexes {
+    purchased_policy_id [name: "idx_payment_pp"]
+    status_id [name: "idx_payment_status"]
+    payment_date [name: "idx_payment_date"]
+  }
+}
+
+Table "claim" {
+  "id" INT [pk, increment]
+  "purchased_policy_id" INT [not null]
+  "description" TEXT [not null]
+  "incident_date" DATE [not null]
+  "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "status_id" SMALLINT [not null]
+
+  Note: '''
+  i18n (Task 4.6): deliberately UNCHANGED. description is the customer's own
+  words about their own incident — not authored content, never translated.
+  '''
+
+  Indexes {
+    purchased_policy_id [name: "idx_claim_pp"]
+    status_id [name: "idx_claim_status"]
+    claim_date [name: "idx_claim_date"]
+  }
+}
+
+Table "claim_document" {
+  "id" INT [pk, increment]
+  "claim_id" INT [not null]
+  "file_path" VARCHAR(500) [not null]
+  "file_name" VARCHAR(255)
+  "mime_type" VARCHAR(100)
+  "uploaded_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    claim_id [name: "idx_doc_claim"]
+  }
+}
+
+Table "notification" {
+  "id" INT [pk, increment]
+  "user_id" INT [not null]
+  "template_key" VARCHAR(100) [not null, note: "e.g. 'claim.approved', 'purchase.confirmed'"]
+  "params" JSON [note: "e.g. {purchasedPolicyId: 6, days: 3}"]
+  "is_read" BOOLEAN [not null, default: FALSE]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: message -> template_key + params (JSON). A
+  notification is generated by server code and must read correctly in
+  whatever locale the VIEWER currently has active — not the locale that was
+  active when the row was written. Rendered via t(template_key, params) at
+  read time, never a pre-built sentence.
+  '''
+
+  Indexes {
+    user_id [name: "idx_notif_user"]
+    is_read [name: "idx_notif_read"]
+  }
+}
+
+Ref "fk_status_type":"status_type"."id" <? "status"."status_type_id" [update: cascade]
+
+Ref "fk_policy_company":"insurance_company"."id" <? "policy"."company_id" [update: cascade, delete: cascade]
+
+Ref "fk_policy_type":"policy_type"."id" <? "policy"."policy_type_id" [update: cascade]
+
+Ref "fk_pp_user":"user"."id" <? "purchased_policy"."user_id" [update: cascade, delete: cascade]
+
+Ref "fk_pp_policy":"policy"."id" <? "purchased_policy"."policy_id" [update: cascade]
+
+Ref "fk_pp_status":"status"."id" <? "purchased_policy"."status_id" [update: cascade]
+
+Ref "fk_payment_pp":"purchased_policy"."id" <? "payment"."purchased_policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_payment_status":"status"."id" <? "payment"."status_id" [update: cascade]
+
+Ref "fk_claim_pp":"purchased_policy"."id" <? "claim"."purchased_policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_claim_status":"status"."id" <? "claim"."status_id" [update: cascade]
+
+Ref "fk_doc_claim":"claim"."id" <? "claim_document"."claim_id" [update: cascade, delete: cascade]
+
+Ref "fk_notif_user":"user"."id" <? "notification"."user_id" [update: cascade, delete: cascade]
+
+Records status_type(name) {
+  'purchase'
+  'payment'
+  'claim'
+}
+
+Records status(status_type_id, name, description) {
+  1, 'active', 'Policy is currently active'
+  1, 'expired', 'Policy period has ended'
+  1, 'cancelled', 'Policy was cancelled by customer or system'
+  2, 'pending', 'Payment initiated but not confirmed'
+  2, 'completed', 'Payment successfully processed'
+  2, 'failed', 'Payment attempt failed'
+  2, 'refunded', 'Payment was refunded'
+  3, 'submitted', 'Claim submitted, awaiting review'
+  3, 'reviewing', 'Claim is under review'
+  3, 'approved', 'Claim approved for payout'
+  3, 'rejected', 'Claim was rejected'
+}
+
+Records policy_type(name_am, name_en, name_ru, description_am, description_en, description_ru) {
+  'Ավտո', 'Auto', 'Авто', 'Ավտոմեքենայի ապահովագրություն՝ բախում, պատասխանատվություն, համալիր ծածկույթ', 'Vehicle insurance — collision, liability, comprehensive', 'Автострахование: столкновения, ответственность, комплексное покрытие'
+  'Առողջություն', 'Health', 'Здоровье', 'Բժշկական և ատամնաբուժական ծածկույթ', 'Medical and dental coverage', 'Медицинское и стоматологическое покрытие'
+  'Կյանք', 'Life', 'Жизнь', 'Ժամկետային և ցմահ կյանքի ապահովագրություն', 'Term and whole-life insurance', 'Срочное и пожизненное страхование жизни'
+  'Գույք', 'Property', 'Имущество', 'Բնակարանի և անշարժ գույքի ապահովագրություն', 'Home and real-estate coverage', 'Страхование дома и недвижимости'
+  'Ճամփորդություն', 'Travel', 'Путешествие', 'Կարճաժամկետ ճամփորդական և պատահարների ապահովագրություն', 'Short-term travel and accident coverage', 'Краткосрочное страхование путешествий и несчастных случаев'
+}

@@ -1,61 +1,113 @@
 <% const langLabels = { am: 'Հայ', en: 'Eng', ru: 'Рус' }; %>
 <% const langNames = { am: 'Հայերեն', en: 'English', ru: 'Русский' }; %>
+<%
+  // One source for both the desktop link row and the drawer, so the two can
+  // never drift apart. `key` is matched against the per-route `activeNav` local.
+  const navLinks = loggedIn
+    ? [
+        { href: '/dashboard', key: 'Dashboard', label: t('nav.dashboard') },
+        { href: '/policies',  key: 'Policies',  label: t('nav.policies')  },
+        { href: '/companies', key: 'Companies', label: t('nav.companies') },
+      ]
+    : [
+        { href: '/policies',  key: 'Policies',  label: t('nav.policies')  },
+        { href: '/companies', key: 'Companies', label: t('nav.companies') },
+      ];
+%>
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="/">InsureNow</a>
-    <% if (loggedIn) { %>
-      <div class="nav-links">
-        <a href="/dashboard" class="<%= activeNav === 'Dashboard' ? 'active' : '' %>"><%= t('nav.dashboard') %></a>
-        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>"><%= t('nav.policies') %></a>
-        <a href="/profile" class="<%= activeNav === 'Profile' ? 'active' : '' %>"><%= t('nav.profile') %></a>
-        <div class="lang-switcher">
-          <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
-            <span><%= langLabels[locale] %></span>
-            <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <ul class="lang-menu" role="listbox" hidden>
-            <% Object.keys(langNames).forEach(code => { %>
-              <li role="option" data-code="<%= code %>" class="<%= locale === code ? 'active' : '' %>"><%= langNames[code] %></li>
-            <% }) %>
-          </ul>
-          <form method="post" action="/lang" class="lang-form">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <input type="hidden" name="returnTo" value="<%= originalUrl %>">
-            <input type="hidden" name="code" class="lang-code-input">
-          </form>
-        </div>
-      </div>
-      <div class="nav-actions">
-        <a class="btn btn-light" href="/claims/new"><%= t('nav.newClaim') %></a><a class="btn btn-primary" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
-        <form method="post" action="/logout">
+
+    <div class="nav-links">
+      <% navLinks.forEach(link => { %>
+        <a href="<%= link.href %>" class="<%= activeNav === link.key ? 'active' : '' %>"><%= link.label %></a>
+      <% }) %>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span><%= langLabels[locale] %></span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <% Object.keys(langNames).forEach(code => { %>
+            <li role="option" data-code="<%= code %>" class="<%= locale === code ? 'active' : '' %>"><%= langNames[code] %></li>
+          <% }) %>
+        </ul>
+        <form method="post" action="/lang" class="lang-form">
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-          <button class="btn btn-light" type="submit"><%= t('nav.logOut') %></button>
+          <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+          <input type="hidden" name="code" class="lang-code-input">
         </form>
       </div>
-    <% } else { %>
-      <div class="nav-links">
-        <a href="/policies" class="<%= activeNav === 'Policies' ? 'active' : '' %>"><%= t('nav.policies') %></a>
-        <a href="/companies" class="<%= activeNav === 'Companies' ? 'active' : '' %>"><%= t('nav.companies') %></a>
-        <div class="lang-switcher">
-          <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
-            <span><%= langLabels[locale] %></span>
-            <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          </button>
-          <ul class="lang-menu" role="listbox" hidden>
-            <% Object.keys(langNames).forEach(code => { %>
-              <li role="option" data-code="<%= code %>" class="<%= locale === code ? 'active' : '' %>"><%= langNames[code] %></li>
-            <% }) %>
-          </ul>
-          <form method="post" action="/lang" class="lang-form">
-            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
-            <input type="hidden" name="returnTo" value="<%= originalUrl %>">
-            <input type="hidden" name="code" class="lang-code-input">
-          </form>
+
+      <a class="btn btn-compare" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+
+      <% if (loggedIn) { %>
+        <a class="btn btn-light" href="/claims/new"><%= t('nav.newClaim') %></a>
+        <div class="user-menu">
+          <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.profile') %>"><%= (currentUser.firstName || currentUser.email).charAt(0).toUpperCase() %></button>
+          <div class="user-menu-panel" role="menu" hidden>
+            <a role="menuitem" href="/profile"><%= t('nav.profile') %></a>
+            <form method="post" action="/logout">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button role="menuitem" class="user-menu-danger" type="submit"><%= t('nav.logOut') %></button>
+            </form>
+          </div>
         </div>
-      </div>
-      <div class="nav-actions">
-        <a class="btn btn-light" href="/login"><%= t('nav.logIn') %></a><a class="btn btn-primary" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
-      </div>
-    <% } %>
+      <% } else { %>
+        <a class="btn btn-light" href="/login"><%= t('nav.logIn') %></a>
+        <a class="btn btn-primary" href="/register"><%= t('nav.signUp') %></a>
+      <% } %>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="<%= t('nav.menu') %>" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
+
+  <%# Drawer + backdrop carry no `hidden` attribute: that is display:none, which
+      would kill the slide transition. They are hidden via visibility in CSS,
+      which still keeps them out of the tab order and the a11y tree. %>
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <%# Navigation links first, then actions, then the language row and the
+        session action — the same rhythm in both auth states. %>
+    <% if (loggedIn) { %>
+      <a class="drawer-link <%= activeNav === 'Dashboard' ? 'active' : '' %>" href="/dashboard"><%= t('nav.dashboard') %></a>
+      <a class="drawer-link <%= activeNav === 'Profile' ? 'active' : '' %>" href="/profile"><%= t('nav.profile') %></a>
+      <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
+      <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
+      <a class="btn btn-compare drawer-btn" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+      <a class="btn btn-light drawer-btn" href="/claims/new"><%= t('nav.newClaim') %></a>
+    <% } else { %>
+      <%# Logged out, the logo is the only route home on desktop — the drawer
+          hides it behind the burger, so it needs its own row. %>
+      <a class="drawer-link <%= activeNav === 'Home' ? 'active' : '' %>" href="/"><%= t('nav.home') %></a>
+      <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
+      <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
+      <a class="btn btn-compare drawer-btn" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+    <% } %>
+
+    <%# Plain submit buttons carrying the value — no JS needed, so the drawer can
+        still switch language if main.js fails to load. %>
+    <form method="post" action="/lang" class="drawer-lang">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+      <% ['en', 'ru', 'am'].forEach(code => { %>
+        <button type="submit" name="code" value="<%= code %>" class="<%= locale === code ? 'active' : '' %>"><%= langLabels[code] %></button>
+      <% }) %>
+    </form>
+
+    <% if (loggedIn) { %>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="drawer-btn drawer-logout" type="submit"><%= t('nav.logOut') %></button>
+      </form>
+    <% } else { %>
+      <a class="btn btn-light drawer-btn" href="/login"><%= t('nav.logIn') %></a>
+      <a class="btn btn-primary drawer-btn" href="/register"><%= t('nav.signUp') %></a>
+    <% } %>
+  </aside>
 </nav>

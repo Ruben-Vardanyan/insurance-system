@@ -1,13 +1,6 @@
 // main.js — shared across all pages
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Highlight the active top-nav link based on the current filename
-  const current = window.location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-links a').forEach(link => {
-    const href = link.getAttribute('href');
-    if (href && href !== '#' && href === current) link.classList.add('active');
-  });
-
   // Language switcher — a custom trigger + menu, not <select>: see base.css for
   // why. Not inline onclick attributes either — the app's CSP sets
   // script-src-attr 'none', which silently blocks those.
@@ -42,6 +35,70 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.key === 'Escape') close();
     });
   });
+
+  // Avatar menu (Profile / Log out) — same mechanics as the language switcher.
+  document.querySelectorAll('.user-menu').forEach(menu => {
+    const trigger = menu.querySelector('.avatar');
+    const panel = menu.querySelector('.user-menu-panel');
+
+    const close = () => {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.addEventListener('click', () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  });
+
+  // Mobile drawer. Open/close is a class toggle rather than the `hidden`
+  // attribute so the CSS slide transition can actually run — see base.css.
+  const burger = document.querySelector('.nav-burger');
+  const drawer = document.querySelector('.nav-drawer');
+  const backdrop = document.querySelector('.nav-backdrop');
+
+  if (burger && drawer && backdrop) {
+    const setOpen = (open) => {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      document.body.classList.toggle('nav-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+    };
+
+    burger.addEventListener('click', () => {
+      setOpen(!drawer.classList.contains('open'));
+    });
+
+    backdrop.addEventListener('click', () => setOpen(false));
+
+    // Navigating away from within the drawer should not leave it mid-open if the
+    // browser restores the page from cache.
+    drawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        setOpen(false);
+        burger.focus();
+      }
+    });
+
+    // Resizing up to the desktop layout hides the burger, so close the drawer
+    // too — otherwise `body` would stay scroll-locked with no way to unlock it.
+    window.matchMedia('(min-width: 1025px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
 
   // Type/filter chips — single select within a row
   document.querySelectorAll('.chip-row').forEach(row => {

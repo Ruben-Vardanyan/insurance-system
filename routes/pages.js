@@ -139,7 +139,7 @@ const compareRows = [
 router.get('/', (req, res, next) => {
     renderPage(res, next, 'home', {
         title: 'Home',
-        activeNav: null,
+        activeNav: 'Home',
         compareCount: 2,
         topCompanies: companies.slice(0, 3),
         topPolicies: policies.slice(0, 4),

@@ -17,6 +17,7 @@
   --accent:     #1F26E8;
   --accent-br:  #3B3BFF;
   --accent-l:   #EDEFFF;
+  --accent-l2:  #DFE3FF;   /* hover fill for --accent-l surfaces */
 
   --green:      #16A34A;
   --green-l:    #DCFCE7;
@@ -24,16 +25,33 @@
 
   --red:        #EF4444;
   --red-l:      #FEE2E2;
+  --red-l2:     #FECACA;   /* hover fill for --red-l surfaces */
 
   --amber:      #D97706;
 
   --radius:     14px;
   --radius-sm:  10px;
   --shadow:     0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-pop: 0 8px 24px rgba(15, 23, 42, .12);
   --maxw:       1200px;
+  --topbar-h:   76px;
+
+  --dur:        .18s;
+  --dur-drawer: .22s;
+
+  /* Stacking order for the header and its overlays. */
+  --z-menu:     20;
+  --z-backdrop: 40;
+  --z-drawer:   50;
+  --z-topbar:   60;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* The `hidden` attribute is only `display: none` in the UA stylesheet, so any
+   author `display` rule silently beats it — which is what the JS-toggled menus
+   (.lang-menu, .user-menu-panel) rely on to close. Make it win. */
+[hidden] { display: none !important; }
 
 html { scroll-behavior: smooth; }
 
@@ -64,12 +82,18 @@ img { max-width: 100%; display: block; }
 nav.topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
+  /* Sticky, not fixed: it stays in flow, so no page needs top padding to avoid
+     sliding under it. The z-index keeps it above the drawer backdrop, so the
+     header itself never dims. */
+  position: sticky;
+  top: 0;
+  z-index: var(--z-topbar);
 }
 .topbar-inner {
   max-width: var(--maxw);
   margin: 0 auto;
   padding: 0 24px;
-  height: 76px;
+  height: var(--topbar-h);
   display: flex;
   align-items: center;
   gap: 32px;
@@ -94,6 +118,241 @@ nav.topbar {
 .nav-links a.active { color: var(--accent); font-weight: 500; }
 .nav-actions { margin-left: auto; display: flex; gap: 12px; align-items: center; }
 
+/* Language switcher: a custom dropdown, not <select> — Chromium never lets CSS
+   restyle the native option-list popup (rounded corners, brand colors, etc.),
+   so the open state can only be made to match the rest of the site this way. */
+.lang-switcher { position: relative; }
+.lang-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-2);
+  border-radius: 100px;
+  padding: 7px 14px;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color .18s, color .18s;
+}
+.lang-trigger:hover,
+.lang-trigger[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
+.lang-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lang-chevron { color: var(--muted); transition: transform .18s, color .18s; }
+.lang-trigger:hover .lang-chevron,
+.lang-trigger[aria-expanded="true"] .lang-chevron { color: var(--accent); }
+.lang-trigger[aria-expanded="true"] .lang-chevron { transform: rotate(180deg); }
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  list-style: none;
+  z-index: var(--z-menu);
+  /* Grid rather than plain block flow: the rows carry a background on hover and
+     when active, and without a gap two lit rows read as one solid block. */
+  display: grid;
+  gap: 4px;
+}
+.lang-menu li {
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.lang-menu li:hover { background: var(--accent-l); color: var(--accent); }
+.lang-menu li.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
+.lang-menu li.active:hover { background: var(--accent-l2); }
+
+/* Avatar + its menu. Same open/close mechanics as .lang-switcher (the `hidden`
+   attribute, synced with aria-expanded in main.js), just right-aligned. */
+.user-menu { position: relative; display: flex; }
+.avatar {
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity var(--dur);
+}
+.avatar:hover { opacity: .88; }
+.avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 160px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  padding: 6px;
+  z-index: var(--z-menu);
+  display: grid;
+  gap: 4px;
+}
+.user-menu-panel a,
+.user-menu-panel button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+}
+.user-menu-panel a:hover { background: var(--accent-l); color: var(--accent); }
+/* Scoped to the panel so it outweighs the `.user-menu-panel button` colour
+   above — a bare `.user-menu-danger` loses to it on specificity. */
+.user-menu-panel .user-menu-danger { color: var(--red); font-weight: 500; }
+.user-menu-panel .user-menu-danger:hover { background: var(--red-l); }
+
+/* ── BURGER + MOBILE DRAWER ───────────────────────────── */
+/* All three are display:none until the 768px breakpoint below. The drawer and
+   backdrop are hidden with `visibility`, not `display` or the `hidden`
+   attribute, because only that leaves the slide/fade transition able to run —
+   while still keeping them out of the tab order and the accessibility tree. */
+.nav-burger {
+  display: none;
+  margin-left: auto;
+  padding: 8px;
+  border: none;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.nav-burger:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.nav-backdrop {
+  display: none;
+  position: fixed;
+  inset: var(--topbar-h) 0 0 0;
+  background: rgba(15, 23, 42, .38);
+  opacity: 0;
+  visibility: hidden;
+  z-index: var(--z-backdrop);
+  transition: opacity var(--dur-drawer) ease, visibility var(--dur-drawer);
+}
+.nav-backdrop.open { opacity: 1; visibility: visible; }
+
+.nav-drawer {
+  display: none;
+  position: fixed;
+  top: var(--topbar-h);
+  right: 0;
+  bottom: 0;
+  width: min(78vw, 340px);
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 16px 24px;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  box-shadow: var(--shadow-pop);
+  overflow-y: auto;
+  z-index: var(--z-drawer);
+  transform: translateX(100%);
+  visibility: hidden;
+  transition: transform var(--dur-drawer) ease, visibility var(--dur-drawer);
+}
+.nav-drawer.open { transform: translateX(0); visibility: visible; }
+
+body.nav-open { overflow: hidden; }
+
+.drawer-link {
+  padding: 12px;
+  font-size: 15px;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: 8px;
+  transition: background var(--dur), color var(--dur);
+}
+.drawer-link:hover { background: var(--accent-l); color: var(--accent); }
+.drawer-link.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
+/* The current page already carries the --accent-l fill, so it needs a deeper one
+   to respond at all — otherwise hovering it looks broken. */
+.drawer-link.active:hover { background: var(--accent-l2); }
+
+.drawer-btn { width: 100%; margin: 4px 0; }
+
+/* Dividers fence the language row off from the links above and the session
+   action below. */
+.drawer-lang {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 12px 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.drawer-lang button {
+  padding: 10px 4px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--muted-2);
+  cursor: pointer;
+  transition: background var(--dur), color var(--dur);
+}
+/* Before .active, so the selected language keeps its own colour on hover and
+   only picks up the fill. */
+.drawer-lang button:hover { background: var(--accent-l); color: var(--accent); }
+.drawer-lang button.active {
+  color: var(--text);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+.drawer-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: var(--radius-sm);
+  padding: 12px 22px;
+  background: var(--red-l);
+  color: var(--red);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background var(--dur);
+}
+/* The desktop menu item rests transparent and fills red on hover; here the fill
+   is already the resting state, so deepen it to get the same response. */
+.drawer-logout:hover { background: var(--red-l2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer,
+  .nav-backdrop { transition: none; }
+}
+
 /* ── BUTTONS ──────────────────────────────────────────── */
 .btn {
   display: inline-flex;
@@ -113,8 +372,22 @@ nav.topbar {
 
 .btn-primary { background: var(--accent); color: #fff; font-weight: 600; }
 .btn-light    { background: var(--accent-l); color: var(--text); font-weight: 500; }
+/* .btn:hover's opacity fade is invisible on a near-white fill — deepen the tint
+   instead. Later in source than .btn:hover, so it wins at equal specificity. */
+.btn-light:hover { background: var(--accent-l2); opacity: 1; }
 .btn-outline  { background: var(--surface); color: var(--text); border: 1px solid var(--border-2); }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+/* The Compare pill — a dashed outline so it reads as a running tally rather than
+   a call to action. 100px matches the pill radius used by .lang-trigger/.chip. */
+.btn-compare {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px dashed var(--border-2);
+  border-radius: 100px;
+  padding: 9px 18px;
+  font-size: 14px;
+}
+.btn-compare:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
 .btn-dark     { background: #0E1420; color: #fff; font-weight: 600; }
 .btn-block    { width: 100%; }
 .btn-sm       { padding: 8px 16px; font-size: 14px; }
@@ -289,6 +562,40 @@ nav.topbar {
 .input:focus { border-color: var(--accent); background: #fff; }
 .field textarea { resize: vertical; min-height: 150px; }
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.field-error {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--red);
+}
+.form-error {
+  background: var(--red-l);
+  color: var(--red);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+/* password field with a show/hide toggle */
+.password-wrap { position: relative; }
+.password-wrap input { padding-right: 46px; }
+.password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  border: 0;
+  padding: 6px;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  transition: color .18s;
+}
+.password-toggle:hover { color: var(--accent); }
+.password-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* checkbox */
 .check {
@@ -400,6 +707,7 @@ footer.site-footer {
   border-top: 1px solid var(--border);
   margin-top: auto;
 }
+/* One line on desktop; the two centred tiers take over at 1024px, below. */
 .footer-inner {
   max-width: var(--maxw);
   margin: 0 auto;
@@ -407,13 +715,30 @@ footer.site-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  flex-wrap: wrap;
+  gap: 32px;
 }
-.footer-links { display: flex; gap: 30px; }
-.footer-links a { text-decoration: none; font-size: 15px; color: var(--text); }
+/* wrap + min-width:0 are both load-bearing: without wrap the four links form one
+   unbreakable line, and a flex item won't shrink below that min-content width —
+   which overflows the viewport in ru/am, where the labels are twice as long. */
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  min-width: 0;
+}
+.footer-links a {
+  text-decoration: none;
+  font-size: 15px;
+  color: var(--text);
+  transition: color var(--dur);
+}
 .footer-links a:hover { color: var(--accent); }
-.footer-copy { font-size: 15px; color: var(--text); }
+/* Muted and a step smaller, so the links read as the primary tier. */
+.footer-copy {
+  font-size: 14px;
+  color: var(--muted-2);
+  min-width: 0;
+}
 
 /* ── UPLOADED FILE ROW ────────────────────────────────── */
 .file-row {
@@ -451,6 +776,42 @@ footer.site-footer {
 @media (max-width: 900px) {
   .info-grid  { grid-template-columns: repeat(2, 1fr); }
   .field-row  { grid-template-columns: 1fr; }
-  .nav-links  { display: none; }
   .page-head h1 { font-size: 32px; }
+}
+
+/* Below this the whole header collapses into the burger + drawer. */
+@media (max-width: 1024px) {
+  .nav-links,
+  .nav-actions  { display: none; }
+  .nav-burger   { display: inline-flex; }
+  .nav-backdrop { display: block; }
+  .nav-drawer   { display: flex; }
+}
+
+/* Two centred tiers — links, a rule, then the copyright — from the same width
+   the header collapses. A centred column stays symmetric at every width and in
+   every locale; the one-line row goes lopsided as soon as the links wrap. The
+   rule is a border on .footer-copy rather than its own element, so the markup
+   is identical in both layouts. */
+@media (max-width: 1024px) {
+  .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 32px 24px 28px;
+  }
+  .footer-links { justify-content: center; }
+  .footer-copy {
+    width: 100%;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+  }
+}
+
+@media (max-width: 700px) {
+  .footer-inner { padding: 26px 20px 24px; gap: 16px; }
+  .footer-links { gap: 10px 22px; }
+  .footer-links a { font-size: 14px; }
+  .footer-copy   { padding-top: 16px; font-size: 13px; }
 }

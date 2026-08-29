@@ -1,5 +1,6 @@
 {
   "nav": {
+    "home": "Home",
     "dashboard": "Dashboard",
     "policies": "Policies",
     "profile": "Profile",
@@ -7,7 +8,9 @@
     "newClaim": "New Claim",
     "compare": "Compare {{count}}/3",
     "logOut": "Log Out",
-    "logIn": "Log In"
+    "logIn": "Log In",
+    "signUp": "Sign Up",
+    "menu": "Menu"
   },
   "footer": {
     "privacyPolicy": "Privacy Policy",

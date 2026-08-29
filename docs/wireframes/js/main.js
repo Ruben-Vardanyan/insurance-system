@@ -1,12 +1,121 @@
 // main.js — shared across all pages
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Highlight the active top-nav link based on the current filename
+  // Highlight the active top-nav link based on the current filename. The live
+  // app sets this server-side instead; here the pages are static, so the drawer
+  // rows are matched the same way.
   const current = window.location.pathname.split('/').pop() || 'index.html';
-  document.querySelectorAll('.nav-links a').forEach(link => {
+  document.querySelectorAll('.nav-links a, .drawer-link').forEach(link => {
     const href = link.getAttribute('href');
     if (href && href !== '#' && href === current) link.classList.add('active');
   });
+
+  // Language switcher — a custom trigger + menu, not <select>: see base.css for
+  // why. There is no backend here, so picking a language only updates the label.
+  document.querySelectorAll('.lang-switcher').forEach(switcher => {
+    const trigger = switcher.querySelector('.lang-trigger');
+    const menu = switcher.querySelector('.lang-menu');
+    const label = trigger.querySelector('span');
+
+    const close = () => {
+      menu.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.addEventListener('click', () => {
+      const opening = menu.hidden;
+      menu.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+    });
+
+    menu.querySelectorAll('li').forEach(option => {
+      option.addEventListener('click', () => {
+        menu.querySelectorAll('li').forEach(o => o.classList.remove('active'));
+        option.classList.add('active');
+        label.textContent = option.dataset.label;
+        close();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!switcher.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  });
+
+  // Drawer language row — visual only, same as above.
+  document.querySelectorAll('.drawer-lang').forEach(row => {
+    row.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        row.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+  });
+
+  // Avatar menu (Profile / Log out) — same mechanics as the language switcher.
+  document.querySelectorAll('.user-menu').forEach(menu => {
+    const trigger = menu.querySelector('.avatar');
+    const panel = menu.querySelector('.user-menu-panel');
+
+    const close = () => {
+      panel.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+    };
+
+    trigger.addEventListener('click', () => {
+      const opening = panel.hidden;
+      panel.hidden = !opening;
+      trigger.setAttribute('aria-expanded', String(opening));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menu.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') close();
+    });
+  });
+
+  // Mobile drawer. Open/close is a class toggle rather than the `hidden`
+  // attribute so the CSS slide transition can actually run — see base.css.
+  const burger = document.querySelector('.nav-burger');
+  const drawer = document.querySelector('.nav-drawer');
+  const backdrop = document.querySelector('.nav-backdrop');
+
+  if (burger && drawer && backdrop) {
+    const setOpen = (open) => {
+      drawer.classList.toggle('open', open);
+      backdrop.classList.toggle('open', open);
+      document.body.classList.toggle('nav-open', open);
+      burger.setAttribute('aria-expanded', String(open));
+    };
+
+    burger.addEventListener('click', () => {
+      setOpen(!drawer.classList.contains('open'));
+    });
+
+    backdrop.addEventListener('click', () => setOpen(false));
+
+    drawer.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => setOpen(false));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && drawer.classList.contains('open')) {
+        setOpen(false);
+        burger.focus();
+      }
+    });
+
+    // Resizing up to the desktop layout hides the burger, so close the drawer
+    // too — otherwise `body` would stay scroll-locked with no way to unlock it.
+    window.matchMedia('(min-width: 1025px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
 
   // Type/filter chips — single select within a row
   document.querySelectorAll('.chip-row').forEach(row => {

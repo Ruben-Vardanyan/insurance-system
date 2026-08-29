@@ -1,5 +1,6 @@
 {
   "nav": {
+    "home": "Գլխավոր",
     "dashboard": "Վահանակ",
     "policies": "Պոլիսներ",
     "profile": "Պրոֆիլ",
@@ -7,7 +8,9 @@
     "newClaim": "Նոր հայց",
     "compare": "Համեմատել {{count}}/3",
     "logOut": "Դուրս գալ",
-    "logIn": "Մուտք"
+    "logIn": "Մուտք",
+    "signUp": "Գրանցվել",
+    "menu": "Մենյու"
   },
   "footer": {
     "privacyPolicy": "Գաղտնիության քաղաքականություն",

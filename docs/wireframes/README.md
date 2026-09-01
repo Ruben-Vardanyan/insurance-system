@@ -7,7 +7,7 @@ all top-nav, footer and cross-page links are wired.
 
 ```
 index.html            ← Home
-*.html                ← 13 other pages, flat (no subfolder — simpler paths)
+*.html                ← 14 other pages, flat (no subfolder — simpler paths)
 css/base.css          ← Design tokens + every shared component
 css/pages/*.css       ← Page-specific layout only
 js/main.js            ← Chip / tab / toggle interactions shared across pages

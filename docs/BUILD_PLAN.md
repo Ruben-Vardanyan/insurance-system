@@ -340,44 +340,174 @@ the correct policy title substituted in.
 
 ## Task 5 — Policies, companies, browse
 
+Split into three sessions. Stop after 5.3 and review all three pages in the browser
+before starting Task 6 — that review is the point of the split.
+
+All three share these rules:
+
+- Every policy title/details, policy_type name, and company name shown to the user goes
+  through the localize() helper from Task 4.6 (e.g. localize(policy, 'title')). The bare
+  title/details/name columns no longer exist — reading them will simply fail.
+- Parameterized queries only. No string concatenation into SQL.
+- Match the markup in docs/wireframes/ — this is wiring data into an existing design,
+  not a redesign.
+
+### Decision points — ask, don't guess
+
+Three things the wireframes display have no column behind them. Do not invent a rule and
+move on; stop and ask, then record the answer here in the plan.
+
+**D1 — company logos and policy-type icons.**
+`insurance_company.logo_url` exists but is NULL for all five seeded companies, and
+`policy_type` has no icon column at all. Yet every card across home, browse, companies,
+compare and detail renders an emoji (🏛 🔵 🟢 for companies, 🚗 🏥 🏠 ✈️ 💼 for types).
+Options: (a) populate logo_url and add an icon column to policy_type; (b) keep a static
+code-side map and treat iconography as a presentation concern deliberately outside the
+DB; (c) drop icons for a neutral placeholder tile. Affects 5.1, 5.2 and 5.3 — decide once.
+
+**D2 — the "Top Pick" badge.**
+No `is_top_pick` or `featured` column on `policy`. Options: add one; derive it (e.g.
+highest-rated company within that policy_type); or drop the badge. Appears on both the
+home page and the browse grid — one rule for both.
+
+**D3 — "Since 1998" on company cards.**
+`insurance_company` has no founded-year column. Options: add a nullable
+`founded_year SMALLINT`; or drop the text from the UI.
+
+---
+
+## Task 5.1 — Companies
+
 ```
-Make the policy pages read from the database.
+Make the companies pages read from the database.
 
-- GET /policies: list from the policy table joined to insurance_company and policy_type.
-  Support query filters: type, company, min/max price. Render into the existing
-  policy-browse markup, preserving the filter chip UI.
-- GET /policies/:id: full detail page, including the company info.
-- GET /companies: list all insurance companies with a count of their active policies.
-- Replace the hardcoded cards in the home page with the top-rated companies from the DB.
+- GET /companies: all insurance companies, each with a count of its active policies.
+  That count is COUNT of that company's own policy rows WHERE policy.is_active = TRUE —
+  a catalog stat. It is NOT a count of purchased_policy rows. Don't conflate the two.
+- GET /companies/:id: company detail page matching docs/wireframes/company-detail.html —
+  logo tile, name, rating, contact info (site_url, email, phone), that company's policy
+  list, and the "At a glance" sidebar.
+- Wire the existing search box (name match) and type chips (filter by policy types the
+  company offers) to real query params. Don't redesign the UI.
+- Company names via localize(company, 'name'). Policy titles in the detail page's list
+  via localize(policy, 'title').
 
-Every policy title/details, policy_type name, and company name shown to the user goes
-through the localize() helper from Task 4.6 (e.g. localize(policy, 'title')) — never read
-the title/details/name columns directly, they no longer exist as single columns.
-
-Use parameterized queries only — no string concatenation into SQL.
+Before writing any card that renders a logo tile, resolve D1 (see above) with me.
+D3 also lands here — the wireframe's "At a glance" box and the list cards both show
+"Since ...", and there is no column for it.
 ```
 
 ---
 
-## Task 6 — Premium calculator
+## Task 5.2 — Home page
 
 ```
-Build the premium calculator on the policy detail page.
+Replace the hardcoded content on the home page with real data.
 
-Rules:
+- "Top Insurance Companies": top 3 companies by rating.
+- "Top Policies": 4 policies. Tell me the selection rule you used (highest base_price?
+  newest? one per policy_type?) — pick deliberately and say so, don't choose silently.
+- Hero stats ("50+ Insurance Companies", "200+ Active Policies", "98% Customer
+  Satisfaction"): tell me whether you made these real COUNT(*) queries or left them as
+  static marketing copy. Either is defensible; being unclear about which is not. Note
+  that with 5 seeded companies, a real count reading "5+" undercuts the copy — that
+  tension is worth raising rather than quietly resolving.
+- Company cards and policy "View →" links must carry the real record id, not point at a
+  single static page.
+- All names/titles via localize().
+
+D2 (the Top Pick badge) shows up here. Resolve it before building the policy cards.
+```
+
+---
+
+## Task 5.3 — Policy browse
+
+```
+Make the browse page read from the database.
+
+- GET /policies: policy joined to insurance_company and policy_type.
+- Filters, all wired to the existing left rail exactly as designed:
+    type          -> policy_type_id
+    company       -> company_id
+    price range   -> base_price
+    coverage      -> max_coverage_amount buckets: up to 1M / 1M–10M / 10M+
+    min rating    -> insurance_company.rating
+    duration      -> there is no duration column. Derive the buckets from
+                     min_duration_days / max_duration_days:
+                       short-term  max_duration_days <= 90
+                       annual      around 365
+                       multi-year  max_duration_days > 365
+                     (the seed has 7300 and 3650 for the two life policies, so the
+                     multi-year bucket is genuinely exercised)
+- Real pagination: LIMIT/OFFSET plus a COUNT(*) for total pages, replacing the static
+  "1 2 3 … 8" pager. The static "45 policies found" label must become the real count —
+  the seed has 12 policies, so a hardcoded 45 will look obviously wrong.
+- Titles/details/type names via localize().
+- Reuse whatever D2 rule was agreed in 5.2. Don't derive "Top Pick" a second, different
+  way here.
+```
+
+---
+
+> **Review gate.** Open the browser and walk company list -> company detail -> home ->
+> browse. Look for design and logic problems, not just crashes. Fix what you find before
+> Task 6 — the whole reason Task 5 is split is to catch issues while the surface is small.
+
+---
+
+## Task 6 — Policy detail page and premium calculator
+
+Merged deliberately: the calculator lives on the detail page and needs that page's policy
+row already loaded. Building them separately means loading the same record twice and
+reviewing the same page twice.
+
+```
+Build the full policy detail page, including the premium calculator.
+
+Detail page:
+- GET /policies/:id: full detail matching docs/wireframes/policy-detail.html — company
+  info (logo, name, rating), the policy's headline stats, and the pricing sidebar.
+- Title, details, policy_type name and company name all via localize().
+
+DECISION POINT — D4, the coverage checklists.
+The wireframe shows "What's Covered" and "Not Covered" lists (Collision damage,
+Third-party liability, Driving under influence, ...). Nothing backs these: policy.details
+is a single free-text field per locale, not a list of items. Options:
+  (a) add a policy_coverage_item table (policy_id, label_am/en/ru, is_covered,
+      sort_order) — clean and properly translatable, but a schema change this late,
+  (b) keep static per-policy-type coverage copy in the locale JSON files, not the DB,
+      and document it as a known simplification,
+  (c) parse it out of policy.details at render time — fragile, don't.
+Ask me before building this section. Do not fabricate coverage items to fill the layout.
+
+DECISION POINT — D5, the calculator's coverage rule.
+The original rule said "apply a multiplier if the user selects above the base coverage,
+capped at max_coverage_amount" — but there is no base coverage column. policy has only
+max_coverage_amount. So "above the base coverage" refers to nothing. Options:
+  (a) treat max_coverage_amount as the only coverage: no user choice, no multiplier.
+      Duration scaling and the discount still exercise the calculator fully.
+  (b) let the user pick any coverage between some floor and max_coverage_amount, and
+      scale price linearly against max. No new column needed.
+  (c) add base_coverage_amount to policy.
+Ask me which. Do not silently invent a baseline.
+
+Calculator, once D5 is settled:
 - Start from policy.base_price.
 - Scale by the chosen duration relative to a 365-day baseline.
-- Enforce the policy's min_duration_days and max_duration_days.
-- Apply a coverage-amount multiplier if the user selects above the base coverage,
-  capped at max_coverage_amount.
+- Enforce min_duration_days and max_duration_days — reject out-of-range input server-side,
+  don't just clamp it in the UI.
+- Apply the coverage rule agreed in D5.
 - Apply a discount for durations of 6 months or longer.
+- Implement the calculation ONCE, in a shared module. The copy in public/js/ may mirror it
+  for live preview, but the server value is authoritative at purchase time. Never trust a
+  price submitted by the browser — Task 8 depends on this being true.
+- Show the live-updating breakdown (base, adjustments, discount, total) in the existing
+  sidebar layout.
 
-Implement the calculation ONCE in a shared module so the same function runs on the server.
-The client-side version in public/js/ may mirror it for live preview, but the server value
-is authoritative at purchase time — never trust a price submitted by the browser.
-
-Show the live-updating breakdown (base, adjustments, discount, total) in the existing
-sidebar layout on the policy detail page.
+Write the rounding rule down explicitly (round to whole AMD? round at each step or only
+the total?). Prices that differ by one dram between the preview and the charged amount
+look like a bug during a demo.
 ```
 
 ---
@@ -568,6 +698,11 @@ Documentation
 - Task 8 is the one to slow down on. Read that code line by line.
 
 ## Rough sequencing
+
+Task 5 is split into 5.1 / 5.2 / 5.3 with a review gate before Task 6, and Task 6 now
+carries the policy detail page as well as the calculator. The split exists so design and
+logic problems get caught on three small pages rather than surfacing later across the whole
+app; don't collapse it back into one session to save time.
 
 Tasks 1–3 are setup and mostly mechanical. Tasks 4–5 unlock everything else. Task 8 deserves
 the most care. Task 11 is the one to trim if time gets short — a polished customer flow with a

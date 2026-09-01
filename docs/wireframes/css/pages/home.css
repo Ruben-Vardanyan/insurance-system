@@ -85,3 +85,6 @@
   .type-grid { grid-template-columns: repeat(2, 1fr); }
   .hero h1 { font-size: 40px; }
 }
+
+/* company cards are links to the detail page */
+a.company-card { display: block; text-decoration: none; color: inherit; }

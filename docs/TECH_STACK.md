@@ -72,6 +72,18 @@ a cookie in the browser plus data stored on the server.
 **Why here:** HTTP on its own has no memory between requests — without sessions,
 the server would forget you're logged in the moment you click a new link.
 
+### express-mysql-session
+**What:** A storage add-on for `express-session`. On its own, `express-session`
+keeps every logged-in session in the Node process's memory; this package moves
+them into a MySQL table (`sessions`) instead.
+**Why here:** Memory-held sessions vanish every time the server restarts — and
+`nodemon` restarts it on every file save. That logged you out constantly, and
+because the CSRF secret lives inside the session too, every already-open page's
+form token went stale and submits failed with "403 invalid csrf token". Keeping
+sessions in the database survives restarts, so both problems disappear.
+It is configured in `config/sessionStore.js`, which also sweeps expired rows
+every 15 minutes so the table doesn't grow forever.
+
 ### bcrypt
 **What:** A library for **hashing passwords** — turning `"mypassword123"` into an
 unreadable scrambled string that can be checked but not reversed.

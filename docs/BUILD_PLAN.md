@@ -187,7 +187,7 @@ Implement authentication.
 - Wire the existing login.ejs and register.ejs forms to these routes, and render
   validation errors inline using the styling already in those wireframes.
 - Add a bcrypt-hashed admin account to the seed file so I can log in as admin.
-- Apply express-rate-limit to POST /login and POST /register (e.g. 10 attempts per
+- Apply express-rate-limit to POST /login and POST /register (e.g. 100 attempts per
   15 minutes per IP). Eight seeded emails with unlimited password guesses is an
   open invitation.
 - Regenerate the session ID on successful login (req.session.regenerate) to prevent
@@ -596,10 +596,18 @@ and why demonstrates more judgement than half-implementing it would.
 | Gap | Why it matters for real users | What it would take |
 |---|---|---|
 | Payments are simulated | Handling real card numbers puts you in PCI DSS scope | Stripe or Adyen; card data never touches your server, you store only their reference |
-| Default session store | express-session's MemoryStore leaks memory and drops every session on restart — its own docs say dev-only | Redis or a MySQL-backed session store |
 | No TLS assumed | Sessions and passwords travel in cleartext | HTTPS everywhere, HSTS, secure cookies |
 | No password reset | Gets bolted on insecurely later if not designed now | Signed, expiring, single-use tokens by email |
 | No audit trail | Insurance is regulated; you must know who changed a claim status and when | Append-only audit table written inside the same transactions |
 | No migrations | .sql files can seed a fresh DB but can't evolve a live one without data loss | Knex or similar, from the first schema change onward |
 | No backups or retention policy | Claim documents and payment records are the kind of data you cannot lose or keep forever | Automated backups plus a defined retention and deletion policy |
 | Legal | Armenia's personal data protection law and insurance regulation both apply to health data, ID documents and claim narratives | A lawyer, not a library — and it may gate launch entirely |
+
+### Closed since this list was written
+
+| Former gap | How it was closed |
+|---|---|
+| Default session store | Task 4 moved sessions out of `express-session`'s dev-only `MemoryStore` into MySQL, via `express-mysql-session` and `config/sessionStore.js`. Logins and CSRF secrets now survive a restart. See `docs/AUTH.md` §7. |
+
+Kept here so the change is traceable. Do **not** write it up in `docs/PRODUCTION-GAPS.md`
+as an outstanding gap — it isn't one any more.

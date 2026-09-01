@@ -64,10 +64,11 @@ Order matters. Each layer depends on the ones above it:
 4. express.urlencoded/json     parse request bodies  ← must precede CSRF
 5. session()                   load session from MySQL by cookie id
 6. attachCurrentUser           expose user to all views  ← before CSRF, see note
-7. csrf()                      verify token on POST/PUT/DELETE
-8. res.locals.csrfToken        expose a fresh token to all views
-9. routers (auth → pages)
-10. notFoundHandler / errorHandler
+7. attachI18n                  locale + t() for all views ← before CSRF, same reason
+8. csrf()                      verify token on POST/PUT/DELETE
+9. res.locals.csrfToken        expose a fresh token to all views
+10. routers (auth → lang → pages → debug)
+11. notFoundHandler / errorHandler
 ```
 
 Two details worth knowing:
@@ -78,6 +79,10 @@ Two details worth knowing:
   the error handler re-renders the page — and that page's `nav.ejs` needs `loggedIn` to
   exist. Registering it after `csrf()` meant it never ran on a CSRF failure, and the
   re-render crashed on an undefined variable.
+- **`attachI18n` runs before `csrf()`** for exactly the same reason (added in Task 4.5).
+  The CSRF-failure re-render calls `res.locals.t(...)` for its title and message, and
+  `nav.ejs` needs `locale` and `originalUrl` for the language switcher.
+- The `debug` router is temporary (Task 2) and gets removed in Task 12.
 
 ---
 
@@ -122,7 +127,8 @@ rather than a 500 that leaks the constraint name.
 1. **Rate limit** (`loginLimiter`).
 2. **Validate** the email format and that a password was supplied.
 3. **Look up** the user by email (parameterized query).
-4. **`bcrypt.compare`** the submitted password against the stored hash.
+4. **`bcrypt.compare`** the submitted password against the stored hash — or against a
+   throwaway hash when no user was found, so both paths cost the same (see below).
 5. Reject if the user doesn't exist, the password is wrong, **or the account is inactive**.
 6. On success: **regenerate** the session id, store `{id, email, firstName, lastName, role}`,
    apply the "Remember me" lifetime, **save**, redirect.
@@ -139,6 +145,30 @@ Invalid email or password.
 Distinguishing "no such user" from "wrong password" tells an attacker which addresses are
 registered, turning any leaked email list into a confirmed-account list. The email is kept
 in the form on failure; the password never is.
+
+### Equal timing on the miss path
+
+An identical message is not enough on its own. Comparing only when a user was found
+meant an unknown address skipped bcrypt entirely and was rejected measurably sooner —
+about 300 ms sooner, which is trivially detectable over the network. That timing gap
+re-opened exactly the account enumeration the generic message exists to prevent.
+
+`controllers/authController.js` therefore always compares:
+
+```js
+const passwordMatches = await bcrypt.compare(
+    password,
+    user ? user.password : DUMMY_PASSWORD_HASH
+);
+```
+
+`DUMMY_PASSWORD_HASH` is generated once at startup from 32 random bytes at the same
+cost factor (12) as real passwords. The plaintext is never stored and never leaves the
+process, so no submitted password can match it. Measured interleaved over 40 runs, the
+two paths differ by ~1 ms on a ~300 ms operation (0.3%).
+
+It is generated at startup rather than per request because hashing on each miss would
+itself take longer than the compare it replaces — reintroducing the same signal.
 
 ### Session-id regeneration (session fixation)
 
@@ -411,11 +441,14 @@ Out of scope for the coursework; see `docs/PRODUCTION-GAPS.md` (Task 12).
 | Gap | Impact |
 |---|---|
 | **No password reset** | A locked-out user needs manual DB intervention |
-| **Timing side-channel** | A nonexistent email skips `bcrypt.compare` and answers measurably faster, allowing account enumeration despite the identical message. Fix: compare against a dummy hash. |
 | **Rate limits are per-process** | Counters reset on restart and aren't shared across instances |
 | **No TLS assumed locally** | `secure` cookies only apply when `IS_PRODUCTION=1` |
 | **No audit trail** | No record of logins or role changes — regulated insurance would require one |
 | **`requireAdmin` returns plain text** | Should render a styled 403 page (Task 11) |
 
-The session-store gap listed in the original build plan is **closed** — sessions are now
-persisted in MySQL rather than the dev-only `MemoryStore`.
+### Closed
+
+| Former gap | How it was closed |
+|---|---|
+| **Default session store** | Sessions are persisted in MySQL via `express-mysql-session` rather than the dev-only `MemoryStore`. See section 7. |
+| **Timing side-channel** | `login` now always runs `bcrypt.compare` — against a throwaway hash at the same cost factor when the email doesn't exist — so the unknown-address and wrong-password paths do the same work. See section 5. |

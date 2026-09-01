@@ -11,13 +11,22 @@ Enum "payment_payment_method_enum" {
 }
 
 Table "status_type" {
-  "id" TINYINT [pk, increment]
+  "id" "TINYINT UNSIGNED" [pk, increment]
   "name" VARCHAR(50) [unique, not null]
+
+  Note: '''
+  The three status families.
+
+  Seed rows (name), from docs/db/insurance_db.sql:
+  'purchase'
+  'payment'
+  'claim'
+  '''
 }
 
 Table "status" {
-  "id" SMALLINT [pk, increment]
-  "status_type_id" TINYINT [not null]
+  "id" "SMALLINT UNSIGNED" [pk, increment]
+  "status_type_id" "TINYINT UNSIGNED" [not null]
   "name" VARCHAR(50) [not null]
   "description" VARCHAR(255)
 
@@ -25,6 +34,19 @@ Table "status" {
   i18n (Task 4.6): deliberately UNCHANGED. Small fixed vocabulary (11 rows,
   never added to at runtime) — translated via locales/*.json keyed by
   status.name, not by adding name_am/en/ru columns here.
+
+  Seed rows (status_type_id, name, description), from docs/db/insurance_db.sql:
+  1, 'active', 'Policy is currently active'
+  1, 'expired', 'Policy period has ended'
+  1, 'cancelled', 'Policy was cancelled by customer or system'
+  2, 'pending', 'Payment initiated but not confirmed'
+  2, 'completed', 'Payment successfully processed'
+  2, 'failed', 'Payment attempt failed'
+  2, 'refunded', 'Payment was refunded'
+  3, 'submitted', 'Claim submitted, awaiting review'
+  3, 'reviewing', 'Claim is under review'
+  3, 'approved', 'Claim approved for payout'
+  3, 'rejected', 'Claim was rejected'
   '''
 
   Indexes {
@@ -33,7 +55,7 @@ Table "status" {
 }
 
 Table "policy_type" {
-  "id" TINYINT [pk, increment]
+  "id" "TINYINT UNSIGNED" [pk, increment]
   "name_am" VARCHAR(100) [not null, note: "source of truth"]
   "name_en" VARCHAR(100) [note: "nullable, falls back to name_am"]
   "name_ru" VARCHAR(100) [note: "nullable, falls back to name_am"]
@@ -43,6 +65,13 @@ Table "policy_type" {
 
   Note: '''
   i18n (Task 4.6) CHANGED: name -> name_am/en/ru, description -> description_am/en/ru.
+
+  Seed rows (name_am, name_en, name_ru, description_am, description_en, description_ru), from docs/db/insurance_db.sql:
+  'Մեքենա', 'Auto', 'Авто', 'Ավտոմեքենայի ապահովագրություն՝ բախում, պատասխանատվություն, համալիր ծածկույթ', 'Vehicle insurance — collision, liability, comprehensive', 'Автострахование: столкновения, ответственность, комплексное покрытие'
+  'Առողջություն', 'Health', 'Здоровье', 'Բժշկական և ատամնաբուժական ծածկույթ', 'Medical and dental coverage', 'Медицинское и стоматологическое покрытие'
+  'Կյանք', 'Life', 'Жизнь', 'Ժամկետային և ցմահ կյանքի ապահովագրություն', 'Term and whole-life insurance', 'Срочное и пожизненное страхование жизни'
+  'Գույք', 'Property', 'Имущество', 'Բնակարանի և անշարժ գույքի ապահովագրություն', 'Home and real-estate coverage', 'Страхование дома и недвижимости'
+  'Ճամփորդություն', 'Travel', 'Путешествие', 'Կարճաժամկետ ճամփորդական և պատահարների ապահովագրություն', 'Short-term travel and accident coverage', 'Краткосрочное страхование путешествий и несчастных случаев'
   '''
 
   Indexes {
@@ -51,11 +80,11 @@ Table "policy_type" {
 }
 
 Table "insurance_company" {
-  "id" INT [pk, increment]
+  "id" "INT UNSIGNED" [pk, increment]
   "name_am" VARCHAR(150) [not null, note: "source of truth"]
   "name_en" VARCHAR(150) [note: "nullable, falls back to name_am"]
   "name_ru" VARCHAR(150) [note: "nullable, falls back to name_am"]
-  "rating" DECIMAL(3,1) [check: `rating BETWEEN 0 AND 10`]
+  "rating" DECIMAL(3,1) [note: "CHECK (rating BETWEEN 0 AND 10)"]
   "site_url" VARCHAR(255)
   "email" VARCHAR(150)
   "phone" VARCHAR(30)
@@ -73,9 +102,9 @@ Table "insurance_company" {
 }
 
 Table "policy" {
-  "id" INT [pk, increment]
-  "company_id" INT [not null]
-  "policy_type_id" TINYINT [not null]
+  "id" "INT UNSIGNED" [pk, increment]
+  "company_id" "INT UNSIGNED" [not null]
+  "policy_type_id" "TINYINT UNSIGNED" [not null]
   "title_am" VARCHAR(200) [not null, note: "source of truth"]
   "title_en" VARCHAR(200) [note: "nullable, falls back to title_am"]
   "title_ru" VARCHAR(200) [note: "nullable, falls back to title_am"]
@@ -83,8 +112,8 @@ Table "policy" {
   "details_en" TEXT
   "details_ru" TEXT
   "max_coverage_amount" DECIMAL(15,2) [not null]
-  "min_duration_days" SMALLINT [not null, default: 30]
-  "max_duration_days" SMALLINT [not null, default: 365]
+  "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30]
+  "max_duration_days" "SMALLINT UNSIGNED" [not null, default: 365]
   "base_price" DECIMAL(10,2) [not null]
   "is_active" BOOLEAN [not null, default: TRUE]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
@@ -101,7 +130,7 @@ Table "policy" {
 }
 
 Table "user" {
-  "id" INT [pk, increment]
+  "id" "INT UNSIGNED" [pk, increment]
   "email" VARCHAR(150) [unique, not null]
   "phone" VARCHAR(30)
   "password" VARCHAR(255) [not null]
@@ -110,7 +139,7 @@ Table "user" {
   "role" user_role_enum [not null, default: 'customer']
   "is_active" BOOLEAN [not null, default: TRUE]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
-  "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
 
   Indexes {
     email [name: "idx_user_email"]
@@ -119,18 +148,20 @@ Table "user" {
 }
 
 Table "purchased_policy" {
-  "id" INT [pk, increment]
-  "user_id" INT [not null]
-  "policy_id" INT [not null]
+  "id" "INT UNSIGNED" [pk, increment]
+  "user_id" "INT UNSIGNED" [not null]
+  "policy_id" "INT UNSIGNED" [not null]
   "start_date" DATE [not null]
   "end_date" DATE [not null]
-  "status_id" SMALLINT [not null]
+  "status_id" "SMALLINT UNSIGNED" [not null]
   "calculated_price" DECIMAL(10,2) [not null]
   "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
-  Checks {
-    `end_date > start_date` [name: 'chk_pp_dates']
-  }
+  Note: '''
+  CHECK constraint chk_pp_dates: end_date > start_date.
+  (DBML has no table-level check syntax; the constraint lives in
+  docs/db/insurance_db.sql section 7.)
+  '''
 
   Indexes {
     user_id [name: "idx_pp_user"]
@@ -140,10 +171,10 @@ Table "purchased_policy" {
 }
 
 Table "payment" {
-  "id" INT [pk, increment]
-  "purchased_policy_id" INT [not null]
+  "id" "INT UNSIGNED" [pk, increment]
+  "purchased_policy_id" "INT UNSIGNED" [not null]
   "payment_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
-  "status_id" SMALLINT [not null]
+  "status_id" "SMALLINT UNSIGNED" [not null]
   "payment_method" payment_payment_method_enum [not null]
   "amount" DECIMAL(10,2) [not null]
 
@@ -155,12 +186,12 @@ Table "payment" {
 }
 
 Table "claim" {
-  "id" INT [pk, increment]
-  "purchased_policy_id" INT [not null]
+  "id" "INT UNSIGNED" [pk, increment]
+  "purchased_policy_id" "INT UNSIGNED" [not null]
   "description" TEXT [not null]
   "incident_date" DATE [not null]
   "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
-  "status_id" SMALLINT [not null]
+  "status_id" "SMALLINT UNSIGNED" [not null]
 
   Note: '''
   i18n (Task 4.6): deliberately UNCHANGED. description is the customer's own
@@ -175,8 +206,8 @@ Table "claim" {
 }
 
 Table "claim_document" {
-  "id" INT [pk, increment]
-  "claim_id" INT [not null]
+  "id" "INT UNSIGNED" [pk, increment]
+  "claim_id" "INT UNSIGNED" [not null]
   "file_path" VARCHAR(500) [not null]
   "file_name" VARCHAR(255)
   "mime_type" VARCHAR(100)
@@ -188,8 +219,8 @@ Table "claim_document" {
 }
 
 Table "notification" {
-  "id" INT [pk, increment]
-  "user_id" INT [not null]
+  "id" "INT UNSIGNED" [pk, increment]
+  "user_id" "INT UNSIGNED" [not null]
   "template_key" VARCHAR(100) [not null, note: "e.g. 'claim.approved', 'purchase.confirmed'"]
   "params" JSON [note: "e.g. {purchasedPolicyId: 6, days: 3}"]
   "is_read" BOOLEAN [not null, default: FALSE]
@@ -209,54 +240,47 @@ Table "notification" {
   }
 }
 
-Ref "fk_status_type":"status_type"."id" <? "status"."status_type_id" [update: cascade]
+Table "sessions" {
+  "session_id" VARCHAR(128) [pk, not null, note: "COLLATE utf8mb4_bin"]
+  "expires" "INT UNSIGNED" [not null, note: "unix timestamp"]
+  "data" MEDIUMTEXT [note: "COLLATE utf8mb4_bin; the session user + the CSRF secret"]
 
-Ref "fk_policy_company":"insurance_company"."id" <? "policy"."company_id" [update: cascade, delete: cascade]
+  Note: '''
+  Server-side session storage. Written and read by express-mysql-session only,
+  never by application SQL — column names and types are fixed by that driver.
+  Sessions live in the database rather than in the Node process's memory so a
+  login (and the CSRF secret stored alongside it) survives a server restart.
+  See docs/AUTH.md section 7.
 
-Ref "fk_policy_type":"policy_type"."id" <? "policy"."policy_type_id" [update: cascade]
+  No foreign key to `user` — deliberate, not an omission. The driver has no such
+  column; the user is inside the serialised `data` blob.
 
-Ref "fk_pp_user":"user"."id" <? "purchased_policy"."user_id" [update: cascade, delete: cascade]
-
-Ref "fk_pp_policy":"policy"."id" <? "purchased_policy"."policy_id" [update: cascade]
-
-Ref "fk_pp_status":"status"."id" <? "purchased_policy"."status_id" [update: cascade]
-
-Ref "fk_payment_pp":"purchased_policy"."id" <? "payment"."purchased_policy_id" [update: cascade, delete: cascade]
-
-Ref "fk_payment_status":"status"."id" <? "payment"."status_id" [update: cascade]
-
-Ref "fk_claim_pp":"purchased_policy"."id" <? "claim"."purchased_policy_id" [update: cascade, delete: cascade]
-
-Ref "fk_claim_status":"status"."id" <? "claim"."status_id" [update: cascade]
-
-Ref "fk_doc_claim":"claim"."id" <? "claim_document"."claim_id" [update: cascade, delete: cascade]
-
-Ref "fk_notif_user":"user"."id" <? "notification"."user_id" [update: cascade, delete: cascade]
-
-Records status_type(name) {
-  'purchase'
-  'payment'
-  'claim'
+  Table options in insurance_db.sql that DBML cannot express:
+  CREATE TABLE IF NOT EXISTS / ENGINE=InnoDB / DEFAULT CHARSET=utf8mb4 /
+  COLLATE=utf8mb4_bin.
+  '''
 }
 
-Records status(status_type_id, name, description) {
-  1, 'active', 'Policy is currently active'
-  1, 'expired', 'Policy period has ended'
-  1, 'cancelled', 'Policy was cancelled by customer or system'
-  2, 'pending', 'Payment initiated but not confirmed'
-  2, 'completed', 'Payment successfully processed'
-  2, 'failed', 'Payment attempt failed'
-  2, 'refunded', 'Payment was refunded'
-  3, 'submitted', 'Claim submitted, awaiting review'
-  3, 'reviewing', 'Claim is under review'
-  3, 'approved', 'Claim approved for payout'
-  3, 'rejected', 'Claim was rejected'
-}
+Ref "fk_status_type":"status_type"."id" < "status"."status_type_id" [update: cascade]
 
-Records policy_type(name_am, name_en, name_ru, description_am, description_en, description_ru) {
-  'Ավտո', 'Auto', 'Авто', 'Ավտոմեքենայի ապահովագրություն՝ բախում, պատասխանատվություն, համալիր ծածկույթ', 'Vehicle insurance — collision, liability, comprehensive', 'Автострахование: столкновения, ответственность, комплексное покрытие'
-  'Առողջություն', 'Health', 'Здоровье', 'Բժշկական և ատամնաբուժական ծածկույթ', 'Medical and dental coverage', 'Медицинское и стоматологическое покрытие'
-  'Կյանք', 'Life', 'Жизнь', 'Ժամկետային և ցմահ կյանքի ապահովագրություն', 'Term and whole-life insurance', 'Срочное и пожизненное страхование жизни'
-  'Գույք', 'Property', 'Имущество', 'Բնակարանի և անշարժ գույքի ապահովագրություն', 'Home and real-estate coverage', 'Страхование дома и недвижимости'
-  'Ճամփորդություն', 'Travel', 'Путешествие', 'Կարճաժամկետ ճամփորդական և պատահարների ապահովագրություն', 'Short-term travel and accident coverage', 'Краткосрочное страхование путешествий и несчастных случаев'
-}
+Ref "fk_policy_company":"insurance_company"."id" < "policy"."company_id" [update: cascade, delete: cascade]
+
+Ref "fk_policy_type":"policy_type"."id" < "policy"."policy_type_id" [update: cascade]
+
+Ref "fk_pp_user":"user"."id" < "purchased_policy"."user_id" [update: cascade, delete: cascade]
+
+Ref "fk_pp_policy":"policy"."id" < "purchased_policy"."policy_id" [update: cascade]
+
+Ref "fk_pp_status":"status"."id" < "purchased_policy"."status_id" [update: cascade]
+
+Ref "fk_payment_pp":"purchased_policy"."id" < "payment"."purchased_policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_payment_status":"status"."id" < "payment"."status_id" [update: cascade]
+
+Ref "fk_claim_pp":"purchased_policy"."id" < "claim"."purchased_policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_claim_status":"status"."id" < "claim"."status_id" [update: cascade]
+
+Ref "fk_doc_claim":"claim"."id" < "claim_document"."claim_id" [update: cascade, delete: cascade]
+
+Ref "fk_notif_user":"user"."id" < "notification"."user_id" [update: cascade, delete: cascade]

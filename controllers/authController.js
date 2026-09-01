@@ -1,4 +1,5 @@
 const bcrypt = require('bcrypt');
+const crypto = require('crypto');
 const { body, validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
@@ -9,6 +10,21 @@ const {
 } = require('../config/sessionDuration');
 
 const BCRYPT_ROUNDS = 12;
+
+// Login has to take the same time whether or not the email exists. Comparing only
+// when a user was found meant an unknown address skipped bcrypt entirely and got its
+// rejection measurably sooner — enough to enumerate which addresses are registered,
+// despite every failure returning the identical "Invalid email or password."
+//
+// So the miss path compares against this throwaway hash instead of skipping. It is
+// generated at the same cost factor as real passwords, so both paths do the same
+// work. The plaintext is random, is never stored, and never leaves this process, so
+// no submitted password can match it. Hashing once at startup costs ~300ms; doing it
+// per request would reintroduce a timing difference of its own.
+const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
+    crypto.randomBytes(32).toString('hex'),
+    BCRYPT_ROUNDS
+);
 
 // express-validator evaluates withMessage() per-request, so it can resolve the
 // viewer's locale itself — there's no res.locals.t here, only req.
@@ -123,7 +139,9 @@ async function login(req, res, next) {
             activeNav: null,
             compareCount: 2,
             error: res.locals.t('validation.invalidLogin'),
-            formData: req.body,
+            // email only — never hand the password back to the page, same as the
+            // credential-failure path below
+            formData: { email: req.body.email },
         });
     }
 
@@ -135,7 +153,11 @@ async function login(req, res, next) {
         );
         const user = rows[0];
 
-        const passwordMatches = user ? await bcrypt.compare(password, user.password) : false;
+        // always compare, even with no user — see DUMMY_PASSWORD_HASH above
+        const passwordMatches = await bcrypt.compare(
+            password,
+            user ? user.password : DUMMY_PASSWORD_HASH
+        );
 
         if (!user || !user.is_active || !passwordMatches) {
             res.status(400);

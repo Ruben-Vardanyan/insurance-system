@@ -458,73 +458,369 @@ Make the browse page read from the database.
 
 ## Task 6 — Policy detail page and premium calculator
 
-Merged deliberately: the calculator lives on the detail page and needs that page's policy
-row already loaded. Building them separately means loading the same record twice and
-reviewing the same page twice.
+Split into 6.1 / 6.2 / 6.3 / 6.4, with a review gate before Task 7.
+
+D4 and D5 are **both resolved** — the decisions are recorded below, not left open.
+
+### Decisions taken
+
+**D4 — coverage checklists → option (a), but with two tables, not one.**
+A single `policy_coverage_item` with free-text labels per policy cannot be compared across
+policies: policy A's "Theft & vandalism" and policy B's "Theft and vandalism" are different
+strings and nothing aligns them. Compare needs a shared vocabulary, so the design is a
+`coverage_feature` lookup plus a `policy_coverage` junction. See 6.1.
+
+**D5 — coverage is NOT a user choice.**
+`policy` rows are products; the coverage level is already priced into `base_price`. There is
+no base-vs-max coverage to scale between, so there is no coverage multiplier and
+`max_coverage_amount` is display-only. This is a deliberate decision, not an oversight —
+say so if asked.
+
+### Other decisions from the same discussion
+
+- `base_price` means the **annual list premium at that product's fixed coverage level**.
+  The wireframes implied monthly (28,000 with "Base price (6 mo) 168,000"); the seed implied
+  annual. Annual wins: Task 6 already scales against a 365-day baseline, and monthly makes a
+  20-year life policy absurd.
+- Every policy type gets its own risk inputs, but through **one shared engine** with a
+  per-type factor map — not five separate calculators.
+- Travel is priced in **bands, not pro-rata**. 14/365 of an annual premium is 307 AMD for a
+  two-week trip, which is not a real price.
+- The wireframe already fixes the order of operations: the 5% discount applies to the
+  subtotal **before** the flat 2,500 fee is added. 168,000 + 2,500 − 8,400 = 162,100.
+  Don't reorder it.
+- Rounding happens **once, at the very end, to the nearest 10 AMD**. Never round
+  intermediate factors.
+- Risk-input defaults show the **cheapest** configuration, with an explicit line under the
+  price saying the figure rises as real details are entered. Duration defaults to the
+  typical term, not the shortest — defaulting auto to 30 days would show ~6,200 against a
+  45,000 list price.
+
+---
+
+## Task 6.1 — Coverage schema and seed
 
 ```
-Build the full policy detail page, including the premium calculator.
+Add the coverage vocabulary that the detail page and the compare table both read from.
 
-Detail page:
-- GET /policies/:id: full detail matching docs/wireframes/policy-detail.html — company
-  info (logo, name, rating), the policy's headline stats, and the pricing sidebar.
-- Title, details, policy_type name and company name all via localize().
+Two tables, not one. A single per-policy item table with free-text labels cannot be
+aligned across policies in the compare view, which is the whole point of having it.
 
-DECISION POINT — D4, the coverage checklists.
-The wireframe shows "What's Covered" and "Not Covered" lists (Collision damage,
-Third-party liability, Driving under influence, ...). Nothing backs these: policy.details
-is a single free-text field per locale, not a list of items. Options:
-  (a) add a policy_coverage_item table (policy_id, label_am/en/ru, is_covered,
-      sort_order) — clean and properly translatable, but a schema change this late,
-  (b) keep static per-policy-type coverage copy in the locale JSON files, not the DB,
-      and document it as a known simplification,
-  (c) parse it out of policy.details at render time — fragile, don't.
-Ask me before building this section. Do not fabricate coverage items to fill the layout.
+CREATE TABLE coverage_feature (
+  id             SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  policy_type_id TINYINT UNSIGNED NOT NULL,
+  label_am       VARCHAR(120) NOT NULL,
+  label_en       VARCHAR(120),
+  label_ru       VARCHAR(120),
+  sort_order     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT fk_cf_policy_type FOREIGN KEY (policy_type_id)
+    REFERENCES policy_type(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  UNIQUE KEY uq_cf_type_label (policy_type_id, label_am),
+  INDEX idx_cf_type (policy_type_id, sort_order)
+);
 
-DECISION POINT — D5, the calculator's coverage rule.
-The original rule said "apply a multiplier if the user selects above the base coverage,
-capped at max_coverage_amount" — but there is no base coverage column. policy has only
-max_coverage_amount. So "above the base coverage" refers to nothing. Options:
-  (a) treat max_coverage_amount as the only coverage: no user choice, no multiplier.
-      Duration scaling and the discount still exercise the calculator fully.
-  (b) let the user pick any coverage between some floor and max_coverage_amount, and
-      scale price linearly against max. No new column needed.
-  (c) add base_coverage_amount to policy.
-Ask me which. Do not silently invent a baseline.
+CREATE TABLE policy_coverage (
+  policy_id   INT UNSIGNED      NOT NULL,
+  feature_id  SMALLINT UNSIGNED NOT NULL,
+  is_covered  BOOLEAN           NOT NULL,
+  value_am    VARCHAR(120),
+  value_en    VARCHAR(120),
+  value_ru    VARCHAR(120),
+  PRIMARY KEY (policy_id, feature_id),
+  CONSTRAINT fk_pc_policy  FOREIGN KEY (policy_id)  REFERENCES policy(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_pc_feature FOREIGN KEY (feature_id) REFERENCES coverage_feature(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_pc_feature (feature_id)
+);
 
-Calculator, once D5 is settled:
-- Start from policy.base_price.
-- Scale by the chosen duration relative to a 365-day baseline.
-- Enforce min_duration_days and max_duration_days — reject out-of-range input server-side,
-  don't just clamp it in the UI.
-- Apply the coverage rule agreed in D5.
-- Apply a discount for durations of 6 months or longer.
-- Implement the calculation ONCE, in a shared module. The copy in public/js/ may mirror it
-  for live preview, but the server value is authoritative at purchase time. Never trust a
-  price submitted by the browser — Task 8 depends on this being true.
-- Show the live-updating breakdown (base, adjustments, discount, total) in the existing
-  sidebar layout.
+The composite primary key makes "one statement per policy per feature" a database
+guarantee rather than something application code has to remember.
 
-Write the rounding rule down explicitly (round to whole AMD? round at each step or only
-the total?). Prices that differ by one dram between the preview and the charged amount
-look like a bug during a demo.
+Three display states, and they are not the same thing:
+  is_covered = TRUE   -> covered, show value_* as the sub-label
+  is_covered = FALSE  -> explicitly excluded
+  no row at all       -> not stated; renders as "—" in compare
+
+Seed coverage_feature for all five policy types (roughly 6 features each, translated
+am/en/ru), and policy_coverage rows for the 12 seeded policies. Reference wording is in
+docs/wireframes/policy-detail-*.html.
+
+Also in this task, add the follow-on schema changes agreed alongside the calculator:
+
+  - policy.base_price: add a COMMENT stating it is the ANNUAL list premium at this
+    product's fixed coverage level, and that coverage is not a user-selectable input.
+  - policy.max_duration_days for the 20-year life policy (id 7): 7300 -> 7305.
+    20 years is 7305 days; five leap days were dropped. The seeded 20-year purchase of
+    Կյանքի Վահան currently spans 7305 days and is therefore OUT OF RANGE against its own
+    policy — this is a real bug in the current seed.
+  - purchased_policy.rating_inputs JSON NULL, with a COMMENT: the risk inputs the premium
+    was derived from, e.g. {"vehicleAgeBand":"11+"}. Without it nothing records WHY a
+    price was what it was, and Task 8's "recalculated server-side" claim is much weaker.
+  - purchased_policy.calculated_price: add a COMMENT that it is always server-computed and
+    never accepted from the client.
+
+Note for docs/TRANSACTIONS.md: MySQL CHECK cannot contain a subquery, so the database
+CANNOT enforce that a purchase's duration falls inside its policy's min/max. That is
+exactly how the row-7 bug above slipped in. The validation lives in application code
+(Tasks 6.2 and 8) — record it as a known limitation rather than leaving it implied.
+
+Update docs/db/insurance_schema.dbml to match everything above.
 ```
+
+---
+
+## Task 6.2 — The pricing engine
+
+```
+Write the calculation once, in shared/pricing.js, exporting calculatePremium(policy, inputs).
+Node requires it; the browser is served the same file. One implementation, no drift.
+
+FORMULA — in this exact order:
+
+  subtotal = base_price × durationFactor(days, type) × Π(risk factors)
+  discount = subtotal × 0.05        only when days >= 182
+  total    = round10(subtotal + 2500 − discount)
+
+The 5% discount is taken on the subtotal BEFORE the flat 2,500 fee is added. This is not
+arbitrary — it is what the existing wireframes already show
+(168,000 + 2,500 − 8,400 = 162,100). Do not reorder it.
+
+round10 = Math.round(x / 10) * 10, applied ONCE at the very end. Never round intermediate
+factors, or the server total and the browser preview will disagree by a dram and look
+like a bug in a demo.
+
+DURATION FACTOR
+
+  Auto, Health, Property, Life:  days / 365   (pro-rata)
+  Travel:                        banded, NOT pro-rata
+
+  Travel bands (multiplier on base_price):
+      <= 7 days   1.0
+      8–14        1.4
+      15–30       2.0
+      31–60       3.0
+      61–90       4.0
+      91–180      5.0
+
+  Travel is banded because pro-rata gives 8,000 × 14/365 = 307 AMD for a two-week trip.
+  base_price is therefore the price of the MINIMUM trip length, not an annual figure.
+  Ճամփորդ Գլոբալ allows 180 days, which is why the ladder extends past 90.
+
+  Life needs no special case: days/365 on a 20-year term is simply ×20.
+
+RISK FACTORS — a map keyed by policy_type_id. The rule that governs all of them: a risk
+input must NOT re-price something already baked into base_price. Coverage is baked in.
+Family size is baked into Առողջ Ընտանիք ("for 4 people"). Region is baked into
+Europe-vs-Global travel. Using any of those as an input is double-counting.
+
+  Auto      vehicle age      0–3y 1.20 · 4–10y 1.10 · 11y+ 1.00
+  Health    age band         18–30 0.90 · 31–45 1.00 · 46–60 1.40 · 60+ 1.90
+            chronic          no 1.00 · yes 1.35
+  Life      age band         18–30 0.70 · 31–45 1.00 · 46–60 1.80 · 60+ 3.00
+            smoker           no 1.00 · yes 1.50
+  Property  building age     <10y 0.90 · 10–30y 1.00 · >30y 1.20
+            security system  yes 0.90 · no 1.00
+  Travel    traveller age    <65 1.00 · 65+ 1.60
+
+  Auto and Travel have ONE input each; the others have two. The engine must handle a
+  variable number of factors — don't hardcode "f1 × f2".
+
+  Newer vehicles cost MORE because these are comprehensive products with higher
+  replacement value. For a liability-only product the opposite would hold. Be ready to
+  justify the direction.
+
+  Factors are hardcoded in this module. No rating_factor table — that is the textbook
+  answer but it is scope the ticket does not grade.
+
+VALIDATION
+- Reject a duration outside the policy's min_duration_days / max_duration_days
+  server-side. Do not silently clamp it in the UI.
+- Reject an unknown option value for any risk input rather than defaulting it to 1.00.
+
+WORKED EXAMPLES — the engine must reproduce these exactly:
+  Auto Standard,    365d, 4–10y                        49,530
+  Family Health,    365d, 31–45, no chronic            83,250
+  Life Shield,     7305d, 31–45, non-smoker         1,428,480
+  Home Premium,     365d, >30y, alarm                 99,970
+  Traveler Europe,   14d, under 65                     13,700
+Write these as assertions. If a refactor breaks one, you want to know immediately.
+```
+
+---
+
+## Task 6.3 — Detail page and the calculator UI
+
+```
+GET /policies/:id — full detail page. Reference implementations, one per policy type,
+are in docs/wireframes/policy-detail-{auto,health,life,property,travel}.html.
+
+- Company info, headline stats, coverage lists from Task 6.1, pricing sidebar.
+- Title, details, policy_type name, company name, coverage labels and coverage values all
+  via localize(). Never the bare columns.
+- "What's Covered" = policy_coverage rows WHERE is_covered = TRUE, showing value_* as the
+  sub-label. "Not Covered" = is_covered = FALSE. Ordered by coverage_feature.sort_order.
+
+CALCULATOR UI
+- Render only the risk inputs belonging to this policy's type. The old wireframe showed
+  Vehicle Type / Vehicle Year on every policy, which asks a life-insurance buyer for their
+  vehicle year. The inputs are type-specific; the engine is not.
+- Live recalculation on every change, through the same shared module as the server.
+
+- A "Calculation details" panel, collapsible (<details>, open by default), showing every
+  step with the running value after each one:
+      1  annual list price
+      2  × duration factor      (show the arithmetic: "365 ÷ 365", or for travel
+                                 "14 days falls in the ×1.4 band")
+      3+ × each risk factor      (show the chosen option as a sub-label)
+         = subtotal
+      +  processing fee 2,500
+      −  long-term discount 5%   (or state plainly that a term under 182 days is not
+                                  eligible — an unexplained zero reads as a bug)
+      →  rounding                (show "56,578.75 → 56,580", so the final number never
+                                  appears from nowhere)
+      =  total
+  Two labels earn their place: the discount row must say "5% of subtotal, applied before
+  the fee", or a user checking 5% of subtotal+fee gets a different number; and rounding
+  must be its own visible step.
+
+- Defaults: cheapest risk options, plus a line under the price reading "Starts from the
+  lowest-risk options — your price rises as you enter your actual details." The spread is
+  wide enough to need it — life opens at 1,000,680 and reaches 6,419,390.
+  Duration defaults to the TYPICAL term, not the shortest. Defaulting auto to 30 days
+  would show ~6,200 against a 45,000 list price, which is the same misleading-headline
+  problem in a different form.
+
+- Duration options offered per type. Every option must fall inside that policy's
+  min_duration_days / max_duration_days — the select must not offer a term the server
+  will then reject:
+      Auto      30 / 90 / 182 / 365 days          (policy range 30–365)
+      Health    90 / 182 / 365                    (90–365)
+      Property  90 / 182 / 365                    (90–365)
+      Life      365 / 1825 / 3650 / 7305          (365–7305, after the 6.1 fix)
+      Travel    7 / 10 / 15 / 30 / 45 / 60 / 75 / 90   (7–90)
+  Ճամփորդ Եվրոպա keeps min_duration_days = 7. A shorter ladder starting at 2 days was
+  considered and rejected — it would have required changing the policy minimum. Don't
+  "fix" the seed to allow 2-day trips.
+
+- Responsive: below 720px the step rows reflow to two lines, operator under the label,
+  value spanning both. Otherwise long labels squeeze the number column into wrapping
+  mid-figure.
+```
+
+---
+
+## Task 6.4 — Reprice the seed
+
+```
+Every one of the 11 seeded purchased_policy rows currently has calculated_price equal to
+base_price, with no pricing logic applied at all. Recompute them through the Task 6.2
+engine and populate rating_inputs so each number is reproducible.
+
+  #   policy            days   rating_inputs                                    price
+  1   Ավտո Ստանդարտ      365   {"vehicleAgeBand":"4-10"}                       49,530
+  2   Առողջ Ընտանիք      365   {"ageBand":"31-45","chronic":false}             83,250
+  3   Ճամփորդ Եվրոպա      14   {"travellerAge":"under65"}                      13,700
+  4   Անհատ Պլյուս       365   {"ageBand":"18-30","chronic":false}             49,530
+  5   Տուն Պրեմիում      365   {"buildingAge":"10-30","securitySystem":true}   83,730
+  6   Ավտո Պրեմիում      365   {"vehicleAgeBand":"0-3"}                       139,300
+  7   Կյանքի Վահան      7305   {"ageBand":"31-45","smoker":false}           1,428,480
+  8   Ավտո Բեյսիք        365   {"vehicleAgeBand":"11+"}                        26,250
+  9   Բժշկական Բեյսիք    365   {"ageBand":"46-60","chronic":true}              56,370
+  10  Ճամփորդ Գլոբալ      92   {"travellerAge":"under65"}                      77,500
+  11  Ավտո Ստանդարտ      365   {"vehicleAgeBand":"0-3"}                        53,800
+
+ROUNDING HALF-CASES — rows 4, 5 and 9 land on exact halves before rounding
+(49,525.00 / 83,725.00 / 56,365.00, i.e. x/10 ends in .5). Different languages break
+that tie differently: JavaScript's Math.round rounds half UP (49,530), Python's round()
+uses banker's rounding and gives half-to-EVEN (49,520). The spec is
+Math.round(x / 10) * 10, so the JS behaviour is authoritative. If you generate seed
+values with a script in any other language, check the half-cases explicitly — this is
+the same "server and client disagree by a dram" failure the engine spec warns about,
+arriving through the seed instead of the app.
+
+Recompute rather than pasting these blindly — if your engine disagrees with a number here,
+one of the two is wrong and you need to find out which before Task 8 depends on it.
+
+The 11 payment.amount values must be updated to match, or payment and purchased_policy
+will disagree about what was actually paid.
+
+Row 7 also needs the max_duration_days fix from Task 6.1, or it stays out of range.
+```
+
+---
+
+> **Review gate.** Walk all five policy types in the browser. The calculator is the most
+> visible piece of logic in the project and Task 8 depends on it being right — check the
+> arithmetic by hand on at least two types before moving on.
+
+### Open questions to settle during the 6.3 review
+
+Neither blocks the build, but both are visible to anyone clicking around:
+
+1. **Travel band flat spots.** With the duration ladder at 7/10/15/30/45/60/75/90, several
+   rungs price identically: 15 and 30 both cost 18,500; 45 and 60 both 26,500; 75 and 90
+   both 34,500. Offering a 45-day option priced the same as 60 days looks broken. Either
+   split the bands further or drop the redundant rungs.
+2. **"Annual List Price" vs the opening price.** With cheapest-first defaults, health opens
+   at 75,180 and property at 75,600, both below the "Annual List Price" stat shown two
+   cards above (85,000 and 95,000). A user may reasonably ask why the list price is higher
+   than the price. Relabel that stat, or drop it.
 
 ---
 
 ## Task 7 — Compare tool
 
+Reference implementation: `docs/wireframes/compare-preview.html` (three policies, the
+feature rows already driven by the Task 6.1 vocabulary).
+
 ```
 Build the policy comparison feature.
 
 - "Add to compare" on the browse page collects up to 3 policy ids client-side.
-- GET /compare?ids=1,2,3 fetches those policies and renders the existing compare table.
+- GET /compare?ids=1,2,3 fetches those policies and renders the compare table.
 - Highlight the best value per row (lowest price, highest coverage).
 - Handle the empty state and the "more than 3 selected" case gracefully.
+- Policy titles, details, company names, coverage labels and coverage values all go
+  through localize() (Task 4.6).
 
-Policy titles, details, and company names in the table go through localize() (Task 4.6),
-same as the browse page.
+FEATURE ROWS — this is why Task 6.1 used a shared vocabulary rather than per-policy
+free text. Rows align by coverage_feature.id, so nothing has to match on label strings.
+Build the rows with a LEFT JOIN from the feature list to each policy's policy_coverage,
+so a policy with no row for a feature still produces a cell.
+
+Three cell states, and they are NOT interchangeable:
+    is_covered = TRUE   ✓  covered
+    is_covered = FALSE  ✕  explicitly excluded
+    no row at all       —  not stated for this policy
+
+WHICH FEATURES APPEAR
+Show only features that at least one compared policy actually covers:
+
+    HAVING SUM(pc.is_covered = TRUE) > 0
+
+That single condition drops the universal exclusions (driving under influence,
+intentional damage, racing) which would otherwise render ✕ ✕ ✕ — technically correct
+and completely uninformative. It keeps rows like 24/7 roadside assistance, where one
+policy covers it and the others don't, which is exactly what a comparison is for.
+Do NOT hardcode a list of excluded labels; the rule does the work.
+
+There is no "Exclusions" section in the compare table. Exclusions belong on the detail
+page, where "Not Covered" is genuinely useful. This was tried in the preview and cut.
+
+ALSO FIX: the old wireframe had a "Duration Range" row in BOTH the Coverage section (as
+text, "30 – 365 days") and the Features section (as ✓/✓). The second is meaningless —
+every policy has a duration range, so it is always ✓. Drop it.
 ```
+
+### Open question for the Task 7 review
+
+**Cross-type comparison.** coverage_feature rows are scoped by policy_type_id, so
+comparing an Auto policy against a Health policy yields almost entirely "—" cells — the
+features simply don't overlap. Options: restrict compare to one policy type at a time
+(simplest, and arguably what a user wants anyway); or allow it and show the non-applicable
+rows dimmed with an explanation. The wireframe has no design for either. Decide before
+building, not after.
 
 ---
 

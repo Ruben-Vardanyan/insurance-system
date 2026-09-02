@@ -1,0 +1,67 @@
+/* COVERAGE PREVIEW — additions for the shared coverage-feature vocabulary.
+   Merge these into base.css / compare.css if the design is accepted. */
+
+/* Third state: no policy_coverage row exists for this feature.
+   Distinct from an explicit exclusion (✕). */
+.cov-na {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 26px;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Legend under the compare table */
+.cov-legend {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted-2);
+}
+.cov-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.cov-legend .icon-dot {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+
+/* Detail-page note explaining the "not stated" case */
+.cov-note {
+  margin-top: 22px;
+  padding: 14px 16px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  color: var(--muted-2);
+  line-height: 1.6;
+}
+.cov-note strong { color: var(--text); font-weight: 600; }
+.cov-note code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 5px;
+}
+
+/* The compare table's 3-policy layout needs one more column than the
+   2-policy original. */
+.cmp-table td.best {
+  color: var(--green);
+  font-weight: 500;
+  border-left: 2px solid var(--accent);
+  border-right: 2px solid var(--accent);
+}

@@ -1,0 +1,163 @@
+/* PREMIUM CALCULATOR — transparent step breakdown */
+
+.calc-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.calc-inputs .field { margin-bottom: 0; }
+.calc-inputs .field.full { grid-column: 1 / -1; }
+
+.calc-hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+/* ── step table ── */
+.calc-steps {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+/* <summary> as the toggle. list-style removal needs both rules for
+   cross-browser marker suppression. */
+.calc-steps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.calc-steps-head::-webkit-details-marker { display: none; }
+.calc-steps-head:hover { color: var(--text); }
+.calc-steps[open] .calc-steps-head { border-bottom: 1px solid var(--border); }
+
+.calc-steps-meta { display: inline-flex; align-items: center; gap: 10px; }
+.calc-caret {
+  width: 8px; height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--dur, .18s);
+  margin-bottom: 3px;
+}
+.calc-steps[open] .calc-caret { transform: rotate(-135deg); margin-bottom: -2px; }
+
+.step-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.step-row:last-child { border-bottom: none; }
+
+.step-n {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.step-label { color: var(--text); min-width: 0; }
+.step-label small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.step-op {
+  font-size: 14px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.step-val {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 116px;
+}
+
+/* running-total rows vs adjustment rows */
+.step-row.subtotal { background: var(--bg); font-weight: 600; }
+.step-row.subtotal .step-label { font-weight: 600; }
+.step-row.add .step-val { color: var(--text); }
+.step-row.discount .step-val { color: var(--green); }
+.step-row.muted .step-label,
+.step-row.muted .step-val { color: var(--muted); }
+
+.step-row.total {
+  background: var(--accent-l);
+  border-top: 2px solid var(--accent);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.step-row.total .step-label { font-size: 17px; font-weight: 600; color: var(--accent); }
+.step-row.total .step-val {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.calc-formula {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.calc-formula code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+}
+
+/* sidebar live mirror */
+.side-breakdown { margin: 18px 0 4px; }
+.side-breakdown .kv { font-size: 14px; padding: 9px 0; }
+
+@media (max-width: 720px) {
+  .calc-inputs { grid-template-columns: 1fr; }
+
+  /* Collapse to two lines per step so long labels and the operator
+     don't squeeze the value column into wrapping. */
+  .step-row {
+    grid-template-columns: 26px 1fr auto;
+    row-gap: 4px;
+    padding: 12px 14px;
+  }
+  .step-op {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    font-size: 13px;
+  }
+  .step-val { grid-column: 3 / 4; grid-row: 1 / 3; align-self: center; min-width: 0; }
+  .step-row.total .step-val { font-size: 22px; }
+  .calc-steps-head { padding: 11px 14px; }
+}
+
+/* Honest framing for a cheapest-first default: the opening figure is a floor,
+   not a quote. */
+.side-cheapest {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+  margin: -14px 0 20px;
+  padding: 10px 12px;
+  background: var(--bg);
+  border-radius: var(--radius-sm);
+}

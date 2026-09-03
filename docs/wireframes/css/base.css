@@ -773,6 +773,17 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   padding: 11px 32px;
   font-size: 15px;
   font-weight: 500;
+  /* Same mechanism and timing as .btn:hover (the Sign Up button) — a plain solid
+     accent fill dims the same way regardless of which class puts it there. */
+  transition: opacity .18s;
+}
+.btn-search:hover { opacity: .88; }
+/* Below 500px, .btn-search's full-size 32px horizontal padding + 15px label leaves the
+   search input too little room to show its placeholder — this is the one search-row
+   breakpoint the page needs, so it's scoped here rather than folded into the shared
+   700px/1020px tiers used elsewhere on this page. */
+@media (max-width: 500px) {
+  .btn-search { font-size: 13px; padding: 10px 18px; }
 }
 .chip-row { display: flex; gap: 10px; flex-wrap: wrap; }
 .chip {
@@ -782,8 +793,15 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   padding: 7px 18px;
   font-size: 14px;
   color: var(--text);
+  transition: opacity .18s, border-color .18s, color .18s;
 }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
 .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+/* .chip.active is a solid accent fill with white text — the same look as .btn-primary
+   (Sign Up) — so it dims via opacity on hover exactly like .btn:hover does, rather than
+   the accent-l2 deepen-a-light-tint trick .drawer-link.active/.lang-menu li.active use:
+   those rest on a pale --accent-l fill, where opacity has nothing to dim against. */
+.chip.active:hover { opacity: .88; }
 
 /* ── CHECK / CROSS ICON LIST ──────────────────────────── */
 .icon-dot {

@@ -45,13 +45,24 @@ task "matches the wireframe" and reintroduces something already removed.
 | `css/pages/home.css` | Card and grid rules deleted — they live in `base.css` now. Only the hero, bands, type tiles and section headings remain. |
 | `css/pages/company-list.css`, `css/pages/company-detail.css` | Same deletion; both keep only their page-specific rules. |
 
-**Deliberately NOT updated yet:** the policy cards on `policy-browse.html` and
-`policy-detail-*.html` still show three stats including **"Claim Response"**, a figure with
-no column behind it, and prices as `X AMD/mo.` rather than `from X AMD`. Those pages are
-wired to real data in Tasks 5.3 and 6, and the plan records both fixes as owed to them
-(decisions D6 and D7). They are left as-is so the diff lands with the task that does the
-work. `css/pages/policy-browse.css` therefore still carries its own copy of the card rules,
-which wins over `base.css` because the page stylesheet loads second.
+### Task 5.3 — Policy browse
+
+| Page | Change |
+|---|---|
+| `policy-browse.html` | Rebuilt from the live page. Cards are now the **shared two-stat card** — "Claim Response" and `AMD/mo.` are gone here too (D6, D7), and `css/pages/policy-browse.css` no longer carries its own copy of the card rules (nor the TEMPORARY block that pinned them). **Six cards, two per row** (D12, D15), showing the six cheapest of the 12 seeded policies. Pager is **real pages, no "…"** (D18). |
+| | **Company filter removed** (D17) — companies are still on every card and still matched by the search box, so the checkbox list was a third route to the same thing in the most crowded column. |
+| | **Price filter rebuilt** (D11, D14): two typeable number inputs **plus a dual-handle slider**, bounded by the real seeded `base_price` range **8,000–120,000 AMD**. Heading is **"Price Range"**, not "Monthly Premium" — D7 made `base_price` an annual figure, so the old label was wrong here too. Only the number inputs submit; the range inputs carry no `name`. |
+| | **Rating and Duration gained the per-group "Clear"** the Figma only drew on Company/Price/Coverage. Rating options are **links, not submit buttons** (D16) — as `<button name="minRating">` the value only rode along when that button was the submitter, so submitting the form any other way silently dropped the filter. |
+| | Filter panel **collapses behind a toggle below 1020px** (the Figma has no mobile design for the left rail), and **"Filter"/"Clear" sit in a sticky footer** inside the panel. Note the sticky only takes effect above 1020px: the collapse needs `overflow:hidden`, which establishes a scroll container. |
+| `css/base.css` | Hover states the Figma never drew: `+ .btn-search:hover`, `+ .chip:hover`, `+ .chip.active:hover` (dims like `.btn-primary`, since it's the same solid accent fill), plus transitions and a `max-width:500px` tier that shrinks the search button so the input keeps room for its placeholder. |
+| `css/pages/policy-browse.css` | Card/grid copies deleted (they live in `base.css`); `+ .filters-wrap`, `.filters-toggle`, `.price-inputs`, `.dual-range*`, `.filters-actions`, and hovers for `.pg`/`.f-clear`/`.rating-btn`. `.rating-btn`/`.pg`/`.chip`/`.f-clear` all gained the underline + box resets a `<button>` gets for free but an `<a>` does not. |
+| `js/pages/policy-browse.js` | No longer a stub: mirrors the app's file. Everything except the price control is server-rendered GET, so the only real logic is the dual-range ↔ number-input sync and the mobile panel toggle. |
+
+**Deliberately NOT updated yet:** the policy cards on `policy-detail-*.html` still show three
+stats including **"Claim Response"**, a figure with no column behind it, and prices as
+`X AMD/mo.` rather than `from X AMD`. Those pages are wired to real data in Task 6, and the
+plan records both fixes as owed to them (decisions D6 and D7). They are left as-is so the
+diff lands with the task that does the work.
 
 ## What changed from v1
 

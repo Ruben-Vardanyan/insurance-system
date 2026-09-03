@@ -146,21 +146,6 @@ router.get('/register', (req, res, next) => {
     });
 });
 
-router.get('/policies', (req, res, next) => {
-    renderPage(res, next, 'policy-browse', {
-        title: 'Browse Policies',
-        activeNav: 'Policies',
-        compareCount: 2,
-        policies,
-        filterCompanies: [
-            {name: 'Ararat Insurance', checked: true},
-            {name: 'Shield Armenia', checked: false},
-            {name: 'Cascade Life', checked: false},
-            {name: 'VitaSecure', checked: true},
-        ],
-    });
-});
-
 router.get('/policies/:id', (req, res, next) => {
     const policy = policies.find(p => p.id === Number(req.params.id)) || policies[0];
     renderPage(res, next, 'policy-detail', {

@@ -14,6 +14,7 @@ const authRouter = require('./routes/auth');
 const langRouter = require('./routes/lang');
 const homeRouter = require('./routes/home');
 const companiesRouter = require('./routes/companies');
+const policiesRouter = require('./routes/policies');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -112,6 +113,8 @@ app.use('/', langRouter);
 app.use('/', homeRouter);
 // companies list + detail (Task 5.1, DB-backed)
 app.use('/', companiesRouter);
+// policy browse (Task 5.3, DB-backed)
+app.use('/', policiesRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

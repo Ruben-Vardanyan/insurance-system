@@ -60,6 +60,29 @@
     "compare": "Compare +",
     "view": "View →"
   },
+  "browse": {
+    "title": "Browse Policies",
+    "subtitle": "Compare policies from 50+ insurance companies and find the right coverage.",
+    "searchPlaceholder": "Search by policy name, company, or type...",
+    "empty": "No policies match your filters."
+  },
+  "filters": {
+    "title": "Filters",
+    "count": "Found: {{count}}",
+    "clear": "Clear",
+    "priceRange": "Price Range",
+    "coverageAmount": "Coverage",
+    "coverageUpTo1M": "Up to 1M",
+    "coverage1mTo10m": "1M – 10M",
+    "coverage10mPlus": "10M+",
+    "minRating": "Rating",
+    "duration": "Duration",
+    "durationShort": "Short-term (≤ 90 days)",
+    "durationAnnual": "Annual (1 year)",
+    "durationMulti": "Multi-year",
+    "apply": "Filter",
+    "reset": "Clear"
+  },
   "status": {
     "active": "Active",
     "expired": "Expired",

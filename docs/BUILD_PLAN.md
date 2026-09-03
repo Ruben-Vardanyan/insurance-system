@@ -423,7 +423,62 @@ one grid rule serves every page. Deleting home's copy is what applied D6 and D7 
 
 `public/css/pages/policy-browse.css` still holds its own copy and is untouched:
 `base.css` loads before the page stylesheet, so browse renders exactly as before.
-Task 5.3 deletes that copy.
+Task 5.3 deletes that copy. (Done — see D15.)
+
+**D11 — the price filter's bounds are the real seeded `base_price` range, 8,000 /
+120,000 AMD**, hardcoded as constants in `controllers/policyController.js`. Not a live
+`MIN/MAX(base_price)` query: one avoided query against a static seed. The wireframe's
+placeholder 15,000–150,000 sat above every real policy, so the slider's top end was
+unreachable. Revisit once Task 11's admin CRUD can add policies outside this range.
+
+**D12 — page size is 6.** 12 seeded rows / 6 = an even 2-page result, so
+COUNT/CEIL/OFFSET are demonstrably exercised rather than everything fitting on page 1.
+6 also divides evenly into the 2-per-row grid (D15) at every width the page renders, so
+no page ends on a ragged row.
+
+**D13 — bucket filters put a shared boundary value in the LOWER bucket.** The task spec
+fixes this for duration (`short-term <= 90`, `multi-year > 365`); coverage follows the
+same convention rather than inventing a second one: `<= 1M` / `> 1M and <= 10M` /
+`> 10M`. Consequence worth knowing: Ճամփորդ Եվրոպա, at exactly 10,000,000, is in
+"1M–10M", not "10M+". Two lines in `COVERAGE_BUCKETS` if the other reading is wanted.
+
+**D14 — the price filter has BOTH bounds, as two typeable number inputs plus a
+dual-handle slider.** This supersedes an earlier single-thumb, max-only control that
+matched the wireframe literally. The number inputs are what actually submit
+(`minPrice`/`maxPrice`); the slider's two range inputs carry no `name` and never reach
+the server — they're a dragging aid kept in sync by `public/js/pages/policy-browse.js`.
+This is the only real client-side JS on the page; nothing here filters or submits on
+its own, "Filter" (or Enter) still does.
+
+**D15 — browse forces a 2-per-row card grid above 1020px**, overriding base.css's
+3-per-row default for this page only. The 270px filter sidebar leaves the results
+column ~300px narrower than the full-width grids home/company-detail render into, and
+at that width base.css's 3-way `flex-basis` is smaller than the card's content can
+shrink to — so `min-width:auto` pushed the cards wider than their basis, only 2 fit per
+row anyway, and the space sized for a never-fitting 3rd card sat there as dead gap.
+Below 1020px the sidebar stacks above the results and base.css's own 2-column tier is
+already correctly sized, so the override stops there. The card ITSELF is never
+re-styled here — D10 still holds, only the column count differs.
+
+**D16 — filters split into "apply immediately" and "batched behind Filter".** Type
+chips, the rating buttons, per-group Clear and the pager are links: they navigate at
+once, keep the URL shareable, and keep the back button working. Company checkboxes
+(removed, see D17), coverage, duration and the price inputs are form controls that wait
+for "Filter". The rating controls were briefly `<button type="submit" name="minRating">`
+and that was a bug, not a style choice: a submit button contributes its value ONLY when
+it is the submitter, so submitting the form any other way silently dropped an active
+rating.
+
+**D17 — there is no company filter.** The Task 5.3 prompt below still lists
+`company -> company_id`; it was built, reviewed and then removed. Companies are still
+shown on every card and are still matched by the search box, so the dedicated checkbox
+list was a third way to reach the same thing, in the page's most crowded column. An old
+`?company=` URL is now ignored rather than erroring.
+
+**D18 — the wireframe's "…" pager truncation is dropped.** `totalPages` is 1–2 against
+the real seed, so a sliding-window algorithm has no case to exercise and real off-by-one
+risk. Every page number renders; the pager hides itself entirely at a single page.
+`.pg.dots` stays in the CSS as dead rules for Task 12's sweep, same as `.top-pick`.
 
 ---
 
@@ -522,6 +577,31 @@ Make the browse page read from the database.
 - Titles/details/type names via localize().
 - No "Top Pick" badge on these cards either (D2).
 ```
+
+### Deviations from the wireframe, agreed during the build
+
+- **The company filter was built, then removed** — see D17. The prompt above still asks
+  for it; that line is stale on purpose, kept so the change is traceable.
+- **The price control is two number inputs plus a dual-handle slider**, not the
+  wireframe's single thumb, and it filters on both bounds — see D14 and D11. The group
+  heading is "Price Range", not the wireframe's "Monthly Premium": D7 established
+  `base_price` as an annual figure, so the old label was wrong on this page too.
+- **Six cards per page, two per row** — see D12 and D15.
+- **No "…" pager truncation** — see D18.
+- **Rating, type chips, per-group Clear and the pager are links, not buttons** — see
+  D16. Rating and Duration gained the per-group "Clear" the wireframe only drew on
+  Company/Price/Coverage; with Company gone, all four remaining groups now have one.
+- **The filter panel collapses behind a toggle below 1020px.** The wireframe has no
+  mobile design for the left rail, and stacking it full-width pushed every result below
+  a full screen of filters. The toggle reuses the nav drawer's own pattern (a class
+  toggle so the CSS transition can run, `aria-expanded` on the trigger).
+- **"Filter"/"Clear" sit in a sticky footer inside the panel** so they stay reachable on
+  a long filter list. Note this only takes effect above 1020px: the mobile collapse needs
+  `overflow: hidden` on `.filters`, which establishes a scroll container, so the sticky
+  bar resolves against the panel rather than the viewport there.
+- **Armenian filter wording was shortened** after review (Ֆիլտրեր / Ծածկույթ / Վարկանիշ /
+  Ֆիլտրել / Մաքրել), with `en.json` and `ru.json` re-derived to match that brevity rather
+  than left at the original longer phrasing.
 
 ---
 

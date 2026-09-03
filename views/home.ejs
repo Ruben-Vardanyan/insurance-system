@@ -1,29 +1,40 @@
+<%# Hero + type tiles share one min-height so the pair fills the first screen —
+    see .hero-block in css/pages/home.css. %>
+<div class="hero-block">
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-tag"><span></span>ARMENIA'S INSURANCE MARKETPLACE</div>
-      <h1 class="serif">Find the right<br/>coverage, <em>fast.</em></h1>
-      <p>Compare insurance policies from top companies, calculate your premium, and get covered — all in one place.</p>
+      <div class="hero-tag"><span></span><%= t('home.heroTag') %></div>
+      <%# No hard <br> in the headline: the English break point ("Find the right /
+          coverage, fast.") is wrong in Armenian and Russian, where the words fall in a
+          different order. .hero h1 has a max-width, so the line wraps on its own. %>
+      <h1 class="serif"><%= t('home.heroTitleLead') %> <em><%= t('home.heroTitleAccent') %></em></h1>
+      <p><%= t('home.heroSubtitle') %></p>
       <div class="hero-btns">
-        <a class="btn btn-primary btn-lg" href="/policies">Browse Policies</a>
-        <a class="btn btn-outline btn-lg" href="/compare">Compare</a>
+        <a class="btn btn-primary btn-lg" href="/policies"><%= t('home.browsePolicies') %></a>
+        <a class="btn btn-outline btn-lg" href="/compare"><%= t('home.compare') %></a>
       </div>
     </div>
+    <%# These three figures are MARKETING COPY, not data (decision D9). They are read
+        from locales/*.json like any other UI string and are deliberately not queried:
+        a real COUNT(*) reads "5 Insurance Companies" against the seed, and "98%
+        Customer Satisfaction" has no column behind it at all. Don't wire them to SQL
+        without changing the wording too. %>
     <div class="hero-stats">
       <div class="stat-card filled">
-        <div class="stat-num serif">50+</div>
-        <div class="stat-lbl">Insurance Companies</div>
-        <span class="stat-chip light">Verified</span>
+        <div class="stat-num serif"><%= t('home.statCompaniesValue') %></div>
+        <div class="stat-lbl"><%= t('home.statCompaniesLabel') %></div>
+        <span class="stat-chip light"><%= t('home.statCompaniesChip') %></span>
       </div>
       <div class="stat-card">
-        <div class="stat-num serif">200+</div>
-        <div class="stat-lbl">Active Policies</div>
-        <span class="stat-chip green">This month</span>
+        <div class="stat-num serif"><%= t('home.statPoliciesValue') %></div>
+        <div class="stat-lbl"><%= t('home.statPoliciesLabel') %></div>
+        <span class="stat-chip green"><%= t('home.statPoliciesChip') %></span>
       </div>
       <div class="stat-card wide">
         <div>
-          <div class="stat-num serif">98%</div>
-          <div class="stat-lbl">Customer Satisfaction</div>
+          <div class="stat-num serif"><%= t('home.statSatisfactionValue') %></div>
+          <div class="stat-lbl"><%= t('home.statSatisfactionLabel') %></div>
         </div>
         <div class="stars">★★★★★</div>
       </div>
@@ -33,34 +44,30 @@
 
 <section class="band">
   <div class="wrap">
-    <div class="band-label">Browse by type</div>
+    <div class="band-label"><%= t('home.browseByType') %></div>
+    <%# ?type= is read by the browse page's filters from Task 5.3. Until then the param
+        is simply ignored, and these tiles land on the unfiltered list. %>
     <div class="type-grid">
-      <a class="type-tile" href="/policies"><div class="ti">🚗</div><div class="tl">Auto</div></a>
-      <a class="type-tile" href="/policies"><div class="ti">🏥</div><div class="tl">Health</div></a>
-      <a class="type-tile" href="/policies"><div class="ti">🏠</div><div class="tl">Property</div></a>
-      <a class="type-tile" href="/policies"><div class="ti">✈️</div><div class="tl">Travel</div></a>
-      <a class="type-tile" href="/policies"><div class="ti">💼</div><div class="tl">Life</div></a>
+      <% policyTypes.forEach(type => { %>
+        <a class="type-tile" href="/policies?type=<%= type.id %>">
+          <div class="ti"><%= type.icon %></div>
+          <div class="tl"><%= type.name %></div>
+        </a>
+      <% }) %>
     </div>
   </div>
 </section>
+</div>
 
 <section class="band">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="serif">Top Insurance Companies</h2>
-      <a class="sec-link" href="/companies">View All Companies →</a>
+      <h2 class="serif"><%= t('home.topCompanies') %></h2>
+      <a class="sec-link" href="/companies"><%= t('home.viewAllCompanies') %></a>
     </div>
     <div class="company-grid">
       <% topCompanies.forEach(company => { %>
-        <div class="company-card">
-          <div class="cc-top">
-            <div class="logo-tile"><%= company.icon %></div>
-            <div class="rating-badge">★ <%= company.rating %></div>
-          </div>
-          <div class="cc-name"><%= company.name %></div>
-          <div class="cc-meta"><%= company.activePolicyCount %> active policies · Since <%= company.foundedYear %></div>
-          <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
-        </div>
+        <%- include('partials/company-card', { company }) %>
       <% }) %>
     </div>
   </div>
@@ -69,33 +76,14 @@
 <section class="band last">
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="serif">Top Policies</h2>
-      <a class="sec-link" href="/policies">Browse More Policies →</a>
+      <h2 class="serif"><%= t('home.topPolicies') %></h2>
+      <a class="sec-link" href="/policies"><%= t('home.browseMorePolicies') %></a>
     </div>
+    <%# One card per policy_type, cheapest first within each (decision D8) — so the five
+        cards line up with the five type tiles above. %>
     <div class="policy-grid">
       <% topPolicies.forEach(policy => { %>
-        <div class="policy-card">
-          <div class="pc-head">
-            <div class="logo-tile sm"><%= policy.company.icon %></div>
-            <div class="pc-titles">
-              <div class="pc-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
-              <div class="pc-name"><%= policy.name %></div>
-            </div>
-          </div>
-          <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
-          <div class="pc-stats">
-            <div><div class="s-v"><%= policy.stats.maxCoverage %></div><div class="s-k">Max Coverage</div></div>
-            <div><div class="s-v"><%= policy.stats.duration %></div><div class="s-k">Duration</div></div>
-            <div><div class="s-v"><%= policy.stats.claimResponse %></div><div class="s-k">Claim Response</div></div>
-          </div>
-          <div class="pc-foot">
-            <div class="price"><%= policy.price %></div>
-            <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
-              <a class="btn btn-primary btn-sm" href="/policies/<%= policy.id %>">View →</a>
-            </div>
-          </div>
-        </div>
+        <%- include('partials/policy-card', { policy, showCompany: true }) %>
       <% }) %>
     </div>
   </div>

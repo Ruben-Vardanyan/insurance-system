@@ -51,3 +51,22 @@
   .browse-grid, .results-grid { grid-template-columns: 1fr; }
   .filters { position: static; }
 }
+
+/* ── TEMPORARY: pin the pre-5.1 card on this page ─────────────────────────
+   Task 5.2 moved the shared catalog card into base.css. CSS merges property by
+   property, not rule by rule, so this file "winning" on load order only covers
+   the properties it actually redeclares — everything else base.css sets leaks
+   through and produces a hybrid of the old and new card. It did: the card
+   became a flex column with 16px gaps, the footer stacked and grew a border,
+   and the buttons went full width.
+
+   These declarations pin the properties base.css adds and this file did not.
+   Task 5.3 rewires this page to views/partials/policy-card.ejs and deletes the
+   whole card block above along with this one. */
+.policy-card { display: block; }
+.policy-card:hover { border-color: var(--border); }
+.pc-name { line-height: 1.6; }
+.pc-stats .s-k { font-weight: 400; text-transform: none; letter-spacing: normal; }
+.pc-foot { flex-direction: row; margin-top: 0; padding-top: 0; border-top: none; }
+.pc-foot .price { font-size: 26px; }
+.pc-actions .btn { width: auto; }

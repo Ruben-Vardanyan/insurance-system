@@ -49,6 +49,30 @@ function toCompanyTile(row, localize) {
     };
 }
 
+// Coverage-type tags for a set of companies, keyed by company_id. Fetched as whole
+// policy_type rows rather than a GROUP_CONCAT string, because localize() needs the
+// per-locale columns. Shared with the home page, which renders the same card.
+async function coverageTagsByCompany(companyIds, localize) {
+    if (companyIds.length === 0) {
+        return new Map();
+    }
+
+    const [typeRows] = await pool.query(
+        `SELECT DISTINCT p.company_id, pt.id, pt.name_am, pt.name_en, pt.name_ru
+         FROM policy p
+         JOIN policy_type pt ON pt.id = p.policy_type_id
+         WHERE p.is_active = TRUE AND p.company_id IN (?)
+         ORDER BY pt.id`,
+        [companyIds]
+    );
+
+    return typeRows.reduce((map, row) => {
+        const tags = map.get(row.company_id) || [];
+        tags.push(localize(row, 'name'));
+        return map.set(row.company_id, tags);
+    }, new Map());
+}
+
 // ---------------------------------------------------------------------------
 // GET /companies
 // ---------------------------------------------------------------------------
@@ -102,25 +126,10 @@ async function listCompanies(req, res, next) {
             params
         );
 
-        // Coverage-type tags, fetched as whole policy_type rows rather than a
-        // GROUP_CONCAT string, because localize() needs the per-locale columns.
-        let typesByCompany = new Map();
-        if (companyRows.length > 0) {
-            const [typeRows] = await pool.query(
-                `SELECT DISTINCT p.company_id, pt.id, pt.name_am, pt.name_en, pt.name_ru
-                 FROM policy p
-                 JOIN policy_type pt ON pt.id = p.policy_type_id
-                 WHERE p.is_active = TRUE AND p.company_id IN (?)
-                 ORDER BY pt.id`,
-                [companyRows.map((row) => row.id)]
-            );
-
-            typesByCompany = typeRows.reduce((map, row) => {
-                const tags = map.get(row.company_id) || [];
-                tags.push(localize(row, 'name'));
-                return map.set(row.company_id, tags);
-            }, new Map());
-        }
+        const typesByCompany = await coverageTagsByCompany(
+            companyRows.map((row) => row.id),
+            localize
+        );
 
         // Drives the filter chip row.
         const [policyTypes] = await pool.query(
@@ -223,4 +232,10 @@ async function companyDetail(req, res, next) {
     }
 }
 
-module.exports = { listCompanies, companyDetail, toPolicyCard, toCompanyTile };
+module.exports = {
+    listCompanies,
+    companyDetail,
+    toPolicyCard,
+    toCompanyTile,
+    coverageTagsByCompany,
+};

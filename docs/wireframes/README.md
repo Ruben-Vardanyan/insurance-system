@@ -35,11 +35,23 @@ task "matches the wireframe" and reintroduces something already removed.
 | `css/base.css` | `+ .co-empty` (shared empty state), `+ .logo-tile img`, `- .top-pick`. |
 | `css/pages/company-*.css` | Card grids are **flex, not grid** — `justify-content: center` centres a partial last row, which grid needed per-card `nth-child` arithmetic to fake. |
 
-**Deliberately NOT updated yet:** the policy cards on `index.html`, `policy-browse.html` and
+### Task 5.2 — Home page
+
+| Page | Change |
+|---|---|
+| `index.html` | Rebuilt from the live page. **Five policy cards, one per insurance type** (cheapest of each — decision D8), replacing four hand-picked placeholders; they now use the same two-stat card as the company pages, so **"Claim Response" and `AMD/mo.` are gone here too** (D6, D7). Company cards are the shared card: initial tile, no **"Since 1998"** (D3), and each links to its detail page. The five type tiles are real links. The hero `<h1>`'s hard `<br/>` was dropped — it breaks in a place that only reads correctly in English. |
+| | The three hero stats (**50+ / 200+ / 98%**) are unchanged and stay **marketing copy, not data** (D9). A real `COUNT(*)` would read "5 Insurance Companies". |
+| `css/base.css` | Gained a **shared catalog cards** section: `.company-card`/`.cc-*`, `.policy-card`/`.pc-*` and both grids moved here from the three page stylesheets, which had already drifted apart (D10). `.co-policy-grid` was renamed `.policy-grid`. |
+| `css/pages/home.css` | Card and grid rules deleted — they live in `base.css` now. Only the hero, bands, type tiles and section headings remain. |
+| `css/pages/company-list.css`, `css/pages/company-detail.css` | Same deletion; both keep only their page-specific rules. |
+
+**Deliberately NOT updated yet:** the policy cards on `policy-browse.html` and
 `policy-detail-*.html` still show three stats including **"Claim Response"**, a figure with
 no column behind it, and prices as `X AMD/mo.` rather than `from X AMD`. Those pages are
-wired to real data in Tasks 5.2 / 5.3 / 6, and the plan records both fixes as owed to them
-(decisions D6 and D7). They are left as-is so the diff lands with the task that does the work.
+wired to real data in Tasks 5.3 and 6, and the plan records both fixes as owed to them
+(decisions D6 and D7). They are left as-is so the diff lands with the task that does the
+work. `css/pages/policy-browse.css` therefore still carries its own copy of the card rules,
+which wins over `base.css` because the page stylesheet loads second.
 
 ## What changed from v1
 

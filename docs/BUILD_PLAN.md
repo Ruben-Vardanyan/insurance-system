@@ -392,6 +392,39 @@ the minimum trip length — so a monthly label is wrong on both counts. "from" a
 the right expectation before the Task 6 calculator, where duration and risk inputs move
 the real number. Rendered via `t('policy.priceFrom')`.
 
+**D8 — "Top Policies" on the home page is the cheapest active policy of each
+policy_type, five cards.** (Found in 5.2.) One card per category, so the section lines
+up with the five type tiles directly above it, and the rule states plainly as "the
+cheapest way into each category". This deviates from the plan's "4 policies": four
+would silently drop a category from a page that advertises five tiles. The fifth card
+centres on the last row via the flex rule 5.1 settled on.
+
+Implemented with `ROW_NUMBER() OVER (PARTITION BY policy_type_id ORDER BY base_price
+ASC, c.rating DESC, p.id ASC)` rather than `base_price = (SELECT MIN(...))` — two
+policies of one type priced identically would both match the subquery and render a
+sixth card. **This is not D2 returning.** D2 removed a badge that asserted one policy
+was better than another, which nothing in the schema supports. D8 is a stated ordering
+used to CHOOSE which five cards appear; it makes no claim about any of them.
+
+**D9 — the three hero stats stay static marketing copy.** 50+ / 200+ / 98% are not
+queried, and the view says so at the point of use. Against the seed a real `COUNT(*)`
+reads "5 Insurance Companies", which undercuts the headline worse than the copy
+overstates it, and "98% Customer Satisfaction" has no column behind it in any case.
+They live in `locales/*.json` like any other UI string. Anyone wiring them to SQL
+later has to change the wording too.
+
+**D10 — shared card markup and CSS were extracted, not re-fixed per page.** (Found in
+5.2.) `.policy-card`/`.pc-*` existed in `home.css` and `company-detail.css`,
+`.company-card`/`.cc-*` in `home.css` and `company-list.css`, and the copies had
+already drifted — home was still rendering the three-stat card and `AMD/mo.` price
+that D6 and D7 removed. Both cards are now partials under `views/partials/` and their
+rules live in `public/css/base.css`; `.co-policy-grid` was renamed `.policy-grid` so
+one grid rule serves every page. Deleting home's copy is what applied D6 and D7 there.
+
+`public/css/pages/policy-browse.css` still holds its own copy and is untouched:
+`base.css` loads before the page stylesheet, so browse renders exactly as before.
+Task 5.3 deletes that copy.
+
 ---
 
 ## Task 5.1 — Companies
@@ -448,6 +481,19 @@ Replace the hardcoded content on the home page with real data.
 
 D2 removed the Top Pick badge — the policy cards here carry no badge.
 ```
+
+### Deviations from the wireframe, agreed during the build
+
+- **Five policy cards, not four** — see D8.
+- **The hero `<h1>`'s hard `<br/>` was dropped.** "Find the right / coverage, fast."
+  breaks in a place that only makes sense in English; `.hero h1` has a max-width, so
+  the line wraps on its own in all three locales.
+- **The five type tiles are DB-driven** and link to `/policies?type=<id>`. That param
+  is inert until 5.3 wires the browse filters — it is ignored today and correct the
+  moment 5.3 lands.
+- The section heading is still the wireframe's **"Top Policies"** while the rule under
+  it is *cheapest per category*. Worth a look during the review gate: "Top" implies a
+  ranking the section no longer makes.
 
 ---
 

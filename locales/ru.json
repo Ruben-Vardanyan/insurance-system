@@ -19,6 +19,27 @@
     "contact": "Контакты",
     "copyright": "© 2026 InsureNow. Все права защищены."
   },
+  "home": {
+    "heroTag": "СТРАХОВАЯ ПЛОЩАДКА АРМЕНИИ",
+    "heroTitleLead": "Найдите свою страховку",
+    "heroTitleAccent": "просто и быстро.",
+    "heroSubtitle": "Сравнивайте полисы ведущих компаний, рассчитывайте взнос и оформляйте страховку — всё в одном месте.",
+    "browsePolicies": "Смотреть полисы",
+    "compare": "Сравнить",
+    "statCompaniesValue": "50+",
+    "statCompaniesLabel": "Страховых компаний",
+    "statCompaniesChip": "Проверено",
+    "statPoliciesValue": "200+",
+    "statPoliciesLabel": "Активных полисов",
+    "statPoliciesChip": "За этот месяц",
+    "statSatisfactionValue": "98%",
+    "statSatisfactionLabel": "Довольных клиентов",
+    "browseByType": "По типу страхования",
+    "topCompanies": "Ведущие страховые компании",
+    "viewAllCompanies": "Все компании →",
+    "topPolicies": "Лучшие полисы",
+    "browseMorePolicies": "Больше полисов →"
+  },
   "companies": {
     "title": "Страховые компании",
     "subtitle": "Просматривайте и сравнивайте ведущих страховщиков Армении.",

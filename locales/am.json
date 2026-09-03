@@ -19,6 +19,27 @@
     "contact": "Կապ",
     "copyright": "© 2026 InsureNow. Բոլոր իրավունքները պաշտպանված են։"
   },
+  "home": {
+    "heroTag": "Հայկական ապահովագրական հարթակ",
+    "heroTitleLead": "Գտեք Ձեր ապահովագրությունը",
+    "heroTitleAccent": "պարզ և արագ։",
+    "heroSubtitle": "Համեմատեք առաջատար ընկերությունների պոլիսները, հաշվարկեք վճարը և ապահովագրվեք՝ մեկ վայրում։",
+    "browsePolicies": "Դիտել պոլիսները",
+    "compare": "Համեմատել",
+    "statCompaniesValue": "50+",
+    "statCompaniesLabel": "Ապահովագրական ընկերություն",
+    "statCompaniesChip": "Ստուգված",
+    "statPoliciesValue": "200+",
+    "statPoliciesLabel": "Ակտիվ պոլիս",
+    "statPoliciesChip": "Այս ամիս",
+    "statSatisfactionValue": "98%",
+    "statSatisfactionLabel": "Հաճախորդների գոհունակություն",
+    "browseByType": "Ըստ տեսակի",
+    "topCompanies": "Առաջատար ընկերություններ",
+    "viewAllCompanies": "Դիտել բոլոր ընկերությունները →",
+    "topPolicies": "Լավագույն պոլիսները",
+    "browseMorePolicies": "Դիտել ավելի շատ պոլիսներ →"
+  },
   "companies": {
     "title": "Ապահովագրական ընկերություններ",
     "subtitle": "Դիտեք և համեմատեք Հայաստանի առաջատար ապահովագրական ընկերությունները։",

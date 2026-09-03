@@ -19,6 +19,27 @@
     "contact": "Contact",
     "copyright": "© 2026 InsureNow. All rights reserved."
   },
+  "home": {
+    "heroTag": "ARMENIA'S INSURANCE MARKETPLACE",
+    "heroTitleLead": "Find your insurance",
+    "heroTitleAccent": "simply and fast.",
+    "heroSubtitle": "Compare insurance policies from top companies, calculate your premium, and get covered — all in one place.",
+    "browsePolicies": "Browse Policies",
+    "compare": "Compare",
+    "statCompaniesValue": "50+",
+    "statCompaniesLabel": "Insurance Companies",
+    "statCompaniesChip": "Verified",
+    "statPoliciesValue": "200+",
+    "statPoliciesLabel": "Active Policies",
+    "statPoliciesChip": "This month",
+    "statSatisfactionValue": "98%",
+    "statSatisfactionLabel": "Customer Satisfaction",
+    "browseByType": "Browse by type",
+    "topCompanies": "Top Insurance Companies",
+    "viewAllCompanies": "View All Companies →",
+    "topPolicies": "Top Policies",
+    "browseMorePolicies": "Browse More Policies →"
+  },
   "companies": {
     "title": "Insurance Companies",
     "subtitle": "Browse and compare Armenia's top insurance providers.",

@@ -12,6 +12,7 @@ const csrf = require('csurf');
 const pagesRouter = require('./routes/pages');
 const authRouter = require('./routes/auth');
 const langRouter = require('./routes/lang');
+const homeRouter = require('./routes/home');
 const companiesRouter = require('./routes/companies');
 const debugRouter = require('./routes/debug');
 const {
@@ -107,6 +108,8 @@ app.use(
 app.use('/', authRouter);
 // language switcher
 app.use('/', langRouter);
+// home page (Task 5.2, DB-backed)
+app.use('/', homeRouter);
 // companies list + detail (Task 5.1, DB-backed)
 app.use('/', companiesRouter);
 // page routes

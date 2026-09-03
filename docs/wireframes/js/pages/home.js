@@ -1,4 +1,4 @@
 // home.js
-// TODO: load top-rated companies from GET /api/companies?limit=3
-// TODO: load featured policies from GET /api/policies?featured=true&limit=4
-// TODO: "Compare +" adds the policy id to the compare selection (max 3)
+// The company and policy sections are server-rendered (Task 5.2), so there is
+// nothing to fetch here.
+// TODO: "Compare +" adds the policy id to the compare selection (max 3) — Task 7

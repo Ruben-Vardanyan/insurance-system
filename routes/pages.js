@@ -130,16 +130,6 @@ const compareRows = [
     {type: 'feature', label: 'Replacement Vehicle', cells: [true, false]},
 ];
 
-router.get('/', (req, res, next) => {
-    renderPage(res, next, 'home', {
-        title: 'Home',
-        activeNav: 'Home',
-        compareCount: 2,
-        topCompanies: companies.slice(0, 3),
-        topPolicies: policies.slice(0, 4),
-    });
-});
-
 router.get('/login', (req, res, next) => {
     renderPage(res, next, 'login', {
         title: res.locals.t('auth.loginTitle'),

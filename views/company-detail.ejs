@@ -48,7 +48,7 @@
         <% if (policies.length === 0) { %>
           <div class="card co-empty"><%= t('companies.noPolicies') %></div>
         <% } else { %>
-          <div class="co-policy-grid">
+          <div class="policy-grid">
             <% policies.forEach(policy => { %>
               <%- include('partials/policy-card', { policy, showCompany: true }) %>
             <% }) %>

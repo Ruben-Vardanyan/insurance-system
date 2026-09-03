@@ -42,21 +42,7 @@
     <% } else { %>
       <div class="company-grid">
         <% companies.forEach(company => { %>
-          <a class="company-card" href="/companies/<%= company.id %>">
-            <div class="cc-top">
-              <div class="logo-tile">
-                <% if (company.logoUrl) { %>
-                  <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
-                <% } else { %>
-                  <%= company.initial %>
-                <% } %>
-              </div>
-              <div class="rating-badge">★ <%= company.rating %></div>
-            </div>
-            <div class="cc-name"><%= company.name %></div>
-            <div class="cc-meta"><%= t('companies.activePolicies', { count: company.activePolicyCount }) %></div>
-            <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
-          </a>
+          <%- include('partials/company-card', { company }) %>
         <% }) %>
       </div>
     <% } %>

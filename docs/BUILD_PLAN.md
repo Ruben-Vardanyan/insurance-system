@@ -352,27 +352,45 @@ All three share these rules:
 - Match the markup in docs/wireframes/ — this is wiring data into an existing design,
   not a redesign.
 
-### Decision points — ask, don't guess
+### Decisions taken
 
-Three things the wireframes display have no column behind them. Do not invent a rule and
-move on; stop and ask, then record the answer here in the plan.
+All resolved during the Task 5.1 session. Recorded here so 5.2 and 5.3 reuse the same
+rules rather than deriving new ones.
 
-**D1 — company logos and policy-type icons.**
-`insurance_company.logo_url` exists but is NULL for all five seeded companies, and
-`policy_type` has no icon column at all. Yet every card across home, browse, companies,
-compare and detail renders an emoji (🏛 🔵 🟢 for companies, 🚗 🏥 🏠 ✈️ 💼 for types).
-Options: (a) populate logo_url and add an icon column to policy_type; (b) keep a static
-code-side map and treat iconography as a presentation concern deliberately outside the
-DB; (c) drop icons for a neutral placeholder tile. Affects 5.1, 5.2 and 5.3 — decide once.
+**D1 — company logos and policy-type icons → option (b), code-side, with a fallback.**
+policy_type icons come from a static map in `utils/icons.js` keyed by policy_type_id.
+That table is a fixed five-row vocabulary that never grows at runtime and is not in the
+admin CRUD, so an icon column would only ever store constants. insurance_company IS
+admin-editable (Task 11), so companies get no map: the tile renders `logo_url` when set
+and falls back to an initial tile, meaning a company added later still renders.
+No schema change.
 
-**D2 — the "Top Pick" badge.**
-No `is_top_pick` or `featured` column on `policy`. Options: add one; derive it (e.g.
-highest-rated company within that policy_type); or drop the badge. Appears on both the
-home page and the browse grid — one rule for both.
+**D2 — the "Top Pick" badge is dropped entirely.**
+Supersedes a derived-badge implementation that briefly shipped in 5.1 (highest-rated
+company per policy_type). Nothing in the schema ranks one policy above another, so any
+badge is editorial — either invented by the app or hand-maintained in a column. Neither
+is worth defending for a decoration. `utils/topPick.js` was deleted; the badge is gone
+from the shared card partial and from the still-placeholder home and browse views, so
+there is no rule for 5.2 and 5.3 to reuse and nothing to keep in sync.
 
-**D3 — "Since 1998" on company cards.**
-`insurance_company` has no founded-year column. Options: add a nullable
-`founded_year SMALLINT`; or drop the text from the UI.
+`.top-pick` remains in `public/css/base.css`: base.css mirrors the wireframe stylesheet
+and the wireframes still show the badge. Task 12 can drop it as dead CSS.
+
+**D3 — "Since 1998" is dropped from the UI.**
+No founded_year column. The card meta line becomes the active-policy count alone.
+Note the original wording overstated the reach: only the company-list card ever showed
+it. company-detail's "At a glance" box shows Active policies / Rating / Coverage types.
+
+**D6 — the "Claim Response — 24 Hours" card stat is dropped.** (Found in 5.1, not in the
+original list.) `policy` has no claim-response column, so the number was invented by the
+wireframe. `.pc-stats` becomes a 2-column grid holding Max Coverage and Duration. The
+same change is still owed to `home.css` and `policy-browse.css` in 5.2 / 5.3.
+
+**D7 — card prices render as "from 45,000 AMD", not "45,000 AMD/mo."** (Also found in
+5.1.) Task 6 fixed base_price as the ANNUAL list premium, and for travel as the price of
+the minimum trip length — so a monthly label is wrong on both counts. "from" also sets
+the right expectation before the Task 6 calculator, where duration and risk inputs move
+the real number. Rendered via `t('policy.priceFrom')`.
 
 ---
 
@@ -392,10 +410,22 @@ Make the companies pages read from the database.
 - Company names via localize(company, 'name'). Policy titles in the detail page's list
   via localize(policy, 'title').
 
-Before writing any card that renders a logo tile, resolve D1 (see above) with me.
-D3 also lands here — the wireframe's "At a glance" box and the list cards both show
-"Since ...", and there is no column for it.
+D1 and D3 are settled above — icons come from utils/icons.js with an initial-tile
+fallback, "Since ..." is gone from the card, and there is no Top Pick badge to render.
 ```
+
+### Deviations from the wireframe, agreed during the build
+
+- **The "At a glance" sidebar was dropped.** All three of its rows (active policies,
+  rating, coverage types) restated the hero card immediately above it. The policy grid
+  takes the full width instead, three across.
+- **The policy card carries two stats, not three** — see D6. Its footer stacks the price
+  above two equal-width buttons rather than putting them on one row, which wrapped
+  raggedly on a narrow card.
+- **The policy list heading is just "Policies"**, not "Policies from <company>" — the
+  company name is in the `<h1>` directly above it.
+- Cards do show the company logo and `company · rating` line, even though every card on
+  the page belongs to the same company, so they read identically to home and browse.
 
 ---
 
@@ -416,7 +446,7 @@ Replace the hardcoded content on the home page with real data.
   single static page.
 - All names/titles via localize().
 
-D2 (the Top Pick badge) shows up here. Resolve it before building the policy cards.
+D2 removed the Top Pick badge — the policy cards here carry no badge.
 ```
 
 ---
@@ -444,8 +474,7 @@ Make the browse page read from the database.
   "1 2 3 … 8" pager. The static "45 policies found" label must become the real count —
   the seed has 12 policies, so a hardcoded 45 will look obviously wrong.
 - Titles/details/type names via localize().
-- Reuse whatever D2 rule was agreed in 5.2. Don't derive "Top Pick" a second, different
-  way here.
+- No "Top Pick" badge on these cards either (D2).
 ```
 
 ---

@@ -69,20 +69,23 @@
       <h1>Insurance Companies</h1>
       <p>Browse and compare Armenia's top insurance providers.</p>
     </div>
-    <div class="search-row">
+    <!-- GET, so no CSRF token: that belongs on state-changing POSTs only -->
+    <form class="search-row" method="get" action="company-list.html">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" placeholder="Search company"/>
+        <input type="text" name="q" placeholder="Search company"/>
       </div>
-      <button class="btn-search">Search</button>
-    </div>
+      <button class="btn-search" type="submit">Search</button>
+    </form>
+    <!-- Chips are links, not buttons: filtering is navigation, so the URL stays
+         shareable and the back button works. -->
     <div class="chip-row">
-      <button class="chip active">All Types</button>
-      <button class="chip">🚗 Auto</button>
-      <button class="chip">🏥 Health</button>
-      <button class="chip">🏠 Property</button>
-      <button class="chip">✈️ Travel</button>
-      <button class="chip">💼 Life</button>
+      <a class="chip active" href="company-list.html">All Types</a>
+      <a class="chip" href="company-list.html">🚗 Auto</a>
+      <a class="chip" href="company-list.html">🏥 Health</a>
+      <a class="chip" href="company-list.html">🏠 Property</a>
+      <a class="chip" href="company-list.html">✈️ Travel</a>
+      <a class="chip" href="company-list.html">💼 Life</a>
     </div>
   </div>
 </section>
@@ -92,83 +95,47 @@
     <div class="company-grid">
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🏛</div>
+          <div class="logo-tile">A</div>
           <div class="rating-badge">★ 9.2</div>
         </div>
         <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </a>
-      <a class="company-card" href="company-detail.html">
-        <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
-        <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
-        <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
-      </a>
-      <a class="company-card" href="company-detail.html">
-        <div class="cc-top">
-          <div class="logo-tile">🟢</div>
-          <div class="rating-badge">★ 8.8</div>
-        </div>
-        <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
+        <div class="cc-meta">Active policies: 3</div>
         <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
-        <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
-        <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
-      </a>
-      <a class="company-card" href="company-detail.html">
-        <div class="cc-top">
-          <div class="logo-tile">🏛</div>
-          <div class="rating-badge">★ 9.2</div>
-        </div>
-        <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </a>
-      <a class="company-card" href="company-detail.html">
-        <div class="cc-top">
-          <div class="logo-tile">🟢</div>
+          <div class="logo-tile">C</div>
           <div class="rating-badge">★ 8.8</div>
         </div>
+        <div class="cc-name">Cascade Life</div>
+        <div class="cc-meta">Active policies: 3</div>
+        <div class="cc-tags"><span class="tag">Health</span><span class="tag">Life</span></div>
+      </a>
+      <a class="company-card" href="company-detail.html">
+        <div class="cc-top">
+          <div class="logo-tile">S</div>
+          <div class="rating-badge">★ 8.5</div>
+        </div>
         <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
+        <div class="cc-meta">Active policies: 2</div>
         <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🟢</div>
-          <div class="rating-badge">★ 8.8</div>
+          <div class="logo-tile">V</div>
+          <div class="rating-badge">★ 8.1</div>
         </div>
-        <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
+        <div class="cc-name">VitaSecure</div>
+        <div class="cc-meta">Active policies: 2</div>
+        <div class="cc-tags"><span class="tag">Health</span><span class="tag">Travel</span></div>
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🏛</div>
-          <div class="rating-badge">★ 9.2</div>
+          <div class="logo-tile">P</div>
+          <div class="rating-badge">★ 7.9</div>
         </div>
-        <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </a>
-      <a class="company-card" href="company-detail.html">
-        <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
-        <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
+        <div class="cc-name">ProGuard AM</div>
+        <div class="cc-meta">Active policies: 2</div>
         <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
       </a>
     </div>

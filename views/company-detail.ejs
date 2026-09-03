@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="card co-hero">
+      <div class="co-head">
+        <div class="logo-tile lg">
+          <% if (company.logoUrl) { %>
+            <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
+          <% } else { %>
+            <%= company.initial %>
+          <% } %>
+        </div>
+        <div class="co-titles">
+          <h1 class="serif"><%= company.name %></h1>
+          <div class="co-meta"><%= t('companies.activePolicies', { count: company.activePolicyCount }) %></div>
+          <% if (company.coverageTypes.length > 0) { %>
+            <div class="co-tags">
+              <% company.coverageTypes.forEach(type => { %><span class="tag"><%= type %></span><% }) %>
+            </div>
+          <% } %>
+        </div>
+        <div class="rating-badge lg">★ <%= company.rating %></div>
+      </div>
+
+      <%# every contact column is nullable — render only the ones this company has %>
+      <% if (company.siteUrl || company.email || company.phone) { %>
+        <div class="co-contact">
+          <% if (company.siteUrl) { %>
+            <a class="co-c-item" href="<%= company.siteUrl %>" rel="noopener noreferrer" target="_blank">🌐 <%= company.siteLabel %></a>
+          <% } %>
+          <% if (company.email) { %>
+            <a class="co-c-item" href="mailto:<%= company.email %>">✉️ <%= company.email %></a>
+          <% } %>
+          <% if (company.phone) { %>
+            <a class="co-c-item" href="tel:<%= company.phoneHref %>">📞 <%= company.phone %></a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="co-body">
+
+      <%# The wireframe's "At a glance" sidebar was dropped: all three of its rows
+          (active policies, rating, coverage types) restate the hero card directly
+          above it. The policy grid takes the full width instead. %>
+      <div class="co-main">
+        <h2 class="co-sec-title"><%= t('companies.policies') %></h2>
+        <% if (policies.length === 0) { %>
+          <div class="card co-empty"><%= t('companies.noPolicies') %></div>
+        <% } else { %>
+          <div class="co-policy-grid">
+            <% policies.forEach(policy => { %>
+              <%- include('partials/policy-card', { policy, showCompany: true }) %>
+            <% }) %>
+          </div>
+        <% } %>
+      </div>
+
+    </div>
+
+  </div>
+</div>

@@ -1,4 +1,4 @@
 // company-list.js
-// TODO: GET /api/companies with a count of active policies per company
-// TODO: search box filters by name; type chips filter by the policy types offered
-// TODO: clicking a card goes to policy-browse.html?company_id=
+// Search and the type chips are server-rendered filters (GET /companies?q=&type=),
+// so there is no fetching or client-side filtering to do here.
+// TODO (Task 7): "Compare +" adds a policy id to the compare selection, capped at 3.

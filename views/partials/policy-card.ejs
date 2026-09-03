@@ -1,0 +1,46 @@
+<%#
+  Shared policy card. Rendered by the company detail page, and by home / browse
+  from Task 5.2 / 5.3 onward — one markup source so the three grids cannot drift.
+
+  Locals:
+    policy       view model built by controllers/companyController.js#toPolicyCard
+    showCompany  true to render the company + rating line above the title. The
+                 company detail page passes false: you already know whose it is.
+
+  Two stats, not three. The wireframe's "Claim Response — 24 Hours" had no column
+  behind it and was dropped (decision D6, docs/BUILD_PLAN.md Task 5). The "Top Pick"
+  badge is gone for the same reason: nothing in the schema ranks one policy over
+  another, so any badge here would be editorial (decision D2).
+%>
+<% const withCompany = typeof showCompany === 'undefined' ? true : showCompany; %>
+<div class="policy-card">
+  <div class="pc-head">
+    <% if (withCompany) { %>
+      <div class="logo-tile sm">
+        <% if (policy.companyLogoUrl) { %>
+          <img src="<%= policy.companyLogoUrl %>" alt="<%= policy.companyName %>">
+        <% } else { %>
+          <%= policy.companyInitial %>
+        <% } %>
+      </div>
+    <% } %>
+    <div class="pc-titles">
+      <% if (withCompany) { %>
+        <div class="pc-company"><%= policy.companyName %> · ★ <%= policy.companyRating %></div>
+      <% } %>
+      <div class="pc-name"><%= policy.title %></div>
+    </div>
+  </div>
+  <div class="type-pill"><%= policy.typeIcon %> <%= policy.typeName %></div>
+  <div class="pc-stats">
+    <div><div class="s-v"><%= policy.maxCoverage %></div><div class="s-k"><%= t('policy.maxCoverage') %></div></div>
+    <div><div class="s-v"><%= policy.durationRange %></div><div class="s-k"><%= t('policy.duration') %></div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price"><%= policy.priceFrom %></div>
+    <div class="pc-actions">
+      <button class="btn btn-outline btn-sm"><%= t('policy.compare') %></button>
+      <a class="btn btn-primary btn-sm" href="/policies/<%= policy.id %>"><%= t('policy.view') %></a>
+    </div>
+  </div>
+</div>

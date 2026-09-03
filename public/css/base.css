@@ -408,6 +408,11 @@ body.nav-open { overflow: hidden; }
   margin-bottom: 4px;
 }
 .card-sub { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
+/* Empty state inside a .card — "no companies match", "no active policies". Lives
+   here rather than in one page's stylesheet because both company pages use it and
+   the browse grid will too. */
+.co-empty { padding: 34px; text-align: center; color: var(--muted-2); }
+
 .card-label {
   font-size: 16px;
   color: var(--muted-2);
@@ -472,17 +477,6 @@ body.nav-open { overflow: hidden; }
 .status-expired  { background: #F1F5F9; color: var(--muted-2); }
 .status-rejected { background: var(--red-l); color: var(--red); }
 
-.top-pick {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  padding: 7px 16px;
-  border-radius: 100px;
-}
 
 /* company / policy logo tile */
 .logo-tile {
@@ -495,6 +489,9 @@ body.nav-open { overflow: hidden; }
   flex-shrink: 0;
 }
 .logo-tile.sm { width: 52px; height: 52px; font-size: 22px; }
+/* insurance_company.logo_url is NULL for every seeded row, so the tile normally
+   holds an initial. This keeps a real logo inside the tile once one is set. */
+.logo-tile img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 
 /* ── INFO BOX GRID (STATUS / START DATE / …) ──────────── */
 .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }

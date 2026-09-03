@@ -12,6 +12,7 @@ const csrf = require('csurf');
 const pagesRouter = require('./routes/pages');
 const authRouter = require('./routes/auth');
 const langRouter = require('./routes/lang');
+const companiesRouter = require('./routes/companies');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -106,6 +107,8 @@ app.use(
 app.use('/', authRouter);
 // language switcher
 app.use('/', langRouter);
+// companies list + detail (Task 5.1, DB-backed)
+app.use('/', companiesRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

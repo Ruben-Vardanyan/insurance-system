@@ -19,6 +19,26 @@
     "contact": "Контакты",
     "copyright": "© 2026 InsureNow. Все права защищены."
   },
+  "companies": {
+    "title": "Страховые компании",
+    "subtitle": "Просматривайте и сравнивайте ведущих страховщиков Армении.",
+    "searchPlaceholder": "Поиск компании",
+    "searchButton": "Найти",
+    "allTypes": "Все типы",
+    "activePolicies": "Активных полисов: {{count}}",
+    "empty": "По вашему запросу компании не найдены.",
+    "policies": "Полисы",
+    "noPolicies": "У этой компании сейчас нет активных полисов."
+  },
+  "policy": {
+    "maxCoverage": "Макс. покрытие",
+    "duration": "Срок",
+    "daysShort": "дн.",
+    "millionSuffix": " млн",
+    "priceFrom": "от {{amount}}",
+    "compare": "Сравнить +",
+    "view": "Открыть →"
+  },
   "status": {
     "active": "Активен",
     "expired": "Истёк",

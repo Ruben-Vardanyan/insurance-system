@@ -1,41 +1,64 @@
+<%
+  // Chip links preserve the current search term, and the search form carries the
+  // active type in a hidden input, so the two filters compose instead of clearing
+  // each other. Filtering is navigation: the URL stays shareable and the back
+  // button works, which a JS-driven chip row would break.
+  const chipHref = (typeId) => {
+    const params = new URLSearchParams();
+    if (search) params.set('q', search);
+    if (typeId) params.set('type', typeId);
+    const query = params.toString();
+    return query ? `/companies?${query}` : '/companies';
+  };
+%>
 <section class="co-head">
   <div class="wrap">
     <div class="page-head">
-      <h1>Insurance Companies</h1>
-      <p>Browse and compare Armenia's top insurance providers.</p>
+      <h1><%= t('companies.title') %></h1>
+      <p><%= t('companies.subtitle') %></p>
     </div>
-    <div class="search-row">
+    <%# GET, so no CSRF token: that belongs on state-changing POSTs only %>
+    <form class="search-row" method="get" action="/companies">
+      <% if (activeTypeId) { %><input type="hidden" name="type" value="<%= activeTypeId %>"><% } %>
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" placeholder="Search company"/>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('companies.searchPlaceholder') %>"/>
       </div>
-      <button class="btn-search">Search</button>
-    </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
     <div class="chip-row">
-      <button class="chip active">All Types</button>
-      <button class="chip">🚗 Auto</button>
-      <button class="chip">🏥 Health</button>
-      <button class="chip">🏠 Property</button>
-      <button class="chip">✈️ Travel</button>
-      <button class="chip">💼 Life</button>
+      <a class="chip <%= activeTypeId ? '' : 'active' %>" href="<%= chipHref(null) %>"><%= t('companies.allTypes') %></a>
+      <% policyTypes.forEach(type => { %>
+        <a class="chip <%= activeTypeId === type.id ? 'active' : '' %>" href="<%= chipHref(type.id) %>"><%= type.icon %> <%= type.name %></a>
+      <% }) %>
     </div>
   </div>
 </section>
 
 <div class="page">
   <div class="wrap">
-    <div class="company-grid">
-      <% companies.forEach(company => { %>
-        <div class="company-card">
-          <div class="cc-top">
-            <div class="logo-tile"><%= company.icon %></div>
-            <div class="rating-badge">★ <%= company.rating %></div>
-          </div>
-          <div class="cc-name"><%= company.name %></div>
-          <div class="cc-meta"><%= company.activePolicyCount %> active policies · Since <%= company.foundedYear %></div>
-          <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
-        </div>
-      <% }) %>
-    </div>
+    <% if (companies.length === 0) { %>
+      <div class="card co-empty"><%= t('companies.empty') %></div>
+    <% } else { %>
+      <div class="company-grid">
+        <% companies.forEach(company => { %>
+          <a class="company-card" href="/companies/<%= company.id %>">
+            <div class="cc-top">
+              <div class="logo-tile">
+                <% if (company.logoUrl) { %>
+                  <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
+                <% } else { %>
+                  <%= company.initial %>
+                <% } %>
+              </div>
+              <div class="rating-badge">★ <%= company.rating %></div>
+            </div>
+            <div class="cc-name"><%= company.name %></div>
+            <div class="cc-meta"><%= t('companies.activePolicies', { count: company.activePolicyCount }) %></div>
+            <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
   </div>
 </div>

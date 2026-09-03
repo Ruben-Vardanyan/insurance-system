@@ -1,0 +1,41 @@
+// Display formatting for catalog pages. Pure functions: controllers call these and
+// pass finished strings to the views, the same way routes/pages.js already hands
+// pre-formatted values to its templates. Keeps the EJS free of arithmetic.
+
+// The app's internal locale codes are not all valid BCP-47 tags: 'am' is the project's
+// code for Armenian, but the real tag is 'hy' ('am' is Amharic) — see middleware/i18n.js.
+// Intl needs the real tags, so the mapping lives here rather than being assumed.
+const LOCALE_TAGS = { am: 'hy-AM', en: 'en-US', ru: 'ru-RU' };
+
+const MILLION = 1000000;
+
+function numberFormatter(locale) {
+    return new Intl.NumberFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, {
+        maximumFractionDigits: 0,
+    });
+}
+
+// DECIMAL columns come back from mysql2 as strings, so everything is coerced first.
+function formatAmd(amount, locale) {
+    return `${numberFormatter(locale).format(Number(amount))} AMD`;
+}
+
+// Card stats have no room for "5,000,000 AMD", so millions are abbreviated: 5M / 15M / 80M.
+// The suffix is translated ('M' / 'մլն' / 'млн'), hence the t function — passed in rather
+// than imported so this module stays pure and independent of any request.
+function formatCoverage(amount, locale, t) {
+    const value = Number(amount);
+    if (value < MILLION) {
+        return formatAmd(value, locale);
+    }
+    const millions = numberFormatter(locale).format(value / MILLION);
+    return `${millions}${t('policy.millionSuffix')} AMD`;
+}
+
+// "30–365 days". An en dash, matching the wireframes.
+function formatDurationRange(minDays, maxDays, locale, t) {
+    const format = numberFormatter(locale);
+    return `${format.format(Number(minDays))}–${format.format(Number(maxDays))} ${t('policy.daysShort')}`;
+}
+
+module.exports = { LOCALE_TAGS, formatAmd, formatCoverage, formatDurationRange };

@@ -19,6 +19,28 @@ Shared components (nav, footer, buttons, cards, badges, forms, key-value rows, i
 boxes, file rows) all live in `base.css`. Page CSS files only handle that page's grid.
 Change a button once and it changes everywhere.
 
+## Kept in sync with the build
+
+These files are the visual reference the app is built against (see `CLAUDE.md`), so when a
+build session changes a page's design the reference is updated to match. Otherwise the next
+task "matches the wireframe" and reintroduces something already removed.
+
+### Task 5.1 — Companies
+
+| Page | Change |
+|---|---|
+| **all pages** | ⭐ **Top Pick badge removed** — nothing in the schema ranks one policy above another, so the badge was editorial either way (decision D2 in `docs/BUILD_PLAN.md`). The `.top-pick` rule is gone from `base.css` too. |
+| `company-list.html` | Company cards show an **initial tile**, not an emoji — `insurance_company.logo_url` is NULL for every seeded row and iconography is code-side (D1). **"Since 1998" removed** — no `founded_year` column exists (D3). Search row is a real `<form>`; type chips are `<a>` links, because filtering is navigation. Now shows the **5 seeded companies** rather than 9 repeated placeholders. |
+| `company-detail.html` | **"At a glance" sidebar dropped** — all three rows restated the hero above it; the policy grid takes the full width. Heading is just **"Policies"** (the company name is in the `<h1>`). Policy cards rebuilt: type pill on its own line, **two stats** not three, price above two equal-width buttons. |
+| `css/base.css` | `+ .co-empty` (shared empty state), `+ .logo-tile img`, `- .top-pick`. |
+| `css/pages/company-*.css` | Card grids are **flex, not grid** — `justify-content: center` centres a partial last row, which grid needed per-card `nth-child` arithmetic to fake. |
+
+**Deliberately NOT updated yet:** the policy cards on `index.html`, `policy-browse.html` and
+`policy-detail-*.html` still show three stats including **"Claim Response"**, a figure with
+no column behind it, and prices as `X AMD/mo.` rather than `from X AMD`. Those pages are
+wired to real data in Tasks 5.2 / 5.3 / 6, and the plan records both fixes as owed to them
+(decisions D6 and D7). They are left as-is so the diff lands with the task that does the work.
+
 ## What changed from v1
 
 | Area | Before | Now |

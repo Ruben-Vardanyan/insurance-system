@@ -1,7 +1,22 @@
 /* COMPANY LIST */
 .co-head { background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 26px; }
 
-.company-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+/* Flex rather than grid, matching the policy grid on the company detail page.
+   justify-content only has free space to distribute on an incomplete row - a full
+   row is 3 x basis + 2 x gap = 100% - so complete rows stay flush and a partial
+   last row centres itself. With five seeded companies that is the normal case:
+   three on the first row, two centred beneath.
+
+   The cost of flex here is that the gap has to be subtracted by hand (44px = the
+   two 22px gaps between three cards), where grid's 1fr did it for free. Both calcs
+   below move together if the gap changes. */
+.company-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 22px;
+}
+.company-grid > .company-card { flex: 0 1 calc((100% - 44px) / 3); }
 .company-card {
   background: var(--surface); border: 1px solid var(--border);
   border-radius: 14px; padding: 24px; transition: border-color .18s;
@@ -12,5 +27,15 @@
 .cc-meta { font-size: 15px; color: var(--muted-2); margin-bottom: 18px; }
 .cc-tags { display: flex; gap: 9px; flex-wrap: wrap; }
 
-@media (max-width: 1020px) { .company-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (max-width: 700px)  { .company-grid { grid-template-columns: 1fr; } }
+/* two across: one 22px gap to subtract */
+@media (max-width: 1020px) { .company-grid > .company-card { flex-basis: calc((100% - 22px) / 2); } }
+/* one across: nothing to subtract, and nothing can be orphaned */
+@media (max-width: 700px)  { .company-grid > .company-card { flex-basis: 100%; } }
+
+/* company cards are links to the detail page */
+a.company-card { display: block; text-decoration: none; color: inherit; }
+
+/* type chips are links, not buttons: filtering is navigation, so the URL stays
+   shareable and the back button works. <a> is inline by default, which would
+   collapse the chip's vertical padding. */
+a.chip { display: inline-block; text-decoration: none; }

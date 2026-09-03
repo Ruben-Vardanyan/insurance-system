@@ -18,7 +18,6 @@ const policies = [
         id: 1,
         company: companies[0],
         name: 'Comprehensive Auto Shield',
-        topPick: true,
         typePill: {icon: '🚗', label: 'Auto'},
         stats: {maxCoverage: '10M AMD', duration: '365 Day', claimResponse: '24 Hours', basePrice: '28,000 AMD'},
         price: '28,000 AMD/mo.',
@@ -36,7 +35,6 @@ const policies = [
         id: 2,
         company: companies[1],
         name: 'Essential Health Plan',
-        topPick: true,
         typePill: {icon: '💼', label: 'Life'},
         stats: {maxCoverage: '5M AMD', duration: '365 Day', claimResponse: '48 Hours', basePrice: '19,900 AMD'},
         price: '19,900 AMD/mo.',
@@ -54,7 +52,6 @@ const policies = [
         id: 3,
         company: companies[3],
         name: 'Travel Easy 90',
-        topPick: true,
         typePill: {icon: '✈️', label: 'Travel'},
         stats: {maxCoverage: '2M AMD', duration: '365 Day', claimResponse: '24 Hours', basePrice: '7,890 AMD'},
         price: '7,890 AMD/mo.',
@@ -71,7 +68,6 @@ const policies = [
         id: 4,
         company: companies[0],
         name: 'Home Guard Premium',
-        topPick: true,
         typePill: {icon: '🏠', label: 'Property'},
         stats: {maxCoverage: '10M AMD', duration: '365 Day', claimResponse: '72 Hours', basePrice: '9,990 AMD'},
         price: '9,990 AMD/mo.',
@@ -88,7 +84,6 @@ const policies = [
         id: 5,
         company: companies[0],
         name: 'Life +',
-        topPick: false,
         typePill: {icon: '🚗', label: 'Auto'},
         stats: {maxCoverage: '20M AMD', duration: '365 Day', claimResponse: '24 Hours', basePrice: '42,000 AMD'},
         price: '42,000 AMD/mo.',
@@ -105,7 +100,6 @@ const policies = [
         id: 6,
         company: companies[0],
         name: 'Casco',
-        topPick: false,
         typePill: {icon: '🚗', label: 'Auto'},
         stats: {maxCoverage: '10M AMD', duration: '365 Day', claimResponse: '24 Hours', basePrice: '24,000 AMD'},
         price: '24,000 AMD/mo.',
@@ -197,15 +191,6 @@ router.get('/compare', (req, res, next) => {
             {id: 5, company: companies[0], typePill: {icon: '🚗', label: 'Auto'}, name: 'Comprehensive Auto Shield', price: '18,000 AMD/mo.'},
         ],
         compareRows,
-    });
-});
-
-router.get('/companies', (req, res, next) => {
-    renderPage(res, next, 'company-list', {
-        title: 'Insurance Companies',
-        activeNav: 'Companies',
-        compareCount: 2,
-        companies,
     });
 });
 

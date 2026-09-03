@@ -19,6 +19,26 @@
     "contact": "Contact",
     "copyright": "© 2026 InsureNow. All rights reserved."
   },
+  "companies": {
+    "title": "Insurance Companies",
+    "subtitle": "Browse and compare Armenia's top insurance providers.",
+    "searchPlaceholder": "Search company",
+    "searchButton": "Search",
+    "allTypes": "All Types",
+    "activePolicies": "Active policies: {{count}}",
+    "empty": "No companies match your search.",
+    "policies": "Policies",
+    "noPolicies": "This company has no active policies right now."
+  },
+  "policy": {
+    "maxCoverage": "Max Coverage",
+    "duration": "Duration",
+    "daysShort": "days",
+    "millionSuffix": "M",
+    "priceFrom": "from {{amount}}",
+    "compare": "Compare +",
+    "view": "View →"
+  },
   "status": {
     "active": "Active",
     "expired": "Expired",

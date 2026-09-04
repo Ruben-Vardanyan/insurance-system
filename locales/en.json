@@ -135,11 +135,11 @@
         "fee": "Processing fee",
         "discount": "Discount",
         "discountEligibleSub": "5% of subtotal, applied before the fee",
-        "discountIneligibleSub": "Not eligible — the term is under 182 days",
+        "discountIneligibleSub": "Not eligible — the term is under 180 days",
         "rounding": "Rounding",
         "total": "Total"
       },
-      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Total = subtotal + 2,500 − discount. The 5% discount applies to the subtotal only, before the fee, and needs a term of 182 days or more. Rounding happens once, at the end, to the nearest 10 ֏.",
+      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Total = subtotal + 2,500 − discount. The 5% discount applies to the subtotal only, before the fee, and needs a term of 180 days or more. Rounding happens once, at the end, to the nearest 10 ֏.",
       "hint": {
         "auto": "Newer vehicles cost more here — this is comprehensive cover, so replacement value is higher.",
         "health": "Family size is already priced into this product, so it isn't a rating input here.",

@@ -650,6 +650,18 @@ say so if asked.
   Don't reorder it.
 - Rounding happens **once, at the very end, to the nearest 10 AMD**. Never round
   intermediate factors.
+- **The discount threshold is 180 days, revised down from 182 during the Task 6 review.**
+  At 182 the discount was structurally unreachable for an entire policy type: the longest
+  travel term anywhere is Ճամփորդ Գլոբալ's `max_duration_days = 180`, so no travel
+  policy could ever qualify — by two days. 180 is still "about six months", and it now
+  sits just below the 182-day rung the Auto/Health/Property ladders offer, so that rung is
+  comfortably inside the discount instead of landing exactly on its boundary.
+  Nothing already sold was repriced: no seeded purchase has a term in [180, 182), and all
+  11 rows reproduce byte-for-byte after the change. The only price that moved is a
+  duration nobody has bought — Global's 180-day rung, 77,500 → 73,750.
+  Note this does not mean every travel policy gets a discount: Ճամփորդ Եվրոպա's max is
+  90 days, so it still never qualifies. That is a short-term product, not a blind spot —
+  the point of the change is that the TYPE can reach the threshold at all.
 - Risk-input defaults show the **cheapest** configuration, with an explicit line under the
   price saying the figure rises as real details are entered. Duration defaults to the
   typical term, not the shortest — defaulting auto to 30 days would show ~6,200 against a
@@ -738,7 +750,7 @@ Node requires it; the browser is served the same file. One implementation, no dr
 FORMULA — in this exact order:
 
   subtotal = base_price × durationFactor(days, type) × Π(risk factors)
-  discount = subtotal × 0.05        only when days >= 182
+  discount = subtotal × 0.05        only when days >= 180   (REVISED, was 182 — see below)
   total    = round10(subtotal + 2500 − discount)
 
 The 5% discount is taken on the subtotal BEFORE the flat 2,500 fee is added. This is not
@@ -834,7 +846,7 @@ CALCULATOR UI
       3+ × each risk factor      (show the chosen option as a sub-label)
          = subtotal
       +  processing fee 2,500
-      −  long-term discount 5%   (or state plainly that a term under 182 days is not
+      −  long-term discount 5%   (or state plainly that a term under 180 days is not
                                   eligible — an unexplained zero reads as a bug)
       →  rounding                (show "56,578.75 → 56,580", so the final number never
                                   appears from nowhere)

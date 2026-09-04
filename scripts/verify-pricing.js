@@ -42,12 +42,22 @@ function run() {
         );
     }
 
-    // The long-term discount threshold is >= 182, not > 182. No worked example sits near
+    // The long-term discount threshold is >= 180, not > 180. No worked example sits near
     // the boundary, so without these an off-by-one would pass the whole suite.
-    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 181, vehicleAgeBand: '11+' }).discountEligible, false, '181 days must not qualify for the discount');
-    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 182, vehicleAgeBand: '11+' }).discountEligible, true, '182 days must qualify for the discount');
-    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 181, vehicleAgeBand: '11+' }).total, 24820, '181 days total');
-    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 182, vehicleAgeBand: '11+' }).total, 23820, '182 days total');
+    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 179, vehicleAgeBand: '11+' }).discountEligible, false, '179 days must not qualify for the discount');
+    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 180, vehicleAgeBand: '11+' }).discountEligible, true, '180 days must qualify for the discount');
+    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 179, vehicleAgeBand: '11+' }).total, 24570, '179 days total');
+    assert.strictEqual(calculatePremium(policies.autoStandard, { days: 180, vehicleAgeBand: '11+' }).total, 23580, '180 days total');
+
+    // The threshold exists to be reachable by every type. Travel's longest term anywhere
+    // is Ճամփորդ Գլոբալ's 180 days, so at the old 182 the discount was structurally
+    // unreachable for the whole type -- the reason the threshold moved. Asserted so a
+    // later change to either number cannot quietly restore that.
+    assert.strictEqual(
+        calculatePremium(policies.travelerGlobal, { days: 180, travellerAge: 'under65' }).discountEligible,
+        true,
+        "travel's longest term must qualify for the discount"
+    );
 
     // validation must reject outright, never silently clamp or default to 1.00
     assert.throws(() => calculatePremium(policies.autoStandard, { days: 20, vehicleAgeBand: '4-10' }), 'duration below min_duration_days must reject');

@@ -7,13 +7,20 @@
 //
 // FORMULA (exact order — do not reorder):
 //   subtotal = base_price x durationFactor(days, type) x product(risk factors)
-//   discount = subtotal x 0.05        only when days >= 182
+//   discount = subtotal x 0.05        only when days >= 180
 //   total    = round10(subtotal + 2500 - discount)
 // round10 is applied ONCE, at the very end. Never round intermediate factors.
 
 const PROCESSING_FEE = 2500;
 const LONG_TERM_DISCOUNT_RATE = 0.05;
-const LONG_TERM_THRESHOLD_DAYS = 182;
+// 180, not the 182 the original spec gave. At 182 the discount was unreachable for one
+// whole policy type: Travel's longest term anywhere is Ճամփորդ Գլոբալ's 180 days, so no
+// travel policy could ever qualify, by two days. 180 is still "about six months" and now
+// sits just below the 182-day rung the Auto/Health/Property ladders offer, so that rung
+// is comfortably inside the discount rather than sitting exactly on its boundary.
+// Changing it repriced nothing already sold -- no seeded purchase has a term in
+// [180, 182) -- see docs/BUILD_PLAN.md Task 6.2.
+const LONG_TERM_THRESHOLD_DAYS = 180;
 const PRO_RATA_BASIS_DAYS = 365;
 
 // Travel is banded, not pro-rata: 8,000 x 14/365 would be 307 ֏ for a two-week trip.

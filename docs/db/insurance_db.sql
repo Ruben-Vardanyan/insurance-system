@@ -89,6 +89,9 @@ CREATE TABLE policy (
   max_coverage_amount DECIMAL(15,2)    NOT NULL,
   min_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 30,
   max_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 365,
+  -- ANNUAL list premium at this product's fixed coverage level. Coverage is not a
+  -- user-selectable input — there is no base-vs-max coverage to scale between (see
+  -- coverage_feature/policy_coverage below and docs/BUILD_PLAN.md Task 6 D5).
   base_price          DECIMAL(10,2)    NOT NULL,
   is_active           BOOLEAN          NOT NULL DEFAULT TRUE,
   created_at          TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -100,7 +103,49 @@ CREATE TABLE policy (
 );
 
 -- ============================================================
--- 6. USER  (customer or admin — distinguished by `role`)
+-- 6. COVERAGE FEATURE  (per policy_type vocabulary)
+--    A shared vocabulary so coverage can be compared across policies (Task 7) — a
+--    per-policy free-text label like "Theft & vandalism" vs "Theft and vandalism"
+--    can't be aligned across rows. Fixed per policy_type_id, translated am/en/ru.
+-- ============================================================
+CREATE TABLE coverage_feature (
+  id             SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  policy_type_id TINYINT UNSIGNED NOT NULL,
+  label_am       VARCHAR(120) NOT NULL,
+  label_en       VARCHAR(120),
+  label_ru       VARCHAR(120),
+  sort_order     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT fk_cf_policy_type FOREIGN KEY (policy_type_id)
+    REFERENCES policy_type(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  UNIQUE KEY uq_cf_type_label (policy_type_id, label_am),
+  INDEX idx_cf_type (policy_type_id, sort_order)
+);
+
+-- ============================================================
+-- 7. POLICY COVERAGE  (per-policy statement against coverage_feature)
+--    Composite PK makes "one statement per policy per feature" a DB guarantee, not
+--    an application rule to remember. Three states, not interchangeable:
+--      is_covered = TRUE   -> covered, value_* is the sub-label (e.g. "Up to 5,000,000 AMD")
+--      is_covered = FALSE  -> explicitly excluded
+--      no row at all       -> not stated for this policy (renders as "—" in compare)
+-- ============================================================
+CREATE TABLE policy_coverage (
+  policy_id   INT UNSIGNED      NOT NULL,
+  feature_id  SMALLINT UNSIGNED NOT NULL,
+  is_covered  BOOLEAN           NOT NULL,
+  value_am    VARCHAR(120),
+  value_en    VARCHAR(120),
+  value_ru    VARCHAR(120),
+  PRIMARY KEY (policy_id, feature_id),
+  CONSTRAINT fk_pc_policy  FOREIGN KEY (policy_id)  REFERENCES policy(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_pc_feature FOREIGN KEY (feature_id) REFERENCES coverage_feature(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_pc_feature (feature_id)
+);
+
+-- ============================================================
+-- 8. USER  (customer or admin — distinguished by `role`)
 -- ============================================================
 CREATE TABLE `user` (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -118,7 +163,7 @@ CREATE TABLE `user` (
 );
 
 -- ============================================================
--- 7. PURCHASED POLICY
+-- 9. PURCHASED POLICY
 -- ============================================================
 CREATE TABLE purchased_policy (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -127,7 +172,12 @@ CREATE TABLE purchased_policy (
   start_date       DATE          NOT NULL,
   end_date         DATE          NOT NULL,
   status_id        SMALLINT UNSIGNED NOT NULL,   -- active / expired / cancelled
+  -- Always computed server-side via shared/pricing.js (Task 6.2) and never accepted
+  -- from the client — see docs/BUILD_PLAN.md Task 8.
   calculated_price DECIMAL(10,2) NOT NULL,
+  -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
+  -- Without this nothing records WHY a price was what it was.
+  rating_inputs    JSON          NULL,
   purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
@@ -139,7 +189,7 @@ CREATE TABLE purchased_policy (
 );
 
 -- ============================================================
--- 8. PAYMENT
+-- 10. PAYMENT
 -- ============================================================
 CREATE TABLE payment (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -156,7 +206,7 @@ CREATE TABLE payment (
 );
 
 -- ============================================================
--- 9. CLAIM
+-- 11. CLAIM
 -- ============================================================
 CREATE TABLE claim (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -173,7 +223,7 @@ CREATE TABLE claim (
 );
 
 -- ============================================================
--- 10. CLAIM DOCUMENT
+-- 12. CLAIM DOCUMENT
 -- ============================================================
 CREATE TABLE claim_document (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -187,7 +237,7 @@ CREATE TABLE claim_document (
 );
 
 -- ============================================================
--- 11. NOTIFICATION
+-- 13. NOTIFICATION
 --    NOT a fixed message string. A notification is generated by server code (purchase,
 --    claim, admin status change) and must be readable in whatever locale the VIEWER has
 --    active whenever they happen to read it — which may differ from whoever/whatever
@@ -208,7 +258,7 @@ CREATE TABLE notification (
 );
 
 -- ============================================================
--- 12. SESSION  (server-side session storage)
+-- 14. SESSION  (server-side session storage)
 --     Written/read by express-mysql-session, not by application SQL.
 --     Sessions live in the database rather than in the Node process's memory so
 --     that a login (and the CSRF secret stored alongside it) survives a server

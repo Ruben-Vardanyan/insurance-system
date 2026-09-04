@@ -114,7 +114,7 @@ Table "policy" {
   "max_coverage_amount" DECIMAL(15,2) [not null]
   "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30]
   "max_duration_days" "SMALLINT UNSIGNED" [not null, default: 365]
-  "base_price" DECIMAL(10,2) [not null]
+  "base_price" DECIMAL(10,2) [not null, note: "ANNUAL list premium at the fixed coverage level; not a user-selectable input (Task 6 D5)"]
   "is_active" BOOLEAN [not null, default: TRUE]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
@@ -126,6 +126,49 @@ Table "policy" {
     is_active [name: "idx_policy_active"]
     policy_type_id [name: "idx_policy_type"]
     company_id [name: "idx_policy_company"]
+  }
+}
+
+Table "coverage_feature" {
+  "id" "SMALLINT UNSIGNED" [pk, increment]
+  "policy_type_id" "TINYINT UNSIGNED" [not null]
+  "label_am" VARCHAR(120) [not null, note: "source of truth"]
+  "label_en" VARCHAR(120) [note: "nullable, falls back to label_am"]
+  "label_ru" VARCHAR(120) [note: "nullable, falls back to label_am"]
+  "sort_order" "SMALLINT UNSIGNED" [not null, default: 0]
+
+  Note: '''
+  Task 6.1: shared per-policy_type coverage vocabulary. A per-policy free-text label
+  ("Theft & vandalism" vs "Theft and vandalism") can't be aligned across policies, which
+  is the whole point of comparing them (Task 7) — this fixed vocabulary is the fix.
+  '''
+
+  Indexes {
+    (policy_type_id, label_am) [unique, name: "uq_cf_type_label"]
+    (policy_type_id, sort_order) [name: "idx_cf_type"]
+  }
+}
+
+Table "policy_coverage" {
+  "policy_id" "INT UNSIGNED" [not null]
+  "feature_id" "SMALLINT UNSIGNED" [not null]
+  "is_covered" BOOLEAN [not null]
+  "value_am" VARCHAR(120)
+  "value_en" VARCHAR(120)
+  "value_ru" VARCHAR(120)
+
+  Note: '''
+  Task 6.1: junction row per policy per feature it states something about. Composite PK
+  makes "one statement per policy per feature" a DB guarantee. Three states, not
+  interchangeable:
+    is_covered = TRUE   -> covered, value_* is the sub-label (e.g. "Up to 5,000,000 AMD")
+    is_covered = FALSE  -> explicitly excluded
+    no row at all       -> not stated for this policy (renders as "—" in compare)
+  '''
+
+  Indexes {
+    (policy_id, feature_id) [pk]
+    feature_id [name: "idx_pc_feature"]
   }
 }
 
@@ -154,13 +197,14 @@ Table "purchased_policy" {
   "start_date" DATE [not null]
   "end_date" DATE [not null]
   "status_id" "SMALLINT UNSIGNED" [not null]
-  "calculated_price" DECIMAL(10,2) [not null]
+  "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
+  "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
   "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
   Note: '''
   CHECK constraint chk_pp_dates: end_date > start_date.
   (DBML has no table-level check syntax; the constraint lives in
-  docs/db/insurance_db.sql section 7.)
+  docs/db/insurance_db.sql section 9.)
   '''
 
   Indexes {
@@ -266,6 +310,12 @@ Ref "fk_status_type":"status_type"."id" < "status"."status_type_id" [update: cas
 Ref "fk_policy_company":"insurance_company"."id" < "policy"."company_id" [update: cascade, delete: cascade]
 
 Ref "fk_policy_type":"policy_type"."id" < "policy"."policy_type_id" [update: cascade]
+
+Ref "fk_cf_policy_type":"policy_type"."id" < "coverage_feature"."policy_type_id" [update: cascade, delete: cascade]
+
+Ref "fk_pc_policy":"policy"."id" < "policy_coverage"."policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_pc_feature":"coverage_feature"."id" < "policy_coverage"."feature_id" [update: cascade, delete: cascade]
 
 Ref "fk_pp_user":"user"."id" < "purchased_policy"."user_id" [update: cascade, delete: cascade]
 

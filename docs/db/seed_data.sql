@@ -58,7 +58,7 @@ INSERT INTO policy (company_id, policy_type_id, title_am, title_en, title_ru, de
    'Կյանքի ապահովագրություն 20 տարի ժամկետով։',
    'Life insurance with a 20-year term.',
    'Страхование жизни сроком на 20 лет.',
-   50000000.00, 365, 7300, 75000.00, TRUE),
+   50000000.00, 365, 7305, 75000.00, TRUE),
   (5, 3, 'Ժամկետային Կյանք', 'Term Life', 'Срочное страхование жизни',
    '10 տարի ժամկետով կյանքի ապահովագրություն։',
    'Life insurance with a 10-year term.',
@@ -88,6 +88,188 @@ INSERT INTO policy (company_id, policy_type_id, title_am, title_en, title_ru, de
    'Worldwide travel insurance for any country.',
    'Всемирное страхование путешествий в любую страну.',
    20000000.00, 7, 180, 15000.00, TRUE);
+
+-- ============================================================
+-- COVERAGE FEATURES  (Task 6.1)
+-- Shared per-policy_type vocabulary. coverage_feature.id below is implied by insertion
+-- order (1-35), same convention purchased_policy/payment/notification use further down.
+-- Wording matches docs/wireframes/policy-detail-*.html.
+-- ============================================================
+INSERT INTO coverage_feature (policy_type_id, label_am, label_en, label_ru, sort_order) VALUES
+  -- Auto (policy_type_id 1) — ids 1-8
+  (1, 'Բախման վնաս', 'Collision damage', 'Ущерб от столкновения', 0),
+  (1, 'Պատասխանատվություն երրորդ անձանց առջև', 'Third-party liability', 'Ответственность перед третьими лицами', 1),
+  (1, 'Գողություն և վանդալիզմ', 'Theft & vandalism', 'Кража и вандализм', 2),
+  (1, 'Բնական աղետներ', 'Natural disasters', 'Стихийные бедствия', 3),
+  (1, 'Ճանապարհային օգնություն 24/7', '24/7 roadside assistance', 'Круглосуточная помощь на дороге', 4),
+  (1, 'Վարում ոգելից խմիչքի ազդեցության տակ', 'Driving under influence', 'Вождение в состоянии опьянения', 5),
+  (1, 'Դիտավորյալ վնաս', 'Intentional damage', 'Умышленное повреждение', 6),
+  (1, 'Մրցարշավներ կամ ճանապարհից դուրս երթեր', 'Racing or off-road events', 'Гонки и внедорожные заезды', 7),
+
+  -- Health (policy_type_id 2) — ids 9-15
+  (2, 'Ստացիոնար բուժում', 'Inpatient treatment', 'Стационарное лечение', 0),
+  (2, 'Ամբուլատոր խորհրդատվություններ', 'Outpatient consultations', 'Амбулаторные консультации', 1),
+  (2, 'Շտապ օգնություն', 'Emergency care', 'Экстренная помощь', 2),
+  (2, 'Դեղատոմսով դեղորայք', 'Prescription medication', 'Лекарства по рецепту', 3),
+  (2, 'Ատամնաբուժական բուժում', 'Dental treatment', 'Стоматологическое лечение', 4),
+  (2, 'Կոսմետիկ պրոցեդուրաներ', 'Cosmetic procedures', 'Косметические процедуры', 5),
+  (2, 'Նախկինում առկա հիվանդություններ', 'Pre-existing conditions', 'Ранее существовавшие заболевания', 6),
+
+  -- Life (policy_type_id 3) — ids 16-21
+  (3, 'Մահվան դեպքում փոխհատուցում', 'Death benefit', 'Выплата на случай смерти', 0),
+  (3, 'Անբուժելի հիվանդության փոխհատուցում', 'Terminal illness benefit', 'Выплата при неизлечимой болезни', 1),
+  (3, 'Դժբախտ պատահարից մահվան լրացուցիչ ծածկույթ', 'Accidental death rider', 'Дополнительное покрытие на случай смерти от несчастного случая', 2),
+  (3, 'Ինքնասպանություն առաջին 2 տարվա ընթացքում', 'Suicide within the first 2 years', 'Самоубийство в течение первых 2 лет', 3),
+  (3, 'Մահ անօրինական գործունեության ընթացքում', 'Death during illegal activity', 'Смерть при незаконной деятельности', 4),
+  (3, 'Չհայտարարված նախկին հիվանդություններ', 'Undisclosed pre-existing conditions', 'Нераскрытые ранее существовавшие заболевания', 5),
+
+  -- Property (policy_type_id 4) — ids 22-28
+  (4, 'Հրդեհ և պայթյուն', 'Fire and explosion', 'Пожар и взрыв', 0),
+  (4, 'Ջրհեղեղ և ջրային վնաս', 'Flood and water damage', 'Наводнение и повреждение водой', 1),
+  (4, 'Գողություն և կողոպուտ', 'Theft and burglary', 'Кража и ограбление', 2),
+  (4, 'Բնական աղետներ', 'Natural disasters', 'Стихийные бедствия', 3),
+  (4, 'Մաշվածություն', 'Wear and tear', 'Износ', 4),
+  (4, 'Չհաստատված վերանորոգումից առաջացած վնաս', 'Damage from unapproved renovation', 'Ущерб от несогласованного ремонта', 5),
+  (4, 'Գույքի դատարկություն 60 օրից ավել', 'Property vacant over 60 days', 'Пустующее имущество более 60 дней', 6),
+
+  -- Travel (policy_type_id 5) — ids 29-35
+  (5, 'Շտապ բժշկական օգնություն', 'Emergency medical treatment', 'Экстренная медицинская помощь', 0),
+  (5, 'Բժշկական հայրենադարձություն', 'Medical repatriation', 'Медицинская репатриация', 1),
+  (5, 'Ուղևորության չեղարկում', 'Trip cancellation', 'Отмена поездки', 2),
+  (5, 'Կորած ուղեբեռ', 'Lost baggage', 'Утерянный багаж', 3),
+  (5, 'Նախկինում առկա հիվանդություններ', 'Pre-existing conditions', 'Ранее существовавшие заболевания', 4),
+  (5, 'Էքստրեմալ սպորտ առանց լրացուցիչ ապահովագրության', 'Extreme sports without a rider', 'Экстремальные виды спорта без дополнительного покрытия', 5),
+  (5, 'Ուղևորություն՝ հակառակ բժշկական հանձնարարականի', 'Travel against medical advice', 'Поездка вопреки рекомендациям врача', 6);
+
+-- ============================================================
+-- POLICY COVERAGE  (Task 6.1)
+-- feature_id values below match the coverage_feature insertion order above (1-35).
+-- Three states per docs/db/insurance_db.sql section 7: is_covered TRUE (value_* is the
+-- sub-label), is_covered FALSE (explicitly excluded), or no row at all (not stated).
+-- The three policies sharing a type (Auto, and the pairs within Health/Property/Travel)
+-- are deliberately differentiated by coverage, not just price.
+--
+-- All three states are exercised on purpose: policies 6, 8 and 10 each omit rows for
+-- features their terms are silent about (noted inline below), so the "not stated" case
+-- is real seed data rather than a state only the schema describes. Without it, Task 7's
+-- LEFT JOIN and its "—" cell would ship never having rendered. The universal exclusions
+-- (driving under influence, intentional damage, racing) stay FALSE on every policy —
+-- that is what gives Task 7's HAVING SUM(pc.is_covered = TRUE) > 0 filter something to do.
+-- ============================================================
+INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_en, value_ru) VALUES
+  -- Policy 1: Ավտո Ստանդարտ (Auto Standard, max 5,000,000)
+  (1, 1, TRUE,  'Մինչև 5 000 000 AMD', 'Up to 5,000,000 AMD', 'До 5 000 000 AMD'),
+  (1, 2, TRUE,  'Մինչև 2 000 000 AMD', 'Up to 2,000,000 AMD', 'До 2 000 000 AMD'),
+  (1, 3, TRUE,  'Մինչև 3 000 000 AMD', 'Up to 3,000,000 AMD', 'До 3 000 000 AMD'),
+  (1, 4, TRUE,  'Մինչև 5 000 000 AMD', 'Up to 5,000,000 AMD', 'До 5 000 000 AMD'),
+  (1, 5, FALSE, NULL, NULL, NULL),
+  (1, 6, FALSE, NULL, NULL, NULL),
+  (1, 7, FALSE, NULL, NULL, NULL),
+  (1, 8, FALSE, NULL, NULL, NULL),
+
+  -- Policy 2: Ավտո Պրեմիում (Auto Premium, max 15,000,000)
+  (2, 1, TRUE,  'Մինչև 15 000 000 AMD', 'Up to 15,000,000 AMD', 'До 15 000 000 AMD'),
+  (2, 2, TRUE,  'Մինչև 10 000 000 AMD', 'Up to 10,000,000 AMD', 'До 10 000 000 AMD'),
+  (2, 3, TRUE,  'Մինչև 8 000 000 AMD', 'Up to 8,000,000 AMD', 'До 8 000 000 AMD'),
+  (2, 4, TRUE,  'Մինչև 15 000 000 AMD', 'Up to 15,000,000 AMD', 'До 15 000 000 AMD'),
+  (2, 5, TRUE,  'Ներառված', 'Included', 'Включено'),
+  (2, 6, FALSE, NULL, NULL, NULL),
+  (2, 7, FALSE, NULL, NULL, NULL),
+  (2, 8, FALSE, NULL, NULL, NULL),
+
+  -- Policy 3: Ավտո Բեյսիք (Auto Basic — liability-only OSAGO product, max 2,000,000)
+  (3, 2, TRUE,  'Մինչև 2 000 000 AMD', 'Up to 2,000,000 AMD', 'До 2 000 000 AMD'),
+  (3, 1, FALSE, NULL, NULL, NULL),
+  (3, 3, FALSE, NULL, NULL, NULL),
+  (3, 4, FALSE, NULL, NULL, NULL),
+  (3, 5, FALSE, NULL, NULL, NULL),
+  (3, 6, FALSE, NULL, NULL, NULL),
+  (3, 7, FALSE, NULL, NULL, NULL),
+  (3, 8, FALSE, NULL, NULL, NULL),
+
+  -- Policy 4: Առողջ Ընտանիք (Family Health, max 3,000,000)
+  (4, 9,  TRUE,  'Մինչև 3 000 000 AMD', 'Up to 3,000,000 AMD', 'До 3 000 000 AMD'),
+  (4, 10, TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
+  (4, 11, TRUE,  'Մինչև 1 000 000 AMD', 'Up to 1,000,000 AMD', 'До 1 000 000 AMD'),
+  (4, 12, TRUE,  'Մինչև 300 000 AMD', 'Up to 300,000 AMD', 'До 300 000 AMD'),
+  (4, 13, FALSE, NULL, NULL, NULL),
+  (4, 14, FALSE, NULL, NULL, NULL),
+  (4, 15, FALSE, NULL, NULL, NULL),
+
+  -- Policy 5: Անհատ Պլյուս (Individual Plus — includes dental per its description, max 1,500,000)
+  (5, 9,  TRUE,  'Մինչև 1 500 000 AMD', 'Up to 1,500,000 AMD', 'До 1 500 000 AMD'),
+  (5, 10, TRUE,  'Մինչև 300 000 AMD', 'Up to 300,000 AMD', 'До 300 000 AMD'),
+  (5, 11, TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
+  (5, 12, TRUE,  'Մինչև 150 000 AMD', 'Up to 150,000 AMD', 'До 150 000 AMD'),
+  (5, 13, TRUE,  'Ներառված', 'Included', 'Включено'),
+  (5, 14, FALSE, NULL, NULL, NULL),
+  (5, 15, FALSE, NULL, NULL, NULL),
+
+  -- Policy 6: Բժշկական Բեյսիք (Medical Basic — emergencies-focused, max 800,000)
+  -- No row for feature 12 (prescription medication): this product's terms simply don't
+  -- address it, which is the "not stated" state, not an exclusion.
+  (6, 11, TRUE,  'Մինչև 800 000 AMD', 'Up to 800,000 AMD', 'До 800 000 AMD'),
+  (6, 9,  TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
+  (6, 10, FALSE, NULL, NULL, NULL),
+  (6, 13, FALSE, NULL, NULL, NULL),
+  (6, 14, FALSE, NULL, NULL, NULL),
+  (6, 15, FALSE, NULL, NULL, NULL),
+
+  -- Policy 7: Կյանքի Վահան (Life Shield, max 50,000,000)
+  (7, 16, TRUE,  '50 000 000 AMD', '50,000,000 AMD', '50 000 000 AMD'),
+  (7, 17, TRUE,  'Մինչև 50 000 000 AMD', 'Up to 50,000,000 AMD', 'До 50 000 000 AMD'),
+  (7, 18, TRUE,  'Ներառված', 'Included', 'Включено'),
+  (7, 19, FALSE, NULL, NULL, NULL),
+  (7, 20, FALSE, NULL, NULL, NULL),
+  (7, 21, FALSE, NULL, NULL, NULL),
+
+  -- Policy 8: Ժամկետային Կյանք (Term Life — a plain term product, max 20,000,000)
+  -- No rows for features 17/18 (terminal illness benefit, accidental death rider): this
+  -- product doesn't offer those riders at all rather than excluding them, so it states
+  -- nothing about them. Compare against Life Shield renders these as "—", not ✕.
+  (8, 16, TRUE,  '20 000 000 AMD', '20,000,000 AMD', '20 000 000 AMD'),
+  (8, 19, FALSE, NULL, NULL, NULL),
+  (8, 20, FALSE, NULL, NULL, NULL),
+  (8, 21, FALSE, NULL, NULL, NULL),
+
+  -- Policy 9: Տուն Պրեմիում (Home Premium, max 80,000,000)
+  (9, 22, TRUE,  'Մինչև 80 000 000 AMD', 'Up to 80,000,000 AMD', 'До 80 000 000 AMD'),
+  (9, 23, TRUE,  'Մինչև 40 000 000 AMD', 'Up to 40,000,000 AMD', 'До 40 000 000 AMD'),
+  (9, 24, TRUE,  'Մինչև 20 000 000 AMD', 'Up to 20,000,000 AMD', 'До 20 000 000 AMD'),
+  (9, 25, TRUE,  'Մինչև 80 000 000 AMD', 'Up to 80,000,000 AMD', 'До 80 000 000 AMD'),
+  (9, 26, FALSE, NULL, NULL, NULL),
+  (9, 27, FALSE, NULL, NULL, NULL),
+  (9, 28, FALSE, NULL, NULL, NULL),
+
+  -- Policy 10: Բնակարան Ստանդարտ (Apartment Standard — fire + natural disasters only, per its
+  -- description, max 30,000,000)
+  -- No rows for features 23/24 (flood, theft/burglary): the policy covers fire and natural
+  -- disasters and is silent on these, so they are "not stated" rather than excluded. This is
+  -- the pair that makes the "—" cell visible when comparing against Home Premium.
+  (10, 22, TRUE,  'Մինչև 30 000 000 AMD', 'Up to 30,000,000 AMD', 'До 30 000 000 AMD'),
+  (10, 25, TRUE,  'Մինչև 30 000 000 AMD', 'Up to 30,000,000 AMD', 'До 30 000 000 AMD'),
+  (10, 26, FALSE, NULL, NULL, NULL),
+  (10, 27, FALSE, NULL, NULL, NULL),
+  (10, 28, FALSE, NULL, NULL, NULL),
+
+  -- Policy 11: Ճամփորդ Եվրոպա (Traveler Europe, max 10,000,000)
+  (11, 29, TRUE,  'Մինչև 10 000 000 AMD', 'Up to 10,000,000 AMD', 'До 10 000 000 AMD'),
+  (11, 30, TRUE,  'Ներառված', 'Included', 'Включено'),
+  (11, 31, TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
+  (11, 32, TRUE,  'Մինչև 200 000 AMD', 'Up to 200,000 AMD', 'До 200 000 AMD'),
+  (11, 33, FALSE, NULL, NULL, NULL),
+  (11, 34, FALSE, NULL, NULL, NULL),
+  (11, 35, FALSE, NULL, NULL, NULL),
+
+  -- Policy 12: Ճամփորդ Գլոբալ (Traveler Global — richer worldwide tier, incl. the extreme
+  -- sports rider Europe doesn't offer, max 20,000,000)
+  (12, 29, TRUE,  'Մինչև 20 000 000 AMD', 'Up to 20,000,000 AMD', 'До 20 000 000 AMD'),
+  (12, 30, TRUE,  'Ներառված', 'Included', 'Включено'),
+  (12, 31, TRUE,  'Մինչև 1 000 000 AMD', 'Up to 1,000,000 AMD', 'До 1 000 000 AMD'),
+  (12, 32, TRUE,  'Մինչև 300 000 AMD', 'Up to 300,000 AMD', 'До 300 000 AMD'),
+  (12, 34, TRUE,  'Ներառված', 'Included', 'Включено'),
+  (12, 33, FALSE, NULL, NULL, NULL),
+  (12, 35, FALSE, NULL, NULL, NULL);
 
 -- ============================================================
 -- USERS  (customers + admins, distinguished by `role`)

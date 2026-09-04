@@ -867,7 +867,9 @@ CALCULATOR UI
       Health    90 / 182 / 365                    (90–365)
       Property  90 / 182 / 365                    (90–365)
       Life      365 / 1825 / 3650 / 7305          (365–7305, after the 6.1 fix)
-      Travel    7 / 10 / 15 / 30 / 45 / 60 / 75 / 90   (7–90)
+      Travel    7 / 14 / 30 / 60 / 90 / 180             (7–90, or 7–180 for Global)
+                REVISED — the spec here originally read 7/10/15/30/45/60/75/90; see
+                the amendments below.
   Ճամփորդ Եվրոպա keeps min_duration_days = 7. A shorter ladder starting at 2 days was
   considered and rejected — it would have required changing the policy minimum. Don't
   "fix" the seed to allow 2-day trips.
@@ -968,13 +970,21 @@ not the two the gate asks for):
 - Question 2 is **half closed**. The stat was relabelled (6.3 amendment 3), which fixes
   the accuracy problem. The "why is my price below the list price" question is now
   UNANSWERED on the page, because the line that answered it was removed in amendment 2.
-- Question 1 is **still open and still visible.** Confirmed against the live engine:
-  15d and 30d both price 18,500; 45d and 60d both 26,500; 75d and 90d both 34,500.
-  Picking 60 days over 45 costs exactly the same, which reads as broken. Decide before
-  Task 7 — compare puts two travel policies side by side and would show it twice. Either
-  split `TRAVEL_BANDS` further or drop the redundant rungs from the ladder in
-  `utils/calculatorConfig.js`. The ladder is UI-side and the bands are engine-side, so
-  dropping rungs needs no engine change and no reprice of the seed.
+- Question 1 is **CLOSED.** The travel ladder is now one rung per band, set at that
+  band's maximum: **7 / 14 / 30 / 60 / 90 / 180**. Every rung prices differently and no
+  rung is beaten by another at equal cost, which the old ladder could not say — 15 and 30
+  days both billed 18,500, 45 and 60 both 26,500, 75 and 90 both 34,500, so choosing the
+  shorter trip bought strictly less cover for the same money.
+
+  Fixed UI-side in `utils/calculatorConfig.js` only. `TRAVEL_BANDS` in
+  `shared/pricing.js` is untouched, so no price changed and the seed needed no reprice —
+  verified: rows 3 (14d, 13,700) and 10 (92d, 77,500) still reproduce exactly.
+
+  Two gaps closed along with it, both of which made seeded data unreachable from the UI:
+  there was no 14-day rung despite row 3 being a 14-day trip, and the ladder stopped at
+  90 so Ճամփորդ Գլոբալ could never reach the ≤180 band its own `max_duration_days`
+  allows (row 10 is a 92-day purchase). Europe now offers 7/14/30/60/90 and Global
+  7/14/30/60/90/180.
 
 ---
 

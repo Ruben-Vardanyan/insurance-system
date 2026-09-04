@@ -125,7 +125,19 @@ const CALCULATOR_CONFIG = {
                 ],
             },
         ],
-        durationLadder: [7, 10, 15, 30, 45, 60, 75, 90],
+        // One rung per travel band, set at that band's MAXIMUM. Travel is the only banded
+        // type, so a rung landing inside a band prices identically to the rung above it:
+        // the old 7/10/15/30/45/60/75/90 ladder billed 15 and 30 days the same (18,500),
+        // 45 and 60 the same (26,500), and 75 and 90 the same (34,500) -- three pairs
+        // where picking the shorter trip bought strictly less cover for the same money.
+        // Taking the band maxima gives six rungs, six distinct prices, and no rung that
+        // is beaten by another at equal cost. Mirrors TRAVEL_BANDS in shared/pricing.js;
+        // if a band boundary moves there, move the matching rung here.
+        // It also makes both seeded travel purchases expressible in the UI, which the old
+        // ladder could not do: row 3 is a 14-day trip (no 14 rung existed) and row 10 is
+        // 92 days in the <=180 band (the ladder stopped at 90, so Ճամփորդ Գլոբալ could
+        // never reach the band its own max_duration_days allows).
+        durationLadder: [7, 14, 30, 60, 90, 180],
         defaultDuration: 7,
         hintKey: 'detail.calc.hint.travel',
     },

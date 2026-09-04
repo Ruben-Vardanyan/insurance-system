@@ -323,9 +323,6 @@ async function policyDetail(req, res, next) {
                 typeIcon: policyTypeIcon(row.policy_type_id),
                 typeName: localize(row, 'type_name'),
                 maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
-                // Un-abbreviated, for the "Coverage is fixed at ..." sidebar perk line —
-                // maxCoverage above is the "5M AMD" card-style abbreviation, wrong there.
-                maxCoverageFull: formatAmd(row.max_coverage_amount, locale),
                 durationRange: formatDurationRange(row.min_duration_days, row.max_duration_days, locale, t),
                 annualListPrice: formatAmd(row.base_price, locale),
                 // Raw numbers for the client-side calculator (data-* attributes on the

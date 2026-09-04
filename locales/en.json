@@ -67,16 +67,13 @@
     "calculatorSubtitle": "Every step is shown, so the total is never a black box.",
     "calculationDetails": "Calculation details",
     "currency": "AMD",
-    "yourPrice": "Your price",
     "sideNote": "for the selected term",
-    "cheapestNote": "Starts from the lowest-risk options — your price rises as you enter your actual details.",
     "buyPolicy": "Buy Policy",
     "addToCompare": "Add to Compare",
     "loginToBuyHint": "Log in to buy this policy",
     "durationRange": "Duration Range",
     "annualListPrice": "Annual List Price",
     "perks": {
-      "coverageFixed": "Coverage is fixed at {{amount}}",
       "recalculated": "Price recalculated server-side at purchase",
       "cancellation": "14-day cancellation"
     },

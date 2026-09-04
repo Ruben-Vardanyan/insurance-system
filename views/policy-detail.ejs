@@ -113,10 +113,8 @@
 
     <aside class="detail-side">
       <div class="card">
-        <div class="side-from"><%= t('detail.yourPrice') %></div>
         <div class="side-price serif"><span id="sidePrice">—</span> <small><%= t('detail.currency') %></small></div>
         <div class="side-note"><%= t('detail.sideNote') %></div>
-        <div class="side-cheapest"><%= t('detail.cheapestNote') %></div>
 
         <div class="side-breakdown">
           <div class="kv"><span class="k"><%= t('detail.calc.step.subtotal') %></span><span class="v" id="sSub">—</span></div>
@@ -137,7 +135,6 @@
         <button class="btn btn-outline btn-block"><%= t('detail.addToCompare') %></button>
 
         <ul class="side-perks">
-          <li><%= t('detail.perks.coverageFixed', { amount: policy.maxCoverageFull }) %></li>
           <li><%= t('detail.perks.recalculated') %></li>
           <li><%= t('detail.perks.cancellation') %></li>
         </ul>

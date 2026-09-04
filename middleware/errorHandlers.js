@@ -8,8 +8,20 @@ const CSRF_RECOVERABLE_PAGES = {
   '/register': {page: 'register', titleKey: 'auth.registerTitle'},
 };
 
-function notFoundHandler(req, res) {
-  res.status(404).send('404 - Not Found');
+// next is taken because renderPage forwards template errors to it -- without it a broken
+// 404 view would throw inside the 404 handler and surface as an unhandled rejection
+// rather than reaching errorHandler below.
+function notFoundHandler(req, res, next) {
+  res.status(404);
+  renderPage(res, next, 'not-found', {
+    title: res.locals.t('notFound.title'),
+    // No nav item is "current" on this page -- 404 is not a section of the site.
+    activeNav: null,
+    // Nothing to navigate to from a dead end: the page offers its own two links, and a
+    // footer under them would push the block off-centre for the sake of duplicating them.
+    hideFooter: true,
+    compareCount: 2,
+  });
 }
 
 function errorHandler(err, req, res, next) {

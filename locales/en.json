@@ -207,9 +207,7 @@
     "showPassword": "Show password"
   },
   "notFound": {
-    "title": "Page not found",
-    "body": "The page you're looking for doesn't exist, or it has moved.",
-    "backHome": "Back to home"
+    "title": "Page not found"
   },
   "validation": {
     "firstNameRequired": "First name is required.",

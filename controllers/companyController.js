@@ -18,7 +18,7 @@ function toPolicyCard(row, { localize, t, locale, company }) {
         typeName: localize(row, 'type_name'),
         maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
         durationRange: formatDurationRange(row.min_duration_days, row.max_duration_days, locale, t),
-        // "from X AMD", never "X AMD/mo." — base_price is the ANNUAL list premium (and for
+        // "from X ֏", never "X ֏/mo." — base_price is the ANNUAL list premium (and for
         // travel, the price of the minimum trip), so a monthly label would be wrong twice
         // over. See the Task 6 decisions in docs/BUILD_PLAN.md.
         priceFrom: t('policy.priceFrom', { amount: formatAmd(row.base_price, locale) }),

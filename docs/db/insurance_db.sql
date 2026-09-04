@@ -125,7 +125,7 @@ CREATE TABLE coverage_feature (
 -- 7. POLICY COVERAGE  (per-policy statement against coverage_feature)
 --    Composite PK makes "one statement per policy per feature" a DB guarantee, not
 --    an application rule to remember. Three states, not interchangeable:
---      is_covered = TRUE   -> covered, value_* is the sub-label (e.g. "Up to 5,000,000 AMD")
+--      is_covered = TRUE   -> covered, value_* is the sub-label (e.g. "Up to 5,000,000 ֏")
 --      is_covered = FALSE  -> explicitly excluded
 --      no row at all       -> not stated for this policy (renders as "—" in compare)
 -- ============================================================

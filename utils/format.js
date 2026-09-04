@@ -7,6 +7,10 @@
 // Intl needs the real tags, so the mapping lives here rather than being assumed.
 const LOCALE_TAGS = { am: 'hy-AM', en: 'en-US', ru: 'ru-RU' };
 
+// U+058F ARMENIAN DRAM SIGN. Written as an escape, not the literal glyph, so it survives
+// any tool between here and the page that is not UTF-8 clean.
+const DRAM = '֏';
+
 const MILLION = 1000000;
 
 function numberFormatter(locale) {
@@ -17,10 +21,10 @@ function numberFormatter(locale) {
 
 // DECIMAL columns come back from mysql2 as strings, so everything is coerced first.
 function formatAmd(amount, locale) {
-    return `${numberFormatter(locale).format(Number(amount))} AMD`;
+    return `${numberFormatter(locale).format(Number(amount))} ${DRAM}`;
 }
 
-// Card stats have no room for "5,000,000 AMD", so millions are abbreviated: 5M / 15M / 80M.
+// Card stats have no room for "5,000,000 ֏", so millions are abbreviated: 5M / 15M / 80M.
 // The suffix is translated ('M' / 'մլն' / 'млн'), hence the t function — passed in rather
 // than imported so this module stays pure and independent of any request.
 function formatCoverage(amount, locale, t) {
@@ -29,7 +33,7 @@ function formatCoverage(amount, locale, t) {
         return formatAmd(value, locale);
     }
     const millions = numberFormatter(locale).format(value / MILLION);
-    return `${millions}${t('policy.millionSuffix')} AMD`;
+    return `${millions}${t('policy.millionSuffix')} ${DRAM}`;
 }
 
 // "30–365 days". An en dash, matching the wireframes.

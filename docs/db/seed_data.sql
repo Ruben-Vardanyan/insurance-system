@@ -158,27 +158,27 @@ INSERT INTO coverage_feature (policy_type_id, label_am, label_en, label_ru, sort
 -- ============================================================
 INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_en, value_ru) VALUES
   -- Policy 1: Ավտո Ստանդարտ (Auto Standard, max 5,000,000)
-  (1, 1, TRUE,  'Մինչև 5 000 000 AMD', 'Up to 5,000,000 AMD', 'До 5 000 000 AMD'),
-  (1, 2, TRUE,  'Մինչև 2 000 000 AMD', 'Up to 2,000,000 AMD', 'До 2 000 000 AMD'),
-  (1, 3, TRUE,  'Մինչև 3 000 000 AMD', 'Up to 3,000,000 AMD', 'До 3 000 000 AMD'),
-  (1, 4, TRUE,  'Մինչև 5 000 000 AMD', 'Up to 5,000,000 AMD', 'До 5 000 000 AMD'),
+  (1, 1, TRUE,  'Մինչև 5 000 000 ֏', 'Up to 5,000,000 ֏', 'До 5 000 000 ֏'),
+  (1, 2, TRUE,  'Մինչև 2 000 000 ֏', 'Up to 2,000,000 ֏', 'До 2 000 000 ֏'),
+  (1, 3, TRUE,  'Մինչև 3 000 000 ֏', 'Up to 3,000,000 ֏', 'До 3 000 000 ֏'),
+  (1, 4, TRUE,  'Մինչև 5 000 000 ֏', 'Up to 5,000,000 ֏', 'До 5 000 000 ֏'),
   (1, 5, FALSE, NULL, NULL, NULL),
   (1, 6, FALSE, NULL, NULL, NULL),
   (1, 7, FALSE, NULL, NULL, NULL),
   (1, 8, FALSE, NULL, NULL, NULL),
 
   -- Policy 2: Ավտո Պրեմիում (Auto Premium, max 15,000,000)
-  (2, 1, TRUE,  'Մինչև 15 000 000 AMD', 'Up to 15,000,000 AMD', 'До 15 000 000 AMD'),
-  (2, 2, TRUE,  'Մինչև 10 000 000 AMD', 'Up to 10,000,000 AMD', 'До 10 000 000 AMD'),
-  (2, 3, TRUE,  'Մինչև 8 000 000 AMD', 'Up to 8,000,000 AMD', 'До 8 000 000 AMD'),
-  (2, 4, TRUE,  'Մինչև 15 000 000 AMD', 'Up to 15,000,000 AMD', 'До 15 000 000 AMD'),
+  (2, 1, TRUE,  'Մինչև 15 000 000 ֏', 'Up to 15,000,000 ֏', 'До 15 000 000 ֏'),
+  (2, 2, TRUE,  'Մինչև 10 000 000 ֏', 'Up to 10,000,000 ֏', 'До 10 000 000 ֏'),
+  (2, 3, TRUE,  'Մինչև 8 000 000 ֏', 'Up to 8,000,000 ֏', 'До 8 000 000 ֏'),
+  (2, 4, TRUE,  'Մինչև 15 000 000 ֏', 'Up to 15,000,000 ֏', 'До 15 000 000 ֏'),
   (2, 5, TRUE,  'Ներառված', 'Included', 'Включено'),
   (2, 6, FALSE, NULL, NULL, NULL),
   (2, 7, FALSE, NULL, NULL, NULL),
   (2, 8, FALSE, NULL, NULL, NULL),
 
   -- Policy 3: Ավտո Բեյսիք (Auto Basic — liability-only OSAGO product, max 2,000,000)
-  (3, 2, TRUE,  'Մինչև 2 000 000 AMD', 'Up to 2,000,000 AMD', 'До 2 000 000 AMD'),
+  (3, 2, TRUE,  'Մինչև 2 000 000 ֏', 'Up to 2,000,000 ֏', 'До 2 000 000 ֏'),
   (3, 1, FALSE, NULL, NULL, NULL),
   (3, 3, FALSE, NULL, NULL, NULL),
   (3, 4, FALSE, NULL, NULL, NULL),
@@ -188,19 +188,19 @@ INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_
   (3, 8, FALSE, NULL, NULL, NULL),
 
   -- Policy 4: Առողջ Ընտանիք (Family Health, max 3,000,000)
-  (4, 9,  TRUE,  'Մինչև 3 000 000 AMD', 'Up to 3,000,000 AMD', 'До 3 000 000 AMD'),
-  (4, 10, TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
-  (4, 11, TRUE,  'Մինչև 1 000 000 AMD', 'Up to 1,000,000 AMD', 'До 1 000 000 AMD'),
-  (4, 12, TRUE,  'Մինչև 300 000 AMD', 'Up to 300,000 AMD', 'До 300 000 AMD'),
+  (4, 9,  TRUE,  'Մինչև 3 000 000 ֏', 'Up to 3,000,000 ֏', 'До 3 000 000 ֏'),
+  (4, 10, TRUE,  'Մինչև 500 000 ֏', 'Up to 500,000 ֏', 'До 500 000 ֏'),
+  (4, 11, TRUE,  'Մինչև 1 000 000 ֏', 'Up to 1,000,000 ֏', 'До 1 000 000 ֏'),
+  (4, 12, TRUE,  'Մինչև 300 000 ֏', 'Up to 300,000 ֏', 'До 300 000 ֏'),
   (4, 13, FALSE, NULL, NULL, NULL),
   (4, 14, FALSE, NULL, NULL, NULL),
   (4, 15, FALSE, NULL, NULL, NULL),
 
   -- Policy 5: Անհատ Պլյուս (Individual Plus — includes dental per its description, max 1,500,000)
-  (5, 9,  TRUE,  'Մինչև 1 500 000 AMD', 'Up to 1,500,000 AMD', 'До 1 500 000 AMD'),
-  (5, 10, TRUE,  'Մինչև 300 000 AMD', 'Up to 300,000 AMD', 'До 300 000 AMD'),
-  (5, 11, TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
-  (5, 12, TRUE,  'Մինչև 150 000 AMD', 'Up to 150,000 AMD', 'До 150 000 AMD'),
+  (5, 9,  TRUE,  'Մինչև 1 500 000 ֏', 'Up to 1,500,000 ֏', 'До 1 500 000 ֏'),
+  (5, 10, TRUE,  'Մինչև 300 000 ֏', 'Up to 300,000 ֏', 'До 300 000 ֏'),
+  (5, 11, TRUE,  'Մինչև 500 000 ֏', 'Up to 500,000 ֏', 'До 500 000 ֏'),
+  (5, 12, TRUE,  'Մինչև 150 000 ֏', 'Up to 150,000 ֏', 'До 150 000 ֏'),
   (5, 13, TRUE,  'Ներառված', 'Included', 'Включено'),
   (5, 14, FALSE, NULL, NULL, NULL),
   (5, 15, FALSE, NULL, NULL, NULL),
@@ -208,16 +208,16 @@ INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_
   -- Policy 6: Բժշկական Բեյսիք (Medical Basic — emergencies-focused, max 800,000)
   -- No row for feature 12 (prescription medication): this product's terms simply don't
   -- address it, which is the "not stated" state, not an exclusion.
-  (6, 11, TRUE,  'Մինչև 800 000 AMD', 'Up to 800,000 AMD', 'До 800 000 AMD'),
-  (6, 9,  TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
+  (6, 11, TRUE,  'Մինչև 800 000 ֏', 'Up to 800,000 ֏', 'До 800 000 ֏'),
+  (6, 9,  TRUE,  'Մինչև 500 000 ֏', 'Up to 500,000 ֏', 'До 500 000 ֏'),
   (6, 10, FALSE, NULL, NULL, NULL),
   (6, 13, FALSE, NULL, NULL, NULL),
   (6, 14, FALSE, NULL, NULL, NULL),
   (6, 15, FALSE, NULL, NULL, NULL),
 
   -- Policy 7: Կյանքի Վահան (Life Shield, max 50,000,000)
-  (7, 16, TRUE,  '50 000 000 AMD', '50,000,000 AMD', '50 000 000 AMD'),
-  (7, 17, TRUE,  'Մինչև 50 000 000 AMD', 'Up to 50,000,000 AMD', 'До 50 000 000 AMD'),
+  (7, 16, TRUE,  '50 000 000 ֏', '50,000,000 ֏', '50 000 000 ֏'),
+  (7, 17, TRUE,  'Մինչև 50 000 000 ֏', 'Up to 50,000,000 ֏', 'До 50 000 000 ֏'),
   (7, 18, TRUE,  'Ներառված', 'Included', 'Включено'),
   (7, 19, FALSE, NULL, NULL, NULL),
   (7, 20, FALSE, NULL, NULL, NULL),
@@ -227,16 +227,16 @@ INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_
   -- No rows for features 17/18 (terminal illness benefit, accidental death rider): this
   -- product doesn't offer those riders at all rather than excluding them, so it states
   -- nothing about them. Compare against Life Shield renders these as "—", not ✕.
-  (8, 16, TRUE,  '20 000 000 AMD', '20,000,000 AMD', '20 000 000 AMD'),
+  (8, 16, TRUE,  '20 000 000 ֏', '20,000,000 ֏', '20 000 000 ֏'),
   (8, 19, FALSE, NULL, NULL, NULL),
   (8, 20, FALSE, NULL, NULL, NULL),
   (8, 21, FALSE, NULL, NULL, NULL),
 
   -- Policy 9: Տուն Պրեմիում (Home Premium, max 80,000,000)
-  (9, 22, TRUE,  'Մինչև 80 000 000 AMD', 'Up to 80,000,000 AMD', 'До 80 000 000 AMD'),
-  (9, 23, TRUE,  'Մինչև 40 000 000 AMD', 'Up to 40,000,000 AMD', 'До 40 000 000 AMD'),
-  (9, 24, TRUE,  'Մինչև 20 000 000 AMD', 'Up to 20,000,000 AMD', 'До 20 000 000 AMD'),
-  (9, 25, TRUE,  'Մինչև 80 000 000 AMD', 'Up to 80,000,000 AMD', 'До 80 000 000 AMD'),
+  (9, 22, TRUE,  'Մինչև 80 000 000 ֏', 'Up to 80,000,000 ֏', 'До 80 000 000 ֏'),
+  (9, 23, TRUE,  'Մինչև 40 000 000 ֏', 'Up to 40,000,000 ֏', 'До 40 000 000 ֏'),
+  (9, 24, TRUE,  'Մինչև 20 000 000 ֏', 'Up to 20,000,000 ֏', 'До 20 000 000 ֏'),
+  (9, 25, TRUE,  'Մինչև 80 000 000 ֏', 'Up to 80,000,000 ֏', 'До 80 000 000 ֏'),
   (9, 26, FALSE, NULL, NULL, NULL),
   (9, 27, FALSE, NULL, NULL, NULL),
   (9, 28, FALSE, NULL, NULL, NULL),
@@ -246,27 +246,27 @@ INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_
   -- No rows for features 23/24 (flood, theft/burglary): the policy covers fire and natural
   -- disasters and is silent on these, so they are "not stated" rather than excluded. This is
   -- the pair that makes the "—" cell visible when comparing against Home Premium.
-  (10, 22, TRUE,  'Մինչև 30 000 000 AMD', 'Up to 30,000,000 AMD', 'До 30 000 000 AMD'),
-  (10, 25, TRUE,  'Մինչև 30 000 000 AMD', 'Up to 30,000,000 AMD', 'До 30 000 000 AMD'),
+  (10, 22, TRUE,  'Մինչև 30 000 000 ֏', 'Up to 30,000,000 ֏', 'До 30 000 000 ֏'),
+  (10, 25, TRUE,  'Մինչև 30 000 000 ֏', 'Up to 30,000,000 ֏', 'До 30 000 000 ֏'),
   (10, 26, FALSE, NULL, NULL, NULL),
   (10, 27, FALSE, NULL, NULL, NULL),
   (10, 28, FALSE, NULL, NULL, NULL),
 
   -- Policy 11: Ճամփորդ Եվրոպա (Traveler Europe, max 10,000,000)
-  (11, 29, TRUE,  'Մինչև 10 000 000 AMD', 'Up to 10,000,000 AMD', 'До 10 000 000 AMD'),
+  (11, 29, TRUE,  'Մինչև 10 000 000 ֏', 'Up to 10,000,000 ֏', 'До 10 000 000 ֏'),
   (11, 30, TRUE,  'Ներառված', 'Included', 'Включено'),
-  (11, 31, TRUE,  'Մինչև 500 000 AMD', 'Up to 500,000 AMD', 'До 500 000 AMD'),
-  (11, 32, TRUE,  'Մինչև 200 000 AMD', 'Up to 200,000 AMD', 'До 200 000 AMD'),
+  (11, 31, TRUE,  'Մինչև 500 000 ֏', 'Up to 500,000 ֏', 'До 500 000 ֏'),
+  (11, 32, TRUE,  'Մինչև 200 000 ֏', 'Up to 200,000 ֏', 'До 200 000 ֏'),
   (11, 33, FALSE, NULL, NULL, NULL),
   (11, 34, FALSE, NULL, NULL, NULL),
   (11, 35, FALSE, NULL, NULL, NULL),
 
   -- Policy 12: Ճամփորդ Գլոբալ (Traveler Global — richer worldwide tier, incl. the extreme
   -- sports rider Europe doesn't offer, max 20,000,000)
-  (12, 29, TRUE,  'Մինչև 20 000 000 AMD', 'Up to 20,000,000 AMD', 'До 20 000 000 AMD'),
+  (12, 29, TRUE,  'Մինչև 20 000 000 ֏', 'Up to 20,000,000 ֏', 'До 20 000 000 ֏'),
   (12, 30, TRUE,  'Ներառված', 'Included', 'Включено'),
-  (12, 31, TRUE,  'Մինչև 1 000 000 AMD', 'Up to 1,000,000 AMD', 'До 1 000 000 AMD'),
-  (12, 32, TRUE,  'Մինչև 300 000 AMD', 'Up to 300,000 AMD', 'До 300 000 AMD'),
+  (12, 31, TRUE,  'Մինչև 1 000 000 ֏', 'Up to 1,000,000 ֏', 'До 1 000 000 ֏'),
+  (12, 32, TRUE,  'Մինչև 300 000 ֏', 'Up to 300,000 ֏', 'До 300 000 ֏'),
   (12, 34, TRUE,  'Ներառված', 'Included', 'Включено'),
   (12, 33, FALSE, NULL, NULL, NULL),
   (12, 35, FALSE, NULL, NULL, NULL);

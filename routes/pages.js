@@ -146,16 +146,6 @@ router.get('/register', (req, res, next) => {
     });
 });
 
-router.get('/policies/:id', (req, res, next) => {
-    const policy = policies.find(p => p.id === Number(req.params.id)) || policies[0];
-    renderPage(res, next, 'policy-detail', {
-        title: policy.name,
-        activeNav: null,
-        compareCount: 2,
-        policy,
-    });
-});
-
 router.get('/compare', (req, res, next) => {
     renderPage(res, next, 'compare', {
         title: 'Compare Policies',

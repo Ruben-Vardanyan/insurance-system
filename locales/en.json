@@ -60,6 +60,95 @@
     "compare": "Compare +",
     "view": "View →"
   },
+  "detail": {
+    "whatsCovered": "What's Covered",
+    "notCovered": "Not Covered",
+    "premiumCalculator": "Premium Calculator",
+    "calculatorSubtitle": "Every step is shown, so the total is never a black box.",
+    "calculationDetails": "Calculation details",
+    "currency": "AMD",
+    "yourPrice": "Your price",
+    "sideNote": "for the selected term",
+    "cheapestNote": "Starts from the lowest-risk options — your price rises as you enter your actual details.",
+    "buyPolicy": "Buy Policy",
+    "addToCompare": "Add to Compare",
+    "loginToBuyHint": "Log in to buy this policy",
+    "durationRange": "Duration Range",
+    "annualListPrice": "Annual List Price",
+    "perks": {
+      "coverageFixed": "Coverage is fixed at {{amount}}",
+      "recalculated": "Price recalculated server-side at purchase",
+      "cancellation": "14-day cancellation"
+    },
+    "calc": {
+      "field": {
+        "vehicleAgeBand": "Vehicle age",
+        "ageBandHealth": "Age of main insured",
+        "chronic": "Chronic condition",
+        "ageBandLife": "Age at purchase",
+        "smoker": "Smoker",
+        "buildingAge": "Building age",
+        "securitySystem": "Security system",
+        "travellerAge": "Traveller age",
+        "duration": "Duration"
+      },
+      "option": {
+        "vehicleAgeBand": {
+          "zeroToThree": "0–3 years",
+          "fourToTen": "4–10 years",
+          "elevenPlus": "11+ years"
+        },
+        "ageBand": {
+          "eighteenToThirty": "18–30",
+          "thirtyOneToFortyFive": "31–45",
+          "fortySixToSixty": "46–60",
+          "sixtyPlus": "60+"
+        },
+        "buildingAge": {
+          "under10": "Under 10 years",
+          "tenToThirty": "10–30 years",
+          "thirtyPlus": "Over 30 years"
+        },
+        "travellerAge": {
+          "under65": "Under 65",
+          "sixtyFivePlus": "65 or over"
+        },
+        "bool": {
+          "yes": "Yes",
+          "no": "No"
+        }
+      },
+      "duration": {
+        "days": "{{n}} days",
+        "months6": "6 months",
+        "year1": "1 year",
+        "years5": "5 years",
+        "years10": "10 years",
+        "years20": "20 years"
+      },
+      "step": {
+        "base": "Annual list price",
+        "duration": "Duration",
+        "durationProRata": "{{days}} ÷ 365",
+        "durationBand": "{{days}} days falls in the ×{{factor}} band",
+        "subtotal": "Subtotal",
+        "fee": "Processing fee",
+        "discount": "Long-term discount (5%)",
+        "discountEligibleSub": "5% of subtotal, applied before the fee",
+        "discountIneligibleSub": "Not eligible — the term is under 182 days",
+        "rounding": "Rounding",
+        "total": "Total"
+      },
+      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Total = subtotal + 2,500 − discount. The 5% discount applies to the subtotal only, before the fee, and needs a term of 182 days or more. Rounding happens once, at the end, to the nearest 10 AMD.",
+      "hint": {
+        "auto": "Newer vehicles cost more here — this is comprehensive cover, so replacement value is higher.",
+        "health": "Family size is already priced into this product, so it isn't a rating input here.",
+        "life": "Duration scales pro-rata — a 20-year term costs roughly twenty annual premiums, priced the same way as any shorter one.",
+        "property": "Building age and security affect claim risk directly; the coverage amount itself is fixed and already priced in.",
+        "travel": "Priced per trip in bands, not pro-rata — a two-week trip isn't 14/365 of a year."
+      }
+    }
+  },
   "browse": {
     "title": "Browse Policies",
     "subtitle": "Compare policies from 50+ insurance companies and find the right coverage.",

@@ -5,96 +5,138 @@
 
       <div class="card">
         <div class="pd-head">
-          <div class="logo-tile"><%= policy.company.icon %></div>
+          <div class="logo-tile">
+            <% if (company.logoUrl) { %>
+              <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
+            <% } else { %>
+              <%= company.initial %>
+            <% } %>
+          </div>
           <div>
-            <div class="pd-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
-            <h1 class="pd-name"><%= policy.name %></h1>
+            <div class="pd-company"><%= company.name %> · ★ <%= company.rating %></div>
+            <h1 class="pd-name"><%= policy.title %></h1>
           </div>
         </div>
-        <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
-        <p class="pd-desc"><%= policy.description %></p>
+        <div class="type-pill"><%= policy.typeIcon %> <%= policy.typeName %></div>
+        <% if (policy.details) { %>
+          <p class="pd-desc"><%= policy.details %></p>
+        <% } %>
         <div class="pd-stats">
-          <div><div class="s-v"><%= policy.stats.maxCoverage %></div><div class="s-k">Max Coverage</div></div>
-          <div><div class="s-v"><%= policy.stats.duration %></div><div class="s-k">Duration</div></div>
-          <div><div class="s-v"><%= policy.stats.claimResponse %></div><div class="s-k">Claim Response</div></div>
-          <div><div class="s-v"><%= policy.stats.basePrice %></div><div class="s-k">Base Price / Mo</div></div>
+          <div><div class="s-v"><%= policy.maxCoverage %></div><div class="s-k"><%= t('policy.maxCoverage') %></div></div>
+          <div><div class="s-v"><%= policy.durationRange %></div><div class="s-k"><%= t('detail.durationRange') %></div></div>
+          <div><div class="s-v"><%= policy.annualListPrice %></div><div class="s-k"><%= t('detail.annualListPrice') %></div></div>
         </div>
       </div>
 
       <div class="card">
-        <h2 class="cov-title">What's Covered</h2>
+        <h2 class="cov-title"><%= t('detail.whatsCovered') %></h2>
         <ul class="cov-list">
-          <% policy.covered.forEach(item => { %>
-            <li><span class="icon-dot yes">✓</span><div><div class="cov-n"><%= item.name %></div><div class="cov-s"><%= item.limit %></div></div></li>
+          <% covered.forEach(function (item) { %>
+            <li>
+              <span class="icon-dot yes">✓</span>
+              <div>
+                <div class="cov-n"><%= item.name %></div>
+                <% if (item.sub) { %><div class="cov-s"><%= item.sub %></div><% } %>
+              </div>
+            </li>
           <% }) %>
         </ul>
 
-        <h2 class="cov-title mt">Not Covered</h2>
+        <h2 class="cov-title mt"><%= t('detail.notCovered') %></h2>
         <ul class="cov-list">
-          <% policy.notCovered.forEach(name => { %>
-            <li><span class="icon-dot no">✕</span><div><div class="cov-n"><%= name %></div></div></li>
+          <% notCovered.forEach(function (item) { %>
+            <li><span class="icon-dot no">✕</span><div><div class="cov-n"><%= item.name %></div></div></li>
           <% }) %>
         </ul>
       </div>
 
-      <div class="card">
-        <h2 class="card-title">Premium Calculator</h2>
-        <p class="card-sub">Estimate your monthly premium based on your vehicle and coverage needs.</p>
-        <div class="field-row">
-          <div class="field">
-            <label for="vt">Vehicle Type</label>
-            <select id="vt"><option>Sedan</option><option>SUV</option><option>Truck</option></select>
-          </div>
-          <div class="field">
-            <label for="vy">Vehicle Year</label>
-            <input id="vy" type="number" value="2020"/>
+      <div class="card" id="calcCard"
+        data-policy-type-id="<%= policy.policyTypeId %>"
+        data-base-price="<%= policy.basePrice %>"
+        data-min-duration-days="<%= policy.minDurationDays %>"
+        data-max-duration-days="<%= policy.maxDurationDays %>">
+        <h2 class="card-title"><%= t('detail.premiumCalculator') %></h2>
+        <p class="card-sub"><%= t('detail.calculatorSubtitle') %></p>
+
+        <div class="calc-inputs">
+          <% riskInputs.forEach(function (input) { %>
+            <div class="field">
+              <label for="<%= input.key %>"><%= t(input.labelKey) %></label>
+              <select id="<%= input.key %>" class="risk-input">
+                <% input.options.forEach(function (opt) { %>
+                  <option value="<%= opt.value %>" <%= opt.value === input.defaultValue ? 'selected' : '' %>><%= t(opt.labelKey) %></option>
+                <% }) %>
+              </select>
+            </div>
+          <% }) %>
+          <div class="field<%= riskInputs.length % 2 === 0 ? ' full' : '' %>">
+            <label for="duration"><%= t('detail.calc.field.duration') %></label>
+            <select id="duration">
+              <% durationOptions.forEach(function (opt) { %>
+                <option value="<%= opt.days %>" <%= opt.days === defaultDuration ? 'selected' : '' %>><%= opt.label %></option>
+              <% }) %>
+            </select>
           </div>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="ca">Coverage Amount (AMD)</label>
-            <input id="ca" type="text" value="5,000,000"/>
-          </div>
-          <div class="field">
-            <label for="dm">Duration (Months)</label>
-            <input id="dm" type="number" value="12"/>
-          </div>
-        </div>
-        <div class="calc-result">
-          <span>Estimated monthly premium</span>
-          <span class="calc-val serif">31,200 <small>AMD / mo</small></span>
-        </div>
+        <p class="calc-hint"><%= t(hintKey) %></p>
+
+        <details class="calc-steps" open>
+          <summary class="calc-steps-head">
+            <span><%= t('detail.calculationDetails') %></span>
+            <span class="calc-steps-meta"><%= t('detail.currency') %> <i class="calc-caret"></i></span>
+          </summary>
+          <div id="steps"></div>
+        </details>
+
+        <p class="calc-formula"><%= t('detail.calc.formulaNote') %></p>
+
+        <%# Strings the client-side calculator (public/js/pages/policy-detail.js) needs but
+            cannot call t() for itself. Passed as data-* attributes, escaped as an HTML
+            attribute and read back through the DOM API, rather than embedded in a script
+            block, which would need a different, easy-to-get-wrong escaping rule. %>
+        <div id="calcStrings" hidden
+          data-base="<%= t('detail.calc.step.base') %>"
+          data-duration="<%= t('detail.calc.step.duration') %>"
+          data-duration-prorata="<%= t('detail.calc.step.durationProRata') %>"
+          data-duration-band="<%= t('detail.calc.step.durationBand') %>"
+          data-subtotal="<%= t('detail.calc.step.subtotal') %>"
+          data-fee="<%= t('detail.calc.step.fee') %>"
+          data-discount="<%= t('detail.calc.step.discount') %>"
+          data-discount-eligible-sub="<%= t('detail.calc.step.discountEligibleSub') %>"
+          data-discount-ineligible-sub="<%= t('detail.calc.step.discountIneligibleSub') %>"
+          data-rounding="<%= t('detail.calc.step.rounding') %>"
+          data-total="<%= t('detail.calc.step.total') %>"
+        ></div>
       </div>
 
     </div>
 
     <aside class="detail-side">
-      <div class="card side-card">
-        <div class="side-from">Starting from</div>
-        <div class="side-price serif">31,200 <small>AMD / mo</small></div>
-        <div class="side-note">Final price calculated based on your details</div>
+      <div class="card">
+        <div class="side-from"><%= t('detail.yourPrice') %></div>
+        <div class="side-price serif"><span id="sidePrice">—</span> <small><%= t('detail.currency') %></small></div>
+        <div class="side-note"><%= t('detail.sideNote') %></div>
+        <div class="side-cheapest"><%= t('detail.cheapestNote') %></div>
 
-        <div class="field">
-          <label for="pdur">Policy Duration</label>
-          <select id="pdur">
-            <option>6 months</option>
-            <option>12 months</option>
-            <option>24 months</option>
-          </select>
+        <div class="side-breakdown">
+          <div class="kv"><span class="k"><%= t('detail.calc.step.subtotal') %></span><span class="v" id="sSub">—</span></div>
+          <div class="kv"><span class="k"><%= t('detail.calc.step.fee') %></span><span class="v" id="sFee">—</span></div>
+          <div class="kv"><span class="k"><%= t('detail.calc.step.discount') %></span><span class="v green" id="sDisc">—</span></div>
+          <div class="kv total"><span class="k"><%= t('detail.calc.step.total') %></span><span class="v" id="sTotal">—</span></div>
         </div>
 
-        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
-        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
-        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
-        <div class="kv total"><span class="k">Total</span><span class="v">162,100 AMD</span></div>
-
-        <a class="btn btn-primary btn-block btn-lg side-buy" href="/payment">Buy Policy</a>
-        <button class="btn btn-outline btn-block">Add to Compare</button>
+        <% if (loggedIn) { %>
+          <a class="btn btn-primary btn-block btn-lg side-buy" href="/payment?policyId=<%= policy.id %>"><%= t('detail.buyPolicy') %></a>
+        <% } else { %>
+          <div class="side-note"><%= t('detail.loginToBuyHint') %></div>
+          <a class="btn btn-primary btn-block btn-lg side-buy" href="/login?next=<%= encodeURIComponent('/policies/' + policy.id) %>"><%= t('detail.buyPolicy') %></a>
+        <% } %>
+        <button class="btn btn-outline btn-block"><%= t('detail.addToCompare') %></button>
 
         <ul class="side-perks">
-          <li>Secure payment</li>
-          <li>14-day cancellation</li>
-          <li>Instant policy document</li>
+          <li><%= t('detail.perks.coverageFixed', { amount: policy.maxCoverageFull }) %></li>
+          <li><%= t('detail.perks.recalculated') %></li>
+          <li><%= t('detail.perks.cancellation') %></li>
         </ul>
       </div>
     </aside>

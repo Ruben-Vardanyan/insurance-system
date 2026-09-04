@@ -1,8 +1,9 @@
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { policyTypeIcon } = require('../utils/icons');
-const { formatAmd } = require('../utils/format');
+const { formatAmd, formatCoverage, formatDurationRange } = require('../utils/format');
 const { toPolicyCard, toCompanyTile } = require('./companyController');
+const { getCalculatorConfig, durationLabel } = require('../utils/calculatorConfig');
 
 // Price slider bounds: the real base_price range across all 12 seeded policies
 // (docs/db/seed_data.sql) — min 8,000 (Traveler Europe), max 120,000 (Auto Premium).
@@ -219,4 +220,132 @@ async function listPolicies(req, res, next) {
     }
 }
 
-module.exports = { listPolicies };
+// ---------------------------------------------------------------------------
+// GET /policies/:id
+// ---------------------------------------------------------------------------
+
+async function policyDetail(req, res, next) {
+    const { localize, t, locale } = res.locals;
+
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        // Scoped to is_active = TRUE, same as every Task 5 catalog query — a policy the
+        // catalog no longer lists shouldn't still be directly reachable by URL.
+        const [policyRows] = await pool.query(
+            `SELECT p.id, p.policy_type_id, p.title_am, p.title_en, p.title_ru,
+                    p.details_am, p.details_en, p.details_ru,
+                    p.max_coverage_amount, p.min_duration_days, p.max_duration_days, p.base_price,
+                    pt.name_am AS type_name_am, pt.name_en AS type_name_en, pt.name_ru AS type_name_ru,
+                    c.id AS company_id, c.name_am AS company_name_am, c.name_en AS company_name_en,
+                    c.name_ru AS company_name_ru, c.rating, c.logo_url
+             FROM policy p
+             JOIN policy_type pt ON pt.id = p.policy_type_id
+             JOIN insurance_company c ON c.id = p.company_id
+             WHERE p.id = ? AND p.is_active = TRUE`,
+            [id]
+        );
+
+        if (policyRows.length === 0) {
+            return next();
+        }
+
+        const row = policyRows[0];
+        const calcConfig = getCalculatorConfig(row.policy_type_id);
+        // Every seeded policy_type_id has an entry; a policy of an unconfigured type
+        // can't be priced, so it isn't viewable either rather than 500ing on a null deref.
+        if (!calcConfig) {
+            return next();
+        }
+
+        const [coverageRows] = await pool.query(
+            `SELECT pc.is_covered, pc.value_am, pc.value_en, pc.value_ru,
+                    cf.label_am, cf.label_en, cf.label_ru
+             FROM policy_coverage pc
+             JOIN coverage_feature cf ON cf.id = pc.feature_id
+             WHERE pc.policy_id = ?
+             ORDER BY cf.sort_order`,
+            [id]
+        );
+
+        const covered = [];
+        const notCovered = [];
+        for (const cov of coverageRows) {
+            if (cov.is_covered) {
+                covered.push({ name: localize(cov, 'label'), sub: localize(cov, 'value') });
+            } else {
+                notCovered.push({ name: localize(cov, 'label') });
+            }
+        }
+
+        const company = toCompanyTile(
+            {
+                id: row.company_id,
+                name_am: row.company_name_am,
+                name_en: row.company_name_en,
+                name_ru: row.company_name_ru,
+                rating: row.rating,
+                logo_url: row.logo_url,
+            },
+            localize
+        );
+
+        // The per-type ladder (utils/calculatorConfig.js) is a superset — narrowed here to
+        // what THIS policy's own min/max_duration_days actually allows. Policy 8
+        // (Ժամկետային Կյանք) caps at 3650 days even though the Life ladder goes to 7305;
+        // offering that option would let the calculator show a price the server then
+        // rejects at purchase (shared/pricing.js validates against the same columns).
+        const durationOptions = calcConfig.durationLadder
+            .filter((days) => days >= row.min_duration_days && days <= row.max_duration_days)
+            .map((days) => ({ days, label: durationLabel(days, t) }));
+
+        // calcConfig.defaultDuration is the type's typical term (Task 6.3: "not the
+        // shortest"); clamped into this specific policy's range in case that default falls
+        // outside it — today only policy 8 above is affected.
+        const defaultDuration = Math.min(
+            Math.max(calcConfig.defaultDuration, row.min_duration_days),
+            row.max_duration_days
+        );
+
+        renderPage(res, next, 'policy-detail', {
+            title: localize(row, 'title'),
+            activeNav: 'Policies',
+            compareCount: 2,
+            extraScripts: ['/shared/pricing.js'],
+            policy: {
+                id: row.id,
+                policyTypeId: row.policy_type_id,
+                title: localize(row, 'title'),
+                details: localize(row, 'details'),
+                typeIcon: policyTypeIcon(row.policy_type_id),
+                typeName: localize(row, 'type_name'),
+                maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
+                // Un-abbreviated, for the "Coverage is fixed at ..." sidebar perk line —
+                // maxCoverage above is the "5M AMD" card-style abbreviation, wrong there.
+                maxCoverageFull: formatAmd(row.max_coverage_amount, locale),
+                durationRange: formatDurationRange(row.min_duration_days, row.max_duration_days, locale, t),
+                annualListPrice: formatAmd(row.base_price, locale),
+                // Raw numbers for the client-side calculator (data-* attributes on the
+                // page — see views/policy-detail.ejs). No free text here, deliberately:
+                // keeps <%- %> usage at zero on this page.
+                basePrice: Number(row.base_price),
+                minDurationDays: row.min_duration_days,
+                maxDurationDays: row.max_duration_days,
+            },
+            company,
+            covered,
+            notCovered,
+            riskInputs: calcConfig.riskInputs,
+            durationOptions,
+            defaultDuration,
+            hintKey: calcConfig.hintKey,
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+module.exports = { listPolicies, policyDetail };

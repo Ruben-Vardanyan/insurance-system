@@ -52,6 +52,11 @@ app.use(
 );
 // serve public/ files directly (css, client js, images)
 app.use(express.static(path.join(__dirname, 'public')));
+// shared/pricing.js is required by Node AND loaded as a plain <script> in the browser
+// (Task 6.3), so the calculator preview and the server's authoritative price are always
+// computed by the exact same code. It lives outside public/ so it isn't mistaken for a
+// regular static asset; this mount is the only thing that makes it reachable at all.
+app.use('/shared', express.static(path.join(__dirname, 'shared')));
 // parse cookies into req.cookies
 app.use(cookieParser());
 // parse HTML form submissions into req.body

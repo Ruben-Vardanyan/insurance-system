@@ -12,6 +12,9 @@
 <%- include('partials/footer') %>
 
 <script src="/js/main.js" defer></script>
+<% if (typeof extraScripts !== 'undefined') { extraScripts.forEach(function (src) { %>
+  <script src="<%= src %>"></script>
+<% }) } %>
 <script src="/js/pages/<%= page %>.js" defer></script>
 </body>
 </html>

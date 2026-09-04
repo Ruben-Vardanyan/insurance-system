@@ -839,6 +839,16 @@ CALCULATOR UI
   the fee", or a user checking 5% of subtotal+fee gets a different number; and rounding
   must be its own visible step.
 
+  NOTE, found during the 6.2 build: the rounding row needs its OWN 2-decimal formatter.
+  utils/format.js's formatAmd uses maximumFractionDigits: 0, so whenever the pre-rounding
+  value is already a multiple of 10 both sides render identically — Home Premium reads
+  "99,970 -> 99,970" and Family Health "83,250 -> 83,250", making the step look like a
+  no-op, which is the "appears from nowhere" problem inverted. It also hides the decimals
+  that make the row legible at all: "56,578.75 -> 56,580" renders as "56,579 -> 56,580".
+  The number is already available — calculatePremium (shared/pricing.js) returns a steps
+  array whose rounding entry carries before and after — but format it, never print before
+  raw: it carries float noise (Auto Standard's is 49525.00000000001).
+
 - Defaults: cheapest risk options, plus a line under the price reading "Starts from the
   lowest-risk options — your price rises as you enter your actual details." The spread is
   wide enough to need it — life opens at 1,000,680 and reaches 6,419,390.

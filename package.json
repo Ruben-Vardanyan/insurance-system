@@ -11,7 +11,8 @@
     "start": "node server.js",
     "db:setup": "node scripts/db-setup.js",
     "db:seed": "node scripts/db-seed.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "verify:pricing": "node scripts/verify-pricing.js",
+    "test": "npm run verify:pricing"
   },
   "repository": {
     "type": "git",

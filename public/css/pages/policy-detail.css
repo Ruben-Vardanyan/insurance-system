@@ -27,6 +27,9 @@
 .side-price small { font-size: 20px; }
 .side-note { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
 .side-buy { margin: 22px 0 12px; }
+/* Logged-out state only (views/policy-detail.ejs) -- btn-light has no border of its own,
+   so on its own it can read as flat/disabled next to btn-primary elsewhere on the page. */
+.side-buy-guest { border: 1px solid var(--accent); }
 .side-perks { list-style: none; margin-top: 20px; display: flex; flex-direction: column; gap: 9px; }
 .side-perks li { font-size: 14px; color: var(--muted-2); }
 

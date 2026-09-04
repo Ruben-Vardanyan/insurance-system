@@ -132,7 +132,7 @@
           <%# btn-light, not btn-primary -- the same style nav.ejs's own "Log In" button
               uses, so the color itself signals this button leads to login, not straight
               to purchase. %>
-          <a class="btn btn-light btn-block btn-lg side-buy" href="/login?next=<%= encodeURIComponent('/policies/' + policy.id) %>"><%= t('detail.buyPolicy') %></a>
+          <a class="btn btn-light btn-block btn-lg side-buy side-buy-guest" href="/login?next=<%= encodeURIComponent('/policies/' + policy.id) %>"><%= t('detail.buyPolicy') %></a>
         <% } %>
         <button class="btn btn-outline btn-block"><%= t('detail.addToCompare') %></button>
 

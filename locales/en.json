@@ -130,7 +130,7 @@
         "durationBand": "{{days}} days falls in the ×{{factor}} band",
         "subtotal": "Subtotal",
         "fee": "Processing fee",
-        "discount": "Long-term discount (5%)",
+        "discount": "Discount",
         "discountEligibleSub": "5% of subtotal, applied before the fee",
         "discountIneligibleSub": "Not eligible — the term is under 182 days",
         "rounding": "Rounding",

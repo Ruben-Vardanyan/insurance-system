@@ -130,7 +130,7 @@
         "durationBand": "{{days}} օրը մտնում է ×{{factor}} միջակայքում",
         "subtotal": "Ենթագումար",
         "fee": "Սպասարկման վճար",
-        "discount": "Երկարաժամկետ զեղչ (5%)",
+        "discount": "Զեղչ",
         "discountEligibleSub": "Ենթագումարի 5%-ը, հաշվարկվում է վճարից առաջ",
         "discountIneligibleSub": "Չի կիրառվում․ ժամկետը 182 օրից պակաս է",
         "rounding": "Կլորացում",

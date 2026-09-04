@@ -9,7 +9,11 @@
 
 <%- body %>
 
+<%# Opt-out, so every page keeps the footer unless it says otherwise -- a page that
+    forgets to pass the flag gets the normal layout rather than silently losing it. %>
+<% if (typeof hideFooter === 'undefined' || !hideFooter) { %>
 <%- include('partials/footer') %>
+<% } %>
 
 <script src="/js/main.js" defer></script>
 <% if (typeof extraScripts !== 'undefined') { extraScripts.forEach(function (src) { %>

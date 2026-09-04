@@ -27,6 +27,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const durationSelect = document.getElementById('duration');
     const riskSelects = Array.from(document.querySelectorAll('.risk-input'));
     const stepsEl = document.getElementById('steps');
+    const totalEl = document.getElementById('calcTotal');
+
+    // What base_price is the price OF -- a year for the pro-rata types, the shortest trip
+    // band for Travel. Read from shared/pricing.js rather than restated here, so the
+    // label on step 1 can never disagree with the factor step 2 applies.
+    const baseTerm = window.basePriceTerm(policy.policy_type_id);
 
     // The app's internal locale code isn't always the real BCP-47 tag ('am' is Armenian
     // here, not the ISO code for it — see utils/format.js) — same mapping, client-side.
@@ -81,7 +87,15 @@ document.addEventListener('DOMContentLoaded', function () {
         result.steps.forEach(function (step) {
             if (step.type === 'base') {
                 stepNum += 1;
-                rows.push(stepRow({ num: stepNum, label: strings.base, val: fmt0.format(step.value) }));
+                rows.push(stepRow({
+                    num: stepNum,
+                    label: strings.base,
+                    sub: interpolate(
+                        baseTerm.banded ? strings.baseTermBand : strings.baseTermProRata,
+                        { days: baseTerm.days }
+                    ),
+                    val: fmt0.format(step.value),
+                }));
             } else if (step.type === 'duration') {
                 stepNum += 1;
                 const sub = step.proRata
@@ -133,8 +147,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        rows.push(stepRow({ label: strings.total, val: fmt0.format(result.total), modifier: 'total' }));
         stepsEl.replaceChildren(...rows);
+        // The total row is server-rendered outside <details> (views/policy-detail.ejs) so it
+        // survives the panel being collapsed -- only its value is filled in here.
+        totalEl.textContent = fmt0.format(result.total);
     }
 
     function updateSidebar(result) {

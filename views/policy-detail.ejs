@@ -24,7 +24,7 @@
         <div class="pd-stats">
           <div><div class="s-v"><%= policy.maxCoverage %></div><div class="s-k"><%= t('policy.maxCoverage') %></div></div>
           <div><div class="s-v"><%= policy.durationRange %></div><div class="s-k"><%= t('detail.durationRange') %></div></div>
-          <div><div class="s-v"><%= policy.annualListPrice %></div><div class="s-k"><%= t('detail.annualListPrice') %></div></div>
+          <div><div class="s-v"><%= policy.basePriceDisplay %></div><div class="s-k"><%= policy.basePriceLabel %></div></div>
         </div>
       </div>
 
@@ -80,13 +80,29 @@
         </div>
         <p class="calc-hint"><%= t(hintKey) %></p>
 
-        <details class="calc-steps" open>
-          <summary class="calc-steps-head">
-            <span><%= t('detail.calculationDetails') %></span>
-            <span class="calc-steps-meta"><%= t('detail.currency') %> <i class="calc-caret"></i></span>
-          </summary>
-          <div id="steps"></div>
-        </details>
+        <%# .calc-panel is the single bordered field; the collapsible breakdown and the total
+            are two parts of it, so they read as one control rather than two stacked boxes. %>
+        <div class="calc-panel">
+          <details class="calc-steps">
+            <summary class="calc-steps-head">
+              <span><%= t('detail.calculationDetails') %></span>
+              <span class="calc-steps-meta"><%= t('detail.currency') %> <i class="calc-caret"></i></span>
+            </summary>
+            <div id="steps"></div>
+          </details>
+
+          <%# Sibling of the <details>, not inside it: the breakdown starts collapsed and the
+              total is the one line that must stay readable without expanding anything. Same
+              .step-row markup as the rows in the panel above, so it lines up with them. %>
+          <%# Two cells, not the four a stepped row carries: this row has no step number and
+              no operator, and rendering them as empty divs only pushed the label inwards
+              past the panel's own left edge. .calc-panel > .step-row.total narrows the
+              track list to match. %>
+          <div class="step-row total">
+            <div class="step-label"><%= t('detail.calc.step.total') %></div>
+            <div class="step-val" id="calcTotal">—</div>
+          </div>
+        </div>
 
         <p class="calc-formula"><%= t('detail.calc.formulaNote') %></p>
 
@@ -96,6 +112,8 @@
             block, which would need a different, easy-to-get-wrong escaping rule. %>
         <div id="calcStrings" hidden
           data-base="<%= t('detail.calc.step.base') %>"
+          data-base-term-pro-rata="<%= t('detail.calc.step.baseTermProRata') %>"
+          data-base-term-band="<%= t('detail.calc.step.baseTermBand') %>"
           data-duration="<%= t('detail.calc.step.duration') %>"
           data-duration-prorata="<%= t('detail.calc.step.durationProRata') %>"
           data-duration-band="<%= t('detail.calc.step.durationBand') %>"

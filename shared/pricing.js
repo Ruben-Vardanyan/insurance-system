@@ -16,7 +16,7 @@ const LONG_TERM_DISCOUNT_RATE = 0.05;
 const LONG_TERM_THRESHOLD_DAYS = 182;
 const PRO_RATA_BASIS_DAYS = 365;
 
-// Travel is banded, not pro-rata: 8,000 x 14/365 would be 307 AMD for a two-week trip.
+// Travel is banded, not pro-rata: 8,000 x 14/365 would be 307 ֏ for a two-week trip.
 // base_price for Travel is the price of the MINIMUM trip length instead.
 const TRAVEL_POLICY_TYPE_ID = 5;
 const TRAVEL_BANDS = [
@@ -153,10 +153,23 @@ function calculatePremium(policy, inputs) {
     return { total, subtotal, fee: PROCESSING_FEE, discountEligible, discountAmount, steps };
 }
 
+// What base_price is the price OF. Only this module knows which branch applies, and the
+// UI must be able to say so: for the pro-rata types base_price is a full year, but for
+// Travel it is the shortest band (TRAVEL_BANDS[0]), so labelling it "annual" everywhere
+// was simply wrong. Derived from the same constants the factor itself uses, so the label
+// cannot drift away from the arithmetic.
+function basePriceTerm(policyTypeId) {
+    if (policyTypeId === TRAVEL_POLICY_TYPE_ID) {
+        return { days: TRAVEL_BANDS[0].max, banded: true };
+    }
+    return { days: PRO_RATA_BASIS_DAYS, banded: false };
+}
+
 // No bundler in this stack: Node requires this file (module.exports), and Task 6.3 serves
 // the exact same file to the browser via a plain <script> tag (global assignment).
 if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { calculatePremium };
+    module.exports = { calculatePremium, basePriceTerm };
 } else {
     window.calculatePremium = calculatePremium;
+    window.basePriceTerm = basePriceTerm;
 }

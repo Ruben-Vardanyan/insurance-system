@@ -66,13 +66,14 @@
     "premiumCalculator": "Premium Calculator",
     "calculatorSubtitle": "Every step is shown, so the total is never a black box.",
     "calculationDetails": "Calculation details",
-    "currency": "AMD",
+    "currency": "֏",
     "sideNote": "for the selected term",
     "buyPolicy": "Buy Policy",
     "addToCompare": "Add to Compare",
     "loginToBuyHint": "Log in to buy this policy",
     "durationRange": "Duration Range",
-    "annualListPrice": "Annual List Price",
+    "basePriceProRata": "Base Price ({{days}} days)",
+    "basePriceBand": "Base Price (up to {{days}} days)",
     "perks": {
       "recalculated": "Price recalculated server-side at purchase",
       "cancellation": "14-day cancellation"
@@ -124,7 +125,9 @@
         "years20": "20 years"
       },
       "step": {
-        "base": "Annual list price",
+        "base": "Base price",
+        "baseTermProRata": "for {{days}} days",
+        "baseTermBand": "for a trip of up to {{days}} days",
         "duration": "Duration",
         "durationProRata": "{{days}} ÷ 365",
         "durationBand": "{{days}} days falls in the ×{{factor}} band",
@@ -136,7 +139,7 @@
         "rounding": "Rounding",
         "total": "Total"
       },
-      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Total = subtotal + 2,500 − discount. The 5% discount applies to the subtotal only, before the fee, and needs a term of 182 days or more. Rounding happens once, at the end, to the nearest 10 AMD.",
+      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Total = subtotal + 2,500 − discount. The 5% discount applies to the subtotal only, before the fee, and needs a term of 182 days or more. Rounding happens once, at the end, to the nearest 10 ֏.",
       "hint": {
         "auto": "Newer vehicles cost more here — this is comprehensive cover, so replacement value is higher.",
         "health": "Family size is already priced into this product, so it isn't a rating input here.",
@@ -202,6 +205,11 @@
     "and": "and",
     "privacyLink": "privacy policy",
     "showPassword": "Show password"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "The page you're looking for doesn't exist, or it has moved.",
+    "backHome": "Back to home"
   },
   "validation": {
     "firstNameRequired": "First name is required.",

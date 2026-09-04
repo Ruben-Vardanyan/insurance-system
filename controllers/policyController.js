@@ -4,6 +4,7 @@ const { policyTypeIcon } = require('../utils/icons');
 const { formatAmd, formatCoverage, formatDurationRange } = require('../utils/format');
 const { toPolicyCard, toCompanyTile } = require('./companyController');
 const { getCalculatorConfig, durationLabel } = require('../utils/calculatorConfig');
+const { basePriceTerm } = require('../shared/pricing');
 
 // Price slider bounds: the real base_price range across all 12 seeded policies
 // (docs/db/seed_data.sql) — min 8,000 (Traveler Europe), max 120,000 (Auto Premium).
@@ -310,10 +311,16 @@ async function policyDetail(req, res, next) {
             row.max_duration_days
         );
 
+        // The term base_price is the price OF -- a year for the pro-rata types, the
+        // shortest trip band for Travel. Owned by shared/pricing.js, which derives it from
+        // the same constants durationFactor() uses.
+        const baseTerm = basePriceTerm(row.policy_type_id);
+
         renderPage(res, next, 'policy-detail', {
             title: localize(row, 'title'),
             activeNav: 'Policies',
             compareCount: 2,
+            hideFooter: true,
             extraScripts: ['/shared/pricing.js'],
             policy: {
                 id: row.id,
@@ -324,7 +331,15 @@ async function policyDetail(req, res, next) {
                 typeName: localize(row, 'type_name'),
                 maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
                 durationRange: formatDurationRange(row.min_duration_days, row.max_duration_days, locale, t),
-                annualListPrice: formatAmd(row.base_price, locale),
+                // base_price is the annual figure only for the four pro-rata types -- for Travel
+                // it is the price of the shortest trip band (shared/pricing.js TRAVEL_BANDS).
+                // The label therefore names the term it actually covers instead of asserting
+                // "annual", and takes that term from the pricing module rather than restating it.
+                basePriceDisplay: formatAmd(row.base_price, locale),
+                basePriceLabel: t(
+                    baseTerm.banded ? 'detail.basePriceBand' : 'detail.basePriceProRata',
+                    { days: baseTerm.days }
+                ),
                 // Raw numbers for the client-side calculator (data-* attributes on the
                 // page — see views/policy-detail.ejs). No free text here, deliberately:
                 // keeps <%- %> usage at zero on this page.

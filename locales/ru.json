@@ -66,13 +66,14 @@
     "premiumCalculator": "Калькулятор страхового взноса",
     "calculatorSubtitle": "Каждый шаг показан, поэтому итоговая сумма никогда не остаётся непонятной.",
     "calculationDetails": "Детали расчёта",
-    "currency": "AMD",
+    "currency": "֏",
     "sideNote": "за выбранный срок",
     "buyPolicy": "Купить полис",
     "addToCompare": "Добавить к сравнению",
     "loginToBuyHint": "Чтобы купить полис, войдите в аккаунт",
     "durationRange": "Диапазон срока",
-    "annualListPrice": "Годовая базовая цена",
+    "basePriceProRata": "Базовая цена ({{days}} дней)",
+    "basePriceBand": "Базовая цена (до {{days}} дней)",
     "perks": {
       "recalculated": "Цена пересчитывается сервером в момент покупки",
       "cancellation": "Отмена в течение 14 дней"
@@ -124,7 +125,9 @@
         "years20": "20 лет"
       },
       "step": {
-        "base": "Годовая базовая цена",
+        "base": "Базовая цена",
+        "baseTermProRata": "за {{days}} дней",
+        "baseTermBand": "за поездку продолжительностью до {{days}} дней",
         "duration": "Срок",
         "durationProRata": "{{days}} ÷ 365",
         "durationBand": "{{days}} дн. попадает в диапазон ×{{factor}}",
@@ -202,6 +205,11 @@
     "and": "и",
     "privacyLink": "политику конфиденциальности",
     "showPassword": "Показать пароль"
+  },
+  "notFound": {
+    "title": "Страница не найдена",
+    "body": "Запрашиваемая страница не существует или была перемещена.",
+    "backHome": "На главную"
   },
   "validation": {
     "firstNameRequired": "Имя обязательно для заполнения.",

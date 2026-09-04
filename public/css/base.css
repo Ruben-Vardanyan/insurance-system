@@ -658,15 +658,132 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   font-family: inherit;
   font-size: 15px;
   color: var(--text);
-  background: #FAFBFE;
+  /* background-COLOR, not the shorthand: .field select paints a chevron into
+     background-image below, and `background: #fff` here would silently drop it. */
+  background-color: #FAFBFE;
   outline: none;
   transition: border-color .18s, background .18s;
 }
 .field input:focus,
 .field select:focus,
 .field textarea:focus,
-.input:focus { border-color: var(--accent); background: #fff; }
+.input:focus { border-color: var(--accent); background-color: #fff; }
 .field textarea { resize: vertical; min-height: 150px; }
+
+/* The arrow is drawn here rather than left to the platform: the native one sits hard
+   against the border and is a different shape from every other chevron on the site
+   (.lang-chevron, .calc-caret, .filters-toggle-chevron). Inlined as a data URI so it
+   costs no request and cannot go missing; the stroke is --muted, matching .lang-chevron.
+   padding-right clears it, so a long option label can never run underneath. */
+.field select {
+  /* Three chevrons rather than one recoloured: a background image cannot be tinted or
+     rotated by CSS, so the hover/open states swap the whole asset. Held in custom
+     properties so each state below is a one-line swap and the data URIs appear once. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%238A90A3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%231F26E8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 6.5 6 1.5 11 6.5' stroke='%231F26E8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  appearance: none;
+  padding-right: 42px;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+  /* Tints the popup's selected-row highlight where the platform draws it, and pins the
+     list to the light palette regardless of the OS theme. */
+  accent-color: var(--accent);
+  color-scheme: light;
+}
+
+/* Same interactive language as the site's other bordered controls -- .lang-trigger and
+   .rating-btn both take an accent border and accent-tinted content on hover, so a select
+   behaves the same way rather than inventing a third convention.
+
+   Gated on a real hovering pointer: on touch, :hover latches after a tap and does not
+   clear until something else is tapped, so the control would sit lit long after its list
+   had closed -- which reads as a select that will not shut. */
+@media (hover: hover) {
+  .field select:hover {
+    border-color: var(--accent);
+    background-color: #fff;
+    background-image: var(--chevron-active);
+  }
+}
+/* Keyboard focus keeps the accent treatment; focus from a tap or a click does not. A
+   select holds focus after its picker dismisses, so the shared .field :focus rule above
+   would leave it permanently outlined on a phone -- the same "stuck open" look. Resetting
+   :focus:not(:focus-visible) restores the resting values that rule overrode. */
+.field select:focus-visible {
+  border-color: var(--accent);
+  background-color: #fff;
+  background-image: var(--chevron-active);
+}
+.field select:focus:not(:focus-visible) {
+  border-color: var(--border);
+  background-color: #FAFBFE;
+}
+/* Pressed: a brief accent wash, the same --accent-l used for a lit row in .lang-menu. */
+.field select:active { background-color: var(--accent-l); }
+/* While the list is showing, mirroring .lang-trigger[aria-expanded="true"]: the chevron
+   flips to point at the open list. Last so it wins over :hover, which stops applying the
+   moment the pointer moves off the control and onto the list itself. */
+.field select:open {
+  border-color: var(--accent);
+  background-color: #fff;
+  background-image: var(--chevron-open);
+}
+
+/* The .lang-switcher comment above notes that Chromium never let CSS restyle a native
+   option list -- which is why that control is a hand-built menu rather than a <select>.
+   That is no longer universally true: the customisable-select model (Chrome 135+) makes
+   the popup stylable, so where it exists the list is built to match .lang-menu exactly.
+   Everywhere else this block is skipped and the popup stays native, with the restyled
+   control above still correct on its own. */
+@supports (appearance: base-select) {
+ @media (hover: hover) and (pointer: fine) {
+  .field select { appearance: base-select; }
+  /* The UA's own arrow, replaced by the background chevron above so both paths match. */
+  .field select::picker-icon { display: none; }
+
+  .field select::picker(select) {
+    appearance: base-select;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-pop);
+    padding: 6px;
+    margin-top: 6px;
+    /* Grid + gap for the same reason .lang-menu uses it: adjacent lit rows would
+       otherwise read as one solid block. */
+    display: grid;
+    gap: 4px;
+    opacity: 1;
+    translate: 0 0;
+    /* display/overlay need allow-discrete or the popup would pop in and out with no
+       transition at all -- both are discrete properties toggled by the top layer. */
+    transition: opacity .16s ease, translate .16s ease,
+                overlay .16s allow-discrete, display .16s allow-discrete;
+  }
+  .field select:not(:open)::picker(select) { opacity: 0; translate: 0 -4px; }
+  @starting-style {
+    .field select:open::picker(select) { opacity: 0; translate: 0 -4px; }
+  }
+
+  .field select option {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+  }
+  /* Selection is shown by fill and weight, as in .lang-menu, rather than by the UA's
+     tick -- which would indent every label to leave room for it. */
+  .field select option::checkmark { display: none; }
+  .field select option:hover { background: var(--accent-l); color: var(--accent); }
+  .field select option:checked { background: var(--accent-l); color: var(--accent); font-weight: 500; }
+  .field select option:checked:hover { background: var(--accent-l2); }
+ }
+}
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field-error {
   margin-top: 6px;

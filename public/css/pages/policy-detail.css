@@ -21,7 +21,11 @@
 .cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
 
 /* sidebar */
-.detail-side { position: sticky; top: 24px; }
+/* top must clear the nav bar (--topbar-h), which is ALSO position: sticky at top: 0 with a
+   higher z-index -- at a plain "top: 24px" the nav sits on top of this and visibly clips
+   the first ~52px of the card as the page scrolls, which reads as "sticky isn't working"
+   rather than a positioning offset bug. */
+.detail-side { position: sticky; top: calc(var(--topbar-h) + 24px); }
 .side-price { font-size: 40px; color: var(--accent); line-height: 1; margin-bottom: 8px; }
 .side-price small { font-size: 20px; }
 .side-note { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
@@ -203,16 +207,4 @@
   .step-val { grid-column: 3 / 4; grid-row: 1 / 3; align-self: center; min-width: 0; }
   .step-row.total .step-val { font-size: 22px; }
   .calc-steps-head { padding: 11px 14px; }
-}
-
-/* Honest framing for a cheapest-first default: the opening figure is a floor,
-   not a quote. */
-.side-cheapest {
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.5;
-  margin: -14px 0 20px;
-  padding: 10px 12px;
-  background: var(--bg);
-  border-radius: var(--radius-sm);
 }

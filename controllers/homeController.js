@@ -34,18 +34,28 @@ async function home(req, res, next) {
         );
 
         // "Top Policies" is the cheapest active policy of each policy_type — one card per
-        // category, matching the five type tiles directly above it (decision D8).
+        // category, matching the five type tiles directly above it (decision D8) — plus a
+        // sixth: the cheapest runner-up across all types. There are only five types, so a
+        // sixth card cannot come from the one-per-category rule itself; taking the next
+        // cheapest policy overall keeps every category represented (a plain "six cheapest"
+        // could drop one entirely) and fills the 3-across grid to two even rows.
         //
         // ROW_NUMBER() rather than a `base_price = (SELECT MIN(...))` subquery: two
-        // policies of the same type priced identically would both match and render a
-        // sixth card. The tie-break here (cheapest, then better-rated company, then
-        // lowest id) makes the set deterministic.
+        // policies of the same type priced identically would both match, so the card count
+        // would depend on the data. The tie-break here (cheapest, then better-rated
+        // company, then lowest id) makes the set deterministic instead.
+        //
+        // rn <= 2 is the smallest window that can supply the runner-up: the inner LIMIT
+        // takes the five rn=1 rows first (rn ASC), then the cheapest rn=2 row. The outer
+        // ORDER BY restores type order for display, so the extra card sits beside the
+        // other policy of its own type rather than at the end.
         //
         // This is NOT the "Top Pick" badge D2 removed. That badge asserted one policy was
         // better than another, which nothing in the schema supports. This is a stated
-        // ordering used to CHOOSE five cards; it makes no claim about any of them.
+        // ordering used to CHOOSE six cards; it makes no claim about any of them.
         const [policyRows] = await pool.query(
             `SELECT * FROM (
+            SELECT * FROM (
                 SELECT p.id, p.policy_type_id, p.title_am, p.title_en, p.title_ru,
                        p.max_coverage_amount, p.min_duration_days, p.max_duration_days,
                        p.base_price,
@@ -61,8 +71,11 @@ async function home(req, res, next) {
                 JOIN insurance_company c ON c.id = p.company_id
                 WHERE p.is_active = TRUE
             ) ranked
-            WHERE rn = 1
-            ORDER BY policy_type_id`
+            WHERE rn <= 2
+            ORDER BY rn ASC, base_price ASC, id ASC
+            LIMIT 6
+            ) top_six
+            ORDER BY policy_type_id, base_price, id`
         );
 
         // Drives the "Browse by type" band. Icons are code-side (decision D1).

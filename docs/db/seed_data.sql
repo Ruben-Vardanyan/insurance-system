@@ -294,41 +294,50 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- ============================================================
 -- PURCHASED POLICIES
 -- ============================================================
-INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price) VALUES
+-- calculated_price and rating_inputs are recomputed through shared/pricing.js (Task 6.2),
+-- not pasted by hand — see the Task 6.4 worked table in docs/BUILD_PLAN.md and the
+-- verification script run against the engine before these values were written here.
+-- Every purchase date range below was already fixed when these prices were derived, so
+-- `days` (end_date - start_date) matches the day counts assumed by rating_inputs exactly
+-- (row 7's 2024-01-01..2044-01-01 span is the 7305-day/20-year term, five leap days
+-- included, matching the max_duration_days fix from Task 6.1).
+INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs) VALUES
   -- Արամ — ավտո + բժշկական
-  (1, 1, '2025-01-01', '2026-01-01', 1, 45000.00),   -- active
-  (1, 4, '2025-03-01', '2026-03-01', 1, 85000.00),   -- active
+  (1, 1, '2025-01-01', '2026-01-01', 1, 49530.00, '{"vehicleAgeBand":"4-10"}'),   -- active
+  (1, 4, '2025-03-01', '2026-03-01', 1, 83250.00, '{"ageBand":"31-45","chronic":false}'),   -- active
   -- Նարինե — ճամփորդություն (ավարտված)
-  (2, 11, '2024-06-01', '2024-06-15', 2, 8000.00),   -- expired
-  (2, 5,  '2025-02-01', '2026-02-01', 1, 55000.00),  -- active
+  (2, 11, '2024-06-01', '2024-06-15', 2, 13700.00, '{"travellerAge":"under65"}'),   -- expired
+  (2, 5,  '2025-02-01', '2026-02-01', 1, 49530.00, '{"ageBand":"18-30","chronic":false}'),  -- active
   -- Վարդան — տուն + ավտո
-  (3, 9,  '2025-01-15', '2026-01-15', 1, 95000.00),  -- active
-  (3, 2,  '2024-10-01', '2025-10-01', 1, 120000.00), -- active
+  (3, 9,  '2025-01-15', '2026-01-15', 1, 83730.00, '{"buildingAge":"10-30","securitySystem":true}'),  -- active
+  (3, 2,  '2024-10-01', '2025-10-01', 1, 139300.00, '{"vehicleAgeBand":"0-3"}'), -- active
   -- Մարի — կյանք
-  (4, 7,  '2024-01-01', '2044-01-01', 1, 75000.00),  -- active (20 years)
+  (4, 7,  '2024-01-01', '2044-01-01', 1, 1428480.00, '{"ageBand":"31-45","smoker":false}'),  -- active (20 years)
   -- Հովհաննես — ավտո (չեղյալ)
-  (5, 3,  '2024-05-01', '2025-05-01', 3, 25000.00),  -- cancelled
+  (5, 3,  '2024-05-01', '2025-05-01', 3, 26250.00, '{"vehicleAgeBand":"11+"}'),  -- cancelled
   -- Աննա — բժշկական
-  (6, 6,  '2025-04-01', '2026-04-01', 1, 30000.00),  -- active
+  (6, 6,  '2025-04-01', '2026-04-01', 1, 56370.00, '{"ageBand":"46-60","chronic":true}'),  -- active
   -- Կարեն — ճամփորդություն + ավտո
-  (7, 12, '2025-05-10', '2025-08-10', 1, 15000.00),  -- active
-  (7, 1,  '2025-02-01', '2026-02-01', 1, 45000.00);  -- active
+  (7, 12, '2025-05-10', '2025-08-10', 1, 77500.00, '{"travellerAge":"under65"}'),  -- active
+  (7, 1,  '2025-02-01', '2026-02-01', 1, 53800.00, '{"vehicleAgeBand":"0-3"}');  -- active
 
 -- ============================================================
 -- PAYMENTS
 -- ============================================================
+-- amount mirrors purchased_policy.calculated_price 1:1 (by purchased_policy_id) — see the
+-- note above. Row 8 (refunded) still reflects what was actually charged before the refund.
 INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, amount) VALUES
-  (1,  '2025-01-01 10:30:00', 5, 'card',           45000.00),
-  (2,  '2025-03-01 11:00:00', 5, 'card',           85000.00),
-  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   8000.00),
-  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',  55000.00),
-  (5,  '2025-01-15 16:00:00', 5, 'card',           95000.00),
-  (6,  '2024-10-01 10:00:00', 5, 'cash',          120000.00),
-  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',  75000.00),
-  (8,  '2024-05-01 12:00:00', 7, 'card',           25000.00),  -- refunded
-  (9,  '2025-04-01 13:30:00', 5, 'card',           30000.00),
-  (10, '2025-05-10 15:00:00', 5, 'online_wallet',  15000.00),
-  (11, '2025-02-01 11:30:00', 5, 'card',           45000.00);
+  (1,  '2025-01-01 10:30:00', 5, 'card',            49530.00),
+  (2,  '2025-03-01 11:00:00', 5, 'card',             83250.00),
+  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',    13700.00),
+  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',    49530.00),
+  (5,  '2025-01-15 16:00:00', 5, 'card',             83730.00),
+  (6,  '2024-10-01 10:00:00', 5, 'cash',            139300.00),
+  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer', 1428480.00),
+  (8,  '2024-05-01 12:00:00', 7, 'card',             26250.00),  -- refunded
+  (9,  '2025-04-01 13:30:00', 5, 'card',             56370.00),
+  (10, '2025-05-10 15:00:00', 5, 'online_wallet',    77500.00),
+  (11, '2025-02-01 11:30:00', 5, 'card',             53800.00);
 
 -- ============================================================
 -- CLAIMS

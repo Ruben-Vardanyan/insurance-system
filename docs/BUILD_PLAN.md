@@ -539,7 +539,11 @@ D2 removed the Top Pick badge — the policy cards here carry no badge.
 
 ### Deviations from the wireframe, agreed during the build
 
-- **Five policy cards, not four** — see D8.
+- **Five policy cards, not four** — see D8. **Amended during Task 6 to SIX:** the five
+  category winners plus the cheapest runner-up across all types, so the 3-across grid
+  fills two even rows instead of leaving a ragged row of two. The query takes all five
+  rn = 1 rows before any runner-up, so every category is still represented — a plain
+  "six cheapest" could silently drop one as prices change.
 - **The hero `<h1>`'s hard `<br/>` was dropped.** "Find the right / coverage, fast."
   breaks in a place that only makes sense in English; `.hero h1` has a max-width, so
   the line wraps on its own in all three locales.
@@ -873,6 +877,32 @@ CALCULATOR UI
   mid-figure.
 ```
 
+### Amendments after the 6.3 review — the spec above is superseded on these five points
+
+Recorded here because the text above still says otherwise, and a later session reading
+only the spec would "fix" these back. All five were decided during the review.
+
+1. **The "Calculation details" panel is CLOSED by default**, not open. The total is
+   server-rendered OUTSIDE `<details>`, inside a shared `.calc-panel` wrapper, so
+   collapsing the breakdown never hides the headline figure.
+2. **The cheapest-defaults disclaimer is gone.** The line the spec requires — "Starts
+   from the lowest-risk options…" — was removed, along with "Your price" and the
+   "Coverage is fixed at …" note. **This leaves open question 2 below only half
+   answered:** the stat was relabelled, but nothing on the page now explains why health
+   opens at 75,180 against an 85,000 base price. If that question resurfaces, restoring
+   a one-line version of this is the fix.
+3. **"Annual list price" is now "Base price" plus its real term** — "(365 days)" for the
+   pro-rata types, "(up to 7 days)" for Travel. The old label was factually wrong for
+   Travel, where `base_price` is the shortest band, not a year. The term comes from a new
+   exported `basePriceTerm(policyTypeId)` in `shared/pricing.js` — use that rather than
+   restating 365/7 anywhere, so the label cannot drift from the factor the engine applies.
+4. **The footer is hidden on this page**, via a new optional `hideFooter` local in
+   `views/layout.ejs`. It is an opt-out: a page that does not pass it keeps its footer.
+5. **Below 1020px the sidebar is ordinary flow**, not a viewport-pinned bar. A pinned
+   version was built first and rejected on sight — it sat outside the page's rhythm and
+   had to reserve padding under itself. The price stays reachable in the calculator card
+   directly above it.
+
 ---
 
 ## Task 6.4 — Reprice the seed
@@ -931,6 +961,20 @@ Neither blocks the build, but both are visible to anyone clicking around:
    at 75,180 and property at 75,600, both below the "Annual List Price" stat shown two
    cards above (85,000 and 95,000). A user may reasonably ask why the list price is higher
    than the price. Relabel that stat, or drop it.
+
+**Status after the review gate** (all five types walked; arithmetic checked on all five,
+not the two the gate asks for):
+
+- Question 2 is **half closed**. The stat was relabelled (6.3 amendment 3), which fixes
+  the accuracy problem. The "why is my price below the list price" question is now
+  UNANSWERED on the page, because the line that answered it was removed in amendment 2.
+- Question 1 is **still open and still visible.** Confirmed against the live engine:
+  15d and 30d both price 18,500; 45d and 60d both 26,500; 75d and 90d both 34,500.
+  Picking 60 days over 45 costs exactly the same, which reads as broken. Decide before
+  Task 7 — compare puts two travel policies side by side and would show it twice. Either
+  split `TRAVEL_BANDS` further or drop the redundant rungs from the ladder in
+  `utils/calculatorConfig.js`. The ladder is UI-side and the bands are engine-side, so
+  dropping rungs needs no engine change and no reprice of the seed.
 
 ---
 
@@ -1117,6 +1161,12 @@ Correctness
 - Consistent server-side validation and friendly error messages on every form.
 - Custom 404 and 500 pages using the site's styling. Error pages must never leak
   stack traces or SQL in production.
+  DONE EARLY, 404 ONLY: notFoundHandler renders views/not-found.ejs through renderPage,
+  so it carries the nav and the locale, returns a real 404 status, and uses hideFooter.
+  THE 500 PATH IS STILL PLAIN TEXT — errorHandler ends in a res.send of
+  "<status> - <message>". It already withholds err.message unless IS_PRODUCTION is off,
+  so nothing leaks; it just does not match the site. Finishing it means a second view,
+  with the 404 page as the pattern to copy.
 - Verify every multi-table write is inside a transaction with a rollback path.
 - Remove the /debug/db route from Task 2.
 - Grep for any route that still writes a rendered sentence into notification.params or
@@ -1157,6 +1207,27 @@ Documentation
   you can't explain. Ask Claude to walk you through anything unclear.
 - **Verify against real data** after each task rather than trusting the summary output.
 - Task 8 is the one to slow down on. Read that code line by line.
+
+### Site-wide changes made mid-plan
+
+Things later tasks inherit whether or not they touch the page that introduced them.
+
+- **Currency renders as the dram sign, never the letters "AMD".** utils/format.js appends
+  U+058F, and the 34 policy_coverage rows carry it in all three locale columns — the live
+  database was updated in place inside a transaction, so no re-seed is needed, and
+  seed_data.sql matches. The prose in THIS PLAN still writes "AMD" as the unit's name
+  (e.g. "the nearest 10 AMD"); that is fine as prose, but nothing user-facing should say
+  it. Russian and Armenian keep the declined word ("10 драмов", "10 դրամը") where it
+  reads as a word rather than a code.
+- **Selects are restyled globally in public/css/base.css** — own chevron, hover/active/open
+  states, and, where the browser supports the customisable-select model, a styled dropdown
+  matching .lang-menu. Hover and the styled dropdown are both gated on a real pointer, so
+  touch devices keep the platform picker. Task 9's claim-type select and Task 10's profile
+  fields get this for free; don't re-style them per page.
+- **views/layout.ejs takes an optional hideFooter local** (opt-out, see 6.3 amendment 4).
+  Used by the policy detail page and the 404 page.
+- **A 404 page exists** at views/not-found.ejs — see the Task 12 checklist entry for what
+  is and is not done there.
 
 ## Rough sequencing
 

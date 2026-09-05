@@ -1,43 +1,359 @@
 /* POLICY DETAIL */
 .detail-grid { display: grid; grid-template-columns: 1fr 400px; gap: 26px; align-items: start; }
-.detail-main { display: flex; flex-direction: column; gap: 22px; }
+/* min-width: 0 on both tracks, or the grid refuses to shrink them below their content's
+   min-content width and the whole PAGE scrolls sideways instead. The numbers on this page
+   are long now that base_price is monthly (a 20-year Life term totals eight digits), and
+   they sit in nowrap cells -- .step-val, .step-op, .side-price -- so without this the
+   1fr track is pushed wider than the viewport by the widest figure the calculator can
+   produce. Grid/flex children default to min-width:auto; this is the standard opt-out. */
+.detail-main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
 
 .pd-head { display: flex; align-items: center; gap: 18px; margin-bottom: 16px; }
 .pd-company { font-size: 16px; color: var(--muted-2); margin-bottom: 4px; }
 .pd-name { font-size: 30px; font-weight: 600; letter-spacing: -.4px; }
 .pd-desc { font-size: 16px; color: var(--muted-2); margin: 16px 0 24px; max-width: 720px; }
-.pd-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+/* 3 stats, not the wireframe's 4 — "Claim Response" had no DB column behind it, the same
+   invented-stat problem Task 5's D6 already fixed for policy cards (docs/BUILD_PLAN.md).
+   Three across holds down to 600px; below that see the stacking rule under .s-k. */
+.pd-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .pd-stats .s-v { font-size: 21px; font-weight: 700; color: var(--accent); margin-bottom: 3px; }
 .pd-stats .s-k { font-size: 13px; color: var(--muted-2); font-weight: 500; }
+
+/* One stat per line below 600px. Three across leaves each cell ~100px wide, which is
+   narrower than the longer labels in ru/am ("Диапазон срока", "Базовая цена (365 дней)")
+   -- and narrow enough that even the VALUE breaks mid-phrase, splitting "30-365 days"
+   across two lines. Once the cells wrap unevenly the three stop reading as one row, so
+   they stack rather than shrink further. */
+/* First step down, well before the phone tier: the hero is sized for a card roughly
+   700px wide, so by the time the window is narrower than this the title already wraps and
+   sits heavy against everything under it. Two steps rather than one so the drop from the
+   full 30px is gradual instead of a jump at a single width. */
+@media (max-width: 760px) {
+  .pd-name { font-size: 26px; }
+  .pd-company { font-size: 15px; }
+  .pd-desc { font-size: 15px; }
+}
+
+@media (max-width: 600px) {
+  .pd-stats { grid-template-columns: 1fr; gap: 14px; }
+  /* The hero is set for a wide card. At phone width the 30px title runs to two or three
+     lines before the page has said anything, pushing the stats and the coverage list
+     below the fold; the supporting lines come down with it so the size relationship
+     between them is kept rather than flattened. */
+  .pd-name { font-size: 24px; }
+  .pd-company { font-size: 14px; }
+  .pd-desc { font-size: 15px; margin: 14px 0 20px; }
+  .pd-head { gap: 14px; margin-bottom: 14px; }
+}
+
+/* Third step, for phone widths. The title shares its row with the 62px logo tile, so at
+   ~390px it has only about 210px to work with -- narrower than most Armenian policy names
+   set at 24px, which then wrap to two lines while the logo beside them leaves that second
+   line's worth of empty space. 20px brings the common names back onto one line (measured
+   against the seeded titles, not estimated). The longest two still wrap: fitting those
+   would need ~16px, which is smaller than the body copy underneath and not worth it --
+   giving the title the full card width would be the fix there, not shrinking it further. */
+@media (max-width: 480px) {
+  .pd-name { font-size: 20px; }
+}
 
 .cov-title { font-size: 21px; font-weight: 500; margin-bottom: 18px; }
 .cov-title.mt { margin-top: 28px; }
 .cov-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
-.cov-list li { display: flex; gap: 14px; align-items: flex-start; }
+/* center, not flex-start: an item with a sub-label ("Up to 10,000,000 ֏") is two lines
+   tall, and a top-aligned badge then sits ~11px above the block's optical centre. Rows
+   without a sub-label are a single line, where the two are identical anyway. */
+.cov-list li { display: flex; gap: 14px; align-items: center; }
 .cov-n { font-size: 16px; font-weight: 500; }
 .cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
 
-.calc-result {
-  display: flex; align-items: center; justify-content: space-between;
-  background: var(--accent-l); border-radius: var(--radius-sm);
-  padding: 18px 22px; margin-top: 6px;
-}
-.calc-result span:first-child { color: var(--accent); font-size: 15px; }
-.calc-val { font-size: 28px; color: var(--accent); }
-.calc-val small { font-size: 16px; }
-
 /* sidebar */
-.detail-side { position: sticky; top: 24px; }
-.side-from { font-size: 15px; color: var(--muted-2); margin-bottom: 6px; }
+/* The offset has to equal the card's own resting position exactly, or it snaps by the
+   difference on the first scroll -- 1px is enough to see. That position is:
+     --topbar-h (76) + the nav's 1px border-bottom + .page's 32px padding-top = 109.
+   The +1px is not a fudge: --topbar-h is the height of .topbar-inner, while the border
+   lives on nav.topbar outside it, so the nav actually occupies 77px. Clearing the nav is
+   also required in its own right -- it is sticky at top: 0 with a higher z-index, so a
+   smaller offset would let it overlap the card rather than only mis-time the lock.
+   align-self is stated here rather than inherited from .detail-grid's align-items, so the
+   aside can't get stretched to the full row height (a stretched box has nothing to travel
+   through and sticky silently does nothing).
+   Deliberately NO max-height/overflow here: capping the card to the viewport gives it an
+   inner scrollbar on any window shorter than ~700px, and content sliding inside a box that
+   is itself standing still still reads as "the card is scrolling". Nothing on this card
+   may move. On a short window its bottom is simply cut off, same as any other tall
+   sidebar. */
+.detail-side {
+  position: sticky;
+  top: calc(var(--topbar-h) + 1px + 32px);
+  align-self: start;
+  min-width: 0;
+}
 .side-price { font-size: 40px; color: var(--accent); line-height: 1; margin-bottom: 8px; }
 .side-price small { font-size: 20px; }
 .side-note { font-size: 14px; color: var(--muted); margin-bottom: 22px; }
 .side-buy { margin: 22px 0 12px; }
+/* Logged-out state only (views/policy-detail.ejs) -- btn-light has no border of its own,
+   so on its own it can read as flat/disabled next to btn-primary elsewhere on the page.
+   margin-top overridden separately: the login-hint .side-note right above it already
+   carries its own bottom margin, and block-level sibling margins collapse to the larger
+   of the two -- .side-buy's 22px top margin would otherwise win and the hint would still
+   look far from the button it explains. */
+.side-buy-guest { border: 1px solid var(--accent); margin-top: 6px; }
 .side-perks { list-style: none; margin-top: 20px; display: flex; flex-direction: column; gap: 9px; }
 .side-perks li { font-size: 14px; color: var(--muted-2); }
 
 @media (max-width: 1020px) {
+  /* Single column, and the sidebar simply becomes the last card in that flow -- directly
+     below the calculator whose result it mirrors.
+
+     position is reset because the desktop rule's sticky has nothing to do here: once the
+     card is the last thing on the page there is no taller sibling for it to travel
+     alongside. It previously pinned to the bottom of the viewport as a fixed bar, which
+     kept the price on screen but sat outside the page's own rhythm at small widths -- a
+     floating panel over content that also had to reserve padding underneath itself to
+     stay readable. Scrolling with the page costs nothing here: the total is repeated in
+     the calculator card immediately above it. */
   .detail-grid { grid-template-columns: 1fr; }
   .detail-side { position: static; }
-  .pd-stats { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* PREMIUM CALCULATOR — transparent step breakdown */
+
+.calc-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.calc-inputs .field { margin-bottom: 0; }
+.calc-inputs .field.full { grid-column: 1 / -1; }
+
+/* Calculator selects: a custom listbox in place of the native option popup, which the OS
+   draws outside the page and therefore over the sticky topbar (see public/js/main.js and
+   the same note on .lang-menu in base.css). The trigger reuses the .field select rules
+   verbatim -- base.css lists `.field .select-trigger` alongside them -- so the closed
+   state is the control it replaces, down to the chevron and its hover/focus states. */
+.select-menu { position: relative; }
+.select-trigger { text-align: left; cursor: pointer; }
+/* Kept in the DOM as the value holder and change-event source, never seen. Not
+   display:none: a detached control can misbehave with form restoration on back/forward. */
+.select-native {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+/* Same surface as .lang-menu, the site's other listbox: it should read as one component. */
+.select-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
+  padding: 6px;
+}
+.select-list li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+/* .focused is keyboard/pointer position, .active is the chosen value -- both tint with
+   --accent-l, the same lit row .lang-menu uses, so they never fight for attention. */
+.select-list li.focused { background: var(--bg); }
+.select-list li.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
+.select-list li.active.focused { background: var(--accent-l2); }
+.select-list:focus-visible { outline: none; }
+
+/* Payment plan: a segmented toggle built from real radio inputs plus .chip (base.css) --
+   Monthly/Annual are both a live choice, not a list to open, so this reads better than a
+   <select>. The radio is visually hidden (not display:none, so focus/tab order survive)
+   and :checked drives the exact same fill .chip.active already defines everywhere else.
+
+   Selector is `.field .freq-radio`, not `.freq-radio`: these inputs sit inside a .field,
+   so base.css's `.field input { width: 100%; padding: 12px 16px; border: 1px ... }`
+   (specificity 0,1,1) outranks a lone class (0,1,0). Left unqualified, each radio was laid
+   out full-width AND absolutely positioned, so three viewport-wide boxes hung off the
+   right edge and the whole page scrolled sideways. padding/border are zeroed for the same
+   reason -- the .field rule sets those too. */
+.freq-toggle { padding: 2px 0; }
+.field .freq-radio {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+.freq-radio + .chip { cursor: pointer; }
+.freq-radio:checked + .chip { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+.freq-radio:checked + .chip:hover { opacity: .88; }
+.freq-radio:focus-visible + .chip { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.calc-hint {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 6px;
+  line-height: 1.5;
+}
+
+/* ── step table ── */
+/* One bordered field holding both the collapsible breakdown and the always-visible
+   total. The border, radius and clipping live here rather than on either child, so the
+   two never read as separate stacked boxes -- collapsed, the summary bar and the total
+   are simply the field's two rows. overflow clips .step-row.total's accent background
+   to the bottom corners. */
+.calc-panel {
+  margin-top: 24px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+/* <summary> as the toggle. list-style removal needs both rules for
+   cross-browser marker suppression. */
+.calc-steps-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--bg);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: .4px;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.calc-steps-head::-webkit-details-marker { display: none; }
+.calc-steps-head:hover { color: var(--text); }
+.calc-steps[open] .calc-steps-head { border-bottom: 1px solid var(--border); }
+
+.calc-steps-meta { display: inline-flex; align-items: center; gap: 10px; }
+.calc-caret {
+  width: 8px; height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform var(--dur, .18s);
+  margin-bottom: 3px;
+}
+.calc-steps[open] .calc-caret { transform: rotate(-135deg); margin-bottom: -2px; }
+
+.step-row {
+  display: grid;
+  grid-template-columns: 30px 1fr auto auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  font-size: 15px;
+}
+.step-row:last-child { border-bottom: none; }
+
+.step-n {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.step-label { color: var(--text); min-width: 0; }
+.step-label small {
+  display: block;
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.step-op {
+  font-size: 14px;
+  color: var(--muted-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.step-val {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: right;
+  min-width: 116px;
+}
+
+/* The figure and its operator centre against the row's FULL height instead of sitting on
+   the label's first-line baseline. .step-row is baseline-aligned, which is right for the
+   label and its step number, but a row carrying a sub-caption ("12× over the full term")
+   is two lines tall and the price then hangs level with the first of them, reading as
+   top-aligned against the block beside it. The <=720px tier already centred .step-val for
+   its own reflow; this is the same treatment at every width. */
+.step-val,
+.step-op { align-self: center; }
+
+/* running-total rows vs adjustment rows */
+.step-row.subtotal { background: var(--bg); font-weight: 600; }
+.step-row.subtotal .step-label { font-weight: 600; }
+.step-row.add .step-val { color: var(--text); }
+.step-row.discount .step-val { color: var(--green); }
+.step-row.muted .step-label,
+.step-row.muted .step-val { color: var(--muted); }
+
+.step-row.total {
+  background: var(--accent-l);
+  border-top: 2px solid var(--accent);
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+.step-row.total .step-label { font-size: 17px; font-weight: 600; color: var(--accent); }
+.step-row.total .step-val {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+/* The panel's own total, unlike the rows inside the breakdown, is not a numbered step,
+   so it drops the 30px number track and the operator track. Its label then starts at the
+   panel's left padding, in line with the CALCULATION DETAILS summary directly above it,
+   rather than indented under step numbers it has no part in. Specificity carries this
+   past the <=720px .step-row reflow too, which retemplates the stepped rows only. */
+.calc-panel > .step-row.total { grid-template-columns: 1fr auto; }
+
+.calc-formula {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+/* sidebar live mirror */
+.side-breakdown { margin: 18px 0 4px; }
+.side-breakdown .kv { font-size: 14px; padding: 9px 0; }
+
+@media (max-width: 720px) {
+  .calc-inputs { grid-template-columns: 1fr; }
+
+  /* Collapse to two lines per step so long labels and the operator
+     don't squeeze the value column into wrapping. */
+  .step-row {
+    grid-template-columns: 26px 1fr auto;
+    row-gap: 4px;
+    padding: 12px 14px;
+  }
+  .step-op {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    font-size: 13px;
+  }
+  .step-val { grid-column: 3 / 4; grid-row: 1 / 3; align-self: center; min-width: 0; }
+  .step-row.total .step-val { font-size: 22px; }
+  .calc-steps-head { padding: 11px 14px; }
 }

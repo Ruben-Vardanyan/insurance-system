@@ -18,76 +18,76 @@ INSERT INTO insurance_company (name_am, name_en, name_ru, rating, site_url, emai
 -- ============================================================
 -- POLICIES
 -- ============================================================
-INSERT INTO policy (company_id, policy_type_id, title_am, title_en, title_ru, details_am, details_en, details_ru, max_coverage_amount, min_duration_days, max_duration_days, base_price, is_active) VALUES
+INSERT INTO policy (company_id, policy_type_id, title_am, title_en, title_ru, details_am, details_en, details_ru, max_coverage_amount, min_duration_days, max_duration_days, base_price, annual_discount_percent, is_active) VALUES
   -- Auto policies
   (1, 1, 'Ավտո Ստանդարտ', 'Auto Standard', 'Авто Стандарт',
    'Ստանդարտ ավտոմեքենայի ապահովագրություն՝ բախման և վնասի ծածկույթով։',
    'Standard auto insurance with collision and damage coverage.',
    'Стандартное автострахование с покрытием ДТП и ущерба.',
-   5000000.00, 30, 365, 45000.00, TRUE),
+   5000000.00, 30, 365, 45000.00, 9.00, TRUE),
   (1, 1, 'Ավտո Պրեմիում', 'Auto Premium', 'Авто Премиум',
    'Լրիվ ծածկույթ՝ ԿԱՍԿO + OSAGO + ճանապարհային օգնություն 24/7։',
    'Full coverage: CASCO + OSAGO + 24/7 roadside assistance.',
    'Полное покрытие: КАСКО + ОСАГО + круглосуточная помощь на дороге.',
-   15000000.00, 30, 365, 120000.00, TRUE),
+   15000000.00, 30, 365, 120000.00, 9.00, TRUE),
   (3, 1, 'Ավտո Բեյսիք', 'Auto Basic', 'Авто Базовый',
    'Հիմնական OSAGO ապահովագրություն երրորդ կողմի համար։',
    'Basic third-party liability (OSAGO) insurance.',
    'Базовое страхование ОСАГО (ответственность перед третьими лицами).',
-   2000000.00, 30, 365, 25000.00, TRUE),
+   2000000.00, 30, 365, 25000.00, 9.00, TRUE),
 
   -- Health policies
   (2, 2, 'Առողջ Ընտանիք', 'Family Health', 'Семейное здоровье',
    'Ընտանեկան բժշկական ապահովագրություն՝ 4 հոգու համար։',
    'Family medical insurance for 4 people.',
    'Семейная медицинская страховка на 4 человека.',
-   3000000.00, 90, 365, 85000.00, TRUE),
+   3000000.00, 90, 365, 85000.00, 9.00, TRUE),
   (2, 2, 'Անհատ Պլյուս', 'Individual Plus', 'Индивидуальный Плюс',
    'Անհատական բժշկական ծածկույթ՝ ատամնաբուժության ներառումով։',
    'Individual medical coverage including dental care.',
    'Индивидуальное медицинское покрытие, включая стоматологию.',
-   1500000.00, 30, 365, 55000.00, TRUE),
+   1500000.00, 30, 365, 55000.00, 9.00, TRUE),
   (4, 2, 'Բժշկական Բեյսիք', 'Medical Basic', 'Медицинский Базовый',
    'Հիմնական բժշկական ծածկույթ արտակարգ իրավիճակների համար։',
    'Basic medical coverage for emergencies.',
    'Базовое медицинское покрытие для экстренных случаев.',
-   800000.00, 30, 365, 30000.00, TRUE),
+   800000.00, 30, 365, 30000.00, 9.00, TRUE),
 
   -- Life policies
   (2, 3, 'Կյանքի Վահան', 'Life Shield', 'Щит жизни',
    'Կյանքի ապահովագրություն 20 տարի ժամկետով։',
    'Life insurance with a 20-year term.',
    'Страхование жизни сроком на 20 лет.',
-   50000000.00, 365, 7305, 75000.00, TRUE),
+   50000000.00, 365, 7305, 75000.00, 9.00, TRUE),
   (5, 3, 'Ժամկետային Կյանք', 'Term Life', 'Срочное страхование жизни',
    '10 տարի ժամկետով կյանքի ապահովագրություն։',
    'Life insurance with a 10-year term.',
    'Страхование жизни сроком на 10 лет.',
-   20000000.00, 365, 3650, 40000.00, TRUE),
+   20000000.00, 365, 3650, 40000.00, 9.00, TRUE),
 
   -- Property policies
   (1, 4, 'Տուն Պրեմիում', 'Home Premium', 'Дом Премиум',
    'Անշարժ գույքի ամբողջական ապահովագրություն՝ հրդեհ, ջրհեղեղ, գողություն։',
    'Full property insurance: fire, flood, theft.',
    'Полное страхование недвижимости: пожар, наводнение, кража.',
-   80000000.00, 90, 365, 95000.00, TRUE),
+   80000000.00, 90, 365, 95000.00, 9.00, TRUE),
   (3, 4, 'Բնակարան Ստանդարտ', 'Apartment Standard', 'Квартира Стандарт',
    'Բնակարանի ապահովագրություն հրդեհի և բնական աղետների դեպքում։',
    'Apartment insurance against fire and natural disasters.',
    'Страхование квартиры от пожара и стихийных бедствий.',
-   30000000.00, 90, 365, 50000.00, TRUE),
+   30000000.00, 90, 365, 50000.00, 9.00, TRUE),
 
-  -- Travel policies
+  -- Travel policies — no monthly/annual choice, paid in full once, so no annual discount
   (4, 5, 'Ճամփորդ Եվրոպա', 'Traveler Europe', 'Путешественник Европа',
    'Եվրոպայում ճամփորդության ապահովագրություն Շենգեն վիզայի համար։',
    'Travel insurance for Europe, valid for Schengen visa purposes.',
    'Страхование путешествий по Европе для шенгенской визы.',
-   10000000.00, 7, 90, 8000.00, TRUE),
+   10000000.00, 7, 90, 8000.00, 0.00, TRUE),
   (5, 5, 'Ճամփորդ Գլոբալ', 'Traveler Global', 'Путешественник Глобал',
    'Համաշխարհային ճամփորդության ապահովագրություն ցանկացած երկրի համար։',
    'Worldwide travel insurance for any country.',
    'Всемирное страхование путешествий в любую страну.',
-   20000000.00, 7, 180, 15000.00, TRUE);
+   20000000.00, 7, 180, 15000.00, 0.00, TRUE);
 
 -- ============================================================
 -- COVERAGE FEATURES  (Task 6.1)
@@ -301,25 +301,34 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- `days` (end_date - start_date) matches the day counts assumed by rating_inputs exactly
 -- (row 7's 2024-01-01..2044-01-01 span is the 7305-day/20-year term, five leap days
 -- included, matching the max_duration_days fix from Task 6.1).
+-- Task 6 amendment: repriced for base_price-as-monthly + the new 500 ֏ fee / DB-driven
+-- annual_discount_percent formula (shared/pricing.js). These predate the monthly/annual
+-- choice, so they're priced as the new default -- monthly plan, no discount -- via the
+-- same engine, not hand-computed.
+-- Repriced again: no risk factor is below 1.00 any more (see RISK_FACTORS in
+-- shared/pricing.js) -- rows 2, 4, 5, 7 and 9 use a Health/Life/Property band that was
+-- rescaled, so their totals moved; rows using Auto or Travel are untouched by that change.
+-- Repriced a third time: the 500 ֏ service fee is removed outright (Task 6 amendment) --
+-- every row drops by exactly 500.
 INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs) VALUES
   -- Արամ — ավտո + բժշկական
-  (1, 1, '2025-01-01', '2026-01-01', 1, 49530.00, '{"vehicleAgeBand":"4-10"}'),   -- active
-  (1, 4, '2025-03-01', '2026-03-01', 1, 83250.00, '{"ageBand":"31-45","chronic":false}'),   -- active
+  (1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}'),   -- active
+  (1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}'),   -- active
   -- Նարինե — ճամփորդություն (ավարտված)
-  (2, 11, '2024-06-01', '2024-06-15', 2, 13700.00, '{"travellerAge":"under65"}'),   -- expired
-  (2, 5,  '2025-02-01', '2026-02-01', 1, 49530.00, '{"ageBand":"18-30","chronic":false}'),  -- active
+  (2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}'),   -- expired
+  (2, 5,  '2025-02-01', '2026-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}'),  -- active
   -- Վարդան — տուն + ավտո
-  (3, 9,  '2025-01-15', '2026-01-15', 1, 83730.00, '{"buildingAge":"10-30","securitySystem":true}'),  -- active
-  (3, 2,  '2024-10-01', '2025-10-01', 1, 139300.00, '{"vehicleAgeBand":"0-3"}'), -- active
+  (3, 9,  '2025-01-15', '2026-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}'),  -- active
+  (3, 2,  '2024-10-01', '2025-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}'), -- active
   -- Մարի — կյանք
-  (4, 7,  '2024-01-01', '2044-01-01', 1, 1428480.00, '{"ageBand":"31-45","smoker":false}'),  -- active (20 years)
+  (4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}'),  -- active (20 years)
   -- Հովհաննես — ավտո (չեղյալ)
-  (5, 3,  '2024-05-01', '2025-05-01', 3, 26250.00, '{"vehicleAgeBand":"11+"}'),  -- cancelled
+  (5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}'),  -- cancelled
   -- Աննա — բժշկական
-  (6, 6,  '2025-04-01', '2026-04-01', 1, 56370.00, '{"ageBand":"46-60","chronic":true}'),  -- active
+  (6, 6,  '2025-04-01', '2026-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}'),  -- active
   -- Կարեն — ճամփորդություն + ավտո
-  (7, 12, '2025-05-10', '2025-08-10', 1, 77500.00, '{"travellerAge":"under65"}'),  -- active
-  (7, 1,  '2025-02-01', '2026-02-01', 1, 53800.00, '{"vehicleAgeBand":"0-3"}');  -- active
+  (7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}'),  -- active
+  (7, 1,  '2025-02-01', '2026-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}');  -- active
 
 -- ============================================================
 -- PAYMENTS
@@ -327,17 +336,17 @@ INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_i
 -- amount mirrors purchased_policy.calculated_price 1:1 (by purchased_policy_id) — see the
 -- note above. Row 8 (refunded) still reflects what was actually charged before the refund.
 INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, amount) VALUES
-  (1,  '2025-01-01 10:30:00', 5, 'card',            49530.00),
-  (2,  '2025-03-01 11:00:00', 5, 'card',             83250.00),
-  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',    13700.00),
-  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',    49530.00),
-  (5,  '2025-01-15 16:00:00', 5, 'card',             83730.00),
-  (6,  '2024-10-01 10:00:00', 5, 'cash',            139300.00),
-  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer', 1428480.00),
-  (8,  '2024-05-01 12:00:00', 7, 'card',             26250.00),  -- refunded
-  (9,  '2025-04-01 13:30:00', 5, 'card',             56370.00),
-  (10, '2025-05-10 15:00:00', 5, 'online_wallet',    77500.00),
-  (11, '2025-02-01 11:30:00', 5, 'card',             53800.00);
+  (1,  '2025-01-01 10:30:00', 5, 'card',            594000.00),
+  (2,  '2025-03-01 11:00:00', 5, 'card',            1132200.00),
+  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',     16000.00),
+  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',    660000.00),
+  (5,  '2025-01-15 16:00:00', 5, 'card',            1265400.00),
+  (6,  '2024-10-01 10:00:00', 5, 'cash',            1440000.00),
+  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer', 25740000.00),
+  (8,  '2024-05-01 12:00:00', 7, 'card',             360000.00),  -- refunded
+  (9,  '2025-04-01 13:30:00', 5, 'card',             758160.00),
+  (10, '2025-05-10 15:00:00', 5, 'online_wallet',     197140.00),
+  (11, '2025-02-01 11:30:00', 5, 'card',             540000.00);
 
 -- ============================================================
 -- CLAIMS

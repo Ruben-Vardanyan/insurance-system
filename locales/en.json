@@ -57,6 +57,7 @@
     "daysShort": "days",
     "millionSuffix": "M",
     "priceFrom": "from {{amount}}",
+    "priceFromMonthly": "from {{amount}}/mo",
     "compare": "Compare +",
     "view": "View →"
   },
@@ -72,8 +73,11 @@
     "addToCompare": "Add to Compare",
     "loginToBuyHint": "Log in to buy this policy",
     "durationRange": "Duration Range",
-    "basePriceProRata": "Base Price ({{days}} days)",
-    "basePriceBand": "Base Price (up to {{days}} days)",
+    "basePriceMonthly": "Base Price (Monthly)",
+    "basePricePerDays": "Base Price (per {{days}} days)",
+    "sideNoteMonthly": "per month",
+    "sideNoteAnnual": "per year",
+    "sideNoteOnce": "paid in full",
     "perks": {
       "recalculated": "Price recalculated server-side at purchase",
       "cancellation": "14-day cancellation"
@@ -88,7 +92,13 @@
         "buildingAge": "Building age",
         "securitySystem": "Security system",
         "travellerAge": "Traveller age",
-        "duration": "Duration"
+        "duration": "Duration",
+        "paymentFrequency": "Payment plan"
+      },
+      "paymentFrequency": {
+        "monthly": "Monthly",
+        "annual": "Annual ({{percent}}% off)",
+        "once": "Pay in full"
       },
       "option": {
         "vehicleAgeBand": {
@@ -118,6 +128,10 @@
       },
       "duration": {
         "days": "{{n}} days",
+        "month1": "1 month",
+        "months3": "3 months",
+        "monthsN": "{{n}} months",
+        "yearsN": "{{n}} years",
         "months6": "6 months",
         "year1": "1 year",
         "years5": "5 years",
@@ -126,26 +140,41 @@
       },
       "step": {
         "base": "Base price",
-        "baseTermProRata": "for {{days}} days",
-        "baseTermBand": "for a trip of up to {{days}} days",
+        "baseTermMonthly": "per month",
+        "baseTermPerDays": "per {{days}} days",
         "duration": "Duration",
-        "durationProRata": "{{days}} ÷ 365",
-        "durationBand": "{{days}} days falls in the ×{{factor}} band",
-        "subtotal": "Subtotal",
-        "fee": "Processing fee",
-        "discount": "Discount",
-        "discountEligibleSub": "5% of subtotal, applied before the fee",
-        "discountIneligibleSub": "Not eligible — the term is under 180 days",
-        "rounding": "Rounding",
-        "total": "Total"
+        "durationTerm": "{{term}} of cover",
+        "durationPerDay": "{{days}} days at the {{baseDays}}-day rate",
+        "beforeDiscount": "Price before discount",
+        "discount": "Annual payment discount",
+        "discountEligibleSub": "{{percent}}% off the price above",
+        "total": "Total",
+        "totalForTerm": "Total for {{term}}",
+        "totalForTermSub": "{{count}} × {{amount}} ֏",
+        "periodMonthly": "Total per month",
+        "periodAnnual": "Total per year",
+        "periodOnce": "Total (paid in full)",
+        "periodCountSub": "{{count}}× over the full term"
       },
-      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Total = subtotal + 2,500 − discount. The 5% discount applies to the subtotal only, before the fee, and needs a term of 180 days or more. Rounding happens once, at the end, to the nearest 10 ֏.",
+      "formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest 10 ֏.",
       "hint": {
-        "auto": "Newer vehicles cost more here — this is comprehensive cover, so replacement value is higher.",
+        "auto": "Older vehicles cost more here — they break down and crash more often, and parts get harder to source.",
         "health": "Family size is already priced into this product, so it isn't a rating input here.",
-        "life": "Duration scales pro-rata — a 20-year term costs roughly twenty annual premiums, priced the same way as any shorter one.",
+        "life": "Base price is monthly — a 20-year term is 240 months of cover, payable monthly or once a year, the same way as any shorter term.",
         "property": "Building age and security affect claim risk directly; the coverage amount itself is fixed and already priced in.",
-        "travel": "Priced per trip in bands, not pro-rata — a two-week trip isn't 14/365 of a year."
+        "travel": "Priced by the day off the 7-day base rate — a 60-day trip costs twice a 30-day one. Paid in full, once, when you buy."
+      },
+      "durationOf": {
+        "days": "{{n}} days",
+        "month1": "1 month",
+        "months3": "3 months",
+        "months6": "6 months",
+        "monthsN": "{{n}} months",
+        "year1": "1 year",
+        "years5": "5 years",
+        "years10": "10 years",
+        "years20": "20 years",
+        "yearsN": "{{n}} years"
       }
     }
   },

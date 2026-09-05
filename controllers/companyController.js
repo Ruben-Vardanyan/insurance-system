@@ -2,6 +2,7 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { policyTypeIcon, companyTileInitial } = require('../utils/icons');
 const { formatAmd, formatCoverage, formatDurationRange } = require('../utils/format');
+const { basePriceTerm } = require('../shared/pricing');
 
 // ---------------------------------------------------------------------------
 // Shared view-model builders
@@ -18,10 +19,13 @@ function toPolicyCard(row, { localize, t, locale, company }) {
         typeName: localize(row, 'type_name'),
         maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
         durationRange: formatDurationRange(row.min_duration_days, row.max_duration_days, locale, t),
-        // "from X ֏", never "X ֏/mo." — base_price is the ANNUAL list premium (and for
-        // travel, the price of the minimum trip), so a monthly label would be wrong twice
-        // over. See the Task 6 decisions in docs/BUILD_PLAN.md.
-        priceFrom: t('policy.priceFrom', { amount: formatAmd(row.base_price, locale) }),
+        // base_price is monthly for every type except Travel, where it's the price of the
+        // minimum trip (shared/pricing.js) — same distinction the policy-detail page's
+        // basePriceLabel already makes, so a card never implies "X ֏" is the whole cost
+        // when it's really billed every month. See docs/BUILD_PLAN.md's Task 6 amendment.
+        priceFrom: basePriceTerm(row.policy_type_id).unit === 'days'
+            ? t('policy.priceFrom', { amount: formatAmd(row.base_price, locale) })
+            : t('policy.priceFromMonthly', { amount: formatAmd(row.base_price, locale) }),
     };
 
     // Optional so a caller can drop the company line, though every page currently

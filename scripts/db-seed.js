@@ -1,5 +1,5 @@
 // Runs docs/db/seed_data.sql against MySQL to load demo data.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const fs = require('fs');
 const path = require('path');

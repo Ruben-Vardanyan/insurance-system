@@ -4,7 +4,7 @@ const { policyTypeIcon } = require('../utils/icons');
 const { formatAmd, formatCoverage, formatDurationRange } = require('../utils/format');
 const { toPolicyCard, toCompanyTile } = require('./companyController');
 const { getCalculatorConfig, durationLabel } = require('../utils/calculatorConfig');
-const { basePriceTerm } = require('../shared/pricing');
+const { basePriceTerm, monthRangeOf } = require('../shared/pricing');
 
 // Price slider bounds: the real base_price range across all 12 seeded policies
 // (docs/db/seed_data.sql) — min 8,000 (Traveler Europe), max 120,000 (Auto Premium).
@@ -240,6 +240,7 @@ async function policyDetail(req, res, next) {
             `SELECT p.id, p.policy_type_id, p.title_am, p.title_en, p.title_ru,
                     p.details_am, p.details_en, p.details_ru,
                     p.max_coverage_amount, p.min_duration_days, p.max_duration_days, p.base_price,
+                    p.annual_discount_percent,
                     pt.name_am AS type_name_am, pt.name_en AS type_name_en, pt.name_ru AS type_name_ru,
                     c.id AS company_id, c.name_am AS company_name_am, c.name_en AS company_name_en,
                     c.name_ru AS company_name_ru, c.rating, c.logo_url
@@ -294,27 +295,45 @@ async function policyDetail(req, res, next) {
             localize
         );
 
+        // The term base_price is the price OF, and so which unit this policy's term is
+        // quoted in: months for everything except Travel, which is sold by the day. Owned
+        // by shared/pricing.js, which derives it from the same constants durationFactor()
+        // uses.
+        const baseTerm = basePriceTerm(row.policy_type_id);
+
         // The per-type ladder (utils/calculatorConfig.js) is a superset — narrowed here to
-        // what THIS policy's own min/max_duration_days actually allows. Policy 8
-        // (Ժամկետային Կյանք) caps at 3650 days even though the Life ladder goes to 7305;
-        // offering that option would let the calculator show a price the server then
-        // rejects at purchase (shared/pricing.js validates against the same columns).
+        // what THIS policy's own range allows. Policy 8 (Ժամկետային Կյանք) caps at 120
+        // months even though the Life ladder goes to 240; offering that rung would let the
+        // calculator show a price the server then rejects at purchase (shared/pricing.js
+        // validates against the same bounds). The DB stores that range in days for both
+        // kinds of product, so the month-priced types convert it via monthRangeOf().
+        const termRange = baseTerm.unit === 'days'
+            ? { min: row.min_duration_days, max: row.max_duration_days }
+            : monthRangeOf(row);
+
+        // Two labels per rung: the plain one the dropdown shows ("1 տարի") and the
+        // phrase-ready one the calculator reads into "Total for ..." ("1 տարվա", which the
+        // Armenian template completes as "1 տարվա համար"). Rendered server-side onto the
+        // <option> so the client never has to know which languages inflect.
         const durationOptions = calcConfig.durationLadder
-            .filter((days) => days >= row.min_duration_days && days <= row.max_duration_days)
-            .map((days) => ({ days, label: durationLabel(days, t) }));
+            .filter((value) => value >= termRange.min && value <= termRange.max)
+            .map((value) => ({
+                value,
+                label: durationLabel(value, t, baseTerm.unit),
+                termLabel: durationLabel(value, t, baseTerm.unit, 'of'),
+            }));
 
         // calcConfig.defaultDuration is the type's typical term (Task 6.3: "not the
         // shortest"); clamped into this specific policy's range in case that default falls
         // outside it — today only policy 8 above is affected.
         const defaultDuration = Math.min(
-            Math.max(calcConfig.defaultDuration, row.min_duration_days),
-            row.max_duration_days
+            Math.max(calcConfig.defaultDuration, termRange.min),
+            termRange.max
         );
 
-        // The term base_price is the price OF -- a year for the pro-rata types, the
-        // shortest trip band for Travel. Owned by shared/pricing.js, which derives it from
-        // the same constants durationFactor() uses.
-        const baseTerm = basePriceTerm(row.policy_type_id);
+        // Travel is always paid in full, once -- no monthly/annual choice, and its
+        // annual_discount_percent is always 0 (see docs/db/seed_data.sql).
+        const allowsPaymentFrequency = baseTerm.unit !== 'days';
 
         renderPage(res, next, 'policy-detail', {
             title: localize(row, 'title'),
@@ -330,22 +349,26 @@ async function policyDetail(req, res, next) {
                 typeIcon: policyTypeIcon(row.policy_type_id),
                 typeName: localize(row, 'type_name'),
                 maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
+                // Stays in DAYS for every type, and deliberately: this stat reports the
+                // policy's stored range (min/max_duration_days) and the policy cards quote
+                // that same range in days, so the card and the page it links to agree. The
+                // months live in the calculator's own duration selector, which is where the
+                // customer picks a term.
                 durationRange: formatDurationRange(row.min_duration_days, row.max_duration_days, locale, t),
-                // base_price is the annual figure only for the four pro-rata types -- for Travel
-                // it is the price of the shortest trip band (shared/pricing.js TRAVEL_BANDS).
-                // The label therefore names the term it actually covers instead of asserting
-                // "annual", and takes that term from the pricing module rather than restating it.
+                // base_price is one month for the month-priced types; for Travel it buys a
+                // fixed number of days (shared/pricing.js TRAVEL_BASE_DAYS) and the trip is
+                // priced off that day rate. The label names the term it actually covers.
                 basePriceDisplay: formatAmd(row.base_price, locale),
-                basePriceLabel: t(
-                    baseTerm.banded ? 'detail.basePriceBand' : 'detail.basePriceProRata',
-                    { days: baseTerm.days }
-                ),
+                basePriceLabel: baseTerm.unit === 'days'
+                    ? t('detail.basePricePerDays', { days: baseTerm.perDays })
+                    : t('detail.basePriceMonthly'),
                 // Raw numbers for the client-side calculator (data-* attributes on the
                 // page — see views/policy-detail.ejs). No free text here, deliberately:
                 // keeps <%- %> usage at zero on this page.
                 basePrice: Number(row.base_price),
                 minDurationDays: row.min_duration_days,
                 maxDurationDays: row.max_duration_days,
+                annualDiscountPercent: Number(row.annual_discount_percent),
             },
             company,
             covered,
@@ -353,7 +376,11 @@ async function policyDetail(req, res, next) {
             riskInputs: calcConfig.riskInputs,
             durationOptions,
             defaultDuration,
+            // 'months' or 'days' -- tells the client which input name calculatePremium
+            // expects for this policy, rather than the browser re-deriving it from the type.
+            termUnit: baseTerm.unit,
             hintKey: calcConfig.hintKey,
+            allowsPaymentFrequency,
         });
     } catch (err) {
         next(err);

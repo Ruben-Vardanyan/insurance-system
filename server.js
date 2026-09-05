@@ -1,5 +1,5 @@
 // load .env into process.env
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const path = require('path');
 const os = require('os');

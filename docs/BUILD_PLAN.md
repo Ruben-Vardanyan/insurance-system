@@ -982,6 +982,14 @@ not the two the gate asks for):
 - Question 2 is **half closed**. The stat was relabelled (6.3 amendment 3), which fixes
   the accuracy problem. The "why is my price below the list price" question is now
   UNANSWERED on the page, because the line that answered it was removed in amendment 2.
+
+  **CLOSED as of the 6.5–6.11 amendments** — structurally, not by adding an explanation.
+  The stat and the headline figure are now the same KIND of number: base_price is a
+  monthly price and the headline is the monthly payment, so at the default (cheapest)
+  configuration they are equal rather than the headline sitting below. Verified across all
+  twelve seeded policies: 45,000 → 45,000, 85,000 → 85,000, 8,000 → 8,000 (Travel, per
+  7 days), and so on for every row. A customer can no longer be shown a price beneath the
+  list price it is supposedly derived from, so there is nothing left to explain away.
 - Question 1 is **CLOSED.** The travel ladder is now one rung per band, set at that
   band's maximum: **7 / 14 / 30 / 60 / 90 / 180**. Every rung prices differently and no
   rung is beaten by another at equal cost, which the old ladder could not say — 15 and 30
@@ -997,6 +1005,366 @@ not the two the gate asks for):
   90 so Ճամփորդ Գլոբալ could never reach the ≤180 band its own `max_duration_days`
   allows (row 10 is a 92-day purchase). Europe now offers 7/14/30/60/90 and Global
   7/14/30/60/90/180.
+
+---
+
+## Task 6.5 — Amendment: monthly base price, monthly/annual payment plans
+
+```
+Reported after Task 6 shipped: base_price was annual for the four pro-rata types, which
+priced long terms as one unpayable lump sum -- Life Shield's 20-year term came out to
+base_price x 7305/365, a ~1.5M-dram single payment nobody would actually pay upfront. The
+fix is not a rescale of the numbers (confirmed explicitly: Armenian monthly premiums are
+genuinely this size) -- it's a reinterpretation of what base_price IS, plus a real choice
+of how to pay it off.
+```
+
+1. **`base_price` is now MONTHLY**, not annual, for Auto/Health/Life/Property. Travel is
+   unchanged — it was never annual (base_price there is the shortest trip band's price)
+   and stays exactly as Task 6.2 built it: banded, paid in full once, no discount.
+   `durationFactor()` for the pro-rata types changed from `days / 365` (a fraction of a
+   year) to `(days / 365) * 12` (the number of months the term spans) — same basis
+   constant, multiplied by 12. The seed `base_price` **numbers are untouched**; only their
+   meaning changed, so every non-Travel total is now roughly 12x what it was.
+2. **The long-term discount (5% at ≥180 days) is retired outright, not stacked with
+   anything new.** In its place: `policy.annual_discount_percent`, a real DB column
+   (`docs/db/insurance_db.sql`), applied to the subtotal only when the customer chooses to
+   pay **annually** rather than **monthly** — a payment-plan choice, not a duration
+   threshold. Seeded at 9.00 for the ten Auto/Health/Life/Property policies and 0.00 for
+   the two Travel policies (Travel has no plan choice, so it's simply never eligible).
+2a. **A third plan, `once`, and a hard rule tying both `annual` and `once` to term length**
+   (a follow-up report after the initial ship): `annual` (one payment per year) only makes
+   sense once the term is at least a year; **`once`** — the whole term in a single payment
+   — is its counterpart for anything shorter, never both, never neither. `days >= 365` is
+   the exact line both `shared/pricing.js` (`assertPaymentFrequencyForTerm`, rejects a
+   mismatched plan outright — the same way an out-of-range duration already was) and the UI
+   (`views/policy-detail.ejs`/`policy-detail.js`) test against, so they can't disagree.
+   `once`'s per-period `amount` equals the whole-period `total` (fee included) rather than
+   excluding the fee the way `monthly`/`annual` do — there is no later payment to hold it
+   back for. `calculatePremium()` now requires
+   `paymentFrequency: 'monthly' | 'annual' | 'once'` on every call, for every type — the UI
+   defaults the *control* to Monthly and hides the plan choice entirely for Travel, but the
+   engine itself never silently defaults an unrecognized, missing, or term-mismatched
+   input, same rule Task 6.2 already applied to every risk factor.
+3. **The service fee drops from 2,500 to 500 ֏**, charged once per policy regardless of
+   plan (`PROCESSING_FEE` in `shared/pricing.js`) — it is never divided across
+   installments.
+4. **A real payment-plan control.** No wireframe reference exists for it —
+   `docs/wireframes/policy-detail-*.html` and `payment.html` all predate the concept. Built
+   as a segmented toggle (radio inputs styled as `.chip`/`.chip.active`, the same pill the
+   browse page's rating filter already uses in `base.css`) rather than a `<select>` — the
+   options are a live choice a customer flips between, not a list to open, and the app
+   already has one precedent for swapping a native control for something custom when a
+   `<select>` doesn't read well (the nav language switcher). Three chips exist in the DOM
+   (Monthly, Annual, Pay in full) but only two show at once: Monthly plus whichever of
+   Annual/Pay-in-full the current duration selection allows, toggled live by
+   `policy-detail.js` on every duration change, falling back to Monthly if the option a
+   customer had picked just became unavailable. Omitted entirely for Travel.
+5. **The calculator now returns (and shows) a recurring `period` figure** —
+   `{ frequency, count, amount }` — alongside the existing whole-period `total`, for every
+   non-Travel type: `count` is the number of payments the term works out to under the
+   chosen plan (`once` is always exactly 1; `monthly`/`annual` use
+   `Math.max(1, Math.round(...))`, so a sub-year term paid monthly is still one or more real
+   payments, never zero), and `amount` is `(subtotal - discount) / count` for
+   `monthly`/`annual`, or the whole-period `total` for `once`. Travel has no `period` — it
+   is one payment, same as `total`, so a second number would be redundant.
+6. **The "Calculation details" panel reads as an addition, not a formula.** Every line
+   after the base price now shows a signed AMD delta (`step.running` minus the previous
+   step's `running`) instead of a raw multiplier — "+19,467 ֏" instead of "× 1.20". This
+   is a display-only change in `public/js/pages/policy-detail.js`; `shared/pricing.js`
+   still computes multiplicatively and still exposes `running` on every step, so the delta
+   is exactly recoverable rather than approximated.
+
+**Reprice note.** The 11 seeded `purchased_policy`/`payment` rows predate the
+monthly/annual concept, so they were recomputed as the new default — monthly plan, no
+discount — through the real engine (not by hand), same convention Task 6.4 established.
+Superseded by the Task 6.6 reprice table below (the risk-factor rescale changed 5 of these
+11 rows again).
+
+`scripts/verify-pricing.js` was rewritten against the new formula rather than patched —
+the old assertions were built entirely around constants (2,500 fee, 5%-at-180-days) that
+no longer exist.
+
+---
+
+## Task 6.6 — Amendment: no discounting risk factors, and a leaner breakdown
+
+```
+Reported after Task 6.5 shipped: Health/Life/Property's cheapest risk-factor option in
+each group was a multiplier BELOW 1.00 (e.g. Health's 18-30 age band at 0.90), so its row
+in the "additive" breakdown showed as a price REDUCTION -- a "risk factor" that lowers the
+bill reads as a discount, not a risk adjustment, and contradicted the panel's own promise
+that every line is something you add. Separately: showing "Annual payment discount: 0"
+with a hint to switch plans, and showing the whole-period total twice (once as its own
+fixed row, once inside the panel), were flagged as clutter once the additive redesign made
+them easy to compare against each other side by side.
+```
+
+1. **No `RISK_FACTORS` value is below 1.00, anywhere.** Health's `ageBand`, Life's
+   `ageBand`, and Property's `buildingAge`/`securitySystem` each had a cheapest option below
+   1.00 — every affected group is rescaled by dividing every option in it by that group's
+   own original minimum, so the cheapest option becomes exactly 1.00 and every other option
+   keeps the *exact same relative spacing* it always had (a 60+ Health customer still pays
+   ≈2.11x an 18-30 customer — only the reference point moved, not the ratio). This reprices
+   every option above the old cheapest one in those three groups; Auto and Travel were
+   already compliant and are untouched. See the constants and their old values, inline in
+   `shared/pricing.js`.
+2. **The discount row is hidden outright when it isn't applied**, in both the
+   "Calculation details" panel and the sidebar (`sDiscRow`) — not shown at 0 with a hint to
+   pick a different plan. A row that never has anything to report is clutter, not
+   transparency; the payment-plan toggle right above it already tells a customer whether
+   they're eligible. `discountIneligibleSub`/`discountNotApplicableSub`/
+   `discountUnavailableForTermSub` and the discount step's `annualEligible` flag — all
+   added to support that hint — are removed as dead code along with it.
+3. **The whole-period total no longer appears twice.** For every non-Travel type there is
+   now exactly one fixed, always-visible row — the recurring per-month/per-year payment
+   (`calcPeriodTotal` / sidebar `sPeriod`, now carrying the bold "total" treatment in both
+   places) — instead of that row plus a second "Total for the whole period" row repeating
+   information a tap away. The whole-period total is still shown, just relocated: it's the
+   engine's existing `rounding` step, repurposed client-side into a plain numbered row
+   inside the collapsible panel, labelled with the actual selected term — "Total for 1
+   year" — read directly from the duration `<select>`'s own selected option text
+   (`durationSelect.selectedOptions[0].textContent`), so the label can never disagree with
+   what the dropdown says. Travel is unaffected — it never had this duplication, since it
+   has no separate recurring-payment concept.
+
+**Reprice note (supersedes the Task 6.5 table above).** The risk-factor rescale changed 5
+of the 11 seeded rows — Health/Life/Property purchases using any band above the old
+cheapest one — recomputed through the real engine, not by hand:
+
+```
+  #   policy            days   rating_inputs                                       price
+  1   Ավտո Ստանդարտ      365   {"vehicleAgeBand":"4-10"}                         594,500
+  2   Առողջ Ընտանիք      365   {"ageBand":"31-45","chronic":false}             1,132,700  (was 1,020,500)
+  3   Ճամփորդ Եվրոպա      14   {"travellerAge":"under65"}                        11,700
+  4   Անհատ Պլյուս       365   {"ageBand":"18-30","chronic":false}               660,500  (was 594,500)
+  5   Տուն Պրեմիում      365   {"buildingAge":"10-30","securitySystem":true}   1,265,900  (was 1,026,500)
+  6   Ավտո Պրեմիում      365   {"vehicleAgeBand":"0-3"}                       1,728,500
+  7   Կյանքի Վահան      7305   {"ageBand":"31-45","smoker":false}           25,758,130  (was 18,012,830)
+  8   Ավտո Բեյսիք        365   {"vehicleAgeBand":"11+"}                          300,500
+  9   Բժշկական Բեյսիք    365   {"ageBand":"46-60","chronic":true}                758,660  (was 680,900)
+  10  Ճամփորդ Գլոբալ      92   {"travellerAge":"under65"}                         75,500
+  11  Ավտո Ստանդարտ      365   {"vehicleAgeBand":"0-3"}                          648,500
+```
+
+Rows 1, 3, 6, 8, 10, 11 are Auto/Travel purchases and are byte-identical to the Task 6.5
+table — included for completeness, not because anything about them changed.
+
+---
+
+## Task 6.7 — Amendment: no service fee
+
+Requested directly: the 500 ֏ flat service fee is removed from the formula outright, not
+zeroed out. `PROCESSING_FEE` and the `fee` step are deleted from `shared/pricing.js`
+entirely — `total` is now simply `round10(subtotal - discount)`. This also simplifies the
+`period.amount` formula: with no fee to hold back from installments, `once` is no longer a
+special case — it's just the `monthly`/`annual` formula's `count === 1` case, since
+`round10((subtotal - discount) / 1)` already equals `total`.
+
+Every downstream "fee" reference is removed, not hidden: the `fee` step's row in the
+"Calculation details" panel, the sidebar's `sFee` line, the `detail.calc.step.fee` string
+in all three locales, and `discountEligibleSub`'s "applied before the fee" wording.
+
+**Reprice note (supersedes the Task 6.6 table above).** Every one of the 11 seeded rows
+drops by exactly 500 ֏ — the fee was a flat addition to every total regardless of type or
+plan, so nothing else about the relative pricing between rows changes:
+
+```
+  #   policy            days   rating_inputs                                       price
+  1   Ավտո Ստանդարտ      365   {"vehicleAgeBand":"4-10"}                         594,000
+  2   Առողջ Ընտանիք      365   {"ageBand":"31-45","chronic":false}             1,132,200
+  3   Ճամփորդ Եվրոպա      14   {"travellerAge":"under65"}                        11,200
+  4   Անհատ Պլյուս       365   {"ageBand":"18-30","chronic":false}               660,000
+  5   Տուն Պրեմիում      365   {"buildingAge":"10-30","securitySystem":true}   1,265,400
+  6   Ավտո Պրեմիում      365   {"vehicleAgeBand":"0-3"}                       1,728,000
+  7   Կյանքի Վահան      7305   {"ageBand":"31-45","smoker":false}           25,757,630
+  8   Ավտո Բեյսիք        365   {"vehicleAgeBand":"11+"}                          300,000
+  9   Բժշկական Բեյսիք    365   {"ageBand":"46-60","chronic":true}                758,160
+  10  Ճամփորդ Գլոբալ      92   {"travellerAge":"under65"}                         75,000
+  11  Ավտո Ստանդարտ      365   {"vehicleAgeBand":"0-3"}                          648,000
+```
+
+---
+
+## Task 6.8 — Amendment: the instalments have to add up, and the page has to fit
+
+Two bugs found reviewing 6.5–6.7 together:
+
+1. **The instalments didn't reconcile with the term total.** `total` and `period.amount`
+   were rounded independently — `round10(subtotal - discount)` and
+   `round10((subtotal - discount) / count)` — so the panel printed two figures that
+   contradicted each other: a 20-year Life policy showed "Total per month 75,050, 240× over
+   the full term" directly above "Total for 20 years 18,012,330", but 240 × 75,050 is
+   18,012,000, a 330 ֏ gap. The `240×` caption invites exactly that multiplication, and it
+   didn't check out — the "never a black box" promise broken by the panel's own two
+   headline numbers.
+
+   Fixed by rounding **once, on the figure the customer is actually charged**: the
+   instalment. The term total is then `periodAmount × periodCount`, so the two reconcile by
+   construction. Travel keeps `round10(subtotal - discount)` — one payment, nothing to
+   reconcile against. The "Total for {term}" row also gained a sub-caption spelling out the
+   arithmetic (`240 × 75,050 ֏`), which is what accounts for any few-dram difference from
+   the subtotal above it. `scripts/verify-pricing.js` asserts
+   `period.amount * period.count === total` across seven monthly/annual/once cases, so this
+   can't silently regress. Only seeded row 7 moved (25,757,630 → 25,756,800); every other
+   row's term divides evenly and was already exact.
+
+2. **The detail page scrolled sideways — a CSS specificity collision.** The payment-plan
+   radios are visually hidden with the usual `position: absolute; width: 1px` recipe, but
+   they sit inside a `.field`, and `base.css` has
+   `.field input, .field select, .field textarea, .input { width: 100%; padding: 12px 16px; border: 1px ... }`.
+   That selector is specificity (0,1,1); a bare `.freq-radio` is (0,1,0) — so the radios
+   were laid out **full viewport width** *and* absolutely positioned, putting three 1425px
+   boxes off the right edge of a 1425px viewport. Fixed by qualifying the rule as
+   `.field .freq-radio` (0,2,1) and zeroing the `padding`/`border` the same `.field` rule
+   sets. Measured before and after with headless Chrome over CDP:
+   `documentElement.scrollWidth` went from 1588 (viewport 1425) to exactly 1425, and now
+   matches the viewport on `/`, `/policies`, `/companies/:id` and all five policy types at
+   1440 / 1280 / 1024 / 768 / 390.
+
+   `min-width: 0` was also added to `.detail-main`/`.detail-side` while diagnosing this. It
+   was **not** the cause — it is kept because a `1fr` grid track holding `nowrap` money
+   cells is genuinely one long number away from the same symptom.
+
+3. **A term is now charged in WHOLE months, never a fraction.** `durationFactor()` used the
+   raw `days / 365 × 12`, so a 30-day term multiplied `base_price` by 0.9863 — the panel
+   showed "30 days ≈ 1.0 months" next to a **−616 ֏** line and a subtotal *below* the
+   monthly base price. That is both self-contradictory (the caption says one month, the
+   arithmetic charges less) and the same "a factor under 1.00 reads as a discount" problem
+   the risk factors were rescaled to remove in 6.6. A shared `monthsFor(days)` helper
+   (`Math.max(1, Math.round(days / 365 × 12))`) now feeds both `durationFactor()` and
+   `periodCount()`, so "12 months of cover" and "12 monthly payments" cannot disagree, and
+   every duration rung lands on an exact month count: 30→1, 90→3, 182→6, 365→12, 1825→60,
+   3650→120, 7305→240. Asserted per rung in `scripts/verify-pricing.js`.
+4. **A single payment is no longer printed twice.** With one payment, "Total per month" and
+   "Total for {term}" are necessarily the same figure, and the sub-caption read
+   "1 × 44,380 ֏" — so the in-panel period row and that caption are both suppressed when
+   `count === 1`. The always-visible fixed row still carries the number.
+
+Seeded row 7 moved once more (25,756,800 → 25,740,000): a 20-year term is now exactly 240
+months rather than 240.164. Every other row was already on a whole-month rung.
+
+---
+
+## Task 6.9 — Amendment: terms are months (or days for Travel), never day-maths
+
+```
+A term was a day count for every type, which is not how any of these products is actually
+sold. base_price is a MONTH, so a month-priced policy should be bought in months: "2
+months" bought on 5 Sep runs to 5 Nov, whether those months hold 28, 30 or 31 days. Days
+only ever entered the arithmetic as an approximation of that, and the approximation kept
+producing artefacts (0.9863-month terms, "30 days" rungs, 182-day "6 months").
+```
+
+1. **Non-Travel terms are whole CALENDAR MONTHS.** `calculatePremium` takes `inputs.months`
+   for these types, the duration factor IS the month count, and no day arithmetic is
+   involved anywhere in the calculation. The ladders are month counts — Auto `1/3/6/12`,
+   Health & Property `3/6/12`, Life `12/60/120/240` — and the dropdown says "1 month",
+   "3 months", "1 year", "20 years". There is no "30 days" or "182 days" rung any more, and
+   nothing that isn't a whole month can be selected or priced.
+2. **Travel terms stay DAYS, and are now priced per day.** `inputs.days`, and the price is
+   `base_price / 7 × days` — a 60-day trip is exactly twice a 30-day one, and runs 60 days
+   from the start date. This replaces the six-step `TRAVEL_BANDS` table, under which a
+   31-day trip and a 60-day trip differed by 3% and the day count the customer picked was
+   largely cosmetic. Asserted: `d60 === d30 * 2`.
+3. **The DB keeps `min/max_duration_days`** — a day range is the one form that describes
+   both kinds of product — and the month-priced types read it through `monthRangeOf()`
+   (365/12, which lands every seeded bound clean: 30→1, 90→3, 365→12, 3650→120, 7305→240).
+   No schema change. Term-unit mismatches are rejected, not guessed at: passing `days` to a
+   month-priced policy or `months` to Travel throws, as does a fractional month.
+4. The duration step's caption quotes the product's own unit — "20 years of cover",
+   "30 days at the 7-day rate" — reusing the duration selector's own label so numerals
+   inflect correctly without this project growing plural rules.
+
+   The **"Duration Range" stat stays in DAYS for every type**, deliberately. It reports the
+   policy's stored `min/max_duration_days`, and the policy cards quote that same range in
+   days, so a card and the page it links to agree ("90–365 օր" in both places). Months
+   belong to the calculator's duration selector, which is where a term is actually chosen.
+
+Only the two Travel rows repriced (per-day is dearer than the old bands for long trips):
+row 3, a 14-day trip, 11,200 → 16,000; row 10, 92 days, 75,000 → 197,140. Every
+month-priced row was already on a whole-month term and is unchanged.
+
+**Owed to Task 8:** the end date is calendar arithmetic — `start + N months` for the
+month-priced types (5 Sep + 2 months = 5 Nov), `start + N days` for Travel. Nothing stores
+a term yet, so this lands with the purchase flow.
+
+**Also still day-shaped:** the browse page's duration filter buckets
+(`DURATION_BUCKETS` in `controllers/policyController.js`, "Short-term ≤ 90 days") still
+query `max_duration_days` in days. Accurate against the column, but it talks in days about
+products now sold in months — Task 5.3's to revisit.
+
+---
+
+---
+
+## Task 6.10 — Amendment: the vehicle-age factor ran backwards
+
+Reported from the market: **an older car is the bigger risk in Armenia**, not the smaller
+one. It breaks down and crashes more, parts for an 11-year-old car are harder to source,
+and the repair-to-value ratio makes a write-off likelier. `RISK_FACTORS[1].vehicleAgeBand`
+had it inverted — `0-3: 1.20, 4-10: 1.10, 11+: 1.00` — pricing a brand-new car as the
+dearest risk on the book. The original comment even argued the case ("newer vehicles cost
+MORE: comprehensive cover, higher replacement value"), which is how it survived review:
+a factor table reads as plausible in either direction, and the mistake only surfaces as a
+wrong quote.
+
+Now `0-3: 1.00, 4-10: 1.10, 11+: 1.20` — same three values, correct order, still nothing
+below 1.00 (6.6's rule holds). Auto Standard over a year: 540,000 / 594,000 / 648,000.
+The cheapest band moved from `11+` to `0-3`, so `calculatorConfig.js`'s default moved with
+it (the convention is "defaults show the cheapest configuration").
+
+`scripts/verify-pricing.js` now asserts the DIRECTION of every graded factor, not just its
+value: older vehicle dearer, older life-insurance customer dearer, older building dearer,
+and a security system always cheaper. The other three were already right — only the
+vehicle table was inverted — but none of them was previously guarded against being flipped.
+
+Repriced: rows 6 (1,728,000 → 1,440,000) and 11 (648,000 → 540,000), both `0-3` cars that
+had been overcharged, and row 8 (300,000 → 360,000), an `11+` car that had been
+undercharged. Row 1 is a `4-10` car — the middle band is unchanged either way.
+
+---
+
+## Task 6.11 — Amendment: calculator dropdowns, and a term that inflects
+
+1. **The calculator's selects are a custom listbox now.** A native `<select>`'s option list
+   is drawn by the OS outside the page, so it paints over the sticky topbar whatever
+   z-index the header carries — the same reason the language switcher was never a `<select>`
+   (base.css). Built as **progressive enhancement in `public/js/main.js`**: the real
+   `<select>` stays in the DOM as the value holder and change-event source, so
+   `policy-detail.js` reads `.value`/`.selectedOptions` exactly as before and knows nothing
+   about the widget; with JS off the native control still works. Trigger reuses the
+   `.field select` rules verbatim (base.css lists `.field .select-trigger` alongside them),
+   the list matches `.lang-menu`, and keyboard support is arrows / Home / End / Enter /
+   Escape with `aria-activedescendant`. **Scoped to `.calc-inputs`** — the browse filters and
+   auth forms keep their native selects, where a phone's OS picker beats matching chrome.
+2. **The term label inflects.** Armenian needs the genitive inside a phrase — "Ընդամենը
+   1 տարվա համար", not "1 տարի համար" — so every duration rung now carries two labels: the
+   plain one the dropdown shows, and a phrase-ready `detail.calc.durationOf.*` form rendered
+   onto the `<option>` as `data-term-label`. English and Russian carry identical text in both
+   namespaces, so neither the controller nor the client has to know which languages inflect.
+3. **The whole-term total is back in the sidebar**, labelled with the term itself
+   ("Ընդամենը 1 տարվա համար — 1,020,000") above the bold recurring payment, and hidden when
+   the term is a single payment, where it would only restate the row beneath it.
+4. **The step values centre vertically.** `.step-row` is baseline-aligned, which is right for
+   the label and its number but left the price hanging level with the first line of any row
+   carrying a sub-caption. `.step-val`/`.step-op` now `align-self: center`; measured at
+   ≤1px off the row centre on every row.
+5. **"Subtotal" is gone.** It named nothing the customer could point at, and on a monthly
+   plan it printed the same figure as the "Total for {term}" row directly beneath it. The row
+   now appears only where a discount is deducted from it, as **"Price before discount"**.
+
+Regression caught while verifying: swapping the label's `for` to the new trigger broke
+`policy-detail.js`'s `label[for=key]` lookup, so risk rows briefly rendered their raw input
+key ("ageBand") instead of the translated field label. Now found via the enclosing `.field`.
+
+---
+
+**Still stale, deliberately untouched:** `/compare`, `/payment` and `/confirmation` are
+still Task 7/8 static mockups with hardcoded fixtures in `routes/pages.js` — including a
+`processingFee: '2,500 ֏'` line that no longer corresponds to anything the engine does.
+They are rebuilt against `shared/pricing.js` in their own tasks; patching fixture strings
+now would only make a disconnected mockup look current.
 
 ---
 

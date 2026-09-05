@@ -58,11 +58,27 @@ task "matches the wireframe" and reintroduces something already removed.
 | `css/pages/policy-browse.css` | Card/grid copies deleted (they live in `base.css`); `+ .filters-wrap`, `.filters-toggle`, `.price-inputs`, `.dual-range*`, `.filters-actions`, and hovers for `.pg`/`.f-clear`/`.rating-btn`. `.rating-btn`/`.pg`/`.chip`/`.f-clear` all gained the underline + box resets a `<button>` gets for free but an `<a>` does not. |
 | `js/pages/policy-browse.js` | No longer a stub: mirrors the app's file. Everything except the price control is server-rendered GET, so the only real logic is the dual-range ↔ number-input sync and the mobile panel toggle. |
 
-**Deliberately NOT updated yet:** the policy cards on `policy-detail-*.html` still show three
-stats including **"Claim Response"**, a figure with no column behind it, and prices as
-`X AMD/mo.` rather than `from X AMD`. Those pages are wired to real data in Task 6, and the
-plan records both fixes as owed to them (decisions D6 and D7). They are left as-is so the
-diff lands with the task that does the work.
+**Policy detail is now ONE page.** There used to be five near-identical
+`policy-detail-{auto,health,life,property,travel}.html` files, each inlining its own ~40KB
+copy of the CSS *and its own copy of the pricing formula*. That second formula is what
+drifted: months after the processing fee was removed from the product, those pages were
+still calculating and displaying a 2,500 AMD fee, because nothing connected them to the
+engine. They are deleted; `policy-detail.html` is the single reference, and everything that
+linked to a type-specific page now points at it.
+
+It no longer carries a formula at all. It loads the app's own `shared/pricing.js` and
+mirrors `js/pages/policy-detail.js`, the same way `js/pages/policy-browse.js` already
+mirrored the app's file — so its numbers are produced by the code the site actually runs
+and cannot disagree with it. Verified row-for-row against `/policies/1`; the only
+difference is the currency label, which stays `AMD` here by this set's own convention.
+
+The remaining divergences from the live page are deliberate: this page shows Auto Standard
+only (the live one renders whichever policy was requested), and it keeps `AMD` rather than
+`֏`. Deleted along the way: `css/pages/calculator.css`, whose rules live in
+`css/pages/policy-detail.css` now, matching the live stylesheet.
+
+`policy-detail-preview.html` is left alone — it pairs with `compare-preview.html` over
+`css/pages/coverage-preview.css` and is a different artefact, not a sixth copy of this page.
 
 ## What changed from v1
 

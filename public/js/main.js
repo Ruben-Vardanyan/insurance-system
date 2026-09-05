@@ -150,6 +150,139 @@ document.addEventListener('DOMContentLoaded', () => {
       // TODO: PATCH /api/users/me/preferences
     });
   });
+
+  // ── Calculator selects: custom listbox, same mechanics as the two dropdowns above ──
+  //
+  // A native <select>'s option list is drawn by the OS outside the page, so it paints over
+  // the sticky topbar no matter what z-index the header carries — the same reason the
+  // language switcher isn't a <select> either (see base.css). Scoped to .calc-inputs: the
+  // browse filters and the auth forms keep their native selects, where the OS picker on a
+  // phone is worth more than matching chrome.
+  //
+  // Progressive enhancement, deliberately: the real <select> stays in the DOM and remains
+  // the source of truth. This only writes to it and fires `change`, so the calculator
+  // (public/js/pages/policy-detail.js) reads .value and .selectedOptions exactly as before
+  // and needs no knowledge of this widget. With JS off, the native control is still there.
+  document.querySelectorAll('.calc-inputs select').forEach(select => {
+    const field = select.closest('.field');
+    const label = field && field.querySelector('label');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'select-menu';
+    select.parentNode.insertBefore(wrap, select);
+    wrap.appendChild(select);
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'select-trigger';
+    trigger.id = select.id + '-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+
+    const list = document.createElement('ul');
+    list.className = 'select-list';
+    list.setAttribute('role', 'listbox');
+    list.tabIndex = -1;
+    list.hidden = true;
+
+    Array.from(select.options).forEach((option, i) => {
+      const li = document.createElement('li');
+      li.id = select.id + '-opt-' + i;
+      li.setAttribute('role', 'option');
+      li.textContent = option.textContent;
+      li.dataset.value = option.value;
+      list.appendChild(li);
+    });
+
+    wrap.append(trigger, list);
+
+    // The native control is now decorative: kept for its value and its change event, but
+    // out of the tab order and hidden from screen readers so it isn't announced twice.
+    select.classList.add('select-native');
+    select.tabIndex = -1;
+    select.setAttribute('aria-hidden', 'true');
+    // A <label for> pointing at a hidden control would focus nothing; point it at the
+    // trigger, which is labelable in its own right.
+    if (label) label.setAttribute('for', trigger.id);
+
+    const options = Array.from(list.children);
+    let activeIndex = Math.max(0, select.selectedIndex);
+
+    const syncFromSelect = () => {
+      trigger.textContent = select.selectedOptions[0] ? select.selectedOptions[0].textContent : '';
+      options.forEach((li, i) => {
+        const on = i === select.selectedIndex;
+        li.classList.toggle('active', on);
+        li.setAttribute('aria-selected', String(on));
+      });
+    };
+
+    const setActive = (i) => {
+      activeIndex = Math.max(0, Math.min(options.length - 1, i));
+      options.forEach((li, n) => li.classList.toggle('focused', n === activeIndex));
+      list.setAttribute('aria-activedescendant', options[activeIndex].id);
+      options[activeIndex].scrollIntoView({ block: 'nearest' });
+    };
+
+    const open = () => {
+      list.hidden = false;
+      trigger.setAttribute('aria-expanded', 'true');
+      setActive(select.selectedIndex);
+      list.focus();
+    };
+
+    const close = ({ focusTrigger = false } = {}) => {
+      if (list.hidden) return;
+      list.hidden = true;
+      trigger.setAttribute('aria-expanded', 'false');
+      options.forEach(li => li.classList.remove('focused'));
+      if (focusTrigger) trigger.focus();
+    };
+
+    const choose = (i) => {
+      if (select.selectedIndex !== i) {
+        select.selectedIndex = i;
+        syncFromSelect();
+        // The calculator listens for this exactly as it did on the native control.
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      close({ focusTrigger: true });
+    };
+
+    trigger.addEventListener('click', () => (list.hidden ? open() : close({ focusTrigger: true })));
+
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        open();
+      }
+    });
+
+    options.forEach((li, i) => {
+      li.addEventListener('click', () => choose(i));
+      li.addEventListener('mousemove', () => setActive(i));
+    });
+
+    list.addEventListener('keydown', (e) => {
+      switch (e.key) {
+        case 'ArrowDown': e.preventDefault(); setActive(activeIndex + 1); break;
+        case 'ArrowUp': e.preventDefault(); setActive(activeIndex - 1); break;
+        case 'Home': e.preventDefault(); setActive(0); break;
+        case 'End': e.preventDefault(); setActive(options.length - 1); break;
+        case 'Enter':
+        case ' ': e.preventDefault(); choose(activeIndex); break;
+        case 'Escape': e.preventDefault(); close({ focusTrigger: true }); break;
+        case 'Tab': close(); break;
+        default: break;
+      }
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) close();
+    });
+
+    syncFromSelect();
+  });
 });
 
 // TODO: shared fetch helper once the backend exists

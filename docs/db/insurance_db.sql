@@ -89,10 +89,16 @@ CREATE TABLE policy (
   max_coverage_amount DECIMAL(15,2)    NOT NULL,
   min_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 30,
   max_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 365,
-  -- ANNUAL list premium at this product's fixed coverage level. Coverage is not a
+  -- MONTHLY list premium at this product's fixed coverage level (Task 6 amendment — was
+  -- annual; that priced a 20-year Life term as one ~1.5M-dram lump sum). Coverage is not a
   -- user-selectable input — there is no base-vs-max coverage to scale between (see
-  -- coverage_feature/policy_coverage below and docs/BUILD_PLAN.md Task 6 D5).
+  -- coverage_feature/policy_coverage below and docs/BUILD_PLAN.md Task 6 D5). Travel is the
+  -- one exception: base_price there is the price of the shortest trip band, not a month.
   base_price          DECIMAL(10,2)    NOT NULL,
+  -- % discount applied to the subtotal when the customer pays annually instead of monthly
+  -- (shared/pricing.js). 0 for policy types with no monthly/annual choice, i.e. Travel,
+  -- which is always paid in full once.
+  annual_discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0.00,
   is_active           BOOLEAN          NOT NULL DEFAULT TRUE,
   created_at          TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_policy_company    FOREIGN KEY (company_id)     REFERENCES insurance_company(id) ON DELETE CASCADE  ON UPDATE CASCADE,

@@ -77,12 +77,12 @@
           </div>
         </div>
         <div class="type-pill">🚗 Auto</div>
-        <p class="pd-desc">Full coverage for your vehicle including collision, liability, theft, and natural disaster protection. Designed for drivers who want complete peace of mind on Armenian roads and beyond.</p>
+        <p class="pd-desc">Standard auto insurance with collision and damage coverage.</p>
+        <!-- Three stats, not four: "Claim Response" had no column behind it (D6). -->
         <div class="pd-stats">
-          <div><div class="s-v">10M AMD</div><div class="s-k">Max Coverage</div></div>
-          <div><div class="s-v">365 Day</div><div class="s-k">Duration</div></div>
-          <div><div class="s-v">24 Hours</div><div class="s-k">Claim Response</div></div>
-          <div><div class="s-v">28,000 AMD</div><div class="s-k">Base Price / Mo</div></div>
+          <div><div class="s-v">5M AMD</div><div class="s-k">Max Coverage</div></div>
+          <div><div class="s-v">30–365 days</div><div class="s-k">Duration Range</div></div>
+          <div><div class="s-v">45,000 AMD</div><div class="s-k">Base Price (Monthly)</div></div>
         </div>
       </div>
 
@@ -104,64 +104,118 @@
         </ul>
       </div>
 
-      <div class="card">
+      <!-- Mirrors views/policy-detail.ejs. The figures are NOT hardcoded here: this page
+           loads the app's own shared/pricing.js and js/pages/policy-detail.js, so the
+           breakdown is produced by the same engine the site runs on. An earlier version of
+           this wireframe carried its own copy of the formula and drifted — it was still
+           charging a 2,500 processing fee months after the fee was removed. -->
+      <div class="card" id="calcCard"
+        data-policy-type-id="1"
+        data-base-price="45000"
+        data-min-duration-days="30"
+        data-max-duration-days="365"
+        data-annual-discount-percent="9"
+        data-allows-payment-frequency="true"
+        data-term-unit="months">
         <h2 class="card-title">Premium Calculator</h2>
-        <p class="card-sub">Estimate your monthly premium based on your vehicle and coverage needs.</p>
-        <div class="field-row">
+        <p class="card-sub">Every step is shown, so the total is never a black box.</p>
+
+        <div class="calc-inputs">
           <div class="field">
-            <label for="vt">Vehicle Type</label>
-            <select id="vt"><option>Sedan</option><option>SUV</option><option>Truck</option></select>
+            <label for="vehicleAgeBand">Vehicle age</label>
+            <select id="vehicleAgeBand" class="risk-input">
+              <option value="0-3" selected>0–3 years</option>
+              <option value="4-10">4–10 years</option>
+              <option value="11+">11+ years</option>
+            </select>
           </div>
           <div class="field">
-            <label for="vy">Vehicle Year</label>
-            <input id="vy" type="number" value="2020"/>
+            <label for="duration">Duration</label>
+            <select id="duration">
+              <option value="1" data-term-label="1 month">1 month</option>
+              <option value="3" data-term-label="3 months">3 months</option>
+              <option value="6" data-term-label="6 months">6 months</option>
+              <option value="12" data-term-label="1 year" selected>1 year</option>
+            </select>
+          </div>
+          <!-- Annual only appears on terms of a year or more; below that the alternative
+               is paying the whole short term in one go. Kept in sync by the calculator. -->
+          <div class="field full">
+            <label id="paymentFrequencyLabel">Payment plan</label>
+            <div class="chip-row freq-toggle" role="radiogroup" aria-labelledby="paymentFrequencyLabel">
+              <input type="radio" name="paymentFrequency" id="freqMonthly" value="monthly" class="freq-radio" checked>
+              <label for="freqMonthly" class="chip">Monthly</label>
+              <input type="radio" name="paymentFrequency" id="freqAnnual" value="annual" class="freq-radio">
+              <label for="freqAnnual" class="chip" id="freqAnnualLabel">Annual (9% off)</label>
+              <input type="radio" name="paymentFrequency" id="freqOnce" value="once" class="freq-radio" disabled>
+              <label for="freqOnce" class="chip" id="freqOnceLabel" hidden>Pay in full</label>
+            </div>
           </div>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="ca">Coverage Amount (AMD)</label>
-            <input id="ca" type="text" value="5,000,000"/>
-          </div>
-          <div class="field">
-            <label for="dm">Duration (Months)</label>
-            <input id="dm" type="number" value="12"/>
+        <p class="calc-hint">Older vehicles cost more here — they break down and crash more often, and parts get harder to source.</p>
+
+        <div class="calc-panel">
+          <details class="calc-steps">
+            <summary class="calc-steps-head">
+              <span>Calculation details</span>
+              <span class="calc-steps-meta">AMD <i class="calc-caret"></i></span>
+            </summary>
+            <div id="steps"></div>
+          </details>
+
+          <div class="step-row total">
+            <div class="step-label" id="calcPeriodLabel">Total per month</div>
+            <div class="step-val" id="calcPeriodTotal">—</div>
           </div>
         </div>
-        <div class="calc-result">
-          <span>Estimated monthly premium</span>
-          <span class="calc-val serif">31,200 <small>AMD / mo</small></span>
-        </div>
+
+        <p class="calc-formula">Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest 10 AMD.</p>
+
+        <!-- Strings the calculator would normally get from the server's t() helper. -->
+        <div id="calcStrings" hidden
+          data-base="Base price"
+          data-base-term-monthly="per month"
+          data-base-term-per-days="per {{days}} days"
+          data-duration="Duration"
+          data-duration-term="{{term}} of cover"
+          data-duration-per-day="{{days}} days at the {{baseDays}}-day rate"
+          data-before-discount="Price before discount"
+          data-discount="Annual payment discount"
+          data-discount-eligible-sub="{{percent}}% off the price above"
+          data-total-for-term="Total for {{term}}"
+          data-total-for-term-sub="{{count}} × {{amount}} AMD"
+          data-period-monthly="Total per month"
+          data-period-annual="Total per year"
+          data-period-once="Total (paid in full)"
+          data-period-count-sub="{{count}}× over the full term"
+          data-side-note-monthly="per month"
+          data-side-note-annual="per year"
+          data-side-note-once="paid in full"
+        ></div>
       </div>
 
     </div>
 
     <aside class="detail-side">
       <div class="card side-card">
-        <div class="side-from">Starting from</div>
-        <div class="side-price serif">31,200 <small>AMD / mo</small></div>
-        <div class="side-note">Final price calculated based on your details</div>
+        <div class="side-price serif"><span id="sidePrice">—</span> <small>AMD</small></div>
+        <div class="side-note" id="sideNote">per month</div>
 
-        <div class="field">
-          <label for="pdur">Policy Duration</label>
-          <select id="pdur">
-            <option>6 months</option>
-            <option>12 months</option>
-            <option>24 months</option>
-          </select>
+        <!-- No processing fee: it was removed from the formula outright. The two rows that
+             only mean something when a discount applies are hidden until it does. -->
+        <div class="side-breakdown">
+          <div class="kv" id="sSubRow"><span class="k">Price before discount</span><span class="v" id="sSub">—</span></div>
+          <div class="kv" id="sDiscRow"><span class="k">Annual payment discount</span><span class="v green" id="sDisc">—</span></div>
+          <div class="kv" id="sTermRow"><span class="k" id="sTermLabel">—</span><span class="v" id="sTerm">—</span></div>
+          <div class="kv total"><span class="k" id="sPeriodLabel">Total per month</span><span class="v" id="sPeriod">—</span></div>
         </div>
-
-        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
-        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
-        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
-        <div class="kv total"><span class="k">Total</span><span class="v">162,100 AMD</span></div>
 
         <a class="btn btn-primary btn-block btn-lg side-buy" href="payment.html">Buy Policy</a>
         <button class="btn btn-outline btn-block">Add to Compare</button>
 
         <ul class="side-perks">
-          <li>Secure payment</li>
+          <li>Price recalculated server-side at purchase</li>
           <li>14-day cancellation</li>
-          <li>Instant policy document</li>
         </ul>
       </div>
     </aside>
@@ -182,6 +236,10 @@
 </footer>
 
 <script src="js/main.js" defer></script>
+<!-- The app's own pricing engine, loaded rather than reimplemented: the numbers this page
+     shows are produced by exactly the code the site runs. js/pages/policy-detail.js is a
+     mirror of the app's file, same as js/pages/policy-browse.js. -->
+<script src="../../shared/pricing.js" defer></script>
 <script src="js/pages/policy-detail.js" defer></script>
 </body>
 </html>

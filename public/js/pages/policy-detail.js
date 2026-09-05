@@ -21,15 +21,23 @@ document.addEventListener('DOMContentLoaded', function () {
         base_price: Number(calcCard.dataset.basePrice),
         min_duration_days: Number(calcCard.dataset.minDurationDays),
         max_duration_days: Number(calcCard.dataset.maxDurationDays),
+        annual_discount_percent: Number(calcCard.dataset.annualDiscountPercent),
     };
+    const allowsPaymentFrequency = calcCard.dataset.allowsPaymentFrequency === 'true';
+    // 'months' everywhere except Travel, which is sold in days -- decides which input name
+    // calculatePremium expects. Server-rendered rather than re-derived from the type here.
+    const termUnit = calcCard.dataset.termUnit;
     const strings = stringsEl.dataset;
 
     const durationSelect = document.getElementById('duration');
+    const frequencyRadios = Array.from(document.querySelectorAll('.freq-radio'));
     const riskSelects = Array.from(document.querySelectorAll('.risk-input'));
     const stepsEl = document.getElementById('steps');
     const totalEl = document.getElementById('calcTotal');
+    const periodTotalEl = document.getElementById('calcPeriodTotal');
+    const periodLabelEl = document.getElementById('calcPeriodLabel');
 
-    // What base_price is the price OF -- a year for the pro-rata types, the shortest trip
+    // What base_price is the price OF -- a month for the pro-rata types, the shortest trip
     // band for Travel. Read from shared/pricing.js rather than restated here, so the
     // label on step 1 can never disagree with the factor step 2 applies.
     const baseTerm = window.basePriceTerm(policy.policy_type_id);
@@ -39,11 +47,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const LOCALE_TAGS = { am: 'hy-AM', en: 'en-US', ru: 'ru-RU' };
     const locale = document.documentElement.lang;
     const fmt0 = new Intl.NumberFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, { maximumFractionDigits: 0 });
-    // The rounding row's "before" value needs its own 2-decimal formatter — fmt0 would
-    // make an already-round value (e.g. 99,970 -> 99,970) read as a no-op step, and
-    // "before" itself carries float noise (e.g. 49525.00000000001) that must never print
-    // raw. See docs/BUILD_PLAN.md Task 6.3.
-    const fmt2 = new Intl.NumberFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, { maximumFractionDigits: 2 });
+    // The rows above the total are the EXACT, pre-rounding figures, so they keep their
+    // fraction: a 30-day trip really is 34,285.71, and printing 34,286 there made the
+    // subtotal look like it disagreed with the lines feeding it. Only rounded to whole
+    // drams at the end, where fmt0 takes over. No minimumFractionDigits -- a term that
+    // works out whole (540,000) has no fraction to show and shouldn't grow a ".00".
+    const fmtExact = new Intl.NumberFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, { maximumFractionDigits: 2 });
 
     function interpolate(str, params) {
         return str.replace(/\{\{(\w+)\}\}/g, function (match, token) {
@@ -80,91 +89,254 @@ document.addEventListener('DOMContentLoaded', function () {
         return row;
     }
 
+    function signedOp(delta) {
+        return delta >= 0 ? '+' : '−';
+    }
+
+    // "1.20" -> "1.2", "1.11" stays "1.11", "1.00" -> "1.0" -- trims one trailing zero so a
+    // round factor reads clean (1.0, 1.4) without hiding real precision on a rescaled one
+    // (1.11, 2.57).
+    function formatFactor(factor) {
+        return factor.toFixed(2).replace(/(\.\d)0$/, '$1');
+    }
+
+    // The phrase-ready form of the selected term, inflected server-side where the language
+    // needs it ("1 տարվա", completed by the template as "1 տարվա համար"). Falls back to the
+    // dropdown's own text, which is what English and Russian use anyway.
+    function selectedTermLabel() {
+        const option = durationSelect.selectedOptions[0];
+        return (option && option.dataset.termLabel) || (option ? option.textContent : '');
+    }
+
+    function periodLabelFor(frequency) {
+        if (frequency === 'monthly') return strings.periodMonthly;
+        if (frequency === 'once') return strings.periodOnce;
+        return strings.periodAnnual;
+    }
+
+    // Annual only makes sense once the chosen term is a year or longer (shared/pricing.js
+    // enforces the same 365-day line server-side); below that, "once" -- the whole (short)
+    // term in a single payment -- is its place, never both, never neither. Re-run whenever
+    // the duration changes so the two controls can never fall out of sync with each other
+    // or with the engine that will reject a mismatched choice outright.
+    function syncPaymentFrequencyAvailability() {
+        const freqAnnual = document.getElementById('freqAnnual');
+        const freqOnce = document.getElementById('freqOnce');
+        if (!freqAnnual || !freqOnce) {
+            return; // Travel: no plan choice at all.
+        }
+        const annualEligible = Number(durationSelect.value) >= 12; // months
+        freqAnnual.disabled = !annualEligible;
+        document.getElementById('freqAnnualLabel').hidden = !annualEligible;
+        freqOnce.disabled = annualEligible;
+        document.getElementById('freqOnceLabel').hidden = annualEligible;
+
+        const checked = frequencyRadios.find(function (radio) { return radio.checked; });
+        if (checked && checked.disabled) {
+            document.getElementById('freqMonthly').checked = true;
+        }
+    }
+
+    // Every line after the base price reads as a plain addition (a signed AMD amount you
+    // can just sum), not a multiplication coefficient — the delta is exactly recoverable
+    // from the running total each step already carries, so the underlying multiplicative
+    // math in shared/pricing.js doesn't change to support this; only the display does.
     function renderSteps(result) {
         let stepNum = 0;
+        let previousRunning = null;
         const rows = [];
 
         result.steps.forEach(function (step) {
             if (step.type === 'base') {
                 stepNum += 1;
+                previousRunning = step.value;
                 rows.push(stepRow({
                     num: stepNum,
                     label: strings.base,
-                    sub: interpolate(
-                        baseTerm.banded ? strings.baseTermBand : strings.baseTermProRata,
-                        { days: baseTerm.days }
-                    ),
-                    val: fmt0.format(step.value),
+                    sub: baseTerm.unit === 'days'
+                        ? interpolate(strings.baseTermPerDays, { days: baseTerm.perDays })
+                        : strings.baseTermMonthly,
+                    val: fmtExact.format(step.value),
                 }));
             } else if (step.type === 'duration') {
                 stepNum += 1;
-                const sub = step.proRata
-                    ? interpolate(strings.durationProrata, { days: step.days })
-                    : interpolate(strings.durationBand, { days: step.days, factor: step.factor.toFixed(1) });
+                previousRunning = step.running;
+                const sub = step.monthly
+                    // Reuses the duration <select>'s own label rather than re-rendering the
+                    // number, so it inflects correctly ("1 month", "20 years") without this
+                    // file needing plural rules the project has nowhere else.
+                    ? interpolate(strings.durationTerm, { term: selectedTermLabel() })
+                    // Travel: spell out the day rate the trip is priced off.
+                    : interpolate(strings.durationPerDay, { days: step.days, baseDays: step.baseDays });
                 rows.push(stepRow({
                     num: stepNum,
                     label: strings.duration,
                     sub: sub,
-                    op: '× ' + step.factor.toFixed(4),
-                    val: fmt0.format(step.running),
+                    // The term price REPLACES the base rate rather than adding to it: the
+                    // base is "per month" (or per 7 days), and this line is what that rate
+                    // comes to over the whole term -- 25,000/month for 3 months is 75,000,
+                    // not "+50,000". The risk factors below then adjust that figure.
+                    val: fmtExact.format(step.running),
                 }));
             } else if (step.type === 'risk') {
                 stepNum += 1;
+                const delta = step.running - previousRunning;
+                previousRunning = step.running;
                 const select = document.getElementById(step.key);
-                const labelEl = document.querySelector('label[for="' + step.key + '"]');
+                // Found via the enclosing .field, not label[for=key]: once main.js swaps a
+                // calculator select for the custom listbox it re-points the label at the
+                // trigger button, and a for=key lookup then matches nothing and falls back
+                // to printing the raw input key ("ageBand") as the row's label.
+                const field = select && select.closest('.field');
+                const labelEl = field
+                    ? field.querySelector('label')
+                    : document.querySelector('label[for="' + step.key + '"]');
+                const optionLabel = select ? select.selectedOptions[0].textContent : String(step.option);
                 rows.push(stepRow({
                     num: stepNum,
                     label: labelEl ? labelEl.textContent : step.key,
-                    sub: select ? select.selectedOptions[0].textContent : String(step.option),
-                    op: '× ' + step.factor.toFixed(2),
-                    val: fmt0.format(step.running),
+                    sub: optionLabel + ' (' + formatFactor(step.factor) + ')',
+                    op: signedOp(delta),
+                    val: fmtExact.format(Math.abs(delta)),
                 }));
             } else if (step.type === 'subtotal') {
-                rows.push(stepRow({ label: strings.subtotal, val: fmt0.format(step.value), modifier: 'subtotal' }));
-            } else if (step.type === 'fee') {
-                stepNum += 1;
+                previousRunning = step.value;
+                // Only worth a row when something is taken OFF it. With no discount this is
+                // the same figure as the "Total for {term}" row below, and printing it twice
+                // under the vaguer of the two names ("Subtotal" -- of what?) reads as an
+                // extra step the customer has to reconcile. Where it does appear it is named
+                // for the one job it does: the amount the discount comes off.
+                if (!result.discountEligible) {
+                    return;
+                }
                 rows.push(stepRow({
-                    num: stepNum, label: strings.fee, op: '+', val: fmt0.format(step.value), modifier: 'add',
+                    label: strings.beforeDiscount,
+                    val: fmtExact.format(step.value),
+                    modifier: 'subtotal',
                 }));
             } else if (step.type === 'discount') {
+                // Only shown once it's actually saving the customer something -- a
+                // "Discount: 0" row with a hint to switch plans told nobody anything they
+                // hadn't already decided by picking Monthly or Pay in full.
+                if (!step.eligible) {
+                    return;
+                }
                 stepNum += 1;
+                previousRunning = step.running;
                 rows.push(stepRow({
                     num: stepNum,
                     label: strings.discount,
-                    sub: step.eligible ? strings.discountEligibleSub : strings.discountIneligibleSub,
-                    op: step.eligible ? '−' : '',
-                    val: fmt0.format(step.value),
-                    modifier: step.eligible ? 'discount' : 'muted',
+                    sub: interpolate(strings.discountEligibleSub, { percent: step.percent }),
+                    op: '−',
+                    val: fmtExact.format(step.value),
+                    modifier: 'discount',
                 }));
             } else if (step.type === 'rounding') {
+                // Repurposes the engine's rounding step (its .after IS result.total) to show
+                // the whole-period total, labelled with the actual selected term ("Total for
+                // 1 year") rather than a generic "whole period" -- reads the same text
+                // already shown in the duration <select>, so the two can never disagree.
+                // The sub-caption spells out the instalment arithmetic, which is also what
+                // accounts for any few-dram gap from the subtotal above: the term total is
+                // the rounded instalment times the number of payments, not a separately
+                // rounded figure.
                 stepNum += 1;
                 rows.push(stepRow({
                     num: stepNum,
-                    label: strings.rounding,
-                    op: fmt2.format(step.before) + ' →',
+                    label: interpolate(strings.totalForTerm, { term: selectedTermLabel() }),
+                    // Only worth spelling out when there is more than one payment to
+                    // multiply -- "1 × 44,380 ֏" beside a total of 44,380 explains nothing.
+                    sub: result.period && result.period.count > 1
+                        ? interpolate(strings.totalForTermSub, {
+                            count: result.period.count,
+                            amount: fmt0.format(result.period.amount),
+                        })
+                        : undefined,
                     val: fmt0.format(step.after),
+                    modifier: 'subtotal',
+                }));
+            } else if (step.type === 'period') {
+                // A single payment IS the term total shown on the row above -- repeating it
+                // under a "Total per month" heading is the same figure twice. The fixed row
+                // outside the panel still carries it, so nothing is lost.
+                if (step.count === 1) {
+                    return;
+                }
+                stepNum += 1;
+                rows.push(stepRow({
+                    num: stepNum,
+                    label: periodLabelFor(step.frequency),
+                    sub: interpolate(strings.periodCountSub, { count: step.count }),
+                    val: fmt0.format(step.amount),
+                    modifier: 'subtotal',
                 }));
             }
         });
 
         stepsEl.replaceChildren(...rows);
-        // The total row is server-rendered outside <details> (views/policy-detail.ejs) so it
-        // survives the panel being collapsed -- only its value is filled in here.
-        totalEl.textContent = fmt0.format(result.total);
+        // The fixed row(s) are server-rendered outside <details> (views/policy-detail.ejs)
+        // so they survive the panel being collapsed -- only their values are filled in here.
+        // Travel has calcTotal only; every other type has calcPeriodTotal only (the
+        // whole-period total moved inside the panel above, as the renamed 'rounding' step).
+        if (totalEl) {
+            totalEl.textContent = fmt0.format(result.total);
+        }
+        if (result.period && periodTotalEl) {
+            periodTotalEl.textContent = fmt0.format(result.period.amount);
+            periodLabelEl.textContent = periodLabelFor(result.period.frequency);
+        }
     }
 
     function updateSidebar(result) {
-        document.getElementById('sidePrice').textContent = fmt0.format(result.total);
-        document.getElementById('sSub').textContent = fmt0.format(result.subtotal);
-        document.getElementById('sFee').textContent = fmt0.format(result.fee);
-        document.getElementById('sDisc').textContent = result.discountEligible
-            ? '−' + fmt0.format(result.discountAmount)
-            : fmt0.format(0);
-        document.getElementById('sTotal').textContent = fmt0.format(result.total);
+        const heroAmount = result.period ? result.period.amount : result.total;
+        document.getElementById('sidePrice').textContent = fmt0.format(heroAmount);
+        // Exact figure, same as the panel's own row -- and shown on the same terms: it only
+        // means something when a discount is coming off it.
+        document.getElementById('sSubRow').hidden = !result.discountEligible;
+        document.getElementById('sSub').textContent = fmtExact.format(result.subtotal);
+
+        // Hidden rather than shown at 0 -- a discount line that never applies (monthly,
+        // paying in full, or Travel) told a customer nothing they hadn't already decided
+        // by picking that plan.
+        document.getElementById('sDiscRow').hidden = !result.discountEligible;
+        if (result.discountEligible) {
+            document.getElementById('sDisc').textContent = '−' + fmtExact.format(result.discountAmount);
+        }
+
+        const sTotal = document.getElementById('sTotal');
+        if (sTotal) {
+            sTotal.textContent = fmt0.format(result.total);
+        }
+
+        if (result.period) {
+            // Whole-term total, named for the term ("Total for 1 year"). Hidden when the
+            // term is a single payment, where it would only restate the row beneath it.
+            const termRow = document.getElementById('sTermRow');
+            termRow.hidden = result.period.count === 1;
+            if (!termRow.hidden) {
+                document.getElementById('sTermLabel').textContent =
+                    interpolate(strings.totalForTerm, { term: selectedTermLabel() });
+                document.getElementById('sTerm').textContent = fmt0.format(result.total);
+            }
+
+            document.getElementById('sPeriod').textContent = fmt0.format(result.period.amount);
+            document.getElementById('sPeriodLabel').textContent = periodLabelFor(result.period.frequency);
+            let note = strings.sideNoteAnnual;
+            if (result.period.frequency === 'monthly') note = strings.sideNoteMonthly;
+            else if (result.period.frequency === 'once') note = strings.sideNoteOnce;
+            document.getElementById('sideNote').textContent = note;
+        }
+    }
+
+    function currentPaymentFrequency() {
+        const checked = frequencyRadios.find(function (radio) { return radio.checked; });
+        return checked ? checked.value : 'monthly';
     }
 
     function calculate() {
-        const inputs = { days: Number(durationSelect.value) };
+        syncPaymentFrequencyAvailability();
+        const inputs = { paymentFrequency: currentPaymentFrequency() };
+        inputs[termUnit] = Number(durationSelect.value);
         riskSelects.forEach(function (select) {
             inputs[select.id] = select.value;
         });
@@ -186,6 +358,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     durationSelect.addEventListener('change', calculate);
+    frequencyRadios.forEach(function (radio) {
+        radio.addEventListener('change', calculate);
+    });
     riskSelects.forEach(function (select) {
         select.addEventListener('change', calculate);
     });

@@ -114,12 +114,19 @@ Table "policy" {
   "max_coverage_amount" DECIMAL(15,2) [not null]
   "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30]
   "max_duration_days" "SMALLINT UNSIGNED" [not null, default: 365]
-  "base_price" DECIMAL(10,2) [not null, note: "ANNUAL list premium at the fixed coverage level; not a user-selectable input (Task 6 D5)"]
+  "base_price" DECIMAL(10,2) [not null, note: "MONTHLY list premium at the fixed coverage level; not a user-selectable input (Task 6 D5). Travel is the exception: there it buys 7 days of cover, not a month"]
+  "annual_discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "% taken off the subtotal when the customer pays annually rather than monthly. 0 for Travel, which has no monthly/annual choice"]
   "is_active" BOOLEAN [not null, default: TRUE]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
   Note: '''
   i18n (Task 4.6) CHANGED: title -> title_am/en/ru, details -> details_am/en/ru.
+
+  Task 6 amendment CHANGED: base_price is a MONTHLY figure, not an annual one, and
+  annual_discount_percent was added. Read as annual, a 20-year Life term priced as a
+  single ~1.5M-dram lump sum. Terms are now bought in whole months (days only for
+  Travel, which is sold per day off its 7-day base price), so min/max_duration_days
+  is read as a month range for every type except Travel — see shared/pricing.js.
   '''
 
   Indexes {

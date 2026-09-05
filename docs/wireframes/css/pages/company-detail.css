@@ -3,6 +3,13 @@
 /* The policy card and its grid live in base.css — home and this page render the
    same card through views/partials/policy-card.ejs. */
 
+/* Left-aligned, overriding base.css's justify-content:center. A company has however many
+   policies it has, so an incomplete last row is the normal case here rather than the
+   exception, and a centred orphan sits out of line with every card above it and with the
+   section heading beside it. Same override policy-browse.css makes for its own results
+   grid. */
+.co-main .policy-grid { justify-content: flex-start; }
+
 .co-hero { padding: 30px; margin-bottom: 26px; }
 
 .co-head { display: flex; align-items: flex-start; gap: 22px; }

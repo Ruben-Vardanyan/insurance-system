@@ -42,7 +42,7 @@
         </form>
       </div>
 
-      <a class="btn btn-compare" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+      <a class="btn btn-compare js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
 
       <% if (loggedIn) { %>
         <a class="btn btn-light" href="/claims/new"><%= t('nav.newClaim') %></a>
@@ -79,7 +79,7 @@
       <a class="drawer-link <%= activeNav === 'Profile' ? 'active' : '' %>" href="/profile"><%= t('nav.profile') %></a>
       <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
       <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
-      <a class="btn btn-compare drawer-btn" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+      <a class="btn btn-compare drawer-btn js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
       <a class="btn btn-light drawer-btn" href="/claims/new"><%= t('nav.newClaim') %></a>
     <% } else { %>
       <%# Logged out, the logo is the only route home on desktop — the drawer
@@ -87,7 +87,7 @@
       <a class="drawer-link <%= activeNav === 'Home' ? 'active' : '' %>" href="/"><%= t('nav.home') %></a>
       <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
       <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
-      <a class="btn btn-compare drawer-btn" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+      <a class="btn btn-compare drawer-btn js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
     <% } %>
 
     <%# Plain submit buttons carrying the value — no JS needed, so the drawer can
@@ -110,4 +110,20 @@
       <a class="btn btn-primary drawer-btn" href="/register"><%= t('nav.signUp') %></a>
     <% } %>
   </aside>
+
+  <%# Strings public/js/compareSelection.js needs but cannot call t() for itself —
+      same pattern policy-detail.ejs's #calcStrings uses. compareSelection.js runs on
+      every page (browse/home/company-detail cards, plus the nav badge here), so this
+      lives in nav.ejs rather than a single page's view. The badge label is passed a
+      literal placeholder token, not a real count -- t()'s own {{count}} interpolation
+      produces "Compare __N__/3" (whatever word order each locale uses), which the
+      script then substitutes the real, client-known count into -- so the three
+      languages' word order never has to be assumed here. %>
+  <div id="compareStrings" hidden
+    data-badge-template="<%= t('nav.compare', { count: '__N__' }) %>"
+    data-add-label="<%= t('policy.compare') %>"
+    data-added-label="<%= t('policy.compareAdded') %>"
+    data-full-message="<%= t('policy.compareFull') %>"
+    data-different-type-message="<%= t('policy.compareDifferentType') %>"
+  ></div>
 </nav>

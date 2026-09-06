@@ -1,72 +1,192 @@
 <section class="cmp-head">
   <div class="wrap">
     <div class="page-head">
-      <h1>Compare Policies</h1>
-      <p>Side-by-side comparison of up to 3 insurance policies.</p>
+      <h1><%= t('compare.title') %></h1>
+      <p><%= t('compare.subtitle') %></p>
     </div>
   </div>
 </section>
 
+<%# Tells public/js/compareSelection.js exactly what the server actually resolved,
+    so it can prune any id from localStorage that no longer resolves (a policy
+    deleted/deactivated after being added to someone's compare list) -- that policy's
+    card, and so its "Compare +" button, would otherwise never be seen again to
+    un-toggle it. Only present when the URL actually asked to compare something. %>
+<% if (hasIdsParam) { %>
+  <div id="compareResolved" hidden
+    data-ids="<%= resolvedIds.join(',') %>"
+    data-policy-type-id="<%= resolvedPolicyTypeId || '' %>"
+  ></div>
+<% } %>
+
 <div class="page">
   <div class="wrap">
-    <div class="card cmp-card">
 
-      <div class="cmp-top">
-        <div class="cmp-slots">Comparing <%= comparedPolicies.length %> of 3 slots used</div>
-
-        <% comparedPolicies.forEach(policy => { %>
-          <div class="cmp-pick">
-            <div class="cp-head">
-              <div class="logo-tile sm"><%= policy.company.icon %></div>
-              <div class="cp-company"><%= policy.company.name %><br/>★ <%= policy.company.rating %></div>
-            </div>
-            <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
-            <div class="cp-name"><%= policy.name %></div>
-            <div class="cp-price serif"><%= policy.price %></div>
-          </div>
-        <% }) %>
-
-        <a class="cmp-add" href="/policies">
-          <div class="add-icon">＋</div>
-          <div>Add a policy</div>
-        </a>
+    <% if (isEmpty) { %>
+      <div class="card cmp-card">
+        <div class="cmp-empty co-empty">
+          <% if (wasTruncated) { %><p class="cmp-notice"><%= t('compare.truncatedNotice') %></p><% } %>
+          <% if (droppedCount > 0) { %><p class="cmp-notice"><%= t('compare.droppedNotice') %></p><% } %>
+          <p><%= t('compare.emptyTitle') %></p>
+          <p><%= t('compare.emptySubtitle') %></p>
+          <a class="btn btn-primary" href="/policies"><%= t('compare.emptyCta') %></a>
+        </div>
       </div>
+    <% } else { %>
+      <div class="card cmp-card">
 
-      <table class="cmp-table">
-        <tbody>
-        <% compareRows.forEach(row => { %>
-          <% if (row.type === 'section') { %>
-            <tr class="sec"><td colspan="3"><%= row.label %></td></tr>
-          <% } else if (row.type === 'feature') { %>
-            <tr>
-              <th><%= row.label %></th>
-              <% row.cells.forEach((yes, i) => { %>
-                <td class="<%= i === 0 ? 'col-a' : '' %>"><span class="icon-dot <%= yes ? 'yes' : 'no' %>"><%= yes ? '✓' : '✕' %></span></td>
+        <% if (wasTruncated || droppedCount > 0 || mixedTypeNotice) { %>
+          <div class="cmp-notices">
+            <% if (wasTruncated) { %><p class="cmp-notice"><%= t('compare.truncatedNotice') %></p><% } %>
+            <% if (droppedCount > 0) { %><p class="cmp-notice"><%= t('compare.droppedNotice') %></p><% } %>
+            <% if (mixedTypeNotice) { %><p class="cmp-notice"><%= mixedTypeNotice %></p><% } %>
+          </div>
+        <% } %>
+
+        <%# The cards, the comparison rows and the Buy/View buttons are all rows of ONE
+            table. They used to be three separate blocks (flex row, table, flex row),
+            which could not stay aligned: the table reserves a ~26% row-label column the
+            flex rows knew nothing about, so every value sat shifted right of the card it
+            belonged to. Inside one table the browser sizes the columns once, from every
+            row at once. %>
+        <div class="table-scroll">
+          <table class="cmp-table">
+            <tbody>
+
+            <tr class="cmp-picks">
+              <td class="cmp-slots"><%= t('compare.slotsUsed', { count: comparedPolicies.length }) %></td>
+
+              <% comparedPolicies.forEach(policy => { %>
+                <td>
+                  <div class="cmp-pick">
+                    <div class="cp-head">
+                      <div class="logo-tile sm">
+                        <% if (policy.company.logoUrl) { %>
+                          <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+                        <% } else { %>
+                          <%= policy.company.initial %>
+                        <% } %>
+                      </div>
+                      <div class="cp-company"><%= policy.company.name %><br/>★ <%= policy.company.rating %></div>
+                      <%# The only way to free a slot from this page. The "Compare +"
+                          button on a policy card is the only other un-pick control, and
+                          once the list is full that card may be on another page of browse
+                          results entirely.
+                          It sits INSIDE .cp-head, as the last flex item, rather than being
+                          absolutely positioned over the card's corner: as an overlay it
+                          covered the company name, which is exactly as long as company
+                          names get. In the flow it takes its own width out of the row and
+                          the name wraps around it at every card width and locale. %>
+                      <button type="button" class="cmp-remove js-compare-remove"
+                        data-policy-id="<%= policy.id %>"
+                        aria-label="<%= t('compare.removeFromComparison', { title: policy.title }) %>">×</button>
+                    </div>
+                    <div class="type-pill"><%= policy.typeIcon %> <%= policy.typeName %></div>
+                    <div class="cp-name"><%= policy.title %></div>
+                    <div class="cp-price serif"><%= policy.priceFrom %></div>
+                  </div>
+                </td>
+              <% }) %>
+
+              <%# One "add a policy" tile per FREE slot, not just one overall: with a
+                  single policy picked, two empty tiles say plainly that three fit. It
+                  also keeps this row at exactly 4 cells whatever is selected, so the
+                  table's column widths never shift between one comparison and the next.
+                  At 3/3 there are no free slots and none render -- adding a 4th is
+                  stopped at the source, on the policy card's own button. %>
+              <% for (let slot = comparedPolicies.length; slot < 3; slot++) { %>
+                <td>
+                  <a class="cmp-add" href="/policies">
+                    <div class="add-icon">＋</div>
+                    <div><%= t('compare.addAPolicy') %></div>
+                  </a>
+                </td>
+              <% } %>
+            </tr>
+
+            <tr class="sec"><td colspan="100%"><%= t('compare.sectionPricing') %></td></tr>
+            <% pricingRows.forEach(row => { %>
+              <tr>
+                <th><%= row.label %></th>
+                <% row.cells.forEach(cell => { %>
+                  <td class="<%= cell.isBest ? 'best' : '' %>"><%= cell.value %></td>
+                <% }) %>
+              </tr>
+            <% }) %>
+
+            <tr class="sec"><td colspan="100%"><%= t('compare.sectionCoverage') %></td></tr>
+            <% coverageRows.forEach(row => { %>
+              <tr>
+                <th><%= row.label %></th>
+                <% row.cells.forEach(cell => { %>
+                  <td class="<%= cell.isBest ? 'best' : '' %>"><%= cell.value %></td>
+                <% }) %>
+              </tr>
+            <% }) %>
+
+            <%# No "Features" section header at all when nothing qualifies -- an empty
+                section under a heading reads as broken, not "nothing to show". %>
+            <% if (featureRows.length > 0) { %>
+              <tr class="sec"><td colspan="100%"><%= t('compare.sectionFeatures') %></td></tr>
+              <% featureRows.forEach(row => { %>
+                <tr>
+                  <th><%= row.label %></th>
+                  <% row.cells.forEach(cell => { %>
+                    <% if (cell.state === 'yes') { %>
+                      <td>
+                        <span class="icon-dot yes">✓</span>
+                        <% if (cell.sub) { %><div class="cov-s"><%= cell.sub %></div><% } %>
+                      </td>
+                    <%# "Explicitly excluded" and "no policy_coverage row at all" both
+                        render ✕: to a buyer the effect is identical either way, and a
+                        dash among the ticks read as missing data rather than as an
+                        answer. The schema distinction is not thrown away though — it
+                        survives as the cell's tooltip. %>
+                    <% } else if (cell.state === 'no') { %>
+                      <td><span class="icon-dot no" title="<%= t('compare.legendExcluded') %>">✕</span></td>
+                    <% } else { %>
+                      <td><span class="icon-dot no" title="<%= t('compare.legendNotStated') %>">✕</span></td>
+                    <% } %>
+                  <% }) %>
+                </tr>
+              <% }) %>
+            <% } %>
+
+            <%# "Buy Policy" jumps straight to the pricing calculator on the real detail
+                page (#calcCard, views/policy-detail.ejs) rather than the still-stale
+                /payment mock -- Task 8 hasn't built a real purchase endpoint yet, so this
+                points at the one real next step that exists today. %>
+            <%# The accent button marks the policy holding the most advantages in THIS
+                comparison (see bestOverallIndex in controllers/compareController.js);
+                the rest are dark. It restates what the table already shows rather than
+                ranking anything on its own — see the note there about decision D2. %>
+            <tr class="cmp-actions">
+              <td></td>
+              <% comparedPolicies.forEach((policy, i) => { %>
+                <td>
+                  <div class="cmp-btns">
+                    <a class="btn <%= i === bestOverallIndex ? 'btn-primary' : 'btn-dark' %> btn-block" href="/policies/<%= policy.id %>#calcCard"><%= t('compare.buyPolicy') %></a>
+                    <a class="btn btn-outline btn-block" href="/policies/<%= policy.id %>"><%= t('compare.viewDetails') %></a>
+                  </div>
+                </td>
               <% }) %>
             </tr>
-          <% } else { %>
-            <tr>
-              <th><%= row.label %></th>
-              <% row.cells.forEach((value, i) => { %>
-                <td class="<%= i === row.bestIndex ? 'best' : '' %>"><%= value %></td>
-              <% }) %>
-            </tr>
-          <% } %>
-        <% }) %>
-        </tbody>
-      </table>
 
-      <div class="cmp-foot">
-        <div></div>
-        <% comparedPolicies.forEach((policy, i) => { %>
-          <div class="cmp-btns">
-            <a class="btn <%= i === 0 ? 'btn-primary' : 'btn-dark' %> btn-block" href="/payment">Buy Policy</a>
-            <a class="btn btn-outline btn-block" href="/policies/<%= policy.id %>">View Details</a>
+            </tbody>
+          </table>
+        </div>
+
+        <% if (featureRows.length > 0) { %>
+          <%# Two entries, not three: with "not stated" now also rendering ✕ there is no
+              third symbol on the page to explain. %>
+          <div class="cov-legend">
+            <span><span class="icon-dot yes">✓</span> <%= t('compare.legendCovered') %></span>
+            <span><span class="icon-dot no">✕</span> <%= t('compare.legendExcluded') %></span>
           </div>
-        <% }) %>
-        <div></div>
-      </div>
+        <% } %>
 
-    </div>
+      </div>
+    <% } %>
+
   </div>
 </div>

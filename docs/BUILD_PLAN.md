@@ -1370,8 +1370,10 @@ now would only make a disconnected mockup look current.
 
 ## Task 7 — Compare tool
 
-Reference implementation: `docs/wireframes/compare-preview.html` (three policies, the
-feature rows already driven by the Task 6.1 vocabulary).
+Reference implementation: `docs/wireframes/compare.html` (three policies, the feature
+rows already driven by the Task 6.1 vocabulary). It was `compare-preview.html` when this
+task was written; that exploration file was folded into `compare.html` and deleted during
+Task 7 — see `docs/wireframes/README.md` for what moved.
 
 ```
 Build the policy comparison feature.
@@ -1412,7 +1414,7 @@ text, "30 – 365 days") and the Features section (as ✓/✓). The second is me
 every policy has a duration range, so it is always ✓. Drop it.
 ```
 
-### Open question for the Task 7 review
+### Open question for the Task 7 review — answered
 
 **Cross-type comparison.** coverage_feature rows are scoped by policy_type_id, so
 comparing an Auto policy against a Health policy yields almost entirely "—" cells — the
@@ -1420,6 +1422,64 @@ features simply don't overlap. Options: restrict compare to one policy type at a
 (simplest, and arguably what a user wants anyway); or allow it and show the non-applicable
 rows dimmed with an explanation. The wireframe has no design for either. Decide before
 building, not after.
+
+### Decisions taken
+
+**D19 — comparison is restricted to one policy_type_id at a time.** (Answers the open
+question above.) The alternative — mixed types with the non-applicable rows dimmed —
+spends the whole table explaining why it cannot compare anything: the feature rows are
+per-type by construction, so an Auto-vs-Health table is mostly empty cells and a caption
+apologising for them. Enforced in two places, deliberately: `public/js/compareSelection.js`
+blocks the pick at the moment the user clicks "Compare +" on a policy of another type and
+says why in a toast (`policy.compareDifferentType`), which is the real UX; and
+`controllers/compareController.js` re-checks the resolved set, keeping the first-listed
+policy's type and rendering `compare.mixedTypeNotice`, which only a hand-edited URL can
+reach. Never trusting the client is the project rule; this is that rule applied to a
+selection that necessarily lives in the browser.
+
+**D20 — "not stated" renders ✕, not —, with the distinction kept in a tooltip.** The
+prompt above lists three cell states and calls them non-interchangeable, and in the
+schema they are: `is_covered = TRUE` / `FALSE` / no row at all. On screen, though, a dash
+among a column of ticks and crosses reads as *missing data* — "we failed to load this" —
+rather than as the answer it is, and to someone choosing a policy "explicitly excluded"
+and "never stated" both mean the same thing: you are not covered. So both render ✕ and
+the schema distinction survives as the cell's `title` (`compare.legendExcluded` /
+`compare.legendNotStated`). The legend is two entries, not three. Nothing is collapsed in
+the data layer — `featureRows[].cells[].state` is still `yes` / `no` / `na`, so restoring
+a third symbol is a view change only.
+
+**D21 — the accent "Buy Policy" button marks the policy with the most advantages in
+THIS comparison.** Decision D2 dropped the "Top Pick" badge because nothing in the schema
+ranks one policy above another. This is not that badge returning: the score is a straight
+count of the advantages *the table has already shown on screen* — every cell highlighted
+as best, plus every feature the policy covers — so it ranks nothing on its own authority
+and recomputes the moment the compared set changes. Ties fall to the earlier-picked
+policy, which is the user's own order. Best-cells and covered-features are summed rather
+than tiered, so "covers far more" beats "merely cheapest". With a single policy selected
+nothing is highlighted at all: "best" is a claim about a field of candidates, and one
+policy is trivially its own cheapest and its own highest.
+
+**D22 — "Annual Total" is computed by `shared/pricing.js`, not `base_price × 12`.** The
+row was originally cut from the wireframe as a leftover of the pre-Task-6 pricing model,
+then asked for again during the build. It is back, but it runs the real engine at each
+policy's cheapest configuration (the same defaults the detail page's calculator opens on)
+rather than re-implementing the arithmetic here — a second copy of the pricing rules is
+exactly what `shared/pricing.js` exists to prevent. It renders `—` where a year is not a
+term the product is sold in: Travel is priced per trip off a 7-day rate, and a policy
+whose own duration range excludes 12 months cannot be quoted for one. `deductible`, the
+other stale row, stays dropped — no such column exists anywhere in the schema.
+
+**D23 — the compare table is one `<table>`, wider than a phone, panned by dragging.**
+The cards, the comparison rows and the Buy/View buttons were three separate blocks (a
+flex card row, a `<table>`, a flex button row) and could not be kept aligned by hand —
+the table reserves a row-label column the flex rows knew nothing about, so every value
+sat shifted right of the card it belonged to. They are now rows of one table
+(`tr.cmp-picks`, the data rows, `tr.cmp-actions`), so the browser sizes each column once
+from every row at once. Below its `min-width` the table scrolls inside `.table-scroll`
+instead of crushing four columns into 390px; touch pans that natively, and
+`public/js/pages/compare.js` adds mouse drag-to-pan because shift+wheel is the only other
+way and nobody discovers it. A sticky first column was tried and removed: it painted over
+the scrolled content and did nothing at desktop widths, where the table already fits.
 
 ---
 

@@ -78,6 +78,13 @@ function attachI18n(req, res, next) {
     res.locals.localize = (row, field) => localize(row, field, locale);
     // nav.ejs's language-switcher form needs the current path to redirect back to
     res.locals.originalUrl = req.originalUrl;
+    // nav.ejs's "Compare N/3" badge — the real count lives client-side in
+    // localStorage (Task 7, public/js/compareSelection.js), which overwrites this
+    // the moment it runs. 0 is the honest value for the one frame before that, or
+    // for a visitor with JS disabled — every route used to hardcode a stale literal
+    // 2 here, which was never true and would have been actively misleading now that
+    // /compare is a real feature rather than a static mockup.
+    res.locals.compareCount = 0;
     next();
 }
 

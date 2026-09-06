@@ -211,7 +211,14 @@
         </div>
 
         <a class="btn btn-primary btn-block btn-lg side-buy" href="payment.html">Buy Policy</a>
-        <button class="btn btn-outline btn-block">Add to Compare</button>
+        <!-- Wired by js/compareSelection.js, the same handler the policy cards use.
+             data-add-label keeps this page's longer wording instead of the card's
+             terse "Compare +" — there is room for it here. This page shows Auto
+             Standard, hence policy 1 / policy_type 1. -->
+        <button type="button" class="btn btn-outline btn-block js-compare-toggle"
+          data-policy-id="1"
+          data-policy-type-id="1"
+          data-add-label="Add to Compare">Add to Compare</button>
 
         <ul class="side-perks">
           <li>Price recalculated server-side at purchase</li>

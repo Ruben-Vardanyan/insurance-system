@@ -10,7 +10,6 @@ function rateLimitHandler(page, titleKey) {
         renderPage(res, next, page, {
             title: res.locals.t(titleKey),
             activeNav: null,
-            compareCount: 2,
             error: res.locals.t('validation.tooManyAttempts'),
             formData: req.body,
         });

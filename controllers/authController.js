@@ -77,7 +77,6 @@ async function register(req, res, next) {
         return renderPage(res, next, 'register', {
             title: res.locals.t('auth.registerTitle'),
             activeNav: null,
-            compareCount: 2,
             errors: fieldErrors(result.array()),
             formData: req.body,
         });
@@ -120,7 +119,6 @@ async function register(req, res, next) {
             return renderPage(res, next, 'register', {
                 title: res.locals.t('auth.registerTitle'),
                 activeNav: null,
-                compareCount: 2,
                 errors: { email: res.locals.t('validation.emailExists') },
                 formData: req.body,
             });
@@ -137,7 +135,6 @@ async function login(req, res, next) {
         return renderPage(res, next, 'login', {
             title: res.locals.t('auth.loginTitle'),
             activeNav: null,
-            compareCount: 2,
             error: res.locals.t('validation.invalidLogin'),
             // email only — never hand the password back to the page, same as the
             // credential-failure path below
@@ -164,7 +161,6 @@ async function login(req, res, next) {
             return renderPage(res, next, 'login', {
                 title: res.locals.t('auth.loginTitle'),
                 activeNav: null,
-                compareCount: 2,
                 error: res.locals.t('validation.invalidLogin'),
                 formData: { email },
             });

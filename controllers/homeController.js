@@ -86,7 +86,6 @@ async function home(req, res, next) {
         renderPage(res, next, 'home', {
             title: t('nav.home'),
             activeNav: 'Home',
-            compareCount: 2,
             policyTypes: policyTypes.map((row) => ({
                 id: row.id,
                 name: localize(row, 'name'),

@@ -32,7 +32,7 @@
         </ul>
       </div>
 
-      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-compare has-items" href="compare.html">Compare 3/3</a>
       <a class="btn btn-light" href="login.html">Log In</a>
       <a class="btn btn-primary" href="register.html">Sign Up</a>
     </div>
@@ -50,7 +50,7 @@
     <a class="drawer-link" href="index.html">Home</a>
     <a class="drawer-link" href="policy-browse.html">Policies</a>
     <a class="drawer-link" href="company-list.html">Companies</a>
-    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-compare drawer-btn has-items" href="compare.html">Compare 3/3</a>
 
     <div class="drawer-lang">
       <button type="button" class="active">Eng</button>
@@ -74,116 +74,250 @@
 
 <div class="page">
   <div class="wrap">
+
+    <!-- ============================================================
+         PRIMARY REFERENCE STATE: 3 of 3 slots used (the real cap).
+         Comparison is restricted to one policy_type_id at a time (decided
+         during the Task 7 build) — all three picks below are Auto policies.
+         ============================================================ -->
     <div class="card cmp-card">
 
-      <div class="cmp-top">
-        <div class="cmp-slots">Comparing 2 of 3 slots used</div>
-
-        <div class="cmp-pick">
-          <div class="cp-head">
-            <div class="logo-tile sm">🏛</div>
-            <div class="cp-company">Ararat Insurance<br/>★ 9.2</div>
-          </div>
-          <div class="type-pill">🚗 Auto</div>
-          <div class="cp-name">Comprehensive Auto Shield</div>
-          <div class="cp-price serif">28,000 AMD/mo.</div>
-        </div>
-
-        <div class="cmp-pick">
-          <div class="cp-head">
-            <div class="logo-tile sm">🏛</div>
-            <div class="cp-company">Ararat Insurance<br/>★ 9.2</div>
-          </div>
-          <div class="type-pill">🚗 Auto</div>
-          <div class="cp-name">Comprehensive Auto Shield</div>
-          <div class="cp-price serif">18,000 AMD/mo.</div>
-        </div>
-
-        <a class="cmp-add" href="policy-browse.html">
-          <div class="add-icon">＋</div>
-          <div>Add a policy</div>
-        </a>
+      <!-- Notice banner reference — shown server-side only when it applies (more than
+           3 ids were requested, a selected policy no longer resolves, or a mixed-type
+           selection was narrowed to one type). Plain informational tone, not an error
+           style: none of these three cases is a failure the user needs to fix. -->
+      <div class="cmp-notices">
+        <p class="cmp-notice">You selected more than 3 policies — showing the first 3.</p>
       </div>
 
-      <table class="cmp-table">
-        <tbody>
-        <tr class="sec"><td colspan="3">💰 Pricing</td></tr>
-        <tr>
-          <th>Monthly Premium</th>
-          <td class="best">35,000</td>
-          <td>40,700</td>
-        </tr>
-        <tr>
-          <th>Annual Total</th>
-          <td class="best">33,600</td>
-          <td>488,400</td>
-        </tr>
-        <tr>
-          <th>Deductible</th>
-          <td class="best">50,000</td>
-          <td>80,000</td>
-        </tr>
+      <!-- The cards, the comparison rows and the Buy/View buttons are all rows of ONE
+           table. They used to be three separate blocks (flex row, table, flex row),
+           which could not stay aligned: the table reserves a ~26% row-label column the
+           flex rows knew nothing about, so every value sat shifted right of the card it
+           belonged to. Inside one table the browser sizes the columns once, from every
+           row at once. -->
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <tbody>
+          <tr class="cmp-picks">
+            <td class="cmp-slots">Comparing 3 of 3</td>
+            <td>
+              <div class="cmp-pick">
+                <div class="cp-head">
+                  <div class="logo-tile sm">🏛</div>
+                  <div class="cp-company">Ararat Insurance<br/>★ 9.2</div>
+                  <button type="button" class="cmp-remove" data-policy-id="1" aria-label="Remove Auto Standard from comparison">×</button>
+                </div>
+                <div class="type-pill">🚗 Auto</div>
+                <div class="cp-name">Auto Standard</div>
+                <div class="cp-price serif">45,000 ֏/mo.</div>
+              </div>
+            </td>
+            <td>
+              <div class="cmp-pick">
+                <div class="cp-head">
+                  <div class="logo-tile sm">🏛</div>
+                  <div class="cp-company">Ararat Insurance<br/>★ 9.2</div>
+                  <button type="button" class="cmp-remove" data-policy-id="2" aria-label="Remove Auto Premium from comparison">×</button>
+                </div>
+                <div class="type-pill">🚗 Auto</div>
+                <div class="cp-name">Auto Premium</div>
+                <div class="cp-price serif">120,000 ֏/mo.</div>
+              </div>
+            </td>
+            <td>
+              <div class="cmp-pick">
+                <div class="cp-head">
+                  <div class="logo-tile sm">🟢</div>
+                  <div class="cp-company">Shield Armenia<br/>★ 8.5</div>
+                  <button type="button" class="cmp-remove" data-policy-id="3" aria-label="Remove Auto Basic from comparison">×</button>
+                </div>
+                <div class="type-pill">🚗 Auto</div>
+                <div class="cp-name">Auto Basic</div>
+                <div class="cp-price serif">25,000 ֏/mo.</div>
+              </div>
+            </td>
+            <!-- No 4th "add a policy" cell here: at 3/3 it is omitted outright, not
+                 shown disabled. Adding a 4th is stopped at the source — the "Compare +"
+                 button on a policy card — where a user actually attempts it. -->
+          </tr>
 
-        <tr class="sec"><td colspan="3">🛡 Coverage</td></tr>
-        <tr>
-          <th>Max Coverage Amount</th>
-          <td class="best">10,000,000</td>
-          <td>5,000,000</td>
-        </tr>
-        <tr>
-          <th>Third-party Liability</th>
-          <td class="best">5,000,000</td>
-          <td>3,000,000</td>
-        </tr>
-        <tr>
-          <th>Duration Range</th>
-          <td class="best">30 – 365 days</td>
-          <td>90 – 365 days</td>
-        </tr>
+          <tr class="sec"><td colspan="100%">💰 Pricing</td></tr>
+          <tr>
+            <th>Starting Price (per month)</th>
+            <td>45,000 ֏</td>
+            <td>120,000 ֏</td>
+            <td class="best">25,000 ֏</td>
+          </tr>
+          <!-- A year at each policy's cheapest configuration, computed through
+               shared/pricing.js — not base_price x 12 restated here. Undiscounted:
+               the annual-plan saving is the row below, not folded in silently.
+               Travel has no annual figure at all (sold per trip off a 7-day rate). -->
+          <tr>
+            <th>Annual Total</th>
+            <td>540,000 ֏</td>
+            <td>1,440,000 ֏</td>
+            <td class="best">300,000 ֏</td>
+          </tr>
+          <tr>
+            <th>Annual Plan Discount</th>
+            <td>9%</td>
+            <td>9%</td>
+            <td>9%</td>
+          </tr>
 
-        <tr class="sec"><td colspan="3">✨ Features</td></tr>
-        <tr>
-          <th>Duration Range</th>
-          <td class="col-a"><span class="icon-dot yes">✓</span></td>
-          <td><span class="icon-dot yes">✓</span></td>
-        </tr>
-        <tr>
-          <th>Theft &amp; Vandalism</th>
-          <td class="col-a"><span class="icon-dot yes">✓</span></td>
-          <td><span class="icon-dot yes">✓</span></td>
-        </tr>
-        <tr>
-          <th>Natural Disasters</th>
-          <td class="col-a"><span class="icon-dot yes">✓</span></td>
-          <td><span class="icon-dot no">✕</span></td>
-        </tr>
-        <tr>
-          <th>24/7 Roadside Assistance</th>
-          <td class="col-a"><span class="icon-dot yes">✓</span></td>
-          <td><span class="icon-dot no">✕</span></td>
-        </tr>
-        <tr>
-          <th>Replacement Vehicle</th>
-          <td class="col-a"><span class="icon-dot yes">✓</span></td>
-          <td><span class="icon-dot no">✕</span></td>
-        </tr>
-        </tbody>
-      </table>
+          <tr class="sec"><td colspan="100%">🛡 Coverage</td></tr>
+          <tr>
+            <th>Max Coverage Amount</th>
+            <td>5M ֏</td>
+            <td class="best">15M ֏</td>
+            <td>2M ֏</td>
+          </tr>
+          <tr>
+            <th>Duration Range</th>
+            <td>30 – 365 days</td>
+            <td>30 – 365 days</td>
+            <td>30 – 365 days</td>
+          </tr>
 
-      <div class="cmp-foot">
-        <div></div>
-        <div class="cmp-btns">
-          <a class="btn btn-primary btn-block" href="payment.html">Buy Policy</a>
-          <a class="btn btn-outline btn-block" href="policy-detail.html">View Details</a>
-        </div>
-        <div class="cmp-btns">
-          <a class="btn btn-dark btn-block" href="payment.html">Buy Policy</a>
-          <a class="btn btn-outline btn-block" href="policy-detail.html">View Details</a>
-        </div>
-        <div></div>
+          <!-- Features: driven by the coverage_feature vocabulary (Task 6.1),
+               one row per feature covered by at least one compared policy.
+               "Third-party Liability" moved here from the old Coverage
+               section above — it's a policy_coverage row like any other
+               (is_covered + an optional value_* sub-label), not a distinct
+               numeric column on `policy` the way Max Coverage Amount is. -->
+          <tr class="sec"><td colspan="100%">✨ Features</td></tr>
+          <tr>
+            <th>Third-party Liability</th>
+            <td><span class="icon-dot yes">✓</span><div class="cov-s">Up to 5,000,000 ֏</div></td>
+            <td><span class="icon-dot yes">✓</span><div class="cov-s">Up to 8,000,000 ֏</div></td>
+            <td><span class="icon-dot yes">✓</span><div class="cov-s">Up to 3,000,000 ֏</div></td>
+          </tr>
+          <tr>
+            <th>Collision Damage</th>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot no">✕</span></td>
+          </tr>
+          <tr>
+            <th>Theft &amp; Vandalism</th>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot no">✕</span></td>
+          </tr>
+          <tr>
+            <th>Natural Disasters</th>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot no">✕</span></td>
+          </tr>
+          <tr>
+            <th>24/7 Roadside Assistance</th>
+            <td><span class="icon-dot no">✕</span></td>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot no">✕</span></td>
+          </tr>
+          <tr>
+            <th>Replacement Vehicle</th>
+            <td><span class="icon-dot no" title="Not stated">✕</span></td>
+            <td><span class="icon-dot yes">✓</span></td>
+            <td><span class="icon-dot no" title="Not stated">✕</span></td>
+          </tr>
+
+          <!-- The accent button marks the policy holding the most advantages in this
+               comparison — here Auto Premium: 6 covered features plus the highest max
+               coverage, against 4 and 3 for the others. The rule is a plain count of
+               what the table already highlights; see controllers/compareController.js. -->
+          <tr class="cmp-actions">
+            <td></td>
+            <td>
+              <div class="cmp-btns">
+                <a class="btn btn-dark btn-block" href="policy-detail.html#calcCard">Buy Policy</a>
+                <a class="btn btn-outline btn-block" href="policy-detail.html">View Details</a>
+              </div>
+            </td>
+            <td>
+              <div class="cmp-btns">
+                <a class="btn btn-primary btn-block" href="policy-detail.html#calcCard">Buy Policy</a>
+                <a class="btn btn-outline btn-block" href="policy-detail.html">View Details</a>
+              </div>
+            </td>
+            <td>
+              <div class="cmp-btns">
+                <a class="btn btn-dark btn-block" href="policy-detail.html#calcCard">Buy Policy</a>
+                <a class="btn btn-outline btn-block" href="policy-detail.html">View Details</a>
+              </div>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="cov-legend">
+        <span><span class="icon-dot yes">✓</span> covered</span>
+        <span><span class="icon-dot no">✕</span> not covered</span>
       </div>
 
     </div>
+
+    <!-- ============================================================
+         REFERENCE — other real states, shown here so both exist as real,
+         copyable markup rather than only described in a comment.
+         ============================================================ -->
+    <div class="cmp-ref-label">Reference — other states</div>
+
+    <!-- 1 of 3 slots used: ONE "add a policy" tile per free slot, so two render here.
+         A single tile would understate the cap — two empty slots say plainly that
+         three policies fit. It also keeps this row at exactly 4 cells whatever is
+         selected, so column widths never shift between one comparison and the next.
+         The tiles are full height: .cmp-picks td carries a definite height so the
+         tile's height:100% resolves against the row rather than being ignored. -->
+    <div class="card cmp-card cmp-ref">
+      <div class="table-scroll">
+        <table class="cmp-table">
+          <tbody>
+          <tr class="cmp-picks">
+            <td class="cmp-slots">Comparing 1 of 3</td>
+            <td>
+              <div class="cmp-pick">
+                <div class="cp-head">
+                  <div class="logo-tile sm">🟢</div>
+                  <div class="cp-company">Shield Armenia<br/>★ 8.5</div>
+                  <button type="button" class="cmp-remove" data-policy-id="3" aria-label="Remove Auto Basic from comparison">×</button>
+                </div>
+                <div class="type-pill">🚗 Auto</div>
+                <div class="cp-name">Auto Basic</div>
+                <div class="cp-price serif">25,000 ֏/mo.</div>
+              </div>
+            </td>
+            <td>
+              <a class="cmp-add" href="policy-browse.html">
+                <div class="add-icon">＋</div>
+                <div>Add a policy</div>
+              </a>
+            </td>
+            <td>
+              <a class="cmp-add" href="policy-browse.html">
+                <div class="add-icon">＋</div>
+                <div>Add a policy</div>
+              </a>
+            </td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 0 selected: empty state, reusing the shared .co-empty tokens rather
+         than a page-specific look. -->
+    <div class="card cmp-card cmp-ref">
+      <div class="cmp-empty co-empty">
+        <p>No policies selected yet.</p>
+        <p>Browse policies and tap "Compare +" on up to 3 to see them side by side.</p>
+        <a class="btn btn-primary" href="policy-browse.html">Browse Policies</a>
+      </div>
+    </div>
+
   </div>
 </div>
 

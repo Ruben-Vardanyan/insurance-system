@@ -191,7 +191,12 @@
           <div class="pc-foot">
             <div class="price">from 8,000 AMD</div>
             <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
+              <!-- "Already added" reference state (Task 7) — every other card's
+                   button is the plain, un-added default; wiring both states
+                   on every card is public/js/compareSelection.js's job, not
+                   this file's. data-policy-id/data-policy-type-id are what
+                   that script reads; policy_type_id 5 = Travel (utils/icons.js). -->
+              <button type="button" class="btn btn-outline btn-sm js-compare-toggle is-added" data-policy-id="3" data-policy-type-id="5">✓ Added</button>
               <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
             </div>
           </div>
@@ -212,7 +217,9 @@
           <div class="pc-foot">
             <div class="price">from 15,000 AMD</div>
             <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
+              <!-- Default (not yet added) reference state, same wiring shape
+                   as the card above minus .is-added. -->
+              <button type="button" class="btn btn-outline btn-sm js-compare-toggle" data-policy-id="10" data-policy-type-id="5">Compare +</button>
               <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
             </div>
           </div>

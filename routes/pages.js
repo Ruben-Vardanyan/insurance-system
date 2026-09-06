@@ -113,28 +113,10 @@ const policies = [
     },
 ];
 
-const compareRows = [
-    {type: 'section', label: '💰 Pricing'},
-    {type: 'data', label: 'Monthly Premium', cells: ['35,000', '40,700'], bestIndex: 0},
-    {type: 'data', label: 'Annual Total', cells: ['33,600', '488,400'], bestIndex: 0},
-    {type: 'data', label: 'Deductible', cells: ['50,000', '80,000'], bestIndex: 0},
-    {type: 'section', label: '🛡 Coverage'},
-    {type: 'data', label: 'Max Coverage Amount', cells: ['10,000,000', '5,000,000'], bestIndex: 0},
-    {type: 'data', label: 'Third-party Liability', cells: ['5,000,000', '3,000,000'], bestIndex: 0},
-    {type: 'data', label: 'Duration Range', cells: ['30 – 365 days', '90 – 365 days'], bestIndex: 0},
-    {type: 'section', label: '✨ Features'},
-    {type: 'feature', label: 'Multi-year Discount', cells: [true, true]},
-    {type: 'feature', label: 'Theft & Vandalism', cells: [true, true]},
-    {type: 'feature', label: 'Natural Disasters', cells: [true, false]},
-    {type: 'feature', label: '24/7 Roadside Assistance', cells: [true, false]},
-    {type: 'feature', label: 'Replacement Vehicle', cells: [true, false]},
-];
-
 router.get('/login', (req, res, next) => {
     renderPage(res, next, 'login', {
         title: res.locals.t('auth.loginTitle'),
         activeNav: null,
-        compareCount: 2,
     });
 });
 
@@ -142,20 +124,6 @@ router.get('/register', (req, res, next) => {
     renderPage(res, next, 'register', {
         title: res.locals.t('auth.registerTitle'),
         activeNav: null,
-        compareCount: 2,
-    });
-});
-
-router.get('/compare', (req, res, next) => {
-    renderPage(res, next, 'compare', {
-        title: 'Compare Policies',
-        activeNav: null,
-        compareCount: 2,
-        comparedPolicies: [
-            {id: 1, company: companies[0], typePill: {icon: '🚗', label: 'Auto'}, name: 'Comprehensive Auto Shield', price: '28,000 ֏/mo.'},
-            {id: 5, company: companies[0], typePill: {icon: '🚗', label: 'Auto'}, name: 'Comprehensive Auto Shield', price: '18,000 ֏/mo.'},
-        ],
-        compareRows,
     });
 });
 
@@ -163,7 +131,6 @@ router.get('/privacy-policy', (req, res, next) => {
     renderPage(res, next, 'privacy-policy', {
         title: 'Privacy Policy',
         activeNav: null,
-        compareCount: 2,
         lastUpdated: 'January 15, 2025',
     });
 });
@@ -172,7 +139,6 @@ router.get('/dashboard', requireAuth, (req, res, next) => {
     renderPage(res, next, 'dashboard', {
         title: 'Dashboard',
         activeNav: 'Dashboard',
-        compareCount: 2,
         stats: {activePolicies: 3, totalPaid: '162,000 ֏', activeClaims: 2},
         myPolicies: [
             {company: companies[0], name: 'Comprehensive Auto Shield', typePill: {icon: '🚗', label: 'Auto'}, price: '28,000 ֏/mo.', statusLabel: 'Active', statusClass: 'active'},
@@ -197,7 +163,6 @@ router.get('/profile', requireAuth, (req, res, next) => {
     renderPage(res, next, 'profile', {
         title: 'Profile',
         activeNav: 'Profile',
-        compareCount: 2,
         user: {
             firstName: 'Ruben',
             lastName: 'Vardanyan',
@@ -221,7 +186,6 @@ router.get('/payment', (req, res, next) => {
     renderPage(res, next, 'payment', {
         title: 'Payment',
         activeNav: null,
-        compareCount: 2,
         order: {
             policy: policies[0],
             startDate: 'March 15, 2026',
@@ -239,7 +203,6 @@ router.get('/confirmation', (req, res, next) => {
     renderPage(res, next, 'confirmation', {
         title: 'Confirmation',
         activeNav: null,
-        compareCount: 2,
         purchase: {
             userEmail: 'rubenvardanyan@gmail.com',
             reference: 'INS-2025-00847',
@@ -262,7 +225,6 @@ router.get('/claims/new', (req, res, next) => {
     renderPage(res, next, 'submit-claim', {
         title: 'Submit a Claim',
         activeNav: null,
-        compareCount: 2,
         form: {incidentDate: '01/10/2026'},
         eligiblePolicies: [
             {id: 1, company: companies[0], name: 'Comprehensive Auto Shield', typePill: {icon: '🚗', label: 'Auto'}},
@@ -294,7 +256,6 @@ router.get('/claims/:id', (req, res, next) => {
     renderPage(res, next, 'claim-detail', {
         title: 'Claim Details',
         activeNav: null,
-        compareCount: 2,
         claim: {
             id: req.params.id,
             ref: 'CLM-0039',

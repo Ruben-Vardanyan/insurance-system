@@ -20,7 +20,6 @@ function notFoundHandler(req, res, next) {
     // Nothing to navigate to from a dead end: the page offers its own two links, and a
     // footer under them would push the block off-centre for the sake of duplicating them.
     hideFooter: true,
-    compareCount: 2,
   });
 }
 
@@ -47,7 +46,6 @@ function errorHandler(err, req, res, next) {
       return renderPage(res, next, target.page, {
         title: res.locals.t(target.titleKey),
         activeNav: null,
-        compareCount: 2,
         // csurf attaches req.csrfToken before verifying, so this issues a token
         // derived from the session's current secret — valid for the next attempt.
         csrfToken: req.csrfToken(),

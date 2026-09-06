@@ -5,6 +5,7 @@ const { formatAmd, formatCoverage, formatDurationRange } = require('../utils/for
 const { toPolicyCard, toCompanyTile } = require('./companyController');
 const { getCalculatorConfig, durationLabel } = require('../utils/calculatorConfig');
 const { basePriceTerm, monthRangeOf } = require('../shared/pricing');
+const { toArray, toFiniteNumber } = require('../utils/query');
 
 // Price slider bounds: the real base_price range across all 12 seeded policies
 // (docs/db/seed_data.sql) — min 8,000 (Traveler Europe), max 120,000 (Auto Premium).
@@ -37,18 +38,6 @@ const DURATION_BUCKETS = {
     annual: '(p.max_duration_days > 90 AND p.max_duration_days <= 365)',
     multi: 'p.max_duration_days > 365',
 };
-
-// A checkbox group arrives as a bare string when exactly one box is checked, and as an
-// array when more than one is — normalize both shapes to an array.
-function toArray(value) {
-    if (value === undefined) return [];
-    return Array.isArray(value) ? value : [value];
-}
-
-function toFiniteNumber(value) {
-    const n = Number.parseFloat(value);
-    return Number.isFinite(n) ? n : null;
-}
 
 // ---------------------------------------------------------------------------
 // GET /policies
@@ -178,7 +167,6 @@ async function listPolicies(req, res, next) {
         renderPage(res, next, 'policy-browse', {
             title: t('browse.title'),
             activeNav: 'Policies',
-            compareCount: 2,
             search,
             activeTypeId,
             policyTypes: policyTypes.map((row) => ({
@@ -338,7 +326,6 @@ async function policyDetail(req, res, next) {
         renderPage(res, next, 'policy-detail', {
             title: localize(row, 'title'),
             activeNav: 'Policies',
-            compareCount: 2,
             hideFooter: true,
             extraScripts: ['/shared/pricing.js'],
             policy: {

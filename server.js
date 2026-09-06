@@ -15,6 +15,7 @@ const langRouter = require('./routes/lang');
 const homeRouter = require('./routes/home');
 const companiesRouter = require('./routes/companies');
 const policiesRouter = require('./routes/policies');
+const compareRouter = require('./routes/compare');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -120,6 +121,8 @@ app.use('/', homeRouter);
 app.use('/', companiesRouter);
 // policy browse (Task 5.3, DB-backed)
 app.use('/', policiesRouter);
+// compare tool (Task 7, DB-backed)
+app.use('/', compareRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

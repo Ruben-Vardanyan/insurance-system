@@ -14,6 +14,7 @@ const { basePriceTerm } = require('../shared/pricing');
 function toPolicyCard(row, { localize, t, locale, company }) {
     const card = {
         id: row.id,
+        policyTypeId: row.policy_type_id,
         title: localize(row, 'title'),
         typeIcon: policyTypeIcon(row.policy_type_id),
         typeName: localize(row, 'type_name'),
@@ -143,7 +144,6 @@ async function listCompanies(req, res, next) {
         renderPage(res, next, 'company-list', {
             title: t('companies.title'),
             activeNav: 'Companies',
-            compareCount: 2,
             search,
             activeTypeId,
             policyTypes: policyTypes.map((row) => ({
@@ -210,7 +210,6 @@ async function companyDetail(req, res, next) {
         renderPage(res, next, 'company-detail', {
             title: company.name,
             activeNav: 'Companies',
-            compareCount: 2,
             company: {
                 ...company,
                 siteUrl: companyRows[0].site_url,

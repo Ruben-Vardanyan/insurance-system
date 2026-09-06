@@ -192,7 +192,11 @@
           <%# Hidden by policy-detail.js whenever the discount isn't actually applied
               (monthly, paying in full, or Travel) -- a "Discount: 0" row told a customer
               nothing they could act on. %>
-          <div class="kv" id="sDiscRow"><span class="k"><%= t('detail.calc.step.discount') %></span><span class="v green" id="sDisc">—</span></div>
+          <%# Carries the percent, unlike the same label in the calculation panel: there
+              the rate is spelled out in the step's own sub-line ("9% off the price
+              above"), but this compact row has no sub-line, so "-27,000" arrived with
+              nothing saying what rate produced it. %>
+          <div class="kv" id="sDiscRow"><span class="k"><%= t('detail.calc.step.discountWithPercent', { percent: policy.annualDiscountPercent }) %></span><span class="v green" id="sDisc">—</span></div>
           <% if (allowsPaymentFrequency) { %>
             <%# The whole-term figure, labelled with the term itself ("Total for 1 year").
                 Filled in by policy-detail.js, and hidden when the term is a single payment
@@ -215,7 +219,13 @@
               to purchase. %>
           <a class="btn btn-light btn-block btn-lg side-buy side-buy-guest" href="/login?next=<%= encodeURIComponent('/policies/' + policy.id) %>"><%= t('detail.buyPolicy') %></a>
         <% } %>
-        <button class="btn btn-outline btn-block"><%= t('detail.addToCompare') %></button>
+        <%# Wired by public/js/compareSelection.js, the same handler the policy cards
+            use. data-add-label keeps this page's longer wording ("Add to Compare")
+            instead of the card's terse "Compare +" — there is room for it here. %>
+        <button type="button" class="btn btn-outline btn-block js-compare-toggle"
+          data-policy-id="<%= policy.id %>"
+          data-policy-type-id="<%= policy.policyTypeId %>"
+          data-add-label="<%= t('detail.addToCompare') %>"><%= t('detail.addToCompare') %></button>
 
         <ul class="side-perks">
           <li><%= t('detail.perks.recalculated') %></li>

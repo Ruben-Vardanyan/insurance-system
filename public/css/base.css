@@ -377,6 +377,13 @@ body.nav-open { overflow: hidden; }
 .btn-light:hover { background: var(--accent-l2); opacity: 1; }
 .btn-outline  { background: var(--surface); color: var(--text); border: 1px solid var(--border-2); }
 .btn-outline:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+/* "Compare +" toggled on — same solid-accent-fill language as .chip.active,
+   layered on top of .btn-outline (what every policy-card "Compare +" button
+   already uses). Wired up in public/js/compareSelection.js (Task 7). */
+.js-compare-toggle.is-added {
+  background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500;
+}
+.js-compare-toggle.is-added:hover { opacity: .88; border-color: var(--accent); color: #fff; }
 /* The Compare pill — a dashed outline so it reads as a running tally rather than
    a call to action. 100px matches the pill radius used by .lang-trigger/.chip. */
 .btn-compare {
@@ -388,6 +395,30 @@ body.nav-open { overflow: hidden; }
   font-size: 14px;
 }
 .btn-compare:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+/* Carrying a selection is a different state, not a louder version of the same one: the
+   dashed, muted resting pill reads as "nothing here yet", which is exactly wrong once a
+   policy is in the list.
+   Green rather than accent: the nav already spends the accent twice, on Sign Up and on
+   the avatar, so an accent-filled badge blends into the row it is meant to stand out
+   from. Green is unused in the header, so the change is unmissable, and it carries the
+   right meaning — something is ready, go and look. Existing tokens only, no new ones.
+   Applied by public/js/compareSelection.js, which owns the count: the server cannot
+   know it, since the selection lives in localStorage. */
+.btn-compare.has-items {
+  background: var(--green-l);
+  border-style: solid;
+  border-color: var(--green-b);
+  color: var(--green);
+  font-weight: 500;
+}
+/* Deepen the tint rather than fade it — the same reasoning .btn-light:hover documents:
+   .btn:hover's opacity fade is invisible on a near-white fill. */
+.btn-compare.has-items:hover {
+  background: var(--green-b);
+  border-color: var(--green);
+  color: var(--green);
+  opacity: 1;
+}
 .btn-dark     { background: #0E1420; color: #fff; font-weight: 600; }
 .btn-block    { width: 100%; }
 .btn-sm       { padding: 8px 16px; font-size: 14px; }
@@ -1018,6 +1049,31 @@ footer.site-footer {
   font-weight: 500;
   text-decoration: none;
 }
+
+/* ── COMPARE TOAST ─────────────────────────────────────── */
+/* One shared, transient message for public/js/compareSelection.js -- "list is
+   full", "different policy type" -- rather than the browser-blocking
+   alert()/confirm() this project avoids everywhere else. Injected once by
+   that script and reused for every message, not stacked per click. */
+.compare-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%) translateY(12px);
+  max-width: 90vw;
+  padding: 12px 20px;
+  background: #0E1420;
+  color: #fff;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-pop);
+  font-size: 14px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur), transform var(--dur);
+  z-index: var(--z-drawer);
+}
+.compare-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
 @media (max-width: 900px) {
   .info-grid  { grid-template-columns: repeat(2, 1fr); }

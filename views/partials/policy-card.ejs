@@ -39,7 +39,7 @@
   <div class="pc-foot">
     <div class="price"><%= policy.priceFrom %></div>
     <div class="pc-actions">
-      <button class="btn btn-outline btn-sm"><%= t('policy.compare') %></button>
+      <button type="button" class="btn btn-outline btn-sm js-compare-toggle" data-policy-id="<%= policy.id %>" data-policy-type-id="<%= policy.policyTypeId %>"><%= t('policy.compare') %></button>
       <a class="btn btn-primary btn-sm" href="/policies/<%= policy.id %>"><%= t('policy.view') %></a>
     </div>
   </div>

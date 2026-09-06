@@ -11,8 +11,10 @@
     so it can prune any id from localStorage that no longer resolves (a policy
     deleted/deactivated after being added to someone's compare list) -- that policy's
     card, and so its "Compare +" button, would otherwise never be seen again to
-    un-toggle it. Only present when the URL actually asked to compare something. %>
-<% if (hasIdsParam) { %>
+    un-toggle it. Only present when the URL named at least one usable policy id --
+    see reconcileSelection in controllers/compareController.js for why a URL that
+    named none must not reach this. %>
+<% if (reconcileSelection) { %>
   <div id="compareResolved" hidden
     data-ids="<%= resolvedIds.join(',') %>"
     data-policy-type-id="<%= resolvedPolicyTypeId || '' %>"
@@ -104,7 +106,13 @@
               <% } %>
             </tr>
 
+            <%# Header only when the section has rows -- same guard the Features section
+                already carries. A heading over nothing reads as broken rather than as
+                "nothing to show", and rows can now drop out (see withData() in
+                controllers/compareController.js). %>
+            <% if (pricingRows.length > 0) { %>
             <tr class="sec"><td colspan="100%"><%= t('compare.sectionPricing') %></td></tr>
+            <% } %>
             <% pricingRows.forEach(row => { %>
               <tr>
                 <th><%= row.label %></th>
@@ -114,7 +122,9 @@
               </tr>
             <% }) %>
 
+            <% if (coverageRows.length > 0) { %>
             <tr class="sec"><td colspan="100%"><%= t('compare.sectionCoverage') %></td></tr>
+            <% } %>
             <% coverageRows.forEach(row => { %>
               <tr>
                 <th><%= row.label %></th>

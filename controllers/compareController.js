@@ -124,19 +124,25 @@ async function compareView(req, res, next) {
 
     try {
         const { ids, wasTruncated } = parseIds(req.query.ids);
-        // Whether the client actually asked to compare something specific (vs. landing
-        // on a bare /compare) -- when true, the view tells compareSelection.js exactly
-        // what survived so it can prune any id from localStorage that no longer
-        // resolves (deleted/deactivated since being added -- its card, and so its
-        // "Compare +" button, would otherwise never be seen again to un-toggle it).
-        const hasIdsParam = typeof req.query.ids === 'string' && req.query.ids.trim() !== '';
+        // Whether to hand compareSelection.js the resolved list so it can prune ids
+        // whose policy no longer exists (deleted/deactivated since being added -- its
+        // card, and so its "Compare +" button, would otherwise never be seen again to
+        // un-toggle it).
+        //
+        // Requires at least one PARSEABLE id, not merely a non-empty ?ids=. Those are
+        // different questions: "?ids=999999" asked for a policy that is genuinely gone,
+        // so pruning it is the whole point; "?ids=abc" asked for nothing at all, and
+        // reconciling against nothing would wipe a selection the user still has, from
+        // a URL that never named a single policy. Pruning is destructive and only
+        // earns the right to run when the server really did evaluate a requested set.
+        const reconcileSelection = ids.length > 0;
 
         if (ids.length === 0) {
             return renderPage(res, next, 'compare', emptyView(t, {
                 wasTruncated,
                 droppedCount: 0,
                 mixedTypeNotice: null,
-                hasIdsParam,
+                reconcileSelection,
             }));
         }
 
@@ -180,7 +186,7 @@ async function compareView(req, res, next) {
         }
 
         if (orderedRows.length === 0) {
-            return renderPage(res, next, 'compare', emptyView(t, { wasTruncated, droppedCount, mixedTypeNotice, hasIdsParam }));
+            return renderPage(res, next, 'compare', emptyView(t, { wasTruncated, droppedCount, mixedTypeNotice, reconcileSelection }));
         }
 
         const policyTypeId = orderedRows[0].policy_type_id;
@@ -242,7 +248,20 @@ async function compareView(req, res, next) {
             orderedRows.map((row) => Number(row.max_duration_days) - Number(row.min_duration_days)),
             'max');
 
-        const pricingRows = [
+        // A row every compared policy answers with "—" states nothing about any of
+        // them. That is the same line the Task 7 spec throws out for features --
+        // "technically correct and completely uninformative" -- and the rule belongs
+        // here too: the SQL's HAVING clause only ever enforced it for feature rows,
+        // so a Travel comparison carried a dead Annual Total and a dead Annual Plan
+        // Discount while an Auto one did not.
+        //
+        // Rows say so themselves via hasData rather than the view matching on the
+        // dash: whether a policy HAS an annual total is a fact about the product, and
+        // recovering it by string-comparing a rendered placeholder would break the
+        // moment that placeholder or its locale changed.
+        const withData = (rows) => rows.filter((row) => row.hasData !== false);
+
+        const pricingRows = withData([
             {
                 label: baseTerm.unit === 'days'
                     ? t('compare.startingPriceTravel', { days: baseTerm.perDays })
@@ -254,6 +273,9 @@ async function compareView(req, res, next) {
             },
             {
                 label: t('compare.annualTotal'),
+                // Every Travel comparison: priced per trip off a 7-day rate, so a year
+                // is not a term any of them is sold in.
+                hasData: annualTotals.some((total) => total !== null),
                 cells: annualTotals.map((total, i) => ({
                     value: total === null ? '—' : formatAmd(total, locale),
                     isBest: bestAnnual.has(i),
@@ -261,6 +283,8 @@ async function compareView(req, res, next) {
             },
             {
                 label: t('compare.annualDiscount'),
+                // 0% is stored for every Travel policy, and 0% off is not a discount.
+                hasData: orderedRows.some((row) => Number(row.annual_discount_percent) > 0),
                 cells: orderedRows.map((row, i) => ({
                     value: Number(row.annual_discount_percent) > 0
                         ? `${Number(row.annual_discount_percent)}%`
@@ -268,9 +292,9 @@ async function compareView(req, res, next) {
                     isBest: bestDiscount.has(i),
                 })),
             },
-        ];
+        ]);
 
-        const coverageRows = [
+        const coverageRows = withData([
             {
                 label: t('compare.maxCoverageAmount'),
                 cells: orderedRows.map((row, i) => ({
@@ -285,7 +309,7 @@ async function compareView(req, res, next) {
                     isBest: bestDuration.has(i),
                 })),
             },
-        ];
+        ]);
 
         // FEATURE ROWS -- two queries, mirroring but flipping the join direction from
         // policyController.js#policyDetail's single-policy pattern: that one is a plain
@@ -368,7 +392,7 @@ async function compareView(req, res, next) {
             wasTruncated,
             droppedCount,
             mixedTypeNotice,
-            hasIdsParam,
+            reconcileSelection,
             comparedPolicies,
             pricingRows,
             coverageRows,

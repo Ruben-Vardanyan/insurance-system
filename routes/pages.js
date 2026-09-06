@@ -235,8 +235,6 @@ router.get('/claims/new', (req, res, next) => {
             status: 'Active',
             maxCoverage: '5,000,000 ֏',
             validUntil: 'Mar 1, 2025',
-            discount: '8,400 ֏',
-            claimedAmount: '450,000 ֏',
         },
         uploadedDocuments: [
             {fileName: 'File_name2.Pdf', summary: 'PDF 1.2MB Uploaded 02.03.2026'},

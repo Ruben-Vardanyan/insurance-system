@@ -48,5 +48,7 @@ Flagged during the wireframe rebuild, still to confirm with the design:
    incident."* — looks like claim-form copy pasted onto the profile page.
 2. Claim Detail's status boxes describe the *policy* (start/end date, max coverage) rather
    than the claim (incident date, submitted date, claim status).
-3. The claim form's "Related Policy" list uses checkboxes, but `claim.purchased_policy_id`
-   is a single FK — radio buttons would match the schema. **Resolve this before Task 9.**
+~~3. The claim form's "Related Policy" list uses checkboxes, but `claim.purchased_policy_id`
+   is a single FK.~~ **Resolved:** radio buttons, one policy per claim — see decisions D24
+   and D25 in `docs/BUILD_PLAN.md` (Task 9). Fixed in `views/submit-claim.ejs`,
+   `docs/wireframes/submit-claim.html` and both `submit-claim.css` copies.

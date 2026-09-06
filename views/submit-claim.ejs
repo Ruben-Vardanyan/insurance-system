@@ -79,9 +79,14 @@
           <div class="card">
             <div class="card-label">Related Policy</div>
 
+            <%# RADIO, not a checkbox, and one name for the whole group: claim.purchased_policy_id
+                is a single NOT NULL foreign key with no junction table behind it, so a claim
+                belongs to exactly one purchased policy (decision D24). The name matches the
+                'purchasedPolicyId' key Task 9's notification params use, so the form field,
+                the column and the notification all say the same word. %>
             <% eligiblePolicies.forEach((policy, i) => { %>
               <label class="rp-row">
-                <input type="checkbox" name="policyIds" value="<%= policy.id %>" <%= i === 0 ? 'checked' : '' %>/>
+                <input type="radio" name="purchasedPolicyId" value="<%= policy.id %>" required <%= i === 0 ? 'checked' : '' %>/>
                 <div class="logo-tile"><%= policy.company.icon %></div>
                 <div class="rp-info">
                   <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
@@ -96,8 +101,12 @@
               <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active"><%= selectedPolicyFacts.status %></span></span></div>
               <div class="kv"><span class="k">Max Coverage</span><span class="v"><%= selectedPolicyFacts.maxCoverage %></span></div>
               <div class="kv"><span class="k">Valid Until</span><span class="v"><%= selectedPolicyFacts.validUntil %></span></div>
-              <div class="kv"><span class="k">Discount (5%)</span><span class="v green"><%= selectedPolicyFacts.discount %></span></div>
-              <div class="kv"><span class="k">Claimed Amount</span><span class="v accent"><%= selectedPolicyFacts.claimedAmount %></span></div>
+              <%# "Discount (5%)" and "Claimed Amount" used to sit here and are gone: neither
+                  has a column anywhere in the schema. The discount was a leftover of the
+                  pre-Task-6 pricing model, and no table stores a claimed amount at all --
+                  `claim` has description, incident_date, status and nothing else. Same
+                  reasoning as decision D6. If a claimed amount is wanted, it needs a column
+                  first; that is a Task 9 decision, not something to fake here. %>
             </div>
           </div>
 

@@ -146,3 +146,10 @@ Where these pages differ from the live app, and why:
 - **Log Out is an inert `<button>`,** not a `POST /logout` form, for the same reason.
 - **`.active` is applied by `js/main.js`** from the current filename. The live app sets it
   server-side from the `activeNav` local, so no page hardcodes the class.
+
+### Claim form — Related Policy (decisions D24/D25)
+
+| Page | Change |
+|---|---|
+| `submit-claim.html` | The "Related Policy" list is **radio buttons**, not checkboxes. `claim.purchased_policy_id` is a single `NOT NULL` FK with no junction table, so a claim points at exactly one purchased policy; the facts panel right below the list — one policy number, one expiry, one max coverage — could never have described two selections anyway. The group is named `purchasedPolicyId`, matching the column and Task 9's notification param. Also removed two facts with no backing column: **Discount (5%)** (a pre-Task-6 pricing leftover) and **Claimed Amount** (no table stores one), on the same grounds as D6. |
+| `css/pages/submit-claim.css` | `.rp-row input[type="checkbox"]` → `input[type="radio"]`. |

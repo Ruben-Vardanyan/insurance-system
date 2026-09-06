@@ -1542,6 +1542,39 @@ Implement the claims feature.
 Match the existing submit-claim and claim-detail wireframe markup.
 ```
 
+### Decisions taken
+
+**D24 — a claim belongs to exactly one purchased policy; the form uses RADIO buttons.**
+(Answers the third open design question in CLAUDE.md, raised during the wireframe
+rebuild.) `claim.purchased_policy_id` is a single `NOT NULL` foreign key and there is no
+junction table anywhere in the schema, so one claim can only ever point at one purchased
+policy. The wireframe's checkboxes were a markup slip rather than a design intent, and
+the page itself proves it: directly under those checkboxes sits a facts panel showing
+*one* policy's number, status, max coverage and expiry — a panel that cannot describe two
+selections. The live view had drifted further still, submitting `name="policyIds"`
+(plural) into a column that accepts one id.
+
+The alternative — letting one claim cover several policies — was rejected: it needs a
+`claim_policy` junction table, which the schema does not have and which this project does
+not change without saying so explicitly; it would break Task 9's own notification params
+(`JSON_OBJECT('purchasedPolicyId', <id>)`, singular); and it does not match the domain,
+where one incident against two policies is two claims, each with its own status and its
+own documents.
+
+The field is named `purchasedPolicyId`, matching both the column and the notification
+key, so the form, the schema and the notification all use the same word.
+
+**D25 — "Discount (5%)" and "Claimed Amount" are dropped from the claim form's policy
+facts.** (Found while resolving D24.) Neither has a backing column: the discount is a
+leftover of the pre-Task-6 pricing model, and no table in the schema stores a claimed
+amount — `claim` holds a description, an incident date, a status and nothing more. Same
+precedent as D6, which dropped the invented "Claim Response — 24 Hours" card stat. If a
+customer should be able to state a claimed amount, that needs a column on `claim` first;
+it is a Task 9 decision and not something to fake in the markup. The remaining four facts
+are real: `purchased_policy.status_id`, `policy.max_coverage_amount`,
+`purchased_policy.end_date`, and a policy number derived from `purchased_policy.id`
+(whose display format Task 9 still has to settle).
+
 ---
 
 ## Task 10 — Dashboard and notifications

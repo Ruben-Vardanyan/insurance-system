@@ -20,6 +20,13 @@
 /* .field-error already lives in base.css and is reused as-is. */
 .field-hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
 
+/* base.css collapses every .field-row to one column below 900px, which is right for the
+   billing pair (Country/City hold long Armenian place names). Expiry and CVV are four and
+   three characters, always quoted together, and printed side by side on the card itself —
+   stacking them spends two full rows on almost nothing. Kept two-up at every width, with
+   the specificity to outrank base.css's media query rather than relying on load order. */
+.field-row.field-row-tight { grid-template-columns: 1fr 1fr; }
+
 /* order summary */
 /* Deliberately NOT sticky: it scrolls with the rest of the page like every other block
    here. A pinned summary sat outside the page's rhythm -- the same call made for the
@@ -38,8 +45,17 @@
 .os-count { color: var(--muted); font-weight: 400; }
 .os-next .v { color: var(--muted-2); }
 .os-pay { margin-top: 22px; }
+/* Wraps, deliberately. As a single no-wrap row these three phrases had a min-content
+   width of 296px in Armenian ("SSL պաշտպանություն · 14-օրյա վերադարձ · Ակնթարթային
+   պոլիս") against a 295px card interior at 360px — so the summary card could not shrink
+   to fit the phone and pushed the whole page 13px sideways. English fits, which is why
+   this only showed up in Armenian.
+   Wrapping drops the min-content to the longest single phrase; centred rather than
+   space-between so a row holding one or two items stays balanced instead of flinging
+   them to the edges. */
 .os-trust {
-  display: flex; justify-content: space-between; gap: 12px;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 6px 14px;
   margin-top: 16px; font-size: 13px; color: var(--muted);
 }
 .os-terms { font-size: 13px; color: var(--muted); text-align: center; margin-top: 16px; }

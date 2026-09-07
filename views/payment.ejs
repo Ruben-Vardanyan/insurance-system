@@ -41,7 +41,10 @@
             </div>
             <% if (errors.cardNumber) { %><p class="field-error"><%= errors.cardNumber %></p><% } %>
           </div>
-          <div class="field-row">
+          <%# Stays two-up at every width — see .field-row.field-row-tight in payment.css.
+              An expiry and a CVV are short, always paired, and are laid out side by side
+              on the physical card; stacking them wastes a full row on four characters. %>
+          <div class="field-row field-row-tight">
             <div class="field">
               <label for="exp"><%= t('checkout.expiry') %></label>
               <input id="exp" name="expiry" type="text" autocomplete="cc-exp" placeholder="12 / 27" value="<%= card.expiry %>">

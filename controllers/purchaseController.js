@@ -694,7 +694,6 @@ async function confirmationView(req, res, next) {
             policy: policyView(policyRow, { localize, t, locale }),
             order,
             purchase: {
-                userEmail: req.session.user.email,
                 cardMask: formatCardMask(row.card_first4, row.card_last4),
                 // Read from the row, not rebuilt: this is the number the customer was
                 // actually given, and the one a lookup by reference would match.

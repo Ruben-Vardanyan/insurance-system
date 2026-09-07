@@ -1,5 +1,13 @@
 /* CONFIRMATION */
-.conf-wrap { max-width: 1000px; }
+/* The two cards are separated by the wrapper's own gap. They used to be held apart only
+   by the margin on the actions row between them, so removing that row (its second button
+   was a dead "Download PDF") left them touching. 22px matches the checkout's card rhythm. */
+.conf-wrap {
+  max-width: 1000px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
 
 .conf-hero { text-align: center; border-color: var(--green-b); padding: 40px 32px; }
 .conf-check {

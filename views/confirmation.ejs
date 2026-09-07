@@ -4,7 +4,9 @@
     <div class="card conf-hero">
       <div class="conf-check">✓</div>
       <h1 class="serif"><%= t('checkout.confirmedTitle') %></h1>
-      <p><%= t('checkout.confirmedSubtitle') %> <strong><%= purchase.userEmail %></strong></p>
+      <%# No email claim: nothing in this project sends one, and the reference below is
+          how a customer actually keeps hold of the purchase. %>
+      <p><%= t('checkout.confirmedSubtitle') %></p>
       <div class="conf-ref">
         <div class="ref-k"><%= t('checkout.policyReference') %></div>
         <div class="ref-v"><%= purchase.reference %></div>

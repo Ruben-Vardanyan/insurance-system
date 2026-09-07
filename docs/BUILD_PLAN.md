@@ -1360,11 +1360,13 @@ key ("ageBand") instead of the translated field label. Now found via the enclosi
 
 ---
 
-**Still stale, deliberately untouched:** `/compare`, `/payment` and `/confirmation` are
-still Task 7/8 static mockups with hardcoded fixtures in `routes/pages.js` — including a
-`processingFee: '2,500 ֏'` line that no longer corresponds to anything the engine does.
-They are rebuilt against `shared/pricing.js` in their own tasks; patching fixture strings
-now would only make a disconnected mockup look current.
+**~~Still stale, deliberately untouched:~~ RESOLVED.** This note used to read that
+`/compare`, `/payment` and `/confirmation` were still static mockups with hardcoded
+fixtures in `routes/pages.js` — including a `processingFee: '2,500 ֏'` line that no longer
+corresponded to anything the engine did. All three are now DB-backed: `/compare` in Task 7,
+`/payment` and `/confirmation` in Task 8, which also deleted their fixtures and the stale
+fee row. The remaining fixtures in `routes/pages.js` belong to `/dashboard`, `/profile` and
+`/claims/*` — Task 9 replaces the claims pages, Task 10 the other two.
 
 ---
 
@@ -1509,6 +1511,100 @@ Also:
 Then write docs/TRANSACTIONS.md explaining the transaction boundary, what partial failure
 would look like without it, and the isolation level being used.
 ```
+
+### Schema changes (agreed explicitly before building)
+
+Nine columns, all additive. `docs/db/insurance_db.sql`, `seed_data.sql` and
+`insurance_schema.dbml` are in step, and the live database was migrated in place rather
+than re-seeded, so nothing already bought was lost.
+
+| Table | Columns |
+|---|---|
+| `user` | `country`, `city`, `address`, `id_document_number` — nullable (existing rows predate them), required by the checkout form |
+| `purchased_policy` | `reference` (UNIQUE), `payment_frequency`, `discount_percent`, `discount_amount`, `next_payment_date`, `billing_details` (JSON) |
+| `payment` | `provider`, `card_first4`, `card_last4` |
+
+### Decisions taken
+
+**D26 — the single payment charges the FIRST INSTALMENT, not the whole term.**
+`purchased_policy.calculated_price` is the whole-term total; `payment.amount` is what was
+actually taken today — one instalment for a multi-period plan, the full total where the
+term is a single payment (Travel, `once`, or a term that works out to one instalment). A
+20-year Life policy paid annually therefore stores a 23,423,400 ֏ total against a
+1,171,170 ֏ payment. Recording the term as paid in full on day one would claim money that
+was never collected. The 11 seeded rows were recomputed to match (all divide evenly, so
+no rounding moved). The consequence is that `next_payment_date` means something — and that
+nothing in this project ever collects it, which is documented rather than faked.
+
+**D27 — the purchase is a snapshot, not a view of the catalog.** `discount_percent`,
+`discount_amount`, `billing_details` and the card fragments are copied onto the row at the
+moment of sale rather than read back later. `policy.annual_discount_percent` is
+admin-editable in Task 11 and `user` holds only the customer's CURRENT address, so reading
+either back would silently restate what an existing customer paid, or who they were when
+they paid it. `billing_details` is JSON for the same reason `rating_inputs` is: a record
+kept whole for audit, never filtered or joined on.
+
+**D28 — the confirmation page never re-prices.** It reads every figure off the committed
+rows and does not call `shared/pricing.js` at all, and it loads the policy *without* the
+`is_active` filter. Both follow from D27: re-pricing against a moved catalog would print
+numbers that differ from what was charged — or throw outright, if the stored term no
+longer fits the policy's current range — and a delisted policy would 404 a receipt for a
+purchase the customer legitimately made. Checkout keeps the `is_active` filter, because a
+delisted policy must not be buyable. (Both were real defects, found reviewing the finished
+diff rather than while writing it.)
+
+**D29 — the policy reference is stored, and written as step 2b of the same transaction.**
+`INS-<year>-<id padded to 5>`, UNIQUE. It embeds the row's own AUTO_INCREMENT id, so it
+cannot be written by the INSERT that generates that id, and a generated column is not an
+option (MySQL/MariaDB forbid generated expressions over AUTO_INCREMENT). Insert, then
+UPDATE, inside one transaction: either the row commits with its number or neither exists.
+Nullable only to permit that ordering. It was previously rebuilt at render time, which
+meant the number a customer quotes back existed nowhere in the database and could not be
+looked up.
+
+**D30 — checkout is card-only, and the network is DERIVED, not chosen.** The method tiles
+and the brand chips are both gone: with one method there is nothing to choose, and the
+network is readable from the card number's IIN prefix (`utils/cardBrand.js`). The number is
+therefore validated for real — digits, 13–19 length, Luhn — and a number that passes Luhn
+but matches no supported network is rejected rather than stored with a guessed brand.
+Only `card_first4`/`card_last4` and the brand survive the request; the middle digits, the
+expiry and the CVV are never stored or logged. A truncated PAN is what PCI DSS permits;
+the full number is what it forbids. The `payment_method` ENUM keeps its other three values
+because the seeded historical rows use them and the receipt still has to label them.
+
+*ArCa is matched on MII `9`, the ISO 7812 national-assignment range. That fits a domestic
+scheme but is not a published ArCa prefix — flagged in the module, and worth checking
+against a real BIN table before it means anything. Co-badged Armenian cards carry an
+international prefix and correctly read as Visa/Mastercard.*
+
+**D31 — the gateway pause sits OUTSIDE the transaction.** `POST /purchase` waits ~1.5s to
+stand in for a card authorisation, before `beginTransaction()`. A gateway call is slow
+network I/O; holding an open transaction and its row locks across it would tie up a pooled
+connection and block other writers for the whole round trip. The payment is recorded
+`completed` only because authorisation returned first.
+
+**D32 — the calculator's selection reaches checkout as a GET form, not a built URL.**
+`views/policy-detail.ejs` wraps the detail grid in `<form method="GET" action="/payment">`
+and the Buy button submits it, so the term, plan and risk options travel natively and
+still work with JS disabled. The price is never submitted — there is no price field
+anywhere in either form — and every submitted value is re-validated and re-priced by
+`shared/pricing.js` before a row is written.
+
+### Deviations from the wireframe, agreed during the build
+
+- **No "Download PDF" on the confirmation page.** Nothing generates one, and a button that
+  does nothing is worse than no button. "Go to Dashboard" moved into the hero card as the
+  single next step.
+- **No "A confirmation email has been sent to …" line.** Nothing sends an email. The policy
+  reference above it is how a customer actually keeps hold of the purchase.
+- **"Claim Response — 24 Hours" is kept here as a fixed service promise**, stated once in
+  the locale files. Unlike D6, which dropped it from the policy cards, this is not claiming
+  to be per-policy data.
+- **Both pages hide the site footer** (`hideFooter`, the same opt-out policy-detail and the
+  404 page take). Checkout is one task to finish and confirmation is a receipt; a nav
+  footer under either offers ways to leave at the wrong moment.
+- **Processing fee and the old "Discount (5%)" row are gone** from both pages — neither
+  survived Task 6.7.
 
 ---
 

@@ -1791,6 +1791,15 @@ Documentation
 
 Things later tasks inherit whether or not they touch the page that introduced them.
 
+- **The nav drawer's scroll lock is deliberately split in two, and `<html>` is off limits.**
+  `body.nav-open { overflow: hidden }` (base.css) covers wheel, scrollbar and keyboard;
+  a `touchmove` listener in `public/js/main.js` (passive: false, skipped inside the drawer
+  so it can still scroll itself) covers the finger drag that body-overflow does not stop on
+  a phone. Do NOT "simplify" this by putting the overflow on the root instead — that was
+  tried, and it unsticks `nav.topbar`, which leaves bare page content where the header
+  should be and strands the drawer, since it positions itself at `top: var(--topbar-h)`.
+  For the same reason, never add `overflow-x` to `html` to chase a sideways-scroll report:
+  it silently disables the body-overflow lock entirely. See the rule in `CLAUDE.md`.
 - **Currency renders as the dram sign, never the letters "AMD".** utils/format.js appends
   U+058F, and the 34 policy_coverage rows carry it in all three locale columns — the live
   database was updated in place inside a transaction, so no re-seed is needed, and

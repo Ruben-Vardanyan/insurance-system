@@ -29,6 +29,24 @@ No React, no TypeScript, no ORM — raw SQL via mysql2 so the queries are visibl
   (enforced via `.claude/settings.local.json` deny rules). Use `.env.example` as the
   template for what keys belong there; tell the user what to add or change and let them
   edit `.env` themselves.
+- **Changing something global means checking what it broke, before saying it's done.**
+  Global here means `public/css/base.css` (especially `html`/`body` and any shared class
+  like `.card`, `.kv`, `.field`), `views/layout.ejs`, `views/partials/`, `public/js/main.js`,
+  `shared/`, `utils/`, and the `locales/*.json` keys more than one page reads. These are
+  edited to fix ONE page and are silently load-bearing for the others.
+  - Name what else uses it first (`grep -rn` the selector, key or helper), then re-check
+    at least one of those other pages afterwards — not only the page you set out to fix.
+  - **`overflow` on `<html>` is never local.** It governs two things at once: the browser
+    only propagates `body`'s overflow to the viewport while the root's overflow is
+    `visible`, and the root's overflow decides the scrollport every `position: sticky`
+    descendant resolves against. Setting `overflow-x: clip` there once silently disabled
+    the nav drawer's scroll lock; setting `overflow: hidden` there once unstuck the topbar.
+    Both were "one-line fixes" to unrelated pages. Fix the element that actually overflows.
+  - **Verify with real input, not scripted scrolling.** `scrollBy()` ignores
+    `overflow: hidden` (which only blocks USER scrolling), and `scroll-behavior: smooth`
+    makes an immediate `scrollY` read return the old value — together they will report a
+    broken lock as working and a working lock as broken. Dispatch a real wheel/touch event
+    (CDP `Input.dispatchMouseEvent`) and assert on the result.
 
 ## Where things are
 

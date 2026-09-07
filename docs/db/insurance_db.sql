@@ -183,6 +183,15 @@ CREATE TABLE `user` (
 -- ============================================================
 CREATE TABLE purchased_policy (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  -- The customer-facing policy number, e.g. 'INS-2026-00030' — the one thing a customer
+  -- quotes back on the phone, so it is stored and UNIQUE rather than rebuilt for display.
+  -- Format is INS-<year of purchase>-<id, padded to 5>.
+  -- Nullable only because it CANNOT be known before the row exists: it embeds the
+  -- AUTO_INCREMENT id, so the purchase flow inserts and then immediately fills it in
+  -- WITHIN THE SAME TRANSACTION (a generated column is not an option — MySQL/MariaDB
+  -- forbid generated expressions over an AUTO_INCREMENT column). No committed row ever
+  -- has a NULL here.
+  reference        VARCHAR(20)   NULL,
   user_id          INT UNSIGNED  NOT NULL,
   policy_id        INT UNSIGNED  NOT NULL,
   start_date       DATE          NOT NULL,
@@ -229,6 +238,7 @@ CREATE TABLE purchased_policy (
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
   CONSTRAINT fk_pp_status   FOREIGN KEY (status_id)   REFERENCES status(id)    ON UPDATE CASCADE,
   CONSTRAINT chk_pp_dates   CHECK (end_date > start_date),
+  UNIQUE KEY uq_pp_reference (reference),
   INDEX idx_pp_user     (user_id),
   INDEX idx_pp_policy   (policy_id),
   INDEX idx_pp_status   (status_id)

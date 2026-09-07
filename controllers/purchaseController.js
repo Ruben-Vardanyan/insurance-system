@@ -22,6 +22,7 @@ function formatCardMask(first4, last4) {
     if (!first4 || !last4) return null;
     return `${first4} •••• ${last4}`;
 }
+
 const { resolveLocale, translate } = require('../middleware/i18n');
 const {
     today,
@@ -31,6 +32,14 @@ const {
     daysBetween,
     computeNextPaymentDate,
 } = require('../utils/purchaseDates');
+
+// The customer-facing policy number: INS-<year of purchase>-<id, padded to 5>.
+// The ONLY place this format is defined. It is stored on the row (see the column comment
+// in docs/db/insurance_db.sql) rather than rebuilt at display time, so the number a
+// customer quotes back can actually be looked up.
+function formatPolicyReference(purchaseYear, purchasedPolicyId) {
+    return `INS-${purchaseYear}-${String(purchasedPolicyId).padStart(5, '0')}`;
+}
 
 const TRAVEL_POLICY_TYPE_ID = 5;
 
@@ -544,6 +553,20 @@ async function submitPurchase(req, res, next) {
             );
             const purchasedPolicyId = purchaseResult.insertId;
 
+            // 2b. The policy number, which embeds the id the INSERT just generated and so
+            //     cannot be written by that INSERT. Being in the same transaction is what
+            //     makes the two-step safe: either the row commits WITH its reference, or
+            //     neither exists. Nothing outside this transaction can observe the row in
+            //     between, so no committed purchase is ever missing its number.
+            const reference = formatPolicyReference(
+                startDate.getFullYear(),
+                purchasedPolicyId
+            );
+            await connection.query(
+                'UPDATE purchased_policy SET reference = ? WHERE id = ?',
+                [reference, purchasedPolicyId]
+            );
+
             // 3. The payment. Charges the FIRST INSTALMENT only for a multi-period plan
             //    (the whole total when the term is a single payment) — there is no billing
             //    scheduler in this project to collect the rest, so recording the full term
@@ -613,7 +636,7 @@ async function confirmationView(req, res, next) {
         // Ownership is enforced IN THE QUERY (user_id = ?), not by fetching the row and
         // checking afterwards — someone else's purchase id simply returns no rows.
         const [rows] = await pool.query(
-            `SELECT pp.id, pp.policy_id, pp.start_date, pp.end_date, pp.calculated_price,
+            `SELECT pp.id, pp.reference, pp.policy_id, pp.start_date, pp.end_date, pp.calculated_price,
                     pp.rating_inputs, pp.payment_frequency, pp.purchased_at,
                     pp.discount_percent, pp.discount_amount, pp.next_payment_date,
                     s.name AS status_name,
@@ -673,10 +696,9 @@ async function confirmationView(req, res, next) {
             purchase: {
                 userEmail: req.session.user.email,
                 cardMask: formatCardMask(row.card_first4, row.card_last4),
-                // Human-readable policy reference derived from the row id — there is no
-                // reference column, and inventing one would be a schema change for a
-                // display string.
-                reference: `INS-${new Date(row.purchased_at).getUTCFullYear()}-${String(row.id).padStart(5, '0')}`,
+                // Read from the row, not rebuilt: this is the number the customer was
+                // actually given, and the one a lookup by reference would match.
+                reference: row.reference,
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
                 paymentMethodLabel: t(PAYMENT_METHOD_LABEL_KEYS[row.payment_method]

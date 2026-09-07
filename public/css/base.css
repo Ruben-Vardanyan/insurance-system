@@ -286,13 +286,14 @@ nav.topbar {
 }
 .nav-drawer.open { transform: translateX(0); visibility: visible; }
 
-/* Locks the page behind the open drawer. BOTH elements carry the class (main.js): the
-   root is what actually stops the viewport scrolling — `body { overflow: hidden }` on its
-   own relies on the browser propagating the body's overflow up to the viewport, which it
-   would not do here, so the page scrolled behind the menu. Scoped to .nav-open so the
-   root's overflow is `visible` at all other times, which the propagation rule needs and
-   which a blanket `overflow-x` on html would break. */
-html.nav-open,
+/* Locks the page behind the open drawer — for wheel, scrollbar and keyboard. Touch is
+   handled separately, in main.js.
+   The class is deliberately NOT put on <html> as well. That was tried, and it does stop
+   scrolling, but giving the root a non-visible overflow changes the scrollport the sticky
+   topbar resolves against, so the header came unstuck and scrolled away — leaving bare
+   page content above a drawer that positions itself at `top: var(--topbar-h)` assuming
+   the header is there. Same reason `overflow-x` must stay off html (see the note at the
+   top of this file). */
 body.nav-open { overflow: hidden; }
 
 .drawer-link {

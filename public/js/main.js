@@ -67,16 +67,29 @@ document.addEventListener('DOMContentLoaded', () => {
   const backdrop = document.querySelector('.nav-backdrop');
 
   if (burger && drawer && backdrop) {
+    // `body.nav-open { overflow: hidden }` stops wheel, scrollbar and keyboard scrolling,
+    // but a finger drag still scrolls the page behind the drawer on a phone. Blocking
+    // touchmove is what covers that gap.
+    //
+    // This rather than `overflow: hidden` on <html>, which also works but changes the
+    // scrollport the sticky topbar resolves against — the header came unstuck and scrolled
+    // away, leaving bare page content above a drawer that positions itself below it.
+    //
+    // Scrolling INSIDE the drawer is still allowed: it has its own overflow-y and can be
+    // taller than the screen. passive:false because a passive listener may not preventDefault.
+    const blockTouchScroll = (e) => {
+      if (!drawer.contains(e.target)) e.preventDefault();
+    };
+
     const setOpen = (open) => {
       drawer.classList.toggle('open', open);
       backdrop.classList.toggle('open', open);
-      // The class goes on BOTH <html> and <body>. `body { overflow: hidden }` alone was
-      // never locking the page: the browser only propagates the body's overflow to the
-      // viewport under conditions this layout does not meet, so the page kept scrolling
-      // behind the open drawer. Setting it on the root element locks the viewport
-      // directly, which is not subject to that propagation rule.
-      document.documentElement.classList.toggle('nav-open', open);
       document.body.classList.toggle('nav-open', open);
+      if (open) {
+        document.addEventListener('touchmove', blockTouchScroll, { passive: false });
+      } else {
+        document.removeEventListener('touchmove', blockTouchScroll, { passive: false });
+      }
       burger.setAttribute('aria-expanded', String(open));
     };
 

@@ -42,3 +42,7 @@
 @media (max-width: 1020px) {
   .pay-grid { grid-template-columns: 1fr; }
 }
+
+/* While the simulated gateway authorisation is in flight. The button is disabled at the
+   same moment, so this only has to signal that the wait is deliberate. */
+.os-pay.is-processing { opacity: .75; cursor: progress; }

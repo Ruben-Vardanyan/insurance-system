@@ -31,6 +31,16 @@ const TRAVEL_POLICY_TYPE_ID = 5;
 // page still has to label those rows; there is no reason to shrink a correct column.
 const CARD_PAYMENT_METHOD = 'card';
 
+// A real card payment is authorised by a gateway before anything is recorded, and that
+// round trip takes a moment. Nothing here talks to a gateway (payments are simulated —
+// docs/PRODUCTION-GAPS.md), so without this pause the "Pay" button and the confirmation
+// page land in the same instant, which reads as though no payment was attempted at all.
+const GATEWAY_DELAY_MS = 1500;
+
+function simulateGatewayAuthorization() {
+    return new Promise((resolve) => setTimeout(resolve, GATEWAY_DELAY_MS));
+}
+
 // Labels for reading an EXISTING payment row back (seeded rows include the three methods
 // checkout no longer offers). Brand names like 'Visa' are proper nouns and stay untranslated.
 const PAYMENT_METHOD_LABEL_KEYS = {
@@ -390,6 +400,13 @@ async function submitPurchase(req, res, next) {
 
         const activeStatusId = await getStatusId('purchase', 'active');
         const completedStatusId = await getStatusId('payment', 'completed');
+
+        // Authorise the card BEFORE opening the transaction, never inside it. This is the
+        // shape a real integration has to take: a gateway call is slow network I/O, and
+        // holding an open transaction (and its row locks) across it would tie up a
+        // connection and block other writers for the whole round trip. The payment is only
+        // recorded as 'completed' below because authorisation succeeded first.
+        await simulateGatewayAuthorization();
 
         // =====================================================================
         // THE TRANSACTION — the graded centrepiece of this project.

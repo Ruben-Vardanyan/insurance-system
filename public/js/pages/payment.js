@@ -46,13 +46,18 @@
         });
     }
 
-    // Prevents a double-charge from an impatient second click. Left until submit so a
-    // failed required-field check doesn't strand the button disabled.
+    // Prevents a double-charge from an impatient second click, and says what the wait is
+    // for: the server pauses to simulate a card authorisation before it writes anything
+    // (controllers/purchaseController.js), so without this the page just sits there.
+    // Left until submit so a failed required-field check doesn't strand the button.
     const form = document.querySelector('.pay-grid');
     const payButton = form && form.querySelector('.os-pay');
     if (form && payButton) {
         form.addEventListener('submit', () => {
             payButton.disabled = true;
+            payButton.classList.add('is-processing');
+            const label = payButton.dataset.processing;
+            if (label) payButton.textContent = label;
         });
     }
 })();

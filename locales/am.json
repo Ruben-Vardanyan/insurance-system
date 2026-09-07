@@ -310,7 +310,8 @@
     "status": "Կարգավիճակ",
     "claimResponse": "Հայցի պատասխան",
     "claimResponseValue": "24 ժամ",
-    "paymentDate": "Վճարման ամսաթիվ"
+    "paymentDate": "Վճարման ամսաթիվ",
+    "processing": "Մշակվում է…"
   },
   "notFound": {
     "title": "Էջը չի գտնվել"

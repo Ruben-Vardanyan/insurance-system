@@ -143,7 +143,10 @@
           <div class="kv os-next"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= order.nextPaymentDateLabel %></span></div>
         <% } %>
 
-        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit"><%= t('checkout.pay') %></button>
+        <%# data-processing is the label payment.js swaps in while the (simulated) gateway
+            authorisation is in flight, so the wait reads as work rather than a dead page. %>
+        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit"
+          data-processing="<%= t('checkout.processing') %>"><%= t('checkout.pay') %></button>
 
         <div class="os-trust">
           <span><%= t('checkout.trustSsl') %></span>

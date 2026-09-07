@@ -310,7 +310,8 @@
     "status": "Status",
     "claimResponse": "Claim Response",
     "claimResponseValue": "24 Hours",
-    "paymentDate": "Payment date"
+    "paymentDate": "Payment date",
+    "processing": "Processing…"
   },
   "notFound": {
     "title": "Page not found"

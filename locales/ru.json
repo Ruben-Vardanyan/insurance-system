@@ -310,7 +310,8 @@
     "status": "Статус",
     "claimResponse": "Ответ по заявке",
     "claimResponseValue": "24 часа",
-    "paymentDate": "Дата платежа"
+    "paymentDate": "Дата платежа",
+    "processing": "Обработка…"
   },
   "notFound": {
     "title": "Страница не найдена"

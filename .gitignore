@@ -20,3 +20,6 @@ Thumbs.db
 # editor
 .vscode/
 .idea/
+
+# local DB dumps (contain password hashes; not part of the project)
+backups/

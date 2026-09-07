@@ -88,9 +88,12 @@ function fieldErrors(validationErrorArray) {
 // Shared: load a policy, and turn a raw request into a validated, priced quote
 // ---------------------------------------------------------------------------
 
-async function fetchPolicy(policyId, connection) {
-    const runner = connection || pool;
-    const [rows] = await runner.query(
+// `is_active` scoping is a CATALOG rule: a delisted policy must not be browsable or
+// buyable. It is the wrong rule for a policy someone already owns — a receipt has to keep
+// rendering after an admin delists the product (Task 11), so records pass includeInactive.
+async function fetchPolicy(policyId, { includeInactive = false } = {}) {
+    const activeOnly = includeInactive ? '' : ' AND p.is_active = TRUE';
+    const [rows] = await pool.query(
         `SELECT p.id, p.policy_type_id, p.title_am, p.title_en, p.title_ru,
                 p.max_coverage_amount, p.min_duration_days, p.max_duration_days,
                 p.base_price, p.annual_discount_percent,
@@ -100,7 +103,7 @@ async function fetchPolicy(policyId, connection) {
          FROM policy p
          JOIN policy_type pt ON pt.id = p.policy_type_id
          JOIN insurance_company c ON c.id = p.company_id
-         WHERE p.id = ? AND p.is_active = TRUE`,
+         WHERE p.id = ?${activeOnly}`,
         [policyId]
     );
     return rows[0] || null;
@@ -113,16 +116,6 @@ function normalizeRiskValue(value) {
     if (value === 'true') return true;
     if (value === 'false') return false;
     return value;
-}
-
-// MySQL 8 has a native JSON type that mysql2 parses into an object for you. MariaDB —
-// which is what XAMPP ships, and what this project runs against — implements JSON as an
-// alias for LONGTEXT, so the same column comes back as a STRING. Spreading that string
-// into the pricing inputs silently produced one property per character and made every
-// confirmation page fail validation. Handle both, so the app is not tied to one engine.
-function parseRatingInputs(value) {
-    if (!value) return {};
-    return typeof value === 'string' ? JSON.parse(value) : value;
 }
 
 // Turns whatever the request supplied (query string on GET, form body on POST) into the
@@ -229,6 +222,57 @@ function buildOrderSummary(policyRow, quote, startDate, { t, locale }) {
         chargedNowLabel: formatAmd(chargedNow, locale),
         chargedNow,
         nextPaymentDateLabel: nextPaymentDate ? formatDate(nextPaymentDate, locale) : null,
+    };
+}
+
+// The confirmation page's figures, read STRAIGHT OFF the committed rows.
+//
+// This deliberately does NOT run calculatePremium. A receipt reports what was charged,
+// and re-deriving it from the live engine made the page depend on catalog state that is
+// free to move afterwards: once Task 11 lets an admin edit base_price, the discount rate,
+// or min/max_duration_days, re-pricing an old purchase would either quietly print
+// different numbers or — if the stored term no longer fits the policy's current range —
+// throw and take the whole page down. Every value below comes from a column instead.
+//
+// The two derived ones are exact rather than approximate:
+//   subtotal = total + discount, which is how the discount was applied in the first place,
+//              so the three printed figures always reconcile;
+//   count    = total / instalment, exact because shared/pricing.js builds the total AS
+//              instalment x count (Task 6.8) rather than rounding the two separately.
+function buildReceipt(row, policyRow, { t, locale }) {
+    const isTravel = policyRow.policy_type_id === TRAVEL_POLICY_TYPE_ID;
+    const termUnit = basePriceTerm(policyRow.policy_type_id).unit;
+    const term = isTravel
+        ? daysBetween(row.start_date, row.end_date)
+        : monthsBetween(row.start_date, row.end_date);
+
+    const total = Number(row.calculated_price);
+    const discount = Number(row.discount_amount);
+    const paid = Number(row.paid_amount);
+
+    // Travel is one payment and has no recurring figure to name (shared/pricing.js gives
+    // it no `period` either), so these stay null and the view drops the row.
+    const periodLabelKey = {
+        monthly: 'detail.calc.step.periodMonthly',
+        annual: 'detail.calc.step.periodAnnual',
+        once: 'detail.calc.step.periodOnce',
+    }[row.payment_frequency];
+
+    return {
+        startDateLabel: formatDate(row.start_date, locale),
+        endDateLabel: formatDate(row.end_date, locale),
+        durationLabel: durationLabel(term, t, termUnit),
+        showDiscount: discount > 0,
+        subtotalLabel: formatAmd(total + discount, locale),
+        discountPercent: Number(row.discount_percent),
+        discountLabel: `−${formatAmd(discount, locale)}`,
+        totalLabel: formatAmd(total, locale),
+        periodLabel: isTravel ? null : t(periodLabelKey),
+        periodAmountLabel: isTravel ? null : formatAmd(paid, locale),
+        periodCount: isTravel || paid <= 0 ? null : Math.round(total / paid),
+        nextPaymentDateLabel: row.next_payment_date
+            ? formatDate(row.next_payment_date, locale)
+            : null,
     };
 }
 
@@ -639,7 +683,7 @@ async function confirmationView(req, res, next) {
         // checking afterwards — someone else's purchase id simply returns no rows.
         const [rows] = await pool.query(
             `SELECT pp.id, pp.reference, pp.policy_id, pp.start_date, pp.end_date, pp.calculated_price,
-                    pp.rating_inputs, pp.payment_frequency, pp.purchased_at,
+                    pp.payment_frequency,
                     pp.discount_percent, pp.discount_amount, pp.next_payment_date,
                     s.name AS status_name,
                     pay.payment_method, pay.provider, pay.amount AS paid_amount,
@@ -656,39 +700,14 @@ async function confirmationView(req, res, next) {
         }
 
         const row = rows[0];
-        const policyRow = await fetchPolicy(row.policy_id);
+        // includeInactive: this policy was already bought. Whether it is still on sale
+        // has no bearing on the customer's right to read their own receipt.
+        const policyRow = await fetchPolicy(row.policy_id, { includeInactive: true });
         if (!policyRow) {
             return next();
         }
 
-        // Re-priced from the STORED term and rating_inputs, not from anything in the
-        // request — the page shows what was actually committed, recomputed by the same
-        // engine rather than trusting a number echoed back from the purchase.
-        const isTravel = policyRow.policy_type_id === TRAVEL_POLICY_TYPE_ID;
-        const term = isTravel
-            ? daysBetween(row.start_date, row.end_date)
-            : monthsBetween(row.start_date, row.end_date);
-
-        const quote = buildQuote(policyRow, {
-            duration: term,
-            paymentFrequency: row.payment_frequency,
-            ...parseRatingInputs(row.rating_inputs),
-        });
-
-        // The engine still supplies the term/instalment labels, but every FIGURE the
-        // customer is shown comes from the columns written at sale — a receipt has to
-        // report what was actually charged, not what the same inputs would price today.
-        // (Task 11 lets an admin change base_price and annual_discount_percent.)
-        const order = {
-            ...buildOrderSummary(policyRow, quote, row.start_date, { t, locale }),
-            showDiscount: Number(row.discount_amount) > 0,
-            discountPercent: Number(row.discount_percent),
-            discountLabel: `−${formatAmd(row.discount_amount, locale)}`,
-            totalLabel: formatAmd(row.calculated_price, locale),
-            nextPaymentDateLabel: row.next_payment_date
-                ? formatDate(row.next_payment_date, locale)
-                : null,
-        };
+        const order = buildReceipt(row, policyRow, { t, locale });
 
         renderPage(res, next, 'confirmation', {
             title: t('checkout.confirmationTitle'),

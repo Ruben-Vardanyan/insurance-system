@@ -82,6 +82,41 @@
   .pay-billing { order: -1; }
 }
 
+/* PHONES — type scale.
+   The card sizes are tuned for a desktop column and stay at their full size all the way
+   down, which on a handset leaves the summary shouting: 24px serif headings, 15px rows
+   and a 19px total, against Armenian labels long enough to wrap onto two lines
+   ("Ընդամենը ամբողջ ժամկետի համար", "Հաջորդ վճարումը"). Wrapped labels then push their
+   value onto a second line too, so the date reads as "7 հոկտեմբերի, 2026 / թ.".
+   Everything comes down one step. The layout is untouched — this is size only. */
+@media (max-width: 560px) {
+  .card-title { font-size: 20px; }
+  .card-sub { font-size: 13px; margin-bottom: 18px; }
+
+  .os-policy { gap: 12px; margin-bottom: 16px; }
+  .os-name { font-size: 17px; }
+  .os-company { font-size: 13px; }
+
+  /* Tighter rows AND a smaller gutter: at 15px the label column was wide enough to
+     force the wraps described above. */
+  .pay-side .kv { font-size: 14px; padding: 11px 0; gap: 10px; }
+  .pay-side .kv.total { padding-top: 15px; }
+  .pay-side .kv.total .k,
+  .pay-side .kv.total .v { font-size: 16px; }
+
+  .os-trust { font-size: 12px; }
+  .os-terms { font-size: 12px; }
+}
+
+/* One more step for the narrowest common handsets. Armenian labels are long enough that
+   at 360px "Ամբողջ ժամկետի համար" and "Հաջորդ վճարումը" still wrapped beside their
+   values at 14px; 13px with a tighter gutter fits every row on one line. */
+@media (max-width: 380px) {
+  .pay-side .kv { font-size: 13px; gap: 8px; }
+  .pay-side .kv.total .k,
+  .pay-side .kv.total .v { font-size: 15px; }
+}
+
 /* While the simulated gateway authorisation is in flight. The button is disabled at the
    same moment, so this only has to signal that the wait is deliberate. */
 .os-pay.is-processing { opacity: .75; cursor: progress; }

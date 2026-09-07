@@ -11,6 +11,16 @@ const LOCALE_TAGS = { am: 'hy-AM', en: 'en-US', ru: 'ru-RU' };
 // any tool between here and the page that is not UTF-8 clean.
 const DRAM = '֏';
 
+// U+00A0 NO-BREAK SPACE, between the amount and the dram sign.
+//
+// Intl already groups the digits with NBSP in the am/ru locales ("16 380 000"), so the
+// ONLY breakable point in a formatted amount was the plain space before the symbol —
+// which is exactly where a narrow column broke, leaving "֏" stranded alone on the next
+// line. A currency symbol parted from its number is wrong everywhere it can happen, so
+// this is fixed here at the source rather than with a nowrap rule on the one row that
+// showed it.
+const NBSP = ' ';
+
 const MILLION = 1000000;
 
 function numberFormatter(locale) {
@@ -21,7 +31,7 @@ function numberFormatter(locale) {
 
 // DECIMAL columns come back from mysql2 as strings, so everything is coerced first.
 function formatAmd(amount, locale) {
-    return `${numberFormatter(locale).format(Number(amount))} ${DRAM}`;
+    return `${numberFormatter(locale).format(Number(amount))}${NBSP}${DRAM}`;
 }
 
 // Card stats have no room for "5,000,000 ֏", so millions are abbreviated: 5M / 15M / 80M.
@@ -33,7 +43,7 @@ function formatCoverage(amount, locale, t) {
         return formatAmd(value, locale);
     }
     const millions = numberFormatter(locale).format(value / MILLION);
-    return `${millions}${t('policy.millionSuffix')} ${DRAM}`;
+    return `${millions}${t('policy.millionSuffix')}${NBSP}${DRAM}`;
 }
 
 // "30–365 days". An en dash, matching the wireframes.

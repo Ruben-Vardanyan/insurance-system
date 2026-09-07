@@ -45,8 +45,25 @@
 .os-terms { font-size: 13px; color: var(--muted); text-align: center; margin-top: 16px; }
 .os-terms a { color: var(--accent); }
 
+/* STACKED (one column).
+   Two fixes, both only visible once the columns collapse:
+
+   1. EVEN SPACING. Side by side, .pay-main's 22px gap separates the two left-hand cards
+      and .pay-grid's 26px separates the two COLUMNS — different axes, so the mismatch
+      never shows. Stacked, both become vertical gaps in the same run of cards and the
+      seam before the summary was 4px wider than the one above it. They are unified here
+      rather than by changing either default, so the desktop layout is untouched.
+
+   2. ORDER. Source order is Payment, Billing, Summary because that is the desktop
+      reading order (two cards in the left column, summary alongside). Stacked, filling
+      in who you are before how you pay reads better, and the summary belongs last —
+      right above the Pay button it belongs to. Done with `order` rather than by moving
+      the markup: the DOM keeps the order the desktop layout needs, and the tab order
+      still follows the page as it is drawn, since flex `order` reorders both. */
 @media (max-width: 1020px) {
-  .pay-grid { grid-template-columns: 1fr; }
+  .pay-grid { grid-template-columns: 1fr; gap: 22px; }
+  .pay-main { gap: 22px; }
+  .pay-billing { order: -1; }
 }
 
 /* While the simulated gateway authorisation is in flight. The button is disabled at the

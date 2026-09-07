@@ -12,7 +12,7 @@
 
     <div class="pay-main">
 
-      <div class="card">
+      <div class="card pay-method">
         <%# checkout.title, not checkout.paymentMethod: with card as the only method there
             is no method to choose, so this card is simply "Payment". The
             checkout.paymentMethod key stays in use on the confirmation page, where it
@@ -56,7 +56,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card pay-billing">
         <h2 class="card-title"><%= t('checkout.billingInfo') %></h2>
 
         <%# Read-only and not submitted: the name on file IS the billing name. A separate

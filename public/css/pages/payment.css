@@ -6,15 +6,24 @@
    the network is read off the number's leading digits (utils/cardBrand.js). */
 .card-details { margin-top: 4px; }
 
-/* The detected network sits inside the number field's right edge, so it reads as an
-   answer to what was just typed rather than as another control. */
-.card-number-wrap { position: relative; }
-.card-number-wrap input { padding-right: 130px; }
+/* The detected network sits on the label row, right-aligned above the field it describes.
+   It used to be absolutely positioned inside the input, which required reserving 130px of
+   right padding — and on a phone a full 16-digit number still ran underneath it, pushing
+   the leading digits out of view. Out here the input keeps its whole width at every size.
+   The label row keeps base.css's own label margin by carrying it on the row instead. */
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.field-label-row label { margin-bottom: 0; }
 .card-brand {
-  position: absolute;
-  right: 14px; top: 50%; transform: translateY(-50%);
-  font-size: 13px; font-weight: 600; color: var(--accent);
-  pointer-events: none;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 /* .field-error already lives in base.css and is reused as-is. */

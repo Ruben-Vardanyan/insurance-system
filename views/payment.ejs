@@ -33,12 +33,16 @@
             <% if (errors.cardholderName) { %><p class="field-error"><%= errors.cardholderName %></p><% } %>
           </div>
           <div class="field">
-            <label for="cnum"><%= t('checkout.cardNumber') %></label>
-            <div class="card-number-wrap">
-              <input id="cnum" name="cardNumber" type="text" inputmode="numeric"
-                autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23">
+            <%# The detected network sits on the label row, not inside the input. Inside,
+                it needed a reserved 130px of right padding, and a full 16-digit number in
+                a phone-width field simply ran under it — the number scrolled out of view
+                behind the word "MasterCard". Out here it costs the input nothing. %>
+            <div class="field-label-row">
+              <label for="cnum"><%= t('checkout.cardNumber') %></label>
               <span class="card-brand" id="cardBrand" aria-live="polite"></span>
             </div>
+            <input id="cnum" name="cardNumber" type="text" inputmode="numeric"
+              autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23">
             <% if (errors.cardNumber) { %><p class="field-error"><%= errors.cardNumber %></p><% } %>
           </div>
           <%# Stays two-up at every width — see .field-row.field-row-tight in payment.css.

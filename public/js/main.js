@@ -70,6 +70,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const setOpen = (open) => {
       drawer.classList.toggle('open', open);
       backdrop.classList.toggle('open', open);
+      // The class goes on BOTH <html> and <body>. `body { overflow: hidden }` alone was
+      // never locking the page: the browser only propagates the body's overflow to the
+      // viewport under conditions this layout does not meet, so the page kept scrolling
+      // behind the open drawer. Setting it on the root element locks the viewport
+      // directly, which is not subject to that propagation rule.
+      document.documentElement.classList.toggle('nav-open', open);
       document.body.classList.toggle('nav-open', open);
       burger.setAttribute('aria-expanded', String(open));
     };

@@ -196,6 +196,14 @@ CREATE TABLE purchased_policy (
   -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
   -- Without this nothing records WHY a price was what it was.
   rating_inputs    JSON          NULL,
+  -- WHO the policy was sold to, as stated at the moment of sale: name, country, city,
+  -- address and ID document number. Snapshotted for the same reason rating_inputs and
+  -- discount_percent are — `user` holds only the CURRENT billing details and is
+  -- overwritten by the customer's next purchase, so reading the address back from there
+  -- would silently restate an old policy as having been sold to a newer address.
+  -- A JSON column rather than five more columns: it is a record kept whole for audit,
+  -- never filtered or joined on — the same call rating_inputs makes.
+  billing_details  JSON          NULL,
   -- The plan the customer chose at checkout (shared/pricing.js's paymentFrequency).
   -- Nothing else records this, and it's needed to reconstruct the order summary and
   -- the next-instalment date later. Travel purchases always store 'monthly' by

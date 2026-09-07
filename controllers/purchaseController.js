@@ -434,6 +434,19 @@ async function submitPurchase(req, res, next) {
             policyRow.policy_type_id
         );
 
+        // Who the policy is being sold to, as stated right now. Snapshotted onto the
+        // purchase as well as saved to `user`: the `user` row holds only the CURRENT
+        // details and the customer's next purchase overwrites it, so an old policy read
+        // back from there would appear to have been sold to an address that did not exist
+        // at the time. Same reasoning as rating_inputs and discount_percent.
+        const billingDetails = {
+            fullName: `${req.session.user.firstName} ${req.session.user.lastName}`,
+            country: req.body.country.trim(),
+            city: req.body.city.trim(),
+            address: req.body.address.trim(),
+            idDocumentNumber: req.body.idDocumentNumber.trim(),
+        };
+
         // Only these eight digits are kept, and only after the number has been validated
         // and used to identify the network. The rest of the PAN, the expiry and the CVV go
         // no further than this request.
@@ -508,9 +521,9 @@ async function submitPurchase(req, res, next) {
             const [purchaseResult] = await connection.query(
                 `INSERT INTO purchased_policy
                    (user_id, policy_id, start_date, end_date, status_id,
-                    calculated_price, rating_inputs, payment_frequency,
+                    calculated_price, rating_inputs, billing_details, payment_frequency,
                     discount_percent, discount_amount, next_payment_date)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     req.session.user.id,
                     policyRow.id,
@@ -522,6 +535,7 @@ async function submitPurchase(req, res, next) {
                     activeStatusId,
                     quote.pricing.total,
                     JSON.stringify(quote.ratingInputs),
+                    JSON.stringify(billingDetails),
                     quote.paymentFrequency,
                     discountPercent,
                     quote.pricing.discountAmount,

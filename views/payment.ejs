@@ -13,7 +13,12 @@
     <div class="pay-main">
 
       <div class="card">
-        <h1 class="card-title"><%= t('checkout.paymentMethod') %></h1>
+        <%# checkout.title, not checkout.paymentMethod: with card as the only method there
+            is no method to choose, so this card is simply "Payment". The
+            checkout.paymentMethod key stays in use on the confirmation page, where it
+            labels the row naming the card that was actually charged. Reusing the page's
+            own title key for its heading follows login.ejs/register.ejs. %>
+        <h1 class="card-title"><%= t('checkout.title') %></h1>
         <p class="card-sub"><%= t('checkout.paymentMethodSub') %></p>
 
         <%# Card only, so there is no method chooser and no network chooser: the network

@@ -317,6 +317,7 @@ async function checkoutView(req, res, next) {
 
         renderPage(res, next, 'payment', {
             title: t('checkout.title'),
+            hideFooter: true,
             activeNav: null,
             policy: policyView(policyRow, { localize, t, locale }),
             order: buildOrderSummary(policyRow, quote, today(), { t, locale }),
@@ -376,6 +377,7 @@ async function rerenderCheckout(req, res, next, policyRow, quote, errors) {
     res.status(400);
     return renderPage(res, next, 'payment', {
         title: t('checkout.title'),
+        hideFooter: true,
         activeNav: null,
         policy: policyView(policyRow, { localize, t, locale }),
         order: buildOrderSummary(policyRow, quote, today(), { t, locale }),
@@ -690,6 +692,7 @@ async function confirmationView(req, res, next) {
 
         renderPage(res, next, 'confirmation', {
             title: t('checkout.confirmationTitle'),
+            hideFooter: true,
             activeNav: null,
             policy: policyView(policyRow, { localize, t, locale }),
             order,

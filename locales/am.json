@@ -127,7 +127,8 @@
       "paymentFrequency": {
         "monthly": "Ամսական",
         "annual": "Տարեկան ({{percent}}% զեղչ)",
-        "once": "Վճարել ամբողջությամբ"
+        "once": "Վճարել ամբողջությամբ",
+        "annualPlain": "Տարեկան"
       },
       "option": {
         "vehicleAgeBand": {

@@ -110,7 +110,10 @@
                 <input type="radio" name="paymentFrequency" id="freqMonthly" value="monthly" class="freq-radio" checked>
                 <label for="freqMonthly" class="chip"><%= t('detail.calc.paymentFrequency.monthly') %></label>
                 <input type="radio" name="paymentFrequency" id="freqAnnual" value="annual" class="freq-radio" <%= annualEligibleByDefault ? '' : 'disabled' %>>
-                <label for="freqAnnual" class="chip" id="freqAnnualLabel" <%= annualEligibleByDefault ? '' : 'hidden' %>><%= t('detail.calc.paymentFrequency.annual', { percent: policy.annualDiscountPercent }) %></label>
+                <%# The percent only earns a place in the label when there IS one. A policy
+                  with no annual discount (Ժամկետային Կյանք) read "Annual (0% off)",
+                  which advertises a saving and then states it is nothing. %>
+              <label for="freqAnnual" class="chip" id="freqAnnualLabel" <%= annualEligibleByDefault ? '' : 'hidden' %>><%= policy.annualDiscountPercent > 0 ? t('detail.calc.paymentFrequency.annual', { percent: policy.annualDiscountPercent }) : t('detail.calc.paymentFrequency.annualPlain') %></label>
                 <input type="radio" name="paymentFrequency" id="freqOnce" value="once" class="freq-radio" <%= annualEligibleByDefault ? 'disabled' : '' %>>
                 <label for="freqOnce" class="chip" id="freqOnceLabel" <%= annualEligibleByDefault ? 'hidden' : '' %>><%= t('detail.calc.paymentFrequency.once') %></label>
               </div>

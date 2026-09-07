@@ -127,7 +127,8 @@
       "paymentFrequency": {
         "monthly": "Ежемесячно",
         "annual": "Ежегодно (скидка {{percent}}%)",
-        "once": "Оплатить полностью"
+        "once": "Оплатить полностью",
+        "annualPlain": "Ежегодно"
       },
       "option": {
         "vehicleAgeBand": {

@@ -127,7 +127,8 @@
       "paymentFrequency": {
         "monthly": "Monthly",
         "annual": "Annual ({{percent}}% off)",
-        "once": "Pay in full"
+        "once": "Pay in full",
+        "annualPlain": "Annual"
       },
       "option": {
         "vehicleAgeBand": {

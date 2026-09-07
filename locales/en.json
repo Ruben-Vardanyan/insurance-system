@@ -289,7 +289,7 @@
     "address": "Address",
     "idDocument": "Passport or ID number",
     "idDocumentHint": "Passport or national ID number of the policyholder.",
-    "orderSummary": "Order Summary",
+    "orderSummary": "Summary",
     "startDate": "Start date",
     "endDate": "End date",
     "duration": "Duration",

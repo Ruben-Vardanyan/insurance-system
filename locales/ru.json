@@ -289,7 +289,7 @@
     "address": "Адрес",
     "idDocument": "Номер паспорта или ID",
     "idDocumentHint": "Номер паспорта или удостоверения личности страхователя.",
-    "orderSummary": "Сводка заказа",
+    "orderSummary": "Сводка",
     "startDate": "Дата начала",
     "endDate": "Дата окончания",
     "duration": "Срок",

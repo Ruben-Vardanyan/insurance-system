@@ -53,7 +53,20 @@
    (.lang-menu, .user-menu-panel) rely on to close. Make it win. */
 [hidden] { display: none !important; }
 
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  /* The closed nav drawer is position:fixed, width min(78vw, 340px), parked off the right
+     edge with translateX(100%) — so on a 360px phone its box sits from x=360 to x=640.
+     Desktop Chrome ignores that entirely (a fixed element cannot extend the document's
+     scroll area, and headless measures 0 overflow at 360/390/414). Mobile browsers are
+     less consistent about it, and the page was reported panning sideways on a real
+     handset, where the drawer is the only thing out there.
+     `clip`, not `hidden`, deliberately: `overflow: hidden` turns this into a scroll
+     container, which is what breaks `position: sticky` on the topbar. `clip` cuts the
+     overflow without creating one. Browsers too old for `clip` simply ignore the line and
+     behave exactly as before. */
+  overflow-x: clip;
+}
 
 body {
   font-family: 'DM Sans', -apple-system, system-ui, sans-serif;

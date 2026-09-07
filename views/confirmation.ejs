@@ -9,12 +9,14 @@
         <div class="ref-k"><%= t('checkout.policyReference') %></div>
         <div class="ref-v"><%= purchase.reference %></div>
       </div>
-    </div>
 
-    <%# "Download PDF" was dropped: nothing generates one, and a button that does nothing
-        is worse than no button. Go to Dashboard is the only real next step. %>
-    <div class="conf-actions">
-      <a class="btn btn-primary btn-lg" href="/dashboard"><%= t('checkout.goToDashboard') %></a>
+      <%# Inside the hero, not in a row of its own below it. "Download PDF" was dropped
+          (nothing generates one), which left this as a lone half-width cell in a
+          two-column grid — an orphan pinned to the left. It belongs here anyway: it is
+          the single next step, and it sits where the eye already is after the reference. %>
+      <div class="conf-cta">
+        <a class="btn btn-primary btn-lg" href="/dashboard"><%= t('checkout.goToDashboard') %></a>
+      </div>
     </div>
 
     <div class="card">

@@ -28,6 +28,12 @@
 .os-company { font-size: 14px; color: var(--muted-2); margin-bottom: 2px; }
 .os-name { font-size: 19px; font-weight: 600; letter-spacing: -.2px; }
 .os-gap { height: 10px; }
+/* base.css sets .kv .v to 500 for the whole app. In this summary the values stack six
+   deep in a narrow column, where a medium weight on every one of them reads as six
+   competing emphases rather than as data. Regular weight here; :not(.total) leaves the
+   "paying today" row its size and weight, which is the one figure that IS the headline. */
+.pay-side .kv:not(.total) .v { font-weight: 400; }
+
 /* "× 12" after an instalment amount -- the count is secondary to the figure itself. */
 .os-count { color: var(--muted); font-weight: 400; }
 .os-next .v { color: var(--muted-2); }

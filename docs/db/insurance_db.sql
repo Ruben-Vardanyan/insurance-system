@@ -162,6 +162,16 @@ CREATE TABLE `user` (
   last_name    VARCHAR(80)  NOT NULL,
   role         ENUM('customer','admin') NOT NULL DEFAULT 'customer',
   is_active    BOOLEAN      NOT NULL DEFAULT TRUE,
+  -- Billing fields (Task 8). Nullable — seeded/registered users predate them — but the
+  -- checkout form (routes/purchase.js) requires all four before a purchase can complete.
+  -- Written back to this row on every purchase, so the next checkout autofills them.
+  country            VARCHAR(100),
+  city               VARCHAR(100),
+  address            VARCHAR(255),
+  -- Passport OR national/social ID number — one free-text field, no type discriminator
+  -- (see docs/BUILD_PLAN.md Task 8 notes). Never treated as a secret (unlike password):
+  -- stored and displayed in plain text, same as any other profile field.
+  id_document_number VARCHAR(50),
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_user_email (email),
@@ -179,11 +189,19 @@ CREATE TABLE purchased_policy (
   end_date         DATE          NOT NULL,
   status_id        SMALLINT UNSIGNED NOT NULL,   -- active / expired / cancelled
   -- Always computed server-side via shared/pricing.js (Task 6.2) and never accepted
-  -- from the client — see docs/BUILD_PLAN.md Task 8.
+  -- from the client — see docs/BUILD_PLAN.md Task 8. This is the WHOLE-TERM total
+  -- (calculatePremium()'s `total`), not necessarily what the first payment charged —
+  -- see payment.amount and payment_frequency below.
   calculated_price DECIMAL(10,2) NOT NULL,
   -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
   -- Without this nothing records WHY a price was what it was.
   rating_inputs    JSON          NULL,
+  -- The plan the customer chose at checkout (shared/pricing.js's paymentFrequency).
+  -- Nothing else records this, and it's needed to reconstruct the order summary and
+  -- the next-instalment date later. Travel purchases always store 'monthly' by
+  -- convention — the engine ignores the value for Travel (no period/discount), and the
+  -- UI never offers Travel a choice.
+  payment_frequency ENUM('monthly','annual','once') NOT NULL,
   purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
@@ -203,6 +221,15 @@ CREATE TABLE payment (
   payment_date         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   status_id            SMALLINT UNSIGNED NOT NULL,   -- pending/completed/failed/refunded
   payment_method       ENUM('card','bank_transfer','cash','online_wallet') NOT NULL,
+  -- Cosmetic only — the specific network/wallet chosen at checkout (e.g. 'Visa',
+  -- 'Idram'), shown back on the confirmation page. Never a card number or CVV; those
+  -- are never stored anywhere (Task 8 — this is a simulated payment, not a real gateway).
+  -- NULL for the 'bank_transfer'/'cash' methods, which have no brand to record.
+  provider             VARCHAR(50),
+  -- The amount THIS payment charged. For a purchase made through the live checkout
+  -- flow this is the FIRST instalment only (calculatePremium()'s period.amount, or the
+  -- whole `total` for Travel/'once' plans, which have no period) — see
+  -- docs/TRANSACTIONS.md. It is not always equal to purchased_policy.calculated_price.
   amount               DECIMAL(10,2) NOT NULL,
   CONSTRAINT fk_payment_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_payment_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,

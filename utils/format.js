@@ -42,4 +42,15 @@ function formatDurationRange(minDays, maxDays, locale, t) {
     return `${format.format(Number(minDays))}–${format.format(Number(maxDays))} ${t('policy.daysShort')}`;
 }
 
-module.exports = { LOCALE_TAGS, formatAmd, formatCoverage, formatDurationRange };
+// "March 15, 2026" / "15 մարտի, 2026" / "15 марта 2026 г." — long month + day + year, the
+// same shape every checkout/confirmation date uses. Accepts a Date or anything Date()
+// parses (MySQL DATE columns come back from mysql2 as JS Date objects already).
+function formatDate(date, locale) {
+    return new Intl.DateTimeFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    }).format(new Date(date));
+}
+
+module.exports = { LOCALE_TAGS, formatAmd, formatCoverage, formatDurationRange, formatDate };

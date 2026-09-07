@@ -1,5 +1,11 @@
+<%# A plain GET form, not a link with a hardcoded query string: the Buy button has to
+    carry whatever the customer selected in the calculator (term, plan, risk options)
+    through to checkout, and a native submit does that with no JS at all -- the same
+    selection still travels with scripting disabled. The <select>s below carry `name`
+    attributes for exactly this reason; policy-detail.js keys off their ids and is
+    unaffected. Guests get a link to /login instead, so nothing is ever submitted. %>
 <div class="page">
-  <div class="wrap detail-grid">
+  <form class="wrap detail-grid" method="GET" action="/payment">
 
     <div class="detail-main">
 
@@ -65,7 +71,7 @@
           <% riskInputs.forEach(function (input) { %>
             <div class="field">
               <label for="<%= input.key %>"><%= t(input.labelKey) %></label>
-              <select id="<%= input.key %>" class="risk-input">
+              <select id="<%= input.key %>" name="<%= input.key %>" class="risk-input">
                 <% input.options.forEach(function (opt) { %>
                   <option value="<%= opt.value %>" <%= opt.value === input.defaultValue ? 'selected' : '' %>><%= t(opt.labelKey) %></option>
                 <% }) %>
@@ -74,7 +80,7 @@
           <% }) %>
           <div class="field<%= riskInputs.length % 2 === 0 ? ' full' : '' %>">
             <label for="duration"><%= t('detail.calc.field.duration') %></label>
-            <select id="duration">
+            <select id="duration" name="duration">
               <% durationOptions.forEach(function (opt) { %>
                 <option value="<%= opt.value %>" data-term-label="<%= opt.termLabel %>" <%= opt.value === defaultDuration ? 'selected' : '' %>><%= opt.label %></option>
               <% }) %>
@@ -211,7 +217,11 @@
         </div>
 
         <% if (loggedIn) { %>
-          <a class="btn btn-primary btn-block btn-lg side-buy" href="/payment?policyId=<%= policy.id %>"><%= t('detail.buyPolicy') %></a>
+          <input type="hidden" name="policyId" value="<%= policy.id %>">
+          <%# Submits the enclosing GET form, so the term/plan/risk selections above
+              travel to /payment as query params and the server re-prices from them.
+              The price itself is never submitted -- there is no price field. %>
+          <button type="submit" class="btn btn-primary btn-block btn-lg side-buy"><%= t('detail.buyPolicy') %></button>
         <% } else { %>
           <div class="side-note"><%= t('detail.loginToBuyHint') %></div>
           <%# btn-light, not btn-primary -- the same style nav.ejs's own "Log In" button
@@ -234,5 +244,5 @@
       </div>
     </aside>
 
-  </div>
+  </form>
 </div>

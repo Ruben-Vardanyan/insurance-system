@@ -1,5 +1,4 @@
 // confirmation.js
-// TODO: read the purchased_policy id from the query string and GET /api/purchases/:id
-// TODO: fill reference number, dates, coverage and the payment breakdown from the DB —
-//       these must reflect what was actually committed, not what the form posted
-// TODO: "Download PDF" -> GET /api/purchases/:id/document
+// Nothing to do here: the page is fully server-rendered from the committed
+// purchased_policy/payment rows (controllers/purchaseController.js), which is the point —
+// it must show what was actually written to the database, not what the form posted.

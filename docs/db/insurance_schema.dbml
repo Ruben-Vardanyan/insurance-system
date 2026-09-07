@@ -188,6 +188,10 @@ Table "user" {
   "last_name" VARCHAR(80) [not null]
   "role" user_role_enum [not null, default: 'customer']
   "is_active" BOOLEAN [not null, default: TRUE]
+  "country" VARCHAR(100) [note: "billing field (Task 8), nullable — predates this feature"]
+  "city" VARCHAR(100) [note: "billing field (Task 8), nullable"]
+  "address" VARCHAR(255) [note: "billing field (Task 8), nullable"]
+  "id_document_number" VARCHAR(50) [note: "passport or national/social ID, plain text (Task 8), nullable"]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
 
@@ -206,6 +210,7 @@ Table "purchased_policy" {
   "status_id" "SMALLINT UNSIGNED" [not null]
   "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
   "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
+  "payment_frequency" purchased_policy_payment_frequency_enum [not null, note: "'monthly'/'annual'/'once' — the plan chosen at checkout (Task 8)"]
   "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
   Note: '''
@@ -227,7 +232,8 @@ Table "payment" {
   "payment_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "status_id" "SMALLINT UNSIGNED" [not null]
   "payment_method" payment_payment_method_enum [not null]
-  "amount" DECIMAL(10,2) [not null]
+  "provider" VARCHAR(50) [note: "cosmetic network/wallet name, e.g. 'Visa', 'Idram' (Task 8); never a card number"]
+  "amount" DECIMAL(10,2) [not null, note: "what THIS payment charged — the first instalment for a live purchase, not always calculated_price (Task 8)"]
 
   Indexes {
     purchased_policy_id [name: "idx_payment_pp"]

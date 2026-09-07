@@ -276,20 +276,23 @@ INSERT INTO policy_coverage (policy_id, feature_id, is_covered, value_am, value_
 -- All seeded users share one dev password: InsureNow2026!
 -- (bcrypt, 12 rounds — see docs/BUILD_PLAN.md Task 4)
 -- ============================================================
-INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_active) VALUES
+-- Billing columns (country/city/address/id_document_number) are Task 8 additions —
+-- seeded for the 8 customers so the checkout autofill has real data to demo against.
+-- Admins are left NULL: they never buy a policy, so there's nothing to autofill.
+INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_active, country, city, address, id_document_number) VALUES
   -- customers (ids 1-8, same order/ids as before — purchased_policy/notification refs below rely on this)
   -- password for test users InsureNow2026!
-  ('aram.petrosyan@mail.am',   '+374 91 111 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Արամ',    'Պետրոսյան',   'customer', TRUE),
-  ('narine.hakobyan@mail.am',  '+374 93 111 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Նարինե',  'Հակոբյան',    'customer', TRUE),
-  ('vardan.sargsyan@mail.am',  '+374 94 111 003', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Վարդան',  'Սարգսյան',    'customer', TRUE),
-  ('mari.avetisyan@mail.am',   '+374 95 111 004', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Մարի',    'Ավետիսյան',   'customer', TRUE),
-  ('hovhannes.grigoryan@mail.am', '+374 77 111 005', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Հովհաննես', 'Գրիգորյան', 'customer', TRUE),
-  ('anna.karapetyan@mail.am',  '+374 91 111 006', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Աննա',    'Կարապետյան',  'customer', TRUE),
-  ('karen.mkrtchyan@mail.am',  '+374 93 111 007', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Կարեն',   'Մկրտչյան',    'customer', TRUE),
-  ('lusine.danielyan@mail.am', '+374 94 111 008', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Լուսինե', 'Դանիելյան',   'customer', TRUE),
+  ('aram.petrosyan@mail.am',   '+374 91 111 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Արամ',    'Պետրոսյան',   'customer', TRUE, 'Հայաստան', 'Երևան',    'Կոմիտասի պող. 14, բն. 22', 'AN0123456'),
+  ('narine.hakobyan@mail.am',  '+374 93 111 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Նարինե',  'Հակոբյան',    'customer', TRUE, 'Հայաստան', 'Երևան',    'Մաշտոցի պող. 41, բն. 9',   'AN0234567'),
+  ('vardan.sargsyan@mail.am',  '+374 94 111 003', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Վարդան',  'Սարգսյան',    'customer', TRUE, 'Հայաստան', 'Գյումրի',  'Աբովյան փող. 7',           'AN0345678'),
+  ('mari.avetisyan@mail.am',   '+374 95 111 004', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Մարի',    'Ավետիսյան',   'customer', TRUE, 'Հայաստան', 'Երևան',    'Սայաթ-Նովայի պող. 18',     'AN0456789'),
+  ('hovhannes.grigoryan@mail.am', '+374 77 111 005', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Հովհաննես', 'Գրիգորյան', 'customer', TRUE, 'Հայաստան', 'Վանաձոր',  'Տիգրան Մեծի փող. 33',      'AN0567890'),
+  ('anna.karapetyan@mail.am',  '+374 91 111 006', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Աննա',    'Կարապետյան',  'customer', TRUE, 'Հայաստան', 'Երևան',    'Բաղրամյան պող. 5, բն. 3',  'AN0678901'),
+  ('karen.mkrtchyan@mail.am',  '+374 93 111 007', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Կարեն',   'Մկրտչյան',    'customer', TRUE, 'Հայաստան', 'Երևան',    'Խանջյան փող. 12',          'AN0789012'),
+  ('lusine.danielyan@mail.am', '+374 94 111 008', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Լուսինե', 'Դանիելյան',   'customer', TRUE, 'Հայաստան', 'Աբովյան',  'Երևանյան փող. 26',         'AN0890123'),
   -- admins (ids 9-10)
-  ('admin@insurenow.am',       '+374 10 000 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Տիգրան',  'Ադմինյան',    'admin',    TRUE),
-  ('moderator@insurenow.am',   '+374 10 000 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Սոնա',    'Հայրապետյան', 'admin',    TRUE);
+  ('admin@insurenow.am',       '+374 10 000 001', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Տիգրան',  'Ադմինյան',    'admin',    TRUE, NULL, NULL, NULL, NULL),
+  ('moderator@insurenow.am',   '+374 10 000 002', '$2b$12$E9Q2YHjKvHtU07Wzn68Zw.znl4GgqezMIQK2ZccayfHij2LWdwvZm', 'Սոնա',    'Հայրապետյան', 'admin',    TRUE, NULL, NULL, NULL, NULL);
 
 -- ============================================================
 -- PURCHASED POLICIES
@@ -310,43 +313,56 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- rescaled, so their totals moved; rows using Auto or Travel are untouched by that change.
 -- Repriced a third time: the 500 ֏ service fee is removed outright (Task 6 amendment) --
 -- every row drops by exactly 500.
-INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs) VALUES
+--
+-- payment_frequency (Task 8): all 11 rows backfilled to 'monthly' — these predate the
+-- monthly/annual/once choice, and the Task 6.5 reprice note already established "monthly
+-- plan, no discount" as their computed basis.
+INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs, payment_frequency) VALUES
   -- Արամ — ավտո + բժշկական
-  (1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}'),   -- active
-  (1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}'),   -- active
+  (1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', 'monthly'),   -- active
+  (1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', 'monthly'),   -- active
   -- Նարինե — ճամփորդություն (ավարտված)
-  (2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}'),   -- expired
-  (2, 5,  '2025-02-01', '2026-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}'),  -- active
+  (2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}', 'monthly'),   -- expired
+  (2, 5,  '2025-02-01', '2026-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}', 'monthly'),  -- active
   -- Վարդան — տուն + ավտո
-  (3, 9,  '2025-01-15', '2026-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}'),  -- active
-  (3, 2,  '2024-10-01', '2025-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}'), -- active
+  (3, 9,  '2025-01-15', '2026-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}', 'monthly'),  -- active
+  (3, 2,  '2024-10-01', '2025-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}', 'monthly'), -- active
   -- Մարի — կյանք
-  (4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}'),  -- active (20 years)
+  (4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}', 'monthly'),  -- active (20 years)
   -- Հովհաննես — ավտո (չեղյալ)
-  (5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}'),  -- cancelled
+  (5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}', 'monthly'),  -- cancelled
   -- Աննա — բժշկական
-  (6, 6,  '2025-04-01', '2026-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}'),  -- active
+  (6, 6,  '2025-04-01', '2026-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}', 'monthly'),  -- active
   -- Կարեն — ճամփորդություն + ավտո
-  (7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}'),  -- active
-  (7, 1,  '2025-02-01', '2026-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}');  -- active
+  (7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}', 'monthly'),  -- active
+  (7, 1,  '2025-02-01', '2026-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}', 'monthly');  -- active
 
 -- ============================================================
 -- PAYMENTS
 -- ============================================================
--- amount mirrors purchased_policy.calculated_price 1:1 (by purchased_policy_id) — see the
--- note above. Row 8 (refunded) still reflects what was actually charged before the refund.
-INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, amount) VALUES
-  (1,  '2025-01-01 10:30:00', 5, 'card',            594000.00),
-  (2,  '2025-03-01 11:00:00', 5, 'card',            1132200.00),
-  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',     16000.00),
-  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',    660000.00),
-  (5,  '2025-01-15 16:00:00', 5, 'card',            1265400.00),
-  (6,  '2024-10-01 10:00:00', 5, 'cash',            1440000.00),
-  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer', 25740000.00),
-  (8,  '2024-05-01 12:00:00', 7, 'card',             360000.00),  -- refunded
-  (9,  '2025-04-01 13:30:00', 5, 'card',             758160.00),
-  (10, '2025-05-10 15:00:00', 5, 'online_wallet',     197140.00),
-  (11, '2025-02-01 11:30:00', 5, 'card',             540000.00);
+-- Task 8 reinterprets what `amount` records: a purchase made through the live checkout
+-- charges only the FIRST instalment (shared/pricing.js's period.amount), not the whole
+-- term — see docs/TRANSACTIONS.md. These 9 monthly-plan rows are recomputed to match
+-- (calculated_price ÷ term-in-months; every one divides evenly, no rounding involved):
+--   1: 594,000/12=49,500   2: 1,132,200/12=94,350   4: 660,000/12=55,000
+--   5: 1,265,400/12=105,450   6: 1,440,000/12=120,000   7: 25,740,000/240=107,250
+--   8: 360,000/12=30,000 (refunded — the one instalment actually paid before cancellation)
+--   9: 758,160/12=63,180   11: 540,000/12=45,000
+-- Rows 3 and 10 (Travel: policy_id 11 and 12) are untouched — Travel has no instalment
+-- concept, it is always paid in full, once. provider is the cosmetic card network / wallet
+-- name shown on the confirmation page; NULL for bank_transfer/cash, which have none.
+INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, provider, amount) VALUES
+  (1,  '2025-01-01 10:30:00', 5, 'card',            'Visa',   49500.00),
+  (2,  '2025-03-01 11:00:00', 5, 'card',            'ArCa',   94350.00),
+  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   'Idram',  16000.00),
+  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',   NULL,     55000.00),
+  (5,  '2025-01-15 16:00:00', 5, 'card',            'MasterCard', 105450.00),
+  (6,  '2024-10-01 10:00:00', 5, 'cash',            NULL,     120000.00),
+  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,     107250.00),
+  (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',   30000.00),  -- refunded
+  (9,  '2025-04-01 13:30:00', 5, 'card',            'ArCa',   63180.00),
+  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',  197140.00),
+  (11, '2025-02-01 11:30:00', 5, 'card',            'Visa',   45000.00);
 
 -- ============================================================
 -- CLAIMS

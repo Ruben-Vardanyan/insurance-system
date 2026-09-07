@@ -16,6 +16,7 @@ const homeRouter = require('./routes/home');
 const companiesRouter = require('./routes/companies');
 const policiesRouter = require('./routes/policies');
 const compareRouter = require('./routes/compare');
+const purchaseRouter = require('./routes/purchase');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -123,6 +124,8 @@ app.use('/', companiesRouter);
 app.use('/', policiesRouter);
 // compare tool (Task 7, DB-backed)
 app.use('/', compareRouter);
+// checkout, the purchase transaction, and confirmation (Task 8, DB-backed)
+app.use('/', purchaseRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

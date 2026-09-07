@@ -182,44 +182,8 @@ router.get('/profile', requireAuth, (req, res, next) => {
     });
 });
 
-router.get('/payment', (req, res, next) => {
-    renderPage(res, next, 'payment', {
-        title: 'Payment',
-        activeNav: null,
-        order: {
-            policy: policies[0],
-            startDate: 'March 15, 2026',
-            endDate: 'Jul 15, 2026',
-            duration: '6 months',
-            basePrice: '168,000 ֏',
-            processingFee: '2,500 ֏',
-            discount: '8,400 ֏',
-            total: '162,100 ֏',
-        },
-    });
-});
-
-router.get('/confirmation', (req, res, next) => {
-    renderPage(res, next, 'confirmation', {
-        title: 'Confirmation',
-        activeNav: null,
-        purchase: {
-            userEmail: 'rubenvardanyan@gmail.com',
-            reference: 'INS-2025-00847',
-            status: 'Active',
-            startDate: 'Jan 15, 2025',
-            endDate: 'Jul 15, 2025',
-            duration: '6 Months',
-            policy: {...policies[0], maxCoverage: '10,000,000 ֏', claimResponse: '24 Hours'},
-            paymentMethod: '💳 Visa ···4242',
-            paymentDate: 'Jan 15, 2025 · 14:32',
-            basePrice: '168,000 ֏',
-            processingFee: '2,500 ֏',
-            discount: '8,400 ֏',
-            total: '162,100 ֏',
-        },
-    });
-});
+// GET /payment and GET /confirmation moved to routes/purchase.js in Task 8 — they are
+// DB-backed now, not static mockups.
 
 router.get('/claims/new', (req, res, next) => {
     renderPage(res, next, 'submit-claim', {

@@ -46,6 +46,38 @@
         });
     }
 
+    // A failed submit re-renders the whole page (POST -> 400 -> render), and the browser
+    // drops the reader at the very top — so on a phone the message sits somewhere below
+    // the fold and has to be hunted for. Take them straight to the first one instead.
+    //
+    // Focus rather than scroll alone: it puts the caret in the field that needs fixing,
+    // announces the field to a screen reader, and scrolls it into view as a side effect.
+    // scrollIntoView still runs first because focus() alone would leave the field wherever
+    // the browser decides, often flush against the sticky header.
+    const firstError = document.querySelector('.field-error');
+    if (firstError) {
+        const field = firstError.closest('.field');
+        const input = field && field.querySelector('input, select, textarea');
+        const target = input || firstError;
+
+        // 'instant', not the default: html carries scroll-behavior: smooth, so the page
+        // would otherwise animate down from the top on arrival, which reads as a glitch.
+        target.scrollIntoView({ block: 'center', behavior: 'instant' });
+        if (input) {
+            input.focus({ preventScroll: true });
+        }
+
+        // Pair every message with its control for assistive tech, which the visual
+        // red text alone does not do.
+        document.querySelectorAll('.field-error').forEach((message) => {
+            const owner = message.closest('.field');
+            const control = owner && owner.querySelector('input, select, textarea');
+            if (control) {
+                control.setAttribute('aria-invalid', 'true');
+            }
+        });
+    }
+
     // Prevents a double-charge from an impatient second click, and says what the wait is
     // for: the server pauses to simulate a card authorisation before it writes anything
     // (controllers/purchaseController.js), so without this the page just sits there.

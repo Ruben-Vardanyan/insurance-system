@@ -221,10 +221,12 @@ CREATE TABLE payment (
   payment_date         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   status_id            SMALLINT UNSIGNED NOT NULL,   -- pending/completed/failed/refunded
   payment_method       ENUM('card','bank_transfer','cash','online_wallet') NOT NULL,
-  -- Cosmetic only — the specific network/wallet chosen at checkout (e.g. 'Visa',
-  -- 'Idram'), shown back on the confirmation page. Never a card number or CVV; those
-  -- are never stored anywhere (Task 8 — this is a simulated payment, not a real gateway).
-  -- NULL for the 'bank_transfer'/'cash' methods, which have no brand to record.
+  -- The card network, DERIVED server-side from the card number's IIN prefix at checkout
+  -- (utils/cardBrand.js) — 'Visa', 'MasterCard', 'American Express', 'ArCa'. Never a card
+  -- number, expiry or CVV: those are validated, used to derive this, and discarded. This
+  -- is a simulated payment, not a real gateway (docs/PRODUCTION-GAPS.md).
+  -- NULL where there is no card behind the row: the seeded 'bank_transfer'/'cash'
+  -- purchases, which predate checkout being card-only.
   provider             VARCHAR(50),
   -- The amount THIS payment charged. For a purchase made through the live checkout
   -- flow this is the FIRST instalment only (calculatePremium()'s period.amount, or the

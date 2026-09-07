@@ -7,6 +7,12 @@ const { toCompanyTile } = require('./companyController');
 const { calculatePremium, basePriceTerm } = require('../shared/pricing');
 const { getCalculatorConfig, durationLabel } = require('../utils/calculatorConfig');
 const { getStatusId } = require('../utils/statusIds');
+const {
+    normalizeCardNumber,
+    isDigits,
+    isLuhnValid,
+    detectCardBrand,
+} = require('../utils/cardBrand');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const {
     today,
@@ -19,25 +25,19 @@ const {
 
 const TRAVEL_POLICY_TYPE_ID = 5;
 
-// Checkout offers Card and Online Wallet only. The payment_method ENUM still carries
-// 'bank_transfer' and 'cash' — the seeded historical purchases use them and there is no
-// reason to shrink a column that is already correct — they simply aren't offered here.
-//
-// `providers` is the network/wallet sub-choice. Brand names are proper nouns, so they are
-// NOT translated: 'Visa' reads the same in all three locales. Only the method label is a
-// t() key. The chosen provider is stored on payment.provider purely so the confirmation
-// page can say which one was used.
-const PAYMENT_METHODS = {
-    card: {
-        icon: '💳',
-        labelKey: 'checkout.method.card',
-        providers: ['ArCa', 'Visa', 'MasterCard', 'American Express'],
-    },
-    online_wallet: {
-        icon: '📱',
-        labelKey: 'checkout.method.onlineWallet',
-        providers: ['Idram', 'Telcel', 'EasyPay', 'Apple Pay'],
-    },
+// Checkout takes card payments only, so payment_method is a server-side constant — there
+// is no method field on the form to trust. The ENUM still carries 'bank_transfer', 'cash'
+// and 'online_wallet' because the seeded historical purchases use them and the confirmation
+// page still has to label those rows; there is no reason to shrink a correct column.
+const CARD_PAYMENT_METHOD = 'card';
+
+// Labels for reading an EXISTING payment row back (seeded rows include the three methods
+// checkout no longer offers). Brand names like 'Visa' are proper nouns and stay untranslated.
+const PAYMENT_METHOD_LABEL_KEYS = {
+    card: 'checkout.method.card',
+    online_wallet: 'checkout.method.onlineWallet',
+    bank_transfer: 'checkout.method.bank_transfer',
+    cash: 'checkout.method.cash',
 };
 
 // express-validator resolves messages per-request off `req` — there is no res.locals.t
@@ -227,18 +227,13 @@ function quoteFields(policyRow, quote) {
     return fields;
 }
 
-// The two method tiles plus their brand sub-choices, resolved for this request's locale.
-function paymentMethodsView(t, selectedMethod, selectedProvider) {
-    return Object.entries(PAYMENT_METHODS).map(([value, method]) => ({
-        value,
-        icon: method.icon,
-        label: t(method.labelKey),
-        isSelected: value === selectedMethod,
-        providers: method.providers.map((name) => ({
-            name,
-            isSelected: value === selectedMethod && name === selectedProvider,
-        })),
-    }));
+// Card details are echoed back on a validation re-render EXCEPT the number and CVV: those
+// are the two a page has no business redisplaying, and neither is ever stored or logged.
+function cardFormView(body) {
+    return {
+        cardholderName: (body && body.cardholderName) || '',
+        expiry: (body && body.expiry) || '',
+    };
 }
 
 // ---------------------------------------------------------------------------
@@ -278,14 +273,13 @@ async function checkoutView(req, res, next) {
         );
         const account = userRows[0];
 
-        const defaultMethod = 'card';
         renderPage(res, next, 'payment', {
             title: t('checkout.title'),
             activeNav: null,
             policy: policyView(policyRow, { localize, t, locale }),
             order: buildOrderSummary(policyRow, quote, today(), { t, locale }),
             quoteFields: quoteFields(policyRow, quote),
-            paymentMethods: paymentMethodsView(t, defaultMethod, null),
+            card: cardFormView(null),
             // Full name is the account's own, shown read-only: a separate editable
             // "billing name" would be a second name to store and reconcile, which nothing
             // in the schema or the task asks for.
@@ -313,14 +307,23 @@ const purchaseValidators = [
     body('address').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.addressRequired')),
     body('idDocumentNumber').trim().isLength({ min: 4, max: 50 })
         .withMessage((v, { req }) => tReq(req, 'validation.idDocumentRequired')),
-    body('paymentMethod').custom((value) => Object.prototype.hasOwnProperty.call(PAYMENT_METHODS, value))
-        .withMessage((v, { req }) => tReq(req, 'validation.paymentMethodRequired')),
-    // The brand must belong to the method that was actually chosen — 'Idram' on a card
-    // payment is as invalid as a brand that doesn't exist at all.
-    body('provider').custom((value, { req }) => {
-        const method = PAYMENT_METHODS[req.body.paymentMethod];
-        return Boolean(method) && method.providers.includes(value);
-    }).withMessage((v, { req }) => tReq(req, 'validation.providerRequired')),
+    body('cardholderName').trim().notEmpty()
+        .withMessage((v, { req }) => tReq(req, 'validation.cardholderNameRequired')),
+    // The card number is now load-bearing — the network stored on payment.provider is
+    // derived from it — so it is actually validated rather than waved through: digits
+    // only, a plausible length, and a Luhn checksum to catch a mistyped digit.
+    body('cardNumber').custom((value) => {
+        const digits = normalizeCardNumber(value);
+        return isDigits(digits) && digits.length >= 13 && digits.length <= 19 && isLuhnValid(digits);
+    }).withMessage((v, { req }) => tReq(req, 'validation.cardNumberInvalid')),
+    // A number that passes Luhn but matches no network we handle is rejected rather than
+    // stored with a null or guessed brand.
+    body('cardNumber').custom((value) => detectCardBrand(value) !== null)
+        .withMessage((v, { req }) => tReq(req, 'validation.cardBrandUnsupported')),
+    body('expiry').trim().matches(/^\d{2}\s*\/\s*\d{2}$/)
+        .withMessage((v, { req }) => tReq(req, 'validation.expiryInvalid')),
+    body('cvv').trim().matches(/^\d{3,4}$/)
+        .withMessage((v, { req }) => tReq(req, 'validation.cvvInvalid')),
 ];
 
 // Re-renders checkout with inline errors, rebuilding the order summary from the same
@@ -335,11 +338,11 @@ async function rerenderCheckout(req, res, next, policyRow, quote, errors) {
         policy: policyView(policyRow, { localize, t, locale }),
         order: buildOrderSummary(policyRow, quote, today(), { t, locale }),
         quoteFields: quoteFields(policyRow, quote),
-        paymentMethods: paymentMethodsView(t, req.body.paymentMethod, req.body.provider),
+        card: cardFormView(req.body),
         fullName: `${req.session.user.firstName} ${req.session.user.lastName}`,
-        // Echoed back so a correction doesn't wipe the fields that WERE right. Card
-        // number, expiry and CVV are deliberately not among them — they are simulated,
-        // never stored, and never handed back to the page.
+        // Echoed back so a correction doesn't wipe the fields that WERE right. The card
+        // number and CVV are deliberately not among them — they are never stored, logged,
+        // or redisplayed.
         billing: {
             country: req.body.country || '',
             city: req.body.city || '',
@@ -467,8 +470,11 @@ async function submitPurchase(req, res, next) {
             //    (the whole total when the term is a single payment) — there is no billing
             //    scheduler in this project to collect the rest, so recording the full term
             //    as paid today would be a lie. See docs/TRANSACTIONS.md.
-            //    No card number, expiry or CVV is stored: the payment is simulated, and
-            //    those values are discarded with the request.
+            //
+            //    provider is the network DERIVED from the card number's IIN prefix, not a
+            //    value the form chose. The number it came from stops here: no card number,
+            //    expiry or CVV is stored or logged anywhere — only the brand survives, so
+            //    the confirmation page can say "Visa" without the app ever holding a card.
             await connection.query(
                 `INSERT INTO payment
                    (purchased_policy_id, status_id, payment_method, provider, amount)
@@ -476,8 +482,8 @@ async function submitPurchase(req, res, next) {
                 [
                     purchasedPolicyId,
                     completedStatusId,
-                    req.body.paymentMethod,
-                    req.body.provider,
+                    CARD_PAYMENT_METHOD,
+                    detectCardBrand(req.body.cardNumber),
                     chargedNow,
                 ]
             );
@@ -577,9 +583,8 @@ async function confirmationView(req, res, next) {
                 reference: `INS-${new Date(row.purchased_at).getUTCFullYear()}-${String(row.id).padStart(5, '0')}`,
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
-                paymentMethodLabel: t(PAYMENT_METHODS[row.payment_method]
-                    ? PAYMENT_METHODS[row.payment_method].labelKey
-                    : `checkout.method.${row.payment_method}`),
+                paymentMethodLabel: t(PAYMENT_METHOD_LABEL_KEYS[row.payment_method]
+                    || `checkout.method.${row.payment_method}`),
                 provider: row.provider,
                 paymentDateLabel: formatDate(row.payment_date, locale),
                 paidAmountLabel: formatAmd(row.paid_amount, locale),

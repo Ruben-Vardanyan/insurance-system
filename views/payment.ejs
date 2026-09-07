@@ -16,66 +16,36 @@
         <h1 class="card-title"><%= t('checkout.paymentMethod') %></h1>
         <p class="card-sub"><%= t('checkout.paymentMethodSub') %></p>
 
-        <%# Real radio inputs behind the tiles, so the choice submits with the form and
-            works without JS. public/js/pages/payment.js only swaps which brand row and
-            card-details block is visible. %>
-        <div class="method-grid">
-          <% paymentMethods.forEach(function (method) { %>
-            <input type="radio" name="paymentMethod" id="method-<%= method.value %>"
-              value="<%= method.value %>" class="method-radio"
-              <%= method.isSelected ? 'checked' : '' %>>
-            <label class="method" for="method-<%= method.value %>">
-              <span class="m-ico"><%= method.icon %></span>
-              <span class="m-lbl"><%= method.label %></span>
-            </label>
-          <% }) %>
-        </div>
-        <% if (errors.paymentMethod) { %>
-          <p class="field-error"><%= errors.paymentMethod %></p>
-        <% } %>
-
-        <%# One brand row per method; payment.js shows only the active method's row.
-            Brand names are proper nouns and are deliberately not translated. %>
-        <% paymentMethods.forEach(function (method) { %>
-          <div class="field provider-group" data-method="<%= method.value %>"
-            <%= method.isSelected ? '' : 'hidden' %>>
-            <label id="providerLabel-<%= method.value %>"><%= t('checkout.provider') %></label>
-            <div class="chip-row" role="radiogroup" aria-labelledby="providerLabel-<%= method.value %>">
-              <% method.providers.forEach(function (provider, i) { %>
-                <input type="radio" name="provider" class="provider-radio"
-                  id="provider-<%= method.value %>-<%= i %>" value="<%= provider.name %>"
-                  <%= provider.isSelected ? 'checked' : '' %>
-                  <%= method.isSelected ? '' : 'disabled' %>>
-                <label for="provider-<%= method.value %>-<%= i %>" class="chip"><%= provider.name %></label>
-              <% }) %>
-            </div>
-          </div>
-        <% }) %>
-        <% if (errors.provider) { %>
-          <p class="field-error"><%= errors.provider %></p>
-        <% } %>
-
-        <%# Card details are SIMULATED and never stored, logged, or handed back to this
-            page on a validation re-render — see docs/PRODUCTION-GAPS.md on why real card
-            handling is out of scope. They are left unvalidated on purpose: nothing is
-            done with them, so demanding a valid-looking number would only be theatre. %>
-        <div class="card-details" data-method="card" <%= paymentMethods[0].isSelected ? '' : 'hidden' %>>
+        <%# Card only, so there is no method chooser and no network chooser: the network
+            (Visa/MasterCard/Amex/ArCa) is read off the number's leading digits, server-side,
+            and stored on payment.provider. #cardBrand below is a live echo of that same
+            rule for the customer's benefit -- nothing it displays is submitted or trusted.
+            The number and CVV are never stored, logged, or re-rendered. %>
+        <div class="card-details">
           <div class="field">
             <label for="chn"><%= t('checkout.cardholderName') %></label>
-            <input id="chn" name="cardholderName" type="text" autocomplete="cc-name">
+            <input id="chn" name="cardholderName" type="text" autocomplete="cc-name" value="<%= card.cardholderName %>">
+            <% if (errors.cardholderName) { %><p class="field-error"><%= errors.cardholderName %></p><% } %>
           </div>
           <div class="field">
             <label for="cnum"><%= t('checkout.cardNumber') %></label>
-            <input id="cnum" name="cardNumber" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234">
+            <div class="card-number-wrap">
+              <input id="cnum" name="cardNumber" type="text" inputmode="numeric"
+                autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23">
+              <span class="card-brand" id="cardBrand" aria-live="polite"></span>
+            </div>
+            <% if (errors.cardNumber) { %><p class="field-error"><%= errors.cardNumber %></p><% } %>
           </div>
           <div class="field-row">
             <div class="field">
               <label for="exp"><%= t('checkout.expiry') %></label>
-              <input id="exp" name="expiry" type="text" autocomplete="cc-exp" placeholder="12 / 27">
+              <input id="exp" name="expiry" type="text" autocomplete="cc-exp" placeholder="12 / 27" value="<%= card.expiry %>">
+              <% if (errors.expiry) { %><p class="field-error"><%= errors.expiry %></p><% } %>
             </div>
             <div class="field">
               <label for="cvv"><%= t('checkout.cvv') %></label>
-              <input id="cvv" name="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123">
+              <input id="cvv" name="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4">
+              <% if (errors.cvv) { %><p class="field-error"><%= errors.cvv %></p><% } %>
             </div>
           </div>
         </div>

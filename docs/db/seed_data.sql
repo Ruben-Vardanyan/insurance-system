@@ -317,25 +317,30 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- payment_frequency (Task 8): all 11 rows backfilled to 'monthly' — these predate the
 -- monthly/annual/once choice, and the Task 6.5 reprice note already established "monthly
 -- plan, no discount" as their computed basis.
-INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs, payment_frequency) VALUES
+-- discount_percent/discount_amount are 0 on every seeded row: they are all monthly-plan
+-- purchases, and the discount only applies to the annual plan. next_payment_date is
+-- start_date + 1 month for the monthly rows that still have instalments left, and NULL
+-- where there is no next payment — the two Travel rows (paid in full, once) and the
+-- cancelled row 8.
+INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs, payment_frequency, discount_percent, discount_amount, next_payment_date) VALUES
   -- Արամ — ավտո + բժշկական
-  (1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', 'monthly'),   -- active
-  (1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', 'monthly'),   -- active
+  (1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', 'monthly', 0.00, 0.00, '2025-02-01'),   -- active
+  (1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', 'monthly', 0.00, 0.00, '2025-04-01'),   -- active
   -- Նարինե — ճամփորդություն (ավարտված)
-  (2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}', 'monthly'),   -- expired
-  (2, 5,  '2025-02-01', '2026-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}', 'monthly'),  -- active
+  (2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}', 'monthly', 0.00, 0.00, NULL),   -- expired
+  (2, 5,  '2025-02-01', '2026-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}', 'monthly', 0.00, 0.00, '2025-03-01'),  -- active
   -- Վարդան — տուն + ավտո
-  (3, 9,  '2025-01-15', '2026-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}', 'monthly'),  -- active
-  (3, 2,  '2024-10-01', '2025-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}', 'monthly'), -- active
+  (3, 9,  '2025-01-15', '2026-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}', 'monthly', 0.00, 0.00, '2025-02-15'),  -- active
+  (3, 2,  '2024-10-01', '2025-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}', 'monthly', 0.00, 0.00, '2024-11-01'), -- active
   -- Մարի — կյանք
-  (4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}', 'monthly'),  -- active (20 years)
+  (4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- active (20 years)
   -- Հովհաննես — ավտո (չեղյալ)
-  (5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}', 'monthly'),  -- cancelled
+  (5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}', 'monthly', 0.00, 0.00, NULL),  -- cancelled, nothing further due
   -- Աննա — բժշկական
-  (6, 6,  '2025-04-01', '2026-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}', 'monthly'),  -- active
+  (6, 6,  '2025-04-01', '2026-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}', 'monthly', 0.00, 0.00, '2025-05-01'),  -- active
   -- Կարեն — ճամփորդություն + ավտո
-  (7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}', 'monthly'),  -- active
-  (7, 1,  '2025-02-01', '2026-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}', 'monthly');  -- active
+  (7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}', 'monthly', 0.00, 0.00, NULL),  -- active
+  (7, 1,  '2025-02-01', '2026-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}', 'monthly', 0.00, 0.00, '2025-03-01');  -- active
 
 -- ============================================================
 -- PAYMENTS
@@ -351,18 +356,22 @@ INSERT INTO purchased_policy (user_id, policy_id, start_date, end_date, status_i
 -- Rows 3 and 10 (Travel: policy_id 11 and 12) are untouched — Travel has no instalment
 -- concept, it is always paid in full, once. provider is the cosmetic card network / wallet
 -- name shown on the confirmation page; NULL for bank_transfer/cash, which have none.
-INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, provider, amount) VALUES
-  (1,  '2025-01-01 10:30:00', 5, 'card',            'Visa',   49500.00),
-  (2,  '2025-03-01 11:00:00', 5, 'card',            'ArCa',   94350.00),
-  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   'Idram',  16000.00),
-  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',   NULL,     55000.00),
-  (5,  '2025-01-15 16:00:00', 5, 'card',            'MasterCard', 105450.00),
-  (6,  '2024-10-01 10:00:00', 5, 'cash',            NULL,     120000.00),
-  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,     107250.00),
-  (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',   30000.00),  -- refunded
-  (9,  '2025-04-01 13:30:00', 5, 'card',            'ArCa',   63180.00),
-  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',  197140.00),
-  (11, '2025-02-01 11:30:00', 5, 'card',            'Visa',   45000.00);
+-- card_first4/card_last4 are the truncated record of the card used, and their first digit
+-- matches the network in `provider` the same way the live checkout derives it
+-- (utils/cardBrand.js): Visa 4…, MasterCard 5…, ArCa 9…. NULL wherever no card was
+-- involved — the bank_transfer, cash and wallet rows.
+INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, provider, card_first4, card_last4, amount) VALUES
+  (1,  '2025-01-01 10:30:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00),
+  (2,  '2025-03-01 11:00:00', 5, 'card',            'ArCa',       '9860', '7715',  94350.00),
+  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,    16000.00),
+  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,    55000.00),
+  (5,  '2025-01-15 16:00:00', 5, 'card',            'MasterCard', '5375', '2210', 105450.00),
+  (6,  '2024-10-01 10:00:00', 5, 'cash',            NULL,         NULL,   NULL,   120000.00),
+  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,   107250.00),
+  (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',       '4314', '9087',  30000.00),  -- refunded
+  (9,  '2025-04-01 13:30:00', 5, 'card',            'ArCa',       '9860', '4433',  63180.00),
+  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197140.00),
+  (11, '2025-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00);
 
 -- ============================================================
 -- CLAIMS

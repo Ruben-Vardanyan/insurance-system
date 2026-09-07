@@ -202,6 +202,20 @@ CREATE TABLE purchased_policy (
   -- convention — the engine ignores the value for Travel (no period/discount), and the
   -- UI never offers Travel a choice.
   payment_frequency ENUM('monthly','annual','once') NOT NULL,
+  -- The discount ACTUALLY APPLIED to this purchase, snapshotted at the moment of sale.
+  -- Deliberately not read from policy.annual_discount_percent at display time: that
+  -- column is admin-editable (Task 11), so a later rate change would silently rewrite
+  -- what an existing customer was told they paid. 0.00 when no discount applied
+  -- (monthly plans, 'once' plans, and Travel, which is never eligible).
+  discount_percent  DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
+  discount_amount   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  -- When the NEXT instalment falls due. NULL where there is no next payment: Travel,
+  -- a term that works out to a single instalment, or a cancelled policy.
+  -- KNOWN LIMITATION: nothing advances this. It is written once at purchase and is
+  -- therefore "the date the second instalment was due", not a live schedule — this
+  -- project has no billing job to collect instalment two and move the date on. See
+  -- docs/TRANSACTIONS.md; utils/purchaseDates.js is the only place the value is derived.
+  next_payment_date DATE          NULL,
   purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
@@ -228,6 +242,14 @@ CREATE TABLE payment (
   -- NULL where there is no card behind the row: the seeded 'bank_transfer'/'cash'
   -- purchases, which predate checkout being card-only.
   provider             VARCHAR(50),
+  -- A TRUNCATED record of the card used, for the receipt: "4111 •••• 1111". Only these
+  -- eight digits are ever kept — never the middle digits, never the expiry, never the
+  -- CVV. Storing a truncated PAN this way is what PCI DSS permits; storing the full
+  -- number is what it forbids, and this app is not built to hold one (see
+  -- docs/PRODUCTION-GAPS.md — a real deployment hands the card to a processor and keeps
+  -- only their reference). NULL for the seeded bank_transfer/cash/wallet rows.
+  card_first4          CHAR(4),
+  card_last4           CHAR(4),
   -- The amount THIS payment charged. For a purchase made through the live checkout
   -- flow this is the FIRST instalment only (calculatePremium()'s period.amount, or the
   -- whole `total` for Travel/'once' plans, which have no period) — see

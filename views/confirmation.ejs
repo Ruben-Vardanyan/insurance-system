@@ -47,7 +47,7 @@
       <div class="conf-pay">
         <div class="kv">
           <span class="k"><%= t('checkout.paymentMethod') %></span>
-          <span class="v"><%= purchase.paymentMethodLabel %><% if (purchase.provider) { %> · <%= purchase.provider %><% } %></span>
+          <span class="v"><%= purchase.paymentMethodLabel %><% if (purchase.provider) { %> · <%= purchase.provider %><% } %><% if (purchase.cardMask) { %> · <%= purchase.cardMask %><% } %></span>
         </div>
         <div class="kv"><span class="k"><%= t('checkout.paymentDate') %></span><span class="v"><%= purchase.paymentDateLabel %></span></div>
 

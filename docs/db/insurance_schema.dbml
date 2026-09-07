@@ -211,6 +211,9 @@ Table "purchased_policy" {
   "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
   "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
   "payment_frequency" purchased_policy_payment_frequency_enum [not null, note: "'monthly'/'annual'/'once' — the plan chosen at checkout (Task 8)"]
+  "discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "rate actually applied, snapshotted at sale — not read back from policy.annual_discount_percent, which admins can change"]
+  "discount_amount" DECIMAL(10,2) [not null, default: 0.00, note: "dram value deducted at sale"]
+  "next_payment_date" DATE [note: "when the next instalment falls due; NULL for Travel, single-instalment terms and cancelled policies. Written once at purchase — nothing advances it (no billing job)"]
   "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
   Note: '''
@@ -232,7 +235,9 @@ Table "payment" {
   "payment_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "status_id" "SMALLINT UNSIGNED" [not null]
   "payment_method" payment_payment_method_enum [not null]
-  "provider" VARCHAR(50) [note: "cosmetic network/wallet name, e.g. 'Visa', 'Idram' (Task 8); never a card number"]
+  "provider" VARCHAR(50) [note: "card network, derived server-side from the number's IIN prefix (Task 8)"]
+  "card_first4" CHAR(4) [note: "truncated PAN for the receipt — only these 4 digits, never the middle ones, expiry or CVV"]
+  "card_last4" CHAR(4) [note: "truncated PAN for the receipt; renders as '4111 •••• 1111'"]
   "amount" DECIMAL(10,2) [not null, note: "what THIS payment charged — the first instalment for a live purchase, not always calculated_price (Task 8)"]
 
   Indexes {

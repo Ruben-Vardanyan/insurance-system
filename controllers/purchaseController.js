@@ -13,6 +13,15 @@ const {
     isLuhnValid,
     detectCardBrand,
 } = require('../utils/cardBrand');
+
+// How a stored truncated card renders on the receipt: "4111 •••• 1111". Built from the
+// two stored fragments rather than saved as a finished string, so the format can change
+// without a data migration — the same reason notification stores a template key and not
+// a sentence (Task 4.6).
+function formatCardMask(first4, last4) {
+    if (!first4 || !last4) return null;
+    return `${first4} •••• ${last4}`;
+}
 const { resolveLocale, translate } = require('../middleware/i18n');
 const {
     today,
@@ -398,6 +407,26 @@ async function submitPurchase(req, res, next) {
             ? quote.pricing.period.amount
             : quote.pricing.total;
 
+        // Snapshotted onto the purchase rather than left to be re-derived at display time.
+        // The discount rate lives on `policy`, which admins can edit (Task 11) — reading it
+        // back later would silently restate what an existing customer actually paid.
+        const discountPercent = quote.pricing.discountEligible
+            ? Number(policyRow.annual_discount_percent)
+            : 0;
+        const nextPaymentDate = computeNextPaymentDate(
+            startDate,
+            quote.paymentFrequency,
+            quote.pricing.period,
+            policyRow.policy_type_id
+        );
+
+        // Only these eight digits are kept, and only after the number has been validated
+        // and used to identify the network. The rest of the PAN, the expiry and the CVV go
+        // no further than this request.
+        const cardDigits = normalizeCardNumber(req.body.cardNumber);
+        const cardFirst4 = cardDigits.slice(0, 4);
+        const cardLast4 = cardDigits.slice(-4);
+
         const activeStatusId = await getStatusId('purchase', 'active');
         const completedStatusId = await getStatusId('payment', 'completed');
 
@@ -465,8 +494,9 @@ async function submitPurchase(req, res, next) {
             const [purchaseResult] = await connection.query(
                 `INSERT INTO purchased_policy
                    (user_id, policy_id, start_date, end_date, status_id,
-                    calculated_price, rating_inputs, payment_frequency)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+                    calculated_price, rating_inputs, payment_frequency,
+                    discount_percent, discount_amount, next_payment_date)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     req.session.user.id,
                     policyRow.id,
@@ -479,6 +509,9 @@ async function submitPurchase(req, res, next) {
                     quote.pricing.total,
                     JSON.stringify(quote.ratingInputs),
                     quote.paymentFrequency,
+                    discountPercent,
+                    quote.pricing.discountAmount,
+                    nextPaymentDate ? toIsoDate(nextPaymentDate) : null,
                 ]
             );
             const purchasedPolicyId = purchaseResult.insertId;
@@ -494,13 +527,16 @@ async function submitPurchase(req, res, next) {
             //    the confirmation page can say "Visa" without the app ever holding a card.
             await connection.query(
                 `INSERT INTO payment
-                   (purchased_policy_id, status_id, payment_method, provider, amount)
-                 VALUES (?, ?, ?, ?, ?)`,
+                   (purchased_policy_id, status_id, payment_method, provider,
+                    card_first4, card_last4, amount)
+                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
                 [
                     purchasedPolicyId,
                     completedStatusId,
                     CARD_PAYMENT_METHOD,
                     detectCardBrand(req.body.cardNumber),
+                    cardFirst4,
+                    cardLast4,
                     chargedNow,
                 ]
             );
@@ -551,9 +587,10 @@ async function confirmationView(req, res, next) {
         const [rows] = await pool.query(
             `SELECT pp.id, pp.policy_id, pp.start_date, pp.end_date, pp.calculated_price,
                     pp.rating_inputs, pp.payment_frequency, pp.purchased_at,
+                    pp.discount_percent, pp.discount_amount, pp.next_payment_date,
                     s.name AS status_name,
                     pay.payment_method, pay.provider, pay.amount AS paid_amount,
-                    pay.payment_date
+                    pay.card_first4, pay.card_last4, pay.payment_date
              FROM purchased_policy pp
              JOIN status s ON s.id = pp.status_id
              JOIN payment pay ON pay.purchased_policy_id = pp.id
@@ -585,7 +622,20 @@ async function confirmationView(req, res, next) {
             ...parseRatingInputs(row.rating_inputs),
         });
 
-        const order = buildOrderSummary(policyRow, quote, row.start_date, { t, locale });
+        // The engine still supplies the term/instalment labels, but every FIGURE the
+        // customer is shown comes from the columns written at sale — a receipt has to
+        // report what was actually charged, not what the same inputs would price today.
+        // (Task 11 lets an admin change base_price and annual_discount_percent.)
+        const order = {
+            ...buildOrderSummary(policyRow, quote, row.start_date, { t, locale }),
+            showDiscount: Number(row.discount_amount) > 0,
+            discountPercent: Number(row.discount_percent),
+            discountLabel: `−${formatAmd(row.discount_amount, locale)}`,
+            totalLabel: formatAmd(row.calculated_price, locale),
+            nextPaymentDateLabel: row.next_payment_date
+                ? formatDate(row.next_payment_date, locale)
+                : null,
+        };
 
         renderPage(res, next, 'confirmation', {
             title: t('checkout.confirmationTitle'),
@@ -594,6 +644,7 @@ async function confirmationView(req, res, next) {
             order,
             purchase: {
                 userEmail: req.session.user.email,
+                cardMask: formatCardMask(row.card_first4, row.card_last4),
                 // Human-readable policy reference derived from the row id — there is no
                 // reference column, and inventing one would be a schema change for a
                 // display string.

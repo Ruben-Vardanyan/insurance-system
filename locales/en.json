@@ -282,7 +282,6 @@
     "expiry": "Expiry Date",
     "cvv": "CVV",
     "billingInfo": "Billing Information",
-    "billingInfoSub": "Enter the address associated with your payment method.",
     "fullName": "Full Name",
     "country": "Country",
     "city": "City",

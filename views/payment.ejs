@@ -118,8 +118,10 @@
         <div class="kv"><span class="k"><%= t('checkout.startDate') %></span><span class="v"><%= order.startDateLabel %></span></div>
         <div class="kv"><span class="k"><%= t('checkout.endDate') %></span><span class="v"><%= order.endDateLabel %></span></div>
         <div class="kv"><span class="k"><%= t('checkout.duration') %></span><span class="v"><%= order.durationLabel %></span></div>
-        <% if (order.periodLabel) { %>
-          <div class="kv"><span class="k"><%= t('checkout.paymentPlan') %></span><span class="v"><%= order.periodLabel %></span></div>
+        <% if (order.planLabel) { %>
+          <%# The plan's NAME ("Monthly"), not the recurring total's label ("Total per
+              month") — that one belongs on the amount row further down. %>
+          <div class="kv"><span class="k"><%= t('checkout.paymentPlan') %></span><span class="v"><%= order.planLabel %></span></div>
         <% } %>
 
         <div class="os-gap"></div>

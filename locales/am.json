@@ -312,7 +312,8 @@
     "claimResponse": "Հայցի պատասխան",
     "claimResponseValue": "24 ժամ",
     "paymentDate": "Վճարման ամսաթիվ",
-    "processing": "Մշակվում է…"
+    "processing": "Մշակվում է…",
+    "planOnce": "Ամբողջությամբ"
   },
   "notFound": {
     "title": "Էջը չի գտնվել"

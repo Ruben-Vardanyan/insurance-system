@@ -312,7 +312,8 @@
     "claimResponse": "Claim Response",
     "claimResponseValue": "24 Hours",
     "paymentDate": "Payment date",
-    "processing": "Processing…"
+    "processing": "Processing…",
+    "planOnce": "Paid in full"
   },
   "notFound": {
     "title": "Page not found"

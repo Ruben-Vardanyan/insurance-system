@@ -312,7 +312,8 @@
     "claimResponse": "Ответ по заявке",
     "claimResponseValue": "24 часа",
     "paymentDate": "Дата платежа",
-    "processing": "Обработка…"
+    "processing": "Обработка…",
+    "planOnce": "Полностью"
   },
   "notFound": {
     "title": "Страница не найдена"

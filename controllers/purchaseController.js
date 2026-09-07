@@ -179,10 +179,23 @@ function buildOrderSummary(policyRow, quote, startDate, { t, locale }) {
     // to a single instalment).
     const chargedNow = pricing.period ? pricing.period.amount : pricing.total;
 
+    // Two different labels, for two different rows — they were briefly the same one, which
+    // put "Total per year" in the "Payment plan" row, i.e. a total's label where a plan's
+    // name belongs.
+    //   periodLabel names the recurring AMOUNT  -> "Total per month"
+    //   planLabel   names the PLAN itself       -> "Monthly"
     const periodLabelKey = {
         monthly: 'detail.calc.step.periodMonthly',
         annual: 'detail.calc.step.periodAnnual',
         once: 'detail.calc.step.periodOnce',
+    }[quote.paymentFrequency];
+
+    // annualPlain, not annual: the latter carries the discount percent, which the plan
+    // toggle already states right above and which reads as noise in a summary row.
+    const planLabelKey = {
+        monthly: 'detail.calc.paymentFrequency.monthly',
+        annual: 'detail.calc.paymentFrequency.annualPlain',
+        once: 'checkout.planOnce',
     }[quote.paymentFrequency];
 
     return {
@@ -201,6 +214,7 @@ function buildOrderSummary(policyRow, quote, startDate, { t, locale }) {
         // The recurring figure, and how many of them the term works out to. Absent for
         // Travel, which has no instalment concept at all.
         periodLabel: pricing.period ? t(periodLabelKey) : null,
+        planLabel: pricing.period ? t(planLabelKey) : null,
         periodAmountLabel: pricing.period ? formatAmd(pricing.period.amount, locale) : null,
         periodCount: pricing.period ? pricing.period.count : null,
         chargedNowLabel: formatAmd(chargedNow, locale),

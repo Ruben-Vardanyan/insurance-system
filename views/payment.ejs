@@ -1,5 +1,5 @@
 <div class="page">
-  <form class="wrap pay-grid" method="post" action="/purchase">
+  <form class="wrap pay-grid" method="post" action="/purchase" data-card-form>
     <input type="hidden" name="_csrf" value="<%= csrfToken %>">
 
     <%# The calculator's selection (policy, term, plan, risk options) rides through as
@@ -158,7 +158,7 @@
 
         <%# data-processing is the label payment.js swaps in while the (simulated) gateway
             authorisation is in flight, so the wait reads as work rather than a dead page. %>
-        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit"
+        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit" data-pay-button
           data-processing="<%= t('checkout.processing') %>"><%= t('checkout.pay') %></button>
 
         <div class="os-trust">

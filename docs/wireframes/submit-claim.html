@@ -83,83 +83,16 @@
 
       <div class="claim-main">
 
-        <div class="card">
-          <h2 class="card-title">Incident Details</h2>
-          <p class="card-sub">Provide accurate information about the incident.</p>
-
-          <div class="field-row">
-            <div class="field">
-              <label for="idate">Incident Date</label>
-              <input id="idate" type="text" value="01/10/2026"/>
-            </div>
-            <div class="field">
-              <label for="ctype">Claim Type</label>
-              <select id="ctype">
-                <option>Collision</option>
-                <option>Theft</option>
-                <option>Natural disaster</option>
-                <option>Medical</option>
-              </select>
-            </div>
-          </div>
-          <div class="field">
-            <label for="iloc">Incident Location</label>
-            <input id="iloc" type="text"/>
-          </div>
-          <div class="field">
-            <label for="iamt">Estimated Claim Amount (AMD)</label>
-            <input id="iamt" type="text"/>
-          </div>
-          <div class="field">
-            <label for="idesc">Description Of Incident</label>
-            <textarea id="idesc"></textarea>
-          </div>
-          <div class="field">
-            <label for="ithird">Were Any Third Parties Involved?</label>
-            <input id="ithird" type="text"/>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2 class="card-title">Uploaded Files</h2>
-          <div class="dropzone">
-            <input id="files" type="file" multiple hidden/>
-            <label for="files">Drag &amp; Drop Files Here</label>
-          </div>
-          <h3 class="up-label">Uploaded Files</h3>
-        <div class="file-row">
-          <div class="file-thumb">📄</div>
-          <div class="file-meta">
-            <div class="file-name">File_name2.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
-          </div>
-          <div class="file-actions">
-            <a class="link-btn" href="#">View</a>
-            <a class="link-btn" href="#">Download</a>
-          </div>
-        </div>
-        <div class="file-row">
-          <div class="file-thumb">📄</div>
-          <div class="file-meta">
-            <div class="file-name">File_name3.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
-          </div>
-          <div class="file-actions">
-            <a class="link-btn" href="#">View</a>
-            <a class="link-btn" href="#">Download</a>
-          </div>
-        </div>
-        </div>
-
-      </div>
-
-      <aside class="claim-side">
-
+        <!-- Policy first, incident details second: the customer picks WHICH active
+             policy a claim is against before describing what happened, not after.
+             This card used to sit in the sidebar, after Incident Details. -->
         <div class="card">
           <div class="card-label">Related Policy</div>
 
           <label class="rp-row">
-            <input type="radio" name="purchasedPolicyId" value="1" required checked/>
+            <input type="radio" name="purchasedPolicyId" value="1" required checked
+              data-policy-number="POL-2024-0214" data-status="Active"
+              data-max-coverage="5,000,000 AMD" data-valid-until="Mar 1, 2025"/>
             <div class="logo-tile">🏛</div>
             <div class="rp-info">
               <div class="rp-company">Ararat Insurance · ★ 9.2</div>
@@ -169,7 +102,9 @@
           </label>
 
           <label class="rp-row">
-            <input type="radio" name="purchasedPolicyId" value="2" required/>
+            <input type="radio" name="purchasedPolicyId" value="2" required
+              data-policy-number="POL-2024-0088" data-status="Active"
+              data-max-coverage="5,000,000 AMD" data-valid-until="Nov 20, 2025"/>
             <div class="logo-tile">🏛</div>
             <div class="rp-info">
               <div class="rp-company">Ararat Insurance · ★ 9.2</div>
@@ -179,12 +114,50 @@
           </label>
 
           <div class="rp-facts">
-            <div class="kv"><span class="k">Policy #</span><span class="v">POL-2024-0214</span></div>
-            <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active">Active</span></span></div>
-            <div class="kv"><span class="k">Max Coverage</span><span class="v">5,000,000 AMD</span></div>
-            <div class="kv"><span class="k">Valid Until</span><span class="v">Mar 1, 2025</span></div>
+            <div class="kv"><span class="k">Policy #</span><span class="v" data-fact="policyNumber">POL-2024-0214</span></div>
+            <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active" data-fact="status">Active</span></span></div>
+            <div class="kv"><span class="k">Max Coverage</span><span class="v" data-fact="maxCoverage">5,000,000 AMD</span></div>
+            <div class="kv"><span class="k">Valid Until</span><span class="v" data-fact="validUntil">Mar 1, 2025</span></div>
           </div>
         </div>
+
+        <div class="card">
+          <h2 class="card-title">Incident Details</h2>
+          <p class="card-sub">Provide accurate information about the incident.</p>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="idate">Incident Date</label>
+              <input id="idate" type="date" max="2026-09-09"/>
+            </div>
+            <div class="field">
+              <label for="iamt">Estimated Claim Amount (AMD)</label>
+              <input id="iamt" type="number" min="0"/>
+            </div>
+          </div>
+          <div class="field">
+            <label for="iloc">Incident Location</label>
+            <input id="iloc" type="text"/>
+          </div>
+          <div class="field">
+            <label for="idesc">Description Of Incident</label>
+            <textarea id="idesc"></textarea>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Uploaded Files</h2>
+          <div class="dropzone">
+            <input id="files" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple hidden/>
+            <label for="files">Drag &amp; Drop Files Here</label>
+          </div>
+          <h3 class="up-label">Selected Files</h3>
+          <div id="fileList"></div>
+        </div>
+
+      </div>
+
+      <aside class="claim-side">
 
         <div class="card">
           <div class="card-label">Documents to include</div>
@@ -216,7 +189,6 @@
 
     <div class="claim-submit">
       <button class="btn btn-primary btn-block btn-lg">Submit Claim</button>
-      <button class="btn btn-outline btn-block btn-lg">Save as Draft</button>
     </div>
 
   </div>

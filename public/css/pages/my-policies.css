@@ -1,0 +1,32 @@
+/* MY POLICIES — a list of owned policies. Rows rather than the .claims-table used for
+   claims: a policy row carries a logo tile, two pills and two buttons, none of which a
+   table cell holds gracefully, and .claims-table has no cell affordance for actions. */
+.mp-list { display: flex; flex-direction: column; gap: 16px; }
+
+.mp-row {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 26px;
+  align-items: center;
+}
+
+.mp-main { display: flex; align-items: center; gap: 18px; min-width: 0; }
+.mp-info { min-width: 0; }
+/* tabular-nums so a column of INS-2025-000NN references stays vertically aligned even
+   once ids widen past the padding (see utils/references.js). */
+.mp-ref {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.mp-pills { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+.mp-side { min-width: 0; }
+.mp-side .kv { font-size: 14px; padding: 8px 0; }
+.mp-side .table-actions { margin-top: 14px; }
+
+@media (max-width: 900px) {
+  .mp-row { grid-template-columns: 1fr; gap: 18px; }
+}

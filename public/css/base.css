@@ -28,6 +28,7 @@
   --red-l2:     #FECACA;   /* hover fill for --red-l surfaces */
 
   --amber:      #D97706;
+  --amber-l:    #FEF3C7;   /* pill background for .status-reviewing/.status-submitted */
 
   --radius:     14px;
   --radius-sm:  10px;
@@ -520,7 +521,24 @@ body.nav-open { overflow: hidden; }
 .status-pill::before { content: '●'; font-size: 9px; }
 .status-active   { background: var(--green-l); color: var(--green); }
 .status-expired  { background: #F1F5F9; color: var(--muted-2); }
+.status-cancelled{ background: #F1F5F9; color: var(--muted-2); }
 .status-rejected { background: var(--red-l); color: var(--red); }
+/* claim statuses (Task 9) — same pill, three more names. approved reuses the active
+   look (both mean "the good outcome"); submitted/reviewing share amber since neither
+   is a final state yet. */
+.status-approved  { background: var(--green-l); color: var(--green); }
+.status-submitted { background: var(--amber-l); color: var(--amber); }
+.status-reviewing { background: var(--amber-l); color: var(--amber); }
+/* Task 9.1. `draft` is the customer's own scratch state — deliberately neutral rather
+   than amber: amber means "someone is looking at it", and nobody is. The four payment
+   statuses complete the set, because the purchased-policy page renders a payment history
+   and `status.pending/completed/failed/refunded` have had labels since Task 4.6 with no
+   pill to put them in. Purely additive — no existing selector is touched. */
+.status-draft     { background: #F1F5F9; color: var(--muted-2); }
+.status-completed { background: var(--green-l); color: var(--green); }
+.status-pending   { background: var(--amber-l); color: var(--amber); }
+.status-failed    { background: var(--red-l); color: var(--red); }
+.status-refunded  { background: #F1F5F9; color: var(--muted-2); }
 
 
 /* company / policy logo tile */
@@ -682,6 +700,104 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .kv.total { border-top: 1px solid var(--border); border-bottom: none; padding-top: 18px; }
 .kv.total .k { color: var(--text); font-size: 19px; }
 .kv.total .v { font-size: 19px; font-weight: 600; }
+
+/* ── CLAIMS TABLE ─────────────────────────────────────── */
+/* Shared by the dashboard's "Recent Claims" card, views/claims-list.ejs and
+   views/admin-claims.ejs (Task 9) — extracted here rather than left in
+   css/pages/dashboard.css so the three copies can't drift apart (same reasoning
+   as decision D10). */
+.claims-card { margin-top: 22px; }
+.claims-table { width: 100%; border-collapse: collapse; }
+.claims-table th {
+  text-align: left; font-size: 14px; font-weight: 400; color: var(--muted-2);
+  padding: 12px 14px; border-bottom: 1px solid var(--border);
+}
+.claims-table td {
+  padding: 16px 14px; font-size: 15px; color: var(--muted-2);
+  border-bottom: 1px solid var(--border);
+}
+.claims-table tr:last-child td { border-bottom: none; }
+.claims-table td a { color: var(--accent); text-decoration: none; font-weight: 500; }
+.claims-table td.strong { color: var(--text); font-weight: 600; }
+.st-approved  { color: var(--green) !important; font-weight: 500; }
+.st-reviewing,
+.st-submitted { color: var(--amber) !important; font-weight: 500; }
+.st-rejected  { color: var(--red)   !important; font-weight: 500; }
+
+/* A right-aligned pair of buttons at the end of a list row. Born shared in Task 9.1 —
+   the policy picker and /my-policies grew it at the same moment. */
+.table-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.table-actions .btn { white-space: nowrap; }
+
+/* ── POLICY SUMMARY LINE ──────────────────────────────── */
+/* The "Company · ★ rating" / policy-title pair that appears wherever one purchased policy
+   is summarised: the claim form's chosen policy, claim-detail's Related Policy card, the
+   policy picker, and the purchased-policy page. It was declared TWICE before Task 9.1 —
+   submit-claim.css at 14/19px and claim-detail.css at 15/20px — so the same markup changed
+   size depending on which page you were on. Unified here on claim-detail's values. */
+.rp-company { font-size: 15px; color: var(--muted-2); margin-bottom: 3px; }
+.rp-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+
+/* ── PAGER ────────────────────────────────────────────── */
+/* Moved out of css/pages/policy-browse.css in Task 9.1. Four consumers now: /policies,
+   /claims, /claims/new and /my-policies — every server-paged list in the app. */
+.pager { display: flex; justify-content: center; gap: 8px; margin-top: 34px; }
+.pg {
+  min-width: 38px; height: 38px; border-radius: 8px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 14px; color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  transition: opacity .18s, border-color .18s, color .18s;
+}
+.pg:hover { border-color: var(--accent); color: var(--accent); }
+.pg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.pg.active:hover { opacity: .88; }
+.pg.dots { border: none; background: none; }
+
+/* ── COVERAGE LISTS ───────────────────────────────────── */
+/* Moved out of css/pages/policy-detail.css in Task 9.1: the purchased-policy page shows
+   the same what's-covered / not-covered lists for a policy the customer already owns.
+   .icon-dot was already shared; its list wrapper was not. */
+.cov-title { font-size: 21px; font-weight: 500; margin-bottom: 18px; }
+.cov-title.mt { margin-top: 28px; }
+.cov-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+/* center, not flex-start: an item with a sub-label ("Up to 10,000,000 ֏") is two lines
+   tall, and a top-aligned badge then sits ~11px above the block's optical centre. Rows
+   without a sub-label are a single line, where the two are identical anyway. */
+.cov-list li { display: flex; gap: 14px; align-items: center; }
+.cov-n { font-size: 16px; font-weight: 500; }
+.cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
+
+/* ── CARD FORM ────────────────────────────────────────── */
+/* Moved out of css/pages/payment.css in Task 9.1: checkout and the instalment payment are
+   both "enter a card" surfaces and must look identical, because they are the same act. */
+.card-details { margin-top: 4px; }
+
+/* The detected network sits on the label row, right-aligned above the field it describes.
+   It used to be absolutely positioned inside the input, which required reserving 130px of
+   right padding — and on a phone a full 16-digit number still ran underneath it, pushing
+   the leading digits out of view. Out here the input keeps its whole width at every size.
+   The label row keeps base.css's own label margin by carrying it on the row instead. */
+.field-label-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 7px;
+}
+.field-label-row label { margin-bottom: 0; }
+.card-brand {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+.field-hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
+/* base.css collapses every .field-row to one column below 900px; an expiry and a CVV are
+   short, always paired, and sit side by side on the physical card, so stacking them
+   wastes a whole row on four characters. */
+.field-row.field-row-tight { grid-template-columns: 1fr 1fr; }
 
 /* ── FORMS ────────────────────────────────────────────── */
 .field { margin-bottom: 18px; }
@@ -953,6 +1069,13 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   .btn-search { font-size: 13px; padding: 10px 18px; }
 }
 .chip-row { display: flex; gap: 10px; flex-wrap: wrap; }
+/* Chips are almost always <a> filter links (type chips, status chips, the policy pill on
+   My Claims), and an anchor is inline and underlined by default. This rule used to be
+   copy-pasted into company-list.css and policy-browse.css, which left admin-claims.ejs —
+   whose stylesheet was a comment-only stub — rendering its chips as underlined inline
+   links. Moved here in Task 9.1 (D10's own precedent: extract once there is a second
+   consumer, rather than let copies drift). */
+a.chip { display: inline-block; text-decoration: none; }
 .chip {
   background: var(--surface);
   border: 1px solid var(--border-2);

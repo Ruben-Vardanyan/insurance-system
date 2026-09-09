@@ -64,8 +64,11 @@ Flagged during the wireframe rebuild, still to confirm with the design:
 
 1. Profile → "Basic Information" subtitle reads *"Provide accurate information about the
    incident."* — looks like claim-form copy pasted onto the profile page.
-2. Claim Detail's status boxes describe the *policy* (start/end date, max coverage) rather
-   than the claim (incident date, submitted date, claim status).
+~~2. Claim Detail's status boxes describe the *policy* (start/end date, max coverage) rather
+   than the claim (incident date, submitted date, claim status).~~ **Resolved:** the three
+   hero boxes now show the claim's own status, incident date, and submitted date — see
+   decision D36 in `docs/BUILD_PLAN.md` (Task 9). Fixed in `views/claim-detail.ejs` and
+   `docs/wireframes/claim-detail.html`.
 ~~3. The claim form's "Related Policy" list uses checkboxes, but `claim.purchased_policy_id`
    is a single FK.~~ **Resolved:** radio buttons, one policy per claim — see decisions D24
    and D25 in `docs/BUILD_PLAN.md` (Task 9). Fixed in `views/submit-claim.ejs`,

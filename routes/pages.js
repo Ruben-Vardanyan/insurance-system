@@ -185,68 +185,7 @@ router.get('/profile', requireAuth, (req, res, next) => {
 // GET /payment and GET /confirmation moved to routes/purchase.js in Task 8 — they are
 // DB-backed now, not static mockups.
 
-router.get('/claims/new', (req, res, next) => {
-    renderPage(res, next, 'submit-claim', {
-        title: 'Submit a Claim',
-        activeNav: null,
-        form: {incidentDate: '01/10/2026'},
-        eligiblePolicies: [
-            {id: 1, company: companies[0], name: 'Comprehensive Auto Shield', typePill: {icon: '🚗', label: 'Auto'}},
-            {id: 2, company: companies[0], name: 'Life insurance', typePill: {icon: '💼', label: 'Life'}},
-        ],
-        selectedPolicyFacts: {
-            policyNumber: 'POL-2024-0214',
-            status: 'Active',
-            maxCoverage: '5,000,000 ֏',
-            validUntil: 'Mar 1, 2025',
-        },
-        uploadedDocuments: [
-            {fileName: 'File_name2.Pdf', summary: 'PDF 1.2MB Uploaded 02.03.2026'},
-            {fileName: 'File_name3.Pdf', summary: 'PDF 1.2MB Uploaded 02.03.2026'},
-        ],
-        documentChecklist: [
-            "Police or incident report",
-            "Photos of damage",
-            "Repair or medical invoice",
-            "Driver's license / ID copy",
-            "Witness statements (if any)",
-        ],
-    });
-});
-
-router.get('/claims/:id', (req, res, next) => {
-    renderPage(res, next, 'claim-detail', {
-        title: 'Claim Details',
-        activeNav: null,
-        claim: {
-            id: req.params.id,
-            ref: 'CLM-0039',
-            policyName: 'Essential Health Plan',
-            policyStatus: 'Active',
-            policyStartDate: 'Jan 15, 2025',
-            policyEndDate: 'Jan 15, 2025',
-            policyDuration: '6 Months',
-            policyMaxCoverage: '10,000,000 ֏',
-            claimResponse: '24 Hours',
-            description: 'On February 28, 2026, I was admitted to Yerevan Medical Center for an emergency appendectomy. The surgery was completed successfully and I was discharged on December 30, 2024. Total medical expenses incurred were 450,000 including surgery, anesthesia, hospital stay, and post-operative medications.',
-            documents: [
-                {id: 1, fileName: 'File_name.Pdf', summary: 'PDF 1.2MB Uploaded 02.03.2026'},
-                {id: 2, fileName: 'File_name2.Pdf', summary: 'PDF 1.2MB Uploaded 02.03.2026'},
-                {id: 3, fileName: 'File_name3.Pdf', summary: 'PDF 1.2MB Uploaded 02.03.2026'},
-            ],
-            claimedAmount: '450,000 ֏',
-            relatedPolicy: {
-                company: companies[0],
-                name: 'Comprehensive Auto Shield',
-                typePill: {icon: '🚗', label: 'Auto'},
-                policyNumber: 'POL-2024-0214',
-                status: 'Active',
-                maxCoverage: '5,000,000 ֏',
-                validUntil: 'Mar 1, 2025',
-                discount: '8,400 ֏',
-            },
-        },
-    });
-});
+// GET /claims/new and GET /claims/:id moved to routes/claims.js in Task 9 — they are
+// DB-backed now, not static mockups.
 
 module.exports = router;

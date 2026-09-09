@@ -9,8 +9,10 @@
 .cd-files-label { margin-bottom: 4px; }
 
 .cd-policy { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
-.rp-company { font-size: 15px; color: var(--muted-2); margin-bottom: 3px; }
-.rp-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
 .cd-facts { margin-top: 10px; }
+
+/* Admin-only card (Task 9, pulled forward from Task 11): spans both columns so it
+   doesn't leave an orphaned half-empty row next to Related Policy. */
+.cd-admin-review { grid-column: 1 / -1; }
 
 @media (max-width: 1020px) { .cd-grid { grid-template-columns: 1fr; } }

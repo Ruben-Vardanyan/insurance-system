@@ -8,7 +8,6 @@
    identical rule. <a> is inline (and underlined) by default, which both collapses
    the chip's vertical padding and draws a stray underline across the pill, most
    visible on the filled/active chip where it renders white-on-accent. */
-a.chip { display: inline-block; text-decoration: none; }
 
 /* filters */
 .filters { position: sticky; top: 24px; }
@@ -155,27 +154,8 @@ a.chip { display: inline-block; text-decoration: none; }
 }
 
 /* pagination */
-.pager { display: flex; justify-content: center; gap: 8px; margin-top: 34px; }
-/* Pager entries are links now too (was <button class="pg"> in the Task 3 placeholder).
-   A <button> is inline-block by default, which is how it got its fixed 38x38 size and
-   centered label for free; a bare <a> is inline, so width/height are simply ignored and
-   text isn't centered without restoring that box behavior explicitly here. */
-.pg {
-  min-width: 38px; height: 38px; border-radius: 8px;
-  background: var(--surface); border: 1px solid var(--border);
-  font-size: 14px; color: var(--text);
-  display: inline-flex; align-items: center; justify-content: center;
-  text-decoration: none;
-  transition: opacity .18s, border-color .18s, color .18s;
-}
-.pg:hover { border-color: var(--accent); color: var(--accent); }
-.pg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
-/* .pg.active is a solid accent fill with white text, same category as .chip.active/
-   .btn-primary — dims on hover the same way, not the outline .pg:hover treatment above. */
-.pg.active:hover { opacity: .88; }
-/* Unused now that "…" truncation is dropped (D18) — left for Task 12's dead-CSS sweep,
-   same precedent as .top-pick under D2. */
-.pg.dots { border: none; background: none; }
+/* .pager/.pg moved to public/css/base.css (Task 9.1) — /claims, /claims/new and
+   /my-policies page too, and D10 says extract on the second consumer. */
 
 /* Mobile filter toggle — hidden entirely above 1020px, where .filters is always
    visible inline beside the results and there's nothing to expand/collapse. */

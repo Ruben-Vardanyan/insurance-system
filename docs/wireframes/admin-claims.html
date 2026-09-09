@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Admin: Claims</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/admin-claims.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+      <a href="admin-claims.html" class="active">Admin</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="submit-claim.html">New Claim</a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="drawer-link active" href="admin-claims.html">Admin</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="submit-claim.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1>Admin — Claims</h1>
+      <p>All submitted claims, across every customer.</p>
+    </div>
+
+    <div class="chip-row">
+      <a class="chip active" href="admin-claims.html">All</a>
+      <a class="chip" href="admin-claims.html">Submitted</a>
+      <a class="chip" href="admin-claims.html">Reviewing</a>
+      <a class="chip" href="admin-claims.html">Approved</a>
+      <a class="chip" href="admin-claims.html">Rejected</a>
+    </div>
+
+    <div class="card claims-card">
+      <table class="claims-table">
+        <thead>
+          <tr><th>Claim ID</th><th>Customer</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="claim-detail.html">#42</a></td>
+            <td>Aram Petrosyan</td>
+            <td class="strong">Comprehensive Auto Shield</td>
+            <td>Jan 10, 2025</td>
+            <td>Jan 12, 2025</td>
+            <td class="st-approved">Approved</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">#39</a></td>
+            <td>Narine Grigoryan</td>
+            <td class="strong">Essential Health Plan</td>
+            <td>Dec 28, 2024</td>
+            <td>Dec 30, 2024</td>
+            <td class="st-reviewing">Reviewing</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">#35</a></td>
+            <td>Karen Sargsyan</td>
+            <td class="strong">Home Guard Premium</td>
+            <td>Nov 15, 2024</td>
+            <td>Nov 17, 2024</td>
+            <td class="st-rejected">Rejected</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">#44</a></td>
+            <td>Vardan Hakobyan</td>
+            <td class="strong">Home Guard Premium</td>
+            <td>Feb 20, 2025</td>
+            <td>Feb 21, 2025</td>
+            <td class="st-submitted">Submitted</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/admin-claims.js" defer></script>
+</body>
+</html>

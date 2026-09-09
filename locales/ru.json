@@ -351,7 +351,8 @@
       "confirmed": "Поздравляем! Полис «{{policyTitle}}» успешно оформлен."
     },
     "payment": {
-      "annual_received": "Ваш ежегодный платёж по полису «{{policyTitle}}» получен. Спасибо."
+      "annual_received": "Ваш ежегодный платёж по полису «{{policyTitle}}» получен. Спасибо.",
+      "instalment_received": "Ваш платёж по полису \"{{policyTitle}}\" получен. Спасибо."
     },
     "welcome": {
       "policy_active": "Добро пожаловать в InsureNow. Ваш полис «{{policyTitle}}» активен."
@@ -364,5 +365,36 @@
     "admin": {
       "claim_status_changed": "Статус вашей заявки по полису «{{policyTitle}}» изменён на: {{status}}."
     }
+  },
+  "myPolicies": {
+    "title": "Мои полисы",
+    "subtitle": "Купленные вами полисы и предстоящие платежи.",
+    "searchPlaceholder": "Поиск по номеру, названию или компании",
+    "empty": "Вы ещё не купили полис.",
+    "emptyFiltered": "Полисы по запросу не найдены.",
+    "browse": "Смотреть полисы",
+    "details": "Подробнее",
+    "addClaim": "Подать заявку",
+    "detailTitle": "Детали полиса",
+    "coverage": "Покрытие",
+    "contract": "Договор и платежи",
+    "paymentHistory": "История платежей",
+    "amount": "Сумма",
+    "purchasedOn": "Дата покупки",
+    "instalment": "Платёж",
+    "paidSoFar": "Оплачено",
+    "ofInstalments": "{{paid}} из {{count}}",
+    "nothingDue": "Больше платежей нет",
+    "nextInstalment": "Следующий платёж",
+    "dueOn": "Срок: {{date}}",
+    "payNow": "Оплатить",
+    "payTitle": "Оплата платежа",
+    "paySubtitle": "Оплатите следующий платёж по этому полису.",
+    "payAmount": "Оплатить {{amount}}",
+    "cancel": "Отмена",
+    "claimsForPolicy": "Заявки по этому полису ({{count}})"
+  },
+  "claims": {
+    "title": "Мои заявки"
   }
 }

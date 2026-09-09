@@ -17,6 +17,8 @@ const companiesRouter = require('./routes/companies');
 const policiesRouter = require('./routes/policies');
 const compareRouter = require('./routes/compare');
 const purchaseRouter = require('./routes/purchase');
+const claimsRouter = require('./routes/claims');
+const myPoliciesRouter = require('./routes/myPolicies');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -126,6 +128,10 @@ app.use('/', policiesRouter);
 app.use('/', compareRouter);
 // checkout, the purchase transaction, and confirmation (Task 8, DB-backed)
 app.use('/', purchaseRouter);
+// claims: submission, upload, own claim history, and admin review (Task 9, DB-backed)
+app.use('/', claimsRouter);
+// policies the customer already owns, and paying the next instalment (Task 9.1)
+app.use('/', myPoliciesRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

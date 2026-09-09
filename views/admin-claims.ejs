@@ -1,0 +1,41 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1>Admin — Claims</h1>
+      <p>All submitted claims, across every customer.</p>
+    </div>
+
+    <div class="chip-row">
+      <a class="chip <%= statusFilter ? '' : 'active' %>" href="/admin/claims">All</a>
+      <% statusOptions.forEach(option => { %>
+        <a class="chip <%= statusFilter === option.name ? 'active' : '' %>" href="/admin/claims?status=<%= option.name %>"><%= option.label %></a>
+      <% }) %>
+    </div>
+
+    <div class="card claims-card">
+      <% if (claims.length === 0) { %>
+        <p class="co-empty">No claims match this filter.</p>
+      <% } else { %>
+        <table class="claims-table">
+          <thead>
+            <tr><th>Claim ID</th><th>Customer</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% claims.forEach(claim => { %>
+              <tr>
+                <td><a href="/claims/<%= claim.id %>">#<%= claim.id %></a></td>
+                <td><%= claim.customerName %></td>
+                <td class="strong"><%= claim.policyName %></td>
+                <td><%= claim.incidentDateLabel %></td>
+                <td><%= claim.submittedDateLabel %></td>
+                <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+  </div>
+</div>

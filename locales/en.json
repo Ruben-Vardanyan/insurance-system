@@ -351,7 +351,8 @@
       "confirmed": "Congratulations — your \"{{policyTitle}}\" policy has been successfully purchased."
     },
     "payment": {
-      "annual_received": "Your annual payment for \"{{policyTitle}}\" has been received. Thank you."
+      "annual_received": "Your annual payment for \"{{policyTitle}}\" has been received. Thank you.",
+      "instalment_received": "Your instalment for \"{{policyTitle}}\" has been received. Thank you."
     },
     "welcome": {
       "policy_active": "Welcome to InsureNow. Your \"{{policyTitle}}\" policy is now active."
@@ -364,5 +365,36 @@
     "admin": {
       "claim_status_changed": "Your \"{{policyTitle}}\" claim status has changed to: {{status}}."
     }
+  },
+  "myPolicies": {
+    "title": "My Policies",
+    "subtitle": "The policies you've bought, and what's due on them.",
+    "searchPlaceholder": "Search by policy number, name or company",
+    "empty": "You haven't bought a policy yet.",
+    "emptyFiltered": "No policies match your search.",
+    "browse": "Browse policies",
+    "details": "Details",
+    "addClaim": "Add claim",
+    "detailTitle": "Policy Details",
+    "coverage": "Coverage",
+    "contract": "Contract & Payment",
+    "paymentHistory": "Payment History",
+    "amount": "Amount",
+    "purchasedOn": "Purchased on",
+    "instalment": "Instalment",
+    "paidSoFar": "Paid so far",
+    "ofInstalments": "{{paid}} of {{count}}",
+    "nothingDue": "Nothing further due",
+    "nextInstalment": "Next instalment",
+    "dueOn": "Due {{date}}",
+    "payNow": "Pay now",
+    "payTitle": "Pay Instalment",
+    "paySubtitle": "Pay the next instalment on this policy.",
+    "payAmount": "Pay {{amount}}",
+    "cancel": "Cancel",
+    "claimsForPolicy": "Claims for this policy ({{count}})"
+  },
+  "claims": {
+    "title": "My Claims"
   }
 }

@@ -1671,6 +1671,137 @@ are real: `purchased_policy.status_id`, `policy.max_coverage_amount`,
 `purchased_policy.end_date`, and a policy number derived from `purchased_policy.id`
 (whose display format Task 9 still has to settle).
 
+**D33 — the submit-claim form picks a policy FIRST, then fills in incident details.**
+The "Related Policy" card moved out of the sidebar and into the main column, ahead of
+"Incident Details" — the customer's actual task order is "which policy am I claiming
+against" before "what happened", and the old layout put the second question first in
+both the visual order and the DOM/tab order. `views/submit-claim.ejs`,
+`docs/wireframes/submit-claim.html`, and both `submit-claim.css` copies were updated
+together, same as D24/D25. The facts panel that used to render once, hardcoded to the
+first policy, now updates on `change` of the checked radio (`public/js/pages/submit-claim.js`
+and its wireframe mirror) — each radio carries its own policy's facts as `data-*`
+attributes, rendered server-side, so the client script only ever copies text.
+
+**D34 — `incident_location` and `estimated_amount` become real columns on `claim`;
+`claim_type` and `third_parties` are dropped entirely.** The Incident Details card always
+had all four fields, but none had a backing column — the same gap D25 found in the
+facts panel, just on the main form instead. Splitting the resolution two ways: location
+and estimated amount are genuinely useful structured data (an estimate the customer
+states about their own claim, same trust level as `description` — nothing recalculates
+it server-side the way a purchase price is recalculated), so they get columns. Claim type
+and "were any third parties involved" are removed from the form and the schema rather
+than answered with a column, matching D25's other option (drop, don't fake) rather than
+D25's own choice (add a column) — there was no clear owner for a `claim_type` vocabulary
+(a `policy_type`-style lookup table felt like overreach for four radio-adjacent options,
+a plain `ENUM` felt arbitrary without a stated set of valid claim types), and third-party
+involvement is exactly the kind of free-form detail `description` already exists to hold.
+
+**D35 — `claim` gains a `note` column, and admin claim review is pulled forward from
+Task 11 — but only the claim-facing slice, not the rest of the admin panel.** Task 11
+(`POST /admin/claims/:id/status`) only ever specified a status change; there was no
+column and no UI for an admin to explain WHY, which matters once a claim can be
+partially covered rather than a flat approve/reject. `note` is free text, not translated
+(same reasoning as `description`, Task 4.6 — it is one person's own words, not authored
+site content), and visible to the claim's owner as well as any admin: a customer who was
+told "approved" needs to see "for 60%, missing repair invoice" somewhere, not just the
+admin who wrote it.
+
+Scope actually built: `GET /admin/claims` (a claims queue, filterable by status — reusing
+`.claims-table`/`.chip` from the existing dashboard/browse pages, per Task 11's own
+"reuse the existing dashboard styling" instruction) and the status+note form on
+claim-detail, both gated by `requireAdmin` (already written in `middleware/auth.js` since
+Task 4, unused until now). Everything else Task 11 lists — the `GET /admin` stats page,
+company/policy CRUD, the read-only user list — stays out of this session and still
+belongs to a dedicated Task 11 pass.
+
+No new claim status was added for the partial-coverage case: `submitted` / `reviewing` /
+`approved` / `rejected` stay the fixed four-row vocabulary they already were, and "how
+much" lives in `note`'s free text instead of a fifth status row. A status is a workflow
+state a query needs to filter and branch on; a coverage percentage is a fact about one
+claim, which is exactly what a column (well, a sentence in one) is for.
+
+**D36 — claim-detail's hero stat boxes now show the CLAIM's fields, not the policy's.**
+Resolves the second open design question in CLAUDE.md, the same way D24 resolved the
+third. Status / Start Date / End Date / Duration / Max Coverage / Claim Response were
+either the *policy's* own fields (already shown in the "Related Policy" card below, so
+duplicated here) or invented outright (Duration and Claim Response have no column on
+`claim`, same as D6 and D25's "Claimed Amount"). The three boxes now show Status,
+Incident Date, and Submitted — all real `claim.*` values, matching the existing 3-column
+`.info-grid` CSS exactly rather than needing a new layout. The "Discount (5%)"/"Claimed
+Amount" rows in the Related Policy facts panel are also dropped here, for the same
+reason D25 dropped them from submit-claim's copy of the same panel.
+
+---
+
+## Task 9.1 — Amendment: claim lifecycle, my policies, instalment payment
+
+Requested directly, after Task 9 shipped: the two-page claim form (policy choice, then
+incident details, dropping the "Documents to include" checklist), draft claims a customer
+can save and finish later, customer-initiated edit/delete with a soft-delete audit trail,
+a page for a policy the customer already owns, and the ability to pay its next instalment
+through the same card flow checkout uses — plus `GET /claims` growing from a bare table
+into a real searchable, filterable, paged My Claims page, and a matching My Policies page.
+
+**D37 — `claim` gets a customer-facing reference, `CLM-2026-00042`, mirroring
+`purchased_policy.reference` exactly** (same nullable-until-assigned reasoning: it embeds
+the row's own `AUTO_INCREMENT` id, so it is filled in by an `UPDATE` immediately after the
+`INSERT`, inside the same transaction — a generated column is not an option over
+`AUTO_INCREMENT`). `formatPolicyReference`/`formatClaimReference` now live together in
+`utils/references.js` so the two padding widths can't drift apart. The reference is
+assigned at **submit**, not at draft creation — a draft has none, or abandoned drafts
+would burn numbers out of a sequence customers read back over the phone.
+
+**D38 — `claim.description` and `claim.incident_date` become nullable, and `claim` gains
+a `draft` status.** This reverses what Task 9 assumed (`NOT NULL` on both, because nothing
+short of a finished claim could exist). Drafts exist precisely so a customer can save a
+half-filled claim and come back to it. `chk_claim_complete` keeps the old guarantee where
+it still matters: any claim that is NOT a draft still cannot exist without both fields —
+enforced by the database, not merely by the controller. `draft` is a genuine workflow
+state, appended to the status seed data (id 12) rather than inserted in order, so no
+existing seeded row's `status_id` silently repoints.
+
+**D39 — soft delete is `is_deleted` + `deleted_at`, deliberately NOT a status.** A
+withdrawn claim still has to remember which state it *was* in when withdrawn, so folding
+"deleted" into the status column would lose that. The row is never removed — admins keep
+seeing withdrawn claims (an audit trail with holes in it is worse than none), the owner
+does not (their list hides it, the detail page 404s). Documents of a withdrawn claim are
+blocked for **everyone**, owner and admin alike, including the admin who can still see the
+claim itself — the files are personal data, and being able to read the claim's fields
+doesn't require being able to open what was attached to it.
+
+**D40 — the policy picker (`GET /claims/new`) lists every purchased policy, not just
+active ones; "Add claim" only renders on active rows.** An active-only list makes the
+status column pointless — it would always read "Active". Showing every policy with its
+real status lets a customer with an expired policy see *why* they can't file a claim,
+which the old "you have no active policies" empty state didn't. Eligibility is still
+enforced server-side, in the query, on the step-2 GET and again on the POST — the button
+being hidden is UX, not the security boundary.
+
+**D41 — a claim can be edited or deleted only while `draft` or `submitted`; delete is a
+soft delete, not a transaction.** Locked the moment an admin moves it to
+`reviewing`/`approved`/`rejected`, because the decision was made against that exact
+evidence and a later edit would invalidate the record it was judged on. The edit window
+is re-checked atomically inside the write itself (`UPDATE ... WHERE status_id = ?`, an
+`affectedRows` assertion, not a prior `SELECT`), so a concurrent admin status change can't
+race past it. Delete is a single-table `UPDATE` and is deliberately NOT wrapped in a
+transaction — the project rule is for *multi-table* writes, and wrapping one atomic
+statement is theatre.
+
+**D42 — a repeat payment records one instalment and advances `next_payment_date` by one
+period; `calculated_price` and `end_date` are never touched.** Amends D26: that decision
+still holds (`payment.amount` is one instalment, `calculated_price` is the whole term) —
+what's new is that the date is reachable by a deliberate customer action
+(`POST /my-policies/:id/pay`) instead of by nothing at all. The amount charged is derived
+from stored columns only (the first payment's amount, and how many `completed` payments
+already exist), never from `shared/pricing.js` (D28 still applies: a committed purchase is
+never re-priced). The date is re-derived from `start_date` each time rather than
+incremented in place, so it can't drift on a month-end start. Paying early is allowed —
+there is no scheduler, and forbidding it would make the feature untestable against a seed
+whose dates are all in the past — which is also why the transaction needs
+`SELECT ... FOR UPDATE` plus a version-token re-check on the date the form was rendered
+with: the lock alone can't tell a legitimate early second instalment from the same
+instalment submitted twice. See `docs/TRANSACTIONS.md` §12.
+
 ---
 
 ## Task 10 — Dashboard and notifications
@@ -1717,15 +1848,26 @@ Build the admin panel, gated behind requireAdmin.
   title, policy details) gets three inputs in the form — am/en/ru — not one. am is required;
   en/ru may be left blank (the site falls back to am via localize() until they're filled in).
 - GET /admin/claims: all claims, filterable by status.
+  DONE EARLY (Task 9, D35) — views/admin-claims.ejs, controllers/claimController.js's
+  adminClaimsList(). Reuses .claims-table/.chip, exactly as this task already specified.
 - POST /admin/claims/:id/status: change a claim's status — in a transaction that also
   inserts a notification to the claim's owner: template_key = 'admin.claim_status_changed',
   params = JSON_OBJECT('purchasedPolicyId', <id>, 'status', <the new status.name>). The
   status value itself renders through t('status.' + status.name) at read time, same as
   every other status badge in the app.
+  DONE EARLY (Task 9, D35) — controllers/claimController.js's updateClaimStatus(), plus a
+  `note` column this task never specified (see D35 for why). Everything else below —
+  GET /admin, company/policy CRUD, the user list — is not done and still belongs to
+  this task.
 - Read-only user list.
 
 Reuse the existing sidebar/dashboard styling; add an "Admin" section to the sidebar that
 only renders when the session user's role is 'admin'.
+DONE EARLY, PARTIALLY (Task 9, D35) — this app has no sidebar (topbar + drawer, see
+views/partials/nav.ejs), so the role-gated "Admin" entry landed there instead: one link
+to /admin/claims, in both the desktop nav-links row and the drawer, rendered only when
+`currentUser.role === 'admin'`. A real sidebar, if Task 11 still wants one for GET /admin
+and the CRUD screens, is unbuilt.
 ```
 
 ---

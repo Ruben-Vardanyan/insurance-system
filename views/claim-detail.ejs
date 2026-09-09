@@ -1,17 +1,21 @@
 <div class="page">
   <div class="wrap">
 
+    <%#
+      These three boxes used to mirror the POLICY's own dates/duration/coverage — fields
+      that already have a home in the "Related Policy" card below, and don't exist as
+      columns on `claim` at all in the case of "Duration"/"Claim Response". Fixed to show
+      the CLAIM's own fields instead (design question #2, CLAUDE.md — resolved, see
+      decision D36, Task 9).
+    %>
     <div class="card cd-hero">
       <h1 class="serif">Claim Details</h1>
-      <div class="cd-ref">#<%= claim.ref %> &nbsp; <%= claim.policyName %></div>
+      <div class="cd-ref">#<%= claim.id %> &nbsp; <%= claim.relatedPolicy.name %></div>
 
       <div class="info-grid cd-info">
-        <div class="info-box"><div class="k">Status</div><div class="v green">● <%= claim.policyStatus %></div></div>
-        <div class="info-box"><div class="k">Start Date</div><div class="v"><%= claim.policyStartDate %></div></div>
-        <div class="info-box"><div class="k">End Date</div><div class="v"><%= claim.policyEndDate %></div></div>
-        <div class="info-box"><div class="k">Duration</div><div class="v"><%= claim.policyDuration %></div></div>
-        <div class="info-box"><div class="k">Max Coverage</div><div class="v"><%= claim.policyMaxCoverage %></div></div>
-        <div class="info-box"><div class="k">Claim Response</div><div class="v"><%= claim.claimResponse %></div></div>
+        <div class="info-box"><div class="k">Status</div><div class="v"><span class="status-pill status-<%= claim.statusName %>"><%= claim.statusLabel %></span></div></div>
+        <div class="info-box"><div class="k">Incident Date</div><div class="v"><%= claim.incidentDateLabel %></div></div>
+        <div class="info-box"><div class="k">Submitted</div><div class="v"><%= claim.submittedDateLabel %></div></div>
       </div>
     </div>
 
@@ -21,7 +25,26 @@
         <div class="card-label">Incident Description</div>
         <p class="cd-desc"><%= claim.description %></p>
 
+        <% if (claim.incidentLocation || claim.estimatedAmountLabel) { %>
+          <div class="cd-facts">
+            <% if (claim.incidentLocation) { %>
+              <div class="kv"><span class="k">Location</span><span class="v"><%= claim.incidentLocation %></span></div>
+            <% } %>
+            <% if (claim.estimatedAmountLabel) { %>
+              <div class="kv"><span class="k">Estimated Amount</span><span class="v"><%= claim.estimatedAmountLabel %></span></div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (claim.note) { %>
+          <div class="card-label cd-files-label">Note From Reviewer</div>
+          <p class="cd-desc"><%= claim.note %></p>
+        <% } %>
+
         <div class="card-label cd-files-label">Uploaded Files</div>
+        <% if (claim.documents.length === 0) { %>
+          <p class="co-empty">No files were uploaded with this claim.</p>
+        <% } %>
         <% claim.documents.forEach(doc => { %>
           <div class="file-row">
             <div class="file-thumb">📄</div>
@@ -30,7 +53,6 @@
               <div class="file-sub"><%= doc.summary %></div>
             </div>
             <div class="file-actions">
-              <a class="link-btn" href="/claims/<%= claim.id %>/documents/<%= doc.id %>">View</a>
               <a class="link-btn" href="/claims/<%= claim.id %>/documents/<%= doc.id %>">Download</a>
             </div>
           </div>
@@ -41,7 +63,13 @@
         <div class="card-label">Related Policy</div>
 
         <div class="cd-policy">
-          <div class="logo-tile"><%= claim.relatedPolicy.company.icon %></div>
+          <div class="logo-tile">
+            <% if (claim.relatedPolicy.company.logoUrl) { %>
+              <img src="<%= claim.relatedPolicy.company.logoUrl %>" alt="<%= claim.relatedPolicy.company.name %>">
+            <% } else { %>
+              <%= claim.relatedPolicy.company.initial %>
+            <% } %>
+          </div>
           <div>
             <div class="rp-company"><%= claim.relatedPolicy.company.name %> · ★ <%= claim.relatedPolicy.company.rating %></div>
             <div class="rp-name"><%= claim.relatedPolicy.name %></div>
@@ -49,15 +77,37 @@
           </div>
         </div>
 
+        <%# Discount (5%) / Claimed Amount dropped: same reasoning as decision D25,
+            applied here for consistency -- neither has a backing column. %>
         <div class="cd-facts">
           <div class="kv"><span class="k">Policy #</span><span class="v"><%= claim.relatedPolicy.policyNumber %></span></div>
-          <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active"><%= claim.relatedPolicy.status %></span></span></div>
+          <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-<%= claim.relatedPolicy.statusName %>"><%= claim.relatedPolicy.status %></span></span></div>
           <div class="kv"><span class="k">Max Coverage</span><span class="v"><%= claim.relatedPolicy.maxCoverage %></span></div>
           <div class="kv"><span class="k">Valid Until</span><span class="v"><%= claim.relatedPolicy.validUntil %></span></div>
-          <div class="kv"><span class="k">Discount (5%)</span><span class="v green"><%= claim.relatedPolicy.discount %></span></div>
-          <div class="kv"><span class="k">Claimed Amount</span><span class="v accent"><%= claim.claimedAmount %></span></div>
         </div>
       </div>
+
+      <% if (isAdmin) { %>
+        <div class="card cd-admin-review">
+          <div class="card-label">Admin Review</div>
+          <form method="post" action="/admin/claims/<%= claim.id %>/status">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field">
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                <% claimStatusOptions.forEach(option => { %>
+                  <option value="<%= option.name %>" <%= option.name === claim.statusName ? 'selected' : '' %>><%= option.label %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="field">
+              <label for="note">Note (visible to the customer)</label>
+              <textarea id="note" name="note" placeholder="e.g. Approved for 60% coverage — missing repair invoice for the rest."><%= claim.note || '' %></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Update Claim</button>
+          </form>
+        </div>
+      <% } %>
 
     </div>
 

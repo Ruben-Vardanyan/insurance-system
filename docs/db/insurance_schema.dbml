@@ -250,15 +250,28 @@ Table "payment" {
 
 Table "claim" {
   "id" "INT UNSIGNED" [pk, increment]
+  "reference" VARCHAR(20) [unique, note: "'CLM-2026-00042'. NULL while a draft — assigned on submit"]
   "purchased_policy_id" "INT UNSIGNED" [not null]
-  "description" TEXT [not null]
-  "incident_date" DATE [not null]
+  "incident_location" VARCHAR(255)
+  "estimated_amount" "DECIMAL(12,2)"
+  "description" TEXT [note: "nullable since Task 9.1 — drafts may be partial"]
+  "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial"]
   "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "status_id" "SMALLINT UNSIGNED" [not null]
+  "note" TEXT [note: "admin-authored, e.g. 'approved for 60% coverage'"]
+  "is_deleted" BOOLEAN [not null, default: false]
+  "deleted_at" TIMESTAMP [note: "NULL exactly when is_deleted is FALSE"]
 
   Note: '''
-  i18n (Task 4.6): deliberately UNCHANGED. description is the customer's own
-  words about their own incident — not authored content, never translated.
+  i18n (Task 4.6): deliberately UNCHANGED. description and note are each one
+  person's own words about their own incident/decision — not authored
+  content, never translated. Same reasoning for both (D34, D35).
+
+  Task 9.1: description/incident_date became nullable so a customer can save a
+  DRAFT claim and finish it later; chk_claim_complete keeps them mandatory for
+  anything that is not a draft. is_deleted is a soft delete (D39) — the row is
+  never removed, admins keep seeing withdrawn claims, the owner does not, and
+  the documents of a withdrawn claim are unreachable for everyone.
   '''
 
   Indexes {

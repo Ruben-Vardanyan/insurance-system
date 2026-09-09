@@ -141,10 +141,15 @@ claim money was collected that wasn't.
 
 The consequence is the **next payment date** shown on checkout and confirmation: the start
 date plus one period (one month, or one year), and hidden entirely where there is no second
-instalment. It is informational. **There is no billing scheduler in this project** — nothing
-actually collects instalment two. That is consistent with payments being simulated
-throughout (see `docs/PRODUCTION-GAPS.md`); a real deployment needs a recurring-billing job
-plus a real processor, and that job is what would consume this date.
+instalment.
+
+**Amended in Task 9.1.** That date is no longer purely informational: a customer can now
+pay the next instalment themselves from their purchased-policy page, and doing so advances
+the column one period (§12). What has *not* changed is the absence of automation — **there
+is still no billing scheduler**, nothing collects an instalment on its own, and a customer
+who never comes back is never charged again. That is consistent with payments being
+simulated throughout (see `docs/PRODUCTION-GAPS.md`); a real deployment needs a
+recurring-billing job plus a real processor, and that job is what would consume this date.
 
 The 11 seeded historical purchases were recomputed to match this convention, so seeded and
 live-purchased rows tell the same story (`docs/db/seed_data.sql`).
@@ -214,12 +219,172 @@ start_date`) is enforceable and *is* enforced; the range check is not.
 
 ---
 
-## 9. Where the other multi-table writes will be
+## 9. Where the other multi-table writes are
 
-Task 8 is the first transaction in the codebase, not the last. The same pattern is owed to:
-
-- **Task 9 — claim submission**: `claim` + N × `claim_document` + `notification`.
-- **Task 11 — admin claim status change**: `claim` status update + `notification` to the
-  claim's owner.
+Task 8 was the first transaction in the codebase, not the last. Task 9 added two more —
+claim submission, and the admin status-change pulled forward from Task 11 (decision D35,
+`docs/BUILD_PLAN.md`). Task 9.1 added two further ones — the instalment payment and claim
+editing. All four are covered below.
 
 Task 12's checklist re-audits every multi-table write for a transaction and a rollback path.
+
+---
+
+## 10. Claim submission (Task 9)
+
+Code: `controllers/claimController.js`, `submitClaim()`.
+
+`POST /claims` writes `claim`, one `claim_document` row per uploaded file, and a
+`notification` — the same shape of problem as the purchase transaction, minus the
+`user`/billing update: a claim, its evidence, and telling the customer it was received
+are one event, not three.
+
+```js
+const connection = await pool.getConnection();
+let claimId;
+try {
+    await connection.beginTransaction();
+    const [result] = await connection.query('INSERT INTO claim ...', [...]);
+    claimId = result.insertId;
+    for (const file of validatedFiles) {
+        await connection.query('INSERT INTO claim_document ...', [...]);
+    }
+    await connection.query('INSERT INTO notification ...', [...]);
+    if (validatedFiles.length > 0) {
+        await fs.mkdir(claimUploadDir(claimId), { recursive: true });
+        await Promise.all(validatedFiles.map((f) => fs.writeFile(f.diskPath, f.buffer)));
+    }
+    await connection.commit();
+} catch (err) {
+    await connection.rollback();
+    if (claimId) await fs.rm(claimUploadDir(claimId), { recursive: true, force: true });
+    throw err;
+} finally {
+    connection.release();
+}
+```
+
+**What partial failure would look like without it.** A claim without its `claim_document`
+rows looks exactly like a claim filed with no evidence — indistinguishable from a customer
+who genuinely uploaded nothing, which is a materially different (and worse-supported)
+claim. A claim and its documents without a notification means the customer never learns
+their submission went through at all, and has no way to find `/claims/<id>` to check.
+
+**Files can't be part of the MySQL transaction — the filesystem has no COMMIT/ROLLBACK.**
+This is the one real wrinkle Task 9 adds that Task 8 didn't have. The upload path is
+`storage/uploads/claims/<claim_id>/`, and `claim_id` doesn't exist until the `INSERT` runs
+— so the files are necessarily written *after* the claim row exists, which means *inside*
+the try block, ahead of `commit()`. Two consequences follow from that ordering:
+
+- A write failure (disk full, permissions) after the DB rows were staged still lands in
+  the `catch` and rolls the transaction back — the claim and its `claim_document` rows
+  never commit, so the database never claims a file exists that isn't there.
+- Rolling the transaction back undoes the *rows*, not any files already written before
+  the failure. `catch` removes them by hand: `fs.rm(claimUploadDir(claimId), {recursive:
+  true, force: true})`. Skipping this step is the one way this transaction could still
+  leave the system in a state a later request can't fully explain — an orphaned file on
+  disk with no `claim_document` row pointing at it. Harmless (nothing serves a file
+  without that row — see below), but worth cleaning up rather than leaking storage.
+
+Multer buffers the upload in memory (`middleware/upload.js`) rather than writing to disk
+itself, precisely so nothing touches the filesystem before ownership and the file
+signatures are validated — a failed validation costs nothing to clean up.
+
+**File type is checked twice, and only the second check is real.** `middleware/upload.js`'s
+`fileFilter` rejects an obviously-wrong client-declared mimetype early, but that value —
+like the extension — comes from the client and is trivially spoofed. The check that
+matters is `utils/fileSignature.js`'s `detectFileType()`, run on the actual buffered bytes
+after upload, which is also where the stored filename's extension comes from. The client's
+original filename and extension are discarded entirely (kept only in `claim_document.file_name`
+for display) — using either in a path is a path-traversal hole this project doesn't have.
+
+**Isolation level**: unchanged from Task 8 — `REPEATABLE READ`, MySQL/InnoDB's default.
+Nothing here reads a row it then writes back a derived value from.
+
+---
+
+## 11. Admin claim status change (Task 9, pulled forward from Task 11)
+
+Code: `controllers/claimController.js`, `updateClaimStatus()`.
+
+`POST /admin/claims/:id/status` writes `claim` (`status_id` and `note`) and a
+`notification` to the claim's owner — same reasoning as every transaction above: without
+one, a crash between the two leaves a claim whose status changed silently, with the
+customer never told. `getStatusId('claim', status)` resolves the name an admin picked
+from a fixed four-option `<select>` (never a raw value trusted from the request body) to
+its id, the same cached lookup Task 8 introduced for purchase/payment statuses.
+
+The claim's owner (`purchased_policy.user_id`) is read in a plain `SELECT` *before* the
+transaction opens — it's a read, not a write, and nothing about it needs to be atomic
+with what follows.
+
+---
+
+## 12. Instalment payment (Task 9.1)
+
+Code: `controllers/myPolicyController.js`, `submitInstalment()`.
+
+`POST /my-policies/:id/pay` writes a `payment` row, advances (or NULLs)
+`purchased_policy.next_payment_date`, and writes a `notification` — three writes that only
+make sense together. Split them and the database is left **wrong**, not merely
+incomplete: a payment without the date advance lets the same instalment be paid twice
+(nothing in the schema distinguishes the two rows); a date advance without the payment
+records an instalment as collected against money that never arrived, and the sum of
+payments stops reconciling with `calculated_price`; either without the notification means
+charged and never told.
+
+**This is the first transaction in the codebase that needs `SELECT ... FOR UPDATE`, and
+the first that needs a version-token re-check.** Section 3 above says of `submitPurchase`
+that "nothing here reads a row it then updates based on that value" — the instalment
+transaction is exactly that pattern: it reads `next_payment_date` and the payment rows,
+then writes a value derived from them.
+
+- `FOR UPDATE` serializes two concurrent submits against the same row (a double-click, two
+  tabs), so the second one blocks until the first commits.
+- The lock alone is not sufficient, because **paying an instalment early is allowed** —
+  there is no scheduler, and forbidding early payment would make the feature untestable
+  against a seed whose dates are all in the past. That means a lock cannot distinguish "a
+  legitimate second instalment, paid early" from "the same instalment, submitted twice":
+  after the first commits, the row still has *some* instalment due, so the second request
+  would happily take it too. The form therefore carries the `next_payment_date` it was
+  rendered with as a hidden field, and the server refuses the POST unless the locked row's
+  date still matches — the first submit advances the date, so the second's token is stale
+  and is rejected with a 409. No new column: `next_payment_date` already changes exactly
+  once per instalment, which is precisely what a version token has to do.
+
+Every amount is derived from stored columns — `payment.amount` of the *first* payment,
+`calculated_price`, and how many `completed` payments already exist — never from
+`shared/pricing.js` (decision D28: a committed purchase is never re-priced). Refunded
+payments are excluded from the count, or a refund would read as progress toward the term.
+
+The gateway simulation runs before `beginTransaction()`, same rule as `submitPurchase`: slow
+I/O has no business holding a transaction's locks open.
+
+---
+
+## 13. Claim edit (Task 9.1)
+
+Code: `controllers/claimController.js`, `updateClaim()`.
+
+A customer can edit their own claim while it is `draft` or `submitted`, including adding
+and removing documents — `claim` (the incident fields) and `claim_document` (inserts for
+new files, deletes for removed ones) in one transaction, same reasoning as claim
+submission.
+
+**The edit window is re-checked atomically, not by a prior `SELECT`.** A guard read
+(`... WHERE c.id = ? AND pp.user_id = ? AND c.is_deleted = FALSE FOR UPDATE`) opens the
+transaction, and the `UPDATE` itself carries the status in its own `WHERE` clause with an
+`affectedRows === 1` assertion. Zero rows updated means an admin moved the claim to
+`reviewing` in the gap between the guard read and the write — caught here as a 409, not
+silently accepted. A plain `SELECT` then `UPDATE` would race exactly that.
+
+**New files and removed files are NOT treated symmetrically, and that asymmetry is
+deliberate.** New uploads: validate, `INSERT` the rows, `writeFile` inside the try before
+commit — on any failure, unlink **the new files individually**, never
+`submitClaim`'s whole-directory `fs.rm`, which would delete the original submission's
+files along with the failed edit's. Removed documents: `DELETE` the rows inside the
+transaction, but unlink the files **after** commit, best-effort. A file unlinked before a
+rollback leaves a `claim_document` row pointing at nothing — unrecoverable, and it 500s
+the download route forever. A file left behind after a successful commit is an invisible,
+harmless, sweepable orphan. When the filesystem can't participate in the transaction,
+order the operations so the failure that *can* happen is the recoverable one.

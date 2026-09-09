@@ -38,8 +38,10 @@
 .doc-row:last-child { border-bottom: none; }
 .doc-l { font-size: 16px; text-align: right; flex: 1; }
 
-.claim-submit { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 22px; }
+/* One button, not two: "Save as Draft" had no backing feature (no draft status/table
+   anywhere in the schema) and was dropped rather than left non-functional. */
+.claim-submit { margin-top: 22px; }
 
 @media (max-width: 1020px) {
-  .claim-grid, .claim-submit { grid-template-columns: 1fr; }
+  .claim-grid { grid-template-columns: 1fr; }
 }

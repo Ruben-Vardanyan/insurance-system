@@ -1,0 +1,136 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="card pp-hero">
+      <div class="pp-head">
+        <div class="logo-tile">
+          <% if (policy.company.logoUrl) { %>
+            <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+          <% } else { %>
+            <%= policy.company.initial %>
+          <% } %>
+        </div>
+        <div>
+          <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+          <h1 class="rp-name"><%= policy.name %></h1>
+          <div class="pp-ref"><%= policy.reference %></div>
+        </div>
+        <span class="status-pill status-<%= policy.statusName %>"><%= policy.statusLabel %></span>
+      </div>
+
+      <div class="info-grid pp-info">
+        <div class="info-box"><div class="k"><%= t('checkout.startDate') %></div><div class="v"><%= policy.startDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('checkout.endDate') %></div><div class="v"><%= policy.endDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('policy.maxCoverage') %></div><div class="v"><%= policy.maxCoverage %></div></div>
+      </div>
+
+      <div class="pp-actions">
+        <a class="btn btn-outline" href="/claims?policy=<%= policy.id %>"><%= t('myPolicies.claimsForPolicy', { count: claimCount }) %></a>
+        <% if (policy.isActive) { %>
+          <a class="btn btn-light" href="/claims/new/<%= policy.id %>"><%= t('myPolicies.addClaim') %></a>
+        <% } %>
+      </div>
+    </div>
+
+    <%# The next instalment gets its own callout rather than a row in the money table: it
+        is the only thing on this page a customer can ACT on, and burying a button in a
+        list of figures hides it. Rendered only when something is actually due — see
+        isPayable() in the controller for the four conditions. %>
+    <% if (canPay) { %>
+      <div class="card pp-due">
+        <div>
+          <div class="pp-due-k"><%= t('myPolicies.nextInstalment') %></div>
+          <div class="pp-due-v"><%= money.amountDueLabel %></div>
+          <div class="pp-due-sub"><%= t('myPolicies.dueOn', { date: policy.nextPaymentDateLabel }) %></div>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/my-policies/<%= policy.id %>/pay"><%= t('myPolicies.payNow') %></a>
+      </div>
+    <% } %>
+
+    <div class="pp-grid">
+
+      <div class="card">
+        <h2 class="card-title"><%= t('myPolicies.coverage') %></h2>
+        <% if (policy.details) { %>
+          <p class="pp-desc"><%= policy.details %></p>
+        <% } %>
+
+        <h3 class="cov-title"><%= t('detail.whatsCovered') %></h3>
+        <ul class="cov-list">
+          <% covered.forEach(item => { %>
+            <li>
+              <span class="icon-dot yes">✓</span>
+              <div>
+                <div class="cov-n"><%= item.name %></div>
+                <% if (item.sub) { %><div class="cov-s"><%= item.sub %></div><% } %>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+
+        <% if (notCovered.length) { %>
+          <h3 class="cov-title mt"><%= t('detail.notCovered') %></h3>
+          <ul class="cov-list">
+            <% notCovered.forEach(item => { %>
+              <li><span class="icon-dot no">✕</span><div><div class="cov-n"><%= item.name %></div></div></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><%= t('myPolicies.contract') %></h2>
+        <div class="pp-facts">
+          <div class="kv"><span class="k"><%= t('checkout.policyReference') %></span><span class="v"><%= policy.reference %></span></div>
+          <div class="kv"><span class="k"><%= t('myPolicies.purchasedOn') %></span><span class="v"><%= money.purchasedAtLabel %></span></div>
+          <div class="kv"><span class="k"><%= t('checkout.paymentPlan') %></span><span class="v"><%= t('detail.calc.paymentFrequency.' + (policy.paymentFrequency === 'annual' ? 'annualPlain' : policy.paymentFrequency === 'once' ? 'once' : 'monthly')) %></span></div>
+          <% if (money.showDiscount) { %>
+            <div class="kv"><span class="k"><%= t('detail.calc.step.beforeDiscount') %></span><span class="v"><%= money.subtotalLabel %></span></div>
+            <div class="kv"><span class="k"><%= t('detail.calc.step.discountWithPercent', { percent: money.discountPercent }) %></span><span class="v green"><%= money.discountLabel %></span></div>
+          <% } %>
+          <div class="kv"><span class="k"><%= t('checkout.totalForTerm') %></span><span class="v"><%= money.totalLabel %></span></div>
+          <% if (money.instalmentCount > 1) { %>
+            <div class="kv">
+              <span class="k"><%= t('myPolicies.instalment') %></span>
+              <span class="v"><%= money.instalmentLabel %> <small class="os-count">× <%= money.instalmentCount %></small></span>
+            </div>
+            <div class="kv"><span class="k"><%= t('myPolicies.paidSoFar') %></span><span class="v"><%= t('myPolicies.ofInstalments', { paid: money.paidCount, count: money.instalmentCount }) %></span></div>
+          <% } %>
+          <div class="kv total">
+            <span class="k"><%= t('checkout.nextPayment') %></span>
+            <span class="v"><%= policy.nextPaymentDateLabel || t('myPolicies.nothingDue') %></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pp-payments">
+        <h2 class="card-title"><%= t('myPolicies.paymentHistory') %></h2>
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th><%= t('checkout.paymentDate') %></th>
+              <th><%= t('checkout.paymentMethod') %></th>
+              <th><%= t('myPolicies.amount') %></th>
+              <th><%= t('checkout.status') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% payments.forEach(payment => { %>
+              <tr>
+                <td><%= payment.dateLabel %></td>
+                <td>
+                  <%= payment.methodLabel %>
+                  <% if (payment.cardMask) { %><span class="pp-card">· <%= payment.provider %> · <%= payment.cardMask %></span><% } %>
+                </td>
+                <td class="strong"><%= payment.amountLabel %></td>
+                <td><span class="status-pill status-<%= payment.statusName %>"><%= payment.statusLabel %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+  </div>
+</div>

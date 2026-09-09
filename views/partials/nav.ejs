@@ -8,6 +8,12 @@
         { href: '/dashboard', key: 'Dashboard', label: t('nav.dashboard') },
         { href: '/policies',  key: 'Policies',  label: t('nav.policies')  },
         { href: '/companies', key: 'Companies', label: t('nav.companies') },
+        // Admin claim review, pulled forward from Task 11 (see docs/BUILD_PLAN.md) —
+        // never trust client input for this: role comes from req.session.user, set
+        // server-side at login only (middleware/auth.js).
+        ...(currentUser && currentUser.role === 'admin'
+          ? [{ href: '/admin/claims', key: 'Admin', label: 'Admin' }]
+          : []),
       ]
     : [
         { href: '/policies',  key: 'Policies',  label: t('nav.policies')  },
@@ -48,8 +54,15 @@
         <a class="btn btn-light" href="/claims/new"><%= t('nav.newClaim') %></a>
         <div class="user-menu">
           <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.profile') %>"><%= (currentUser.firstName || currentUser.email).charAt(0).toUpperCase() %></button>
+          <%# My Policies and My Claims live here rather than in the top bar (Task 9.1):
+              the bar already carries Dashboard/Policies/Companies plus Compare, New Claim
+              and the avatar, and it collapses to a burger at 1024px — two more links would
+              overflow the band just above that. These are account-scoped pages, which is
+              exactly what this menu is for. %>
           <div class="user-menu-panel" role="menu" hidden>
             <a role="menuitem" href="/profile"><%= t('nav.profile') %></a>
+            <a role="menuitem" href="/my-policies"><%= t('myPolicies.title') %></a>
+            <a role="menuitem" href="/claims"><%= t('claims.title') %></a>
             <form method="post" action="/logout">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button role="menuitem" class="user-menu-danger" type="submit"><%= t('nav.logOut') %></button>
@@ -79,6 +92,11 @@
       <a class="drawer-link <%= activeNav === 'Profile' ? 'active' : '' %>" href="/profile"><%= t('nav.profile') %></a>
       <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
       <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="drawer-link <%= activeNav === 'Admin' ? 'active' : '' %>" href="/admin/claims">Admin</a>
+      <% } %>
+      <a class="drawer-link" href="/my-policies"><%= t('myPolicies.title') %></a>
+      <a class="drawer-link" href="/claims"><%= t('claims.title') %></a>
       <a class="btn btn-compare drawer-btn js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
       <a class="btn btn-light drawer-btn" href="/claims/new"><%= t('nav.newClaim') %></a>
     <% } else { %>

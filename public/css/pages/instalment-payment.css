@@ -1,0 +1,30 @@
+/* PAY INSTALMENT — one narrow column, not checkout's two-column .pay-grid. There is no
+   billing block to collect (it was snapshotted at purchase, decision D27) and the summary
+   is four rows, so a sidebar would be an empty column. The card fields themselves come
+   from base.css's shared card-form cluster, so the two pages cannot drift apart. */
+.ip-wrap {
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.ip-wrap form { display: flex; flex-direction: column; gap: 22px; }
+
+.ip-policy {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+.ip-name { font-size: 18px; font-weight: 600; margin-bottom: 3px; }
+.ip-ref { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ip-summary { margin-top: 8px; }
+
+.ip-actions { display: flex; gap: 12px; margin-top: 22px; }
+.ip-actions .btn { flex: 1; }
+.ip-actions .btn:disabled { opacity: .75; cursor: progress; }
+
+@media (max-width: 520px) {
+  .ip-actions { flex-direction: column; }
+}

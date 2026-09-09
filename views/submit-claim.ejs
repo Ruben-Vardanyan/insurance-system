@@ -6,12 +6,66 @@
       <p>Fill in the details below. Our team will review and respond within 48 hours.</p>
     </div>
 
-    <form method="post" action="/claims" enctype="multipart/form-data">
-      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <%# CSRF token travels in the query string, not a hidden field: csurf() runs as
+        global middleware in server.js, ahead of any route's multer, so it can only ever
+        see req.body for an urlencoded/json request. For multipart/form-data (required
+        here for file uploads) req.body._csrf doesn't exist yet at that point in the
+        pipeline — multer hasn't parsed it — so csurf's own fallback to req.query._csrf
+        (see node_modules/csurf's defaultValue()) is the only field it can actually
+        check for this form. A hidden input would silently do nothing. %>
+    <form method="post" action="/claims?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
 
       <div class="claim-grid">
 
         <div class="claim-main">
+
+          <%#
+            Policy first, incident details second: the customer picks WHICH active policy
+            a claim is against before describing what happened, not after. This card used
+            to sit in the sidebar, after Incident Details in reading order — moved here to
+            match the actual order of the task.
+          %>
+          <div class="card">
+            <div class="card-label">Related Policy</div>
+
+            <% if (eligiblePolicies.length === 0) { %>
+              <p class="co-empty">You have no active policies to claim against. <a href="/policies">Browse policies</a> to buy one first.</p>
+            <% } else { %>
+              <%# RADIO, not a checkbox, and one name for the whole group: claim.purchased_policy_id
+                  is a single NOT NULL foreign key with no junction table behind it, so a claim
+                  belongs to exactly one purchased policy (decision D24). The name matches the
+                  'purchasedPolicyId' key Task 9's notification params use, so the form field,
+                  the column and the notification all say the same word. %>
+              <% eligiblePolicies.forEach((policy, i) => { %>
+                <label class="rp-row">
+                  <input type="radio" name="purchasedPolicyId" value="<%= policy.id %>" required <%= i === 0 ? 'checked' : '' %>
+                    data-policy-number="<%= policy.facts.policyNumber %>"
+                    data-status="<%= policy.facts.status %>"
+                    data-max-coverage="<%= policy.facts.maxCoverage %>"
+                    data-valid-until="<%= policy.facts.validUntil %>"/>
+                  <div class="logo-tile">
+                    <% if (policy.company.logoUrl) { %>
+                      <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+                    <% } else { %>
+                      <%= policy.company.initial %>
+                    <% } %>
+                  </div>
+                  <div class="rp-info">
+                    <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+                    <div class="rp-name"><%= policy.name %></div>
+                    <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
+                  </div>
+                </label>
+              <% }) %>
+
+              <div class="rp-facts">
+                <div class="kv"><span class="k">Policy #</span><span class="v" data-fact="policyNumber"><%= eligiblePolicies[0].facts.policyNumber %></span></div>
+                <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active" data-fact="status"><%= eligiblePolicies[0].facts.status %></span></span></div>
+                <div class="kv"><span class="k">Max Coverage</span><span class="v" data-fact="maxCoverage"><%= eligiblePolicies[0].facts.maxCoverage %></span></div>
+                <div class="kv"><span class="k">Valid Until</span><span class="v" data-fact="validUntil"><%= eligiblePolicies[0].facts.validUntil %></span></div>
+              </div>
+            <% } %>
+          </div>
 
           <div class="card">
             <h2 class="card-title">Incident Details</h2>
@@ -20,16 +74,11 @@
             <div class="field-row">
               <div class="field">
                 <label for="idate">Incident Date</label>
-                <input id="idate" name="incidentDate" type="text" value="<%= form.incidentDate %>"/>
+                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" required/>
               </div>
               <div class="field">
-                <label for="ctype">Claim Type</label>
-                <select id="ctype" name="claimType">
-                  <option>Collision</option>
-                  <option>Theft</option>
-                  <option>Natural disaster</option>
-                  <option>Medical</option>
-                </select>
+                <label for="iamt">Estimated Claim Amount (֏)</label>
+                <input id="iamt" name="estimatedAmount" type="number" min="0" step="1"/>
               </div>
             </div>
             <div class="field">
@@ -37,78 +86,24 @@
               <input id="iloc" name="incidentLocation" type="text"/>
             </div>
             <div class="field">
-              <label for="iamt">Estimated Claim Amount (֏)</label>
-              <input id="iamt" name="estimatedAmount" type="text"/>
-            </div>
-            <div class="field">
               <label for="idesc">Description Of Incident</label>
-              <textarea id="idesc" name="description"></textarea>
-            </div>
-            <div class="field">
-              <label for="ithird">Were Any Third Parties Involved?</label>
-              <input id="ithird" name="thirdParties" type="text"/>
+              <textarea id="idesc" name="description" required></textarea>
             </div>
           </div>
 
           <div class="card">
             <h2 class="card-title">Uploaded Files</h2>
             <div class="dropzone">
-              <input id="files" name="documents" type="file" multiple hidden/>
+              <input id="files" name="documents" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple hidden/>
               <label for="files">Drag &amp; Drop Files Here</label>
             </div>
-            <h3 class="up-label">Uploaded Files</h3>
-            <% uploadedDocuments.forEach(doc => { %>
-              <div class="file-row">
-                <div class="file-thumb">📄</div>
-                <div class="file-meta">
-                  <div class="file-name"><%= doc.fileName %></div>
-                  <div class="file-sub"><%= doc.summary %></div>
-                </div>
-                <div class="file-actions">
-                  <a class="link-btn" href="#">View</a>
-                  <a class="link-btn" href="#">Download</a>
-                </div>
-              </div>
-            <% }) %>
+            <h3 class="up-label">Selected Files</h3>
+            <div id="fileList"></div>
           </div>
 
         </div>
 
         <aside class="claim-side">
-
-          <div class="card">
-            <div class="card-label">Related Policy</div>
-
-            <%# RADIO, not a checkbox, and one name for the whole group: claim.purchased_policy_id
-                is a single NOT NULL foreign key with no junction table behind it, so a claim
-                belongs to exactly one purchased policy (decision D24). The name matches the
-                'purchasedPolicyId' key Task 9's notification params use, so the form field,
-                the column and the notification all say the same word. %>
-            <% eligiblePolicies.forEach((policy, i) => { %>
-              <label class="rp-row">
-                <input type="radio" name="purchasedPolicyId" value="<%= policy.id %>" required <%= i === 0 ? 'checked' : '' %>/>
-                <div class="logo-tile"><%= policy.company.icon %></div>
-                <div class="rp-info">
-                  <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
-                  <div class="rp-name"><%= policy.name %></div>
-                  <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
-                </div>
-              </label>
-            <% }) %>
-
-            <div class="rp-facts">
-              <div class="kv"><span class="k">Policy #</span><span class="v"><%= selectedPolicyFacts.policyNumber %></span></div>
-              <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active"><%= selectedPolicyFacts.status %></span></span></div>
-              <div class="kv"><span class="k">Max Coverage</span><span class="v"><%= selectedPolicyFacts.maxCoverage %></span></div>
-              <div class="kv"><span class="k">Valid Until</span><span class="v"><%= selectedPolicyFacts.validUntil %></span></div>
-              <%# "Discount (5%)" and "Claimed Amount" used to sit here and are gone: neither
-                  has a column anywhere in the schema. The discount was a leftover of the
-                  pre-Task-6 pricing model, and no table stores a claimed amount at all --
-                  `claim` has description, incident_date, status and nothing else. Same
-                  reasoning as decision D6. If a claimed amount is wanted, it needs a column
-                  first; that is a Task 9 decision, not something to fake here. %>
-            </div>
-          </div>
 
           <div class="card">
             <div class="card-label">Documents to include</div>
@@ -125,8 +120,7 @@
       </div>
 
       <div class="claim-submit">
-        <button class="btn btn-primary btn-block btn-lg" type="submit">Submit Claim</button>
-        <button class="btn btn-outline btn-block btn-lg" type="button">Save as Draft</button>
+        <button class="btn btn-primary btn-block btn-lg" type="submit" <%= eligiblePolicies.length === 0 ? 'disabled' : '' %>>Submit Claim</button>
       </div>
 
     </form>

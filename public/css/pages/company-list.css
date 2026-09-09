@@ -7,4 +7,3 @@
 /* type chips are links, not buttons: filtering is navigation, so the URL stays
    shareable and the back button works. <a> is inline by default, which would
    collapse the chip's vertical padding. */
-a.chip { display: inline-block; text-decoration: none; }

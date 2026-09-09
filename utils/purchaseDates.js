@@ -76,17 +76,44 @@ function daysBetween(startDate, endDate) {
     return Math.round((end - start) / 86400000);
 }
 
-// When the NEXT instalment would fall due, given that only one payment has ever been
-// recorded for this purchase (Task 8 charges the first period at purchase; there is no
-// billing scheduler to actually collect a second one -- see docs/TRANSACTIONS.md). null
-// when there is no "next" payment: Travel and a plan whose whole term resolves to exactly
-// one instalment (period.count === 1, e.g. 'once', or a 1-month/1-year term) have nothing
-// left to pay -- same convention the calculator sidebar already uses (Task 6.8 point 4).
+// When the NEXT instalment would fall due at the moment of PURCHASE, when exactly one
+// payment has been recorded (Task 8 charges the first period at checkout). null when there
+// is no "next" payment: Travel and a plan whose whole term resolves to exactly one
+// instalment (period.count === 1, e.g. 'once', or a 1-month/1-year term) have nothing left
+// to pay -- same convention the calculator sidebar already uses (Task 6.8 point 4).
+//
+// Task 9.1 amendment: this is no longer the ONLY thing that ever writes next_payment_date.
+// A customer can now pay an instalment themselves (POST /my-policies/:id/pay), which
+// advances the column via nextPaymentDateAfter() below. There is STILL no billing
+// scheduler -- nothing collects an instalment automatically; the customer has to ask.
+// See docs/TRANSACTIONS.md.
 function computeNextPaymentDate(startDate, paymentFrequency, period, policyTypeId) {
     if (policyTypeId === TRAVEL_POLICY_TYPE_ID || !period || period.count <= 1) {
         return null;
     }
     return paymentFrequency === 'annual' ? addMonths(startDate, 12) : addMonths(startDate, 1);
+}
+
+// Where next_payment_date lands after `instalmentsPaid` instalments have been collected.
+// null once the last one is in -- there is nothing further to pay, which is exactly what a
+// NULL in that column has always meant.
+//
+// ANCHORED ON start_date, NOT on the stored next_payment_date. That is the whole point of
+// the signature. addMonths() is setMonth(), which clamps: advancing a 31st repeatedly goes
+// Jan 31 -> Feb 28 -> Mar 28, drifting a few days earlier every period and never
+// recovering. Recomputing from start_date each time makes the column a pure function of
+// (start_date, frequency, instalments paid) -- it cannot drift, and it is idempotent, so a
+// half-applied state can be re-derived rather than debugged.
+//
+// Cross-check with computeNextPaymentDate above: at purchase, instalmentsPaid = 1, so a
+// monthly plan yields addMonths(start, 1) -- the same date that function writes, and the
+// same one every seeded row carries. The two agree by construction.
+function nextPaymentDateAfter(startDate, paymentFrequency, instalmentsPaid, instalmentCount) {
+    if (paymentFrequency === 'once' || instalmentsPaid >= instalmentCount) {
+        return null;
+    }
+    const monthsPerPeriod = paymentFrequency === 'annual' ? 12 : 1;
+    return addMonths(startDate, monthsPerPeriod * instalmentsPaid);
 }
 
 module.exports = {
@@ -96,4 +123,5 @@ module.exports = {
     monthsBetween,
     daysBetween,
     computeNextPaymentDate,
+    nextPaymentDateAfter,
 };

@@ -1,0 +1,93 @@
+<%
+  // Query-string driven, same shape as policy-browse's helper: every link rebuilds the
+  // whole state, so search and the pager can never drop each other. `page: null` in the
+  // base state means changing the search resets to page 1 — without it, searching from
+  // page 3 lands on an empty page 3 of a shorter result.
+  const buildHref = (overrides = {}) => {
+    const state = { q: search, page: null, ...overrides };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.page) params.set('page', state.page);
+    const qs = params.toString();
+    return qs ? `/my-policies?${qs}` : '/my-policies';
+  };
+%>
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1><%= t('myPolicies.title') %></h1>
+      <p><%= t('myPolicies.subtitle') %></p>
+    </div>
+
+    <%# GET, so no CSRF token — same reasoning as company-list.ejs's search form. %>
+    <form class="search-row" method="get" action="/my-policies">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('myPolicies.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+
+    <% if (policies.length === 0) { %>
+      <div class="card co-empty">
+        <%# Two empty states, not one: telling someone with twelve policies that they have
+            none is the classic bug of collapsing "no results" into "nothing exists". %>
+        <% if (search) { %>
+          <%= t('myPolicies.emptyFiltered') %> <a href="/my-policies"><%= t('claims.clearFilters') %></a>
+        <% } else { %>
+          <%= t('myPolicies.empty') %> <a href="/policies"><%= t('myPolicies.browse') %></a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="mp-list">
+        <% policies.forEach(policy => { %>
+          <div class="card mp-row">
+            <div class="mp-main">
+              <div class="logo-tile">
+                <% if (policy.company.logoUrl) { %>
+                  <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+                <% } else { %>
+                  <%= policy.company.initial %>
+                <% } %>
+              </div>
+              <div class="mp-info">
+                <div class="mp-ref"><%= policy.reference %></div>
+                <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+                <div class="rp-name"><%= policy.name %></div>
+                <div class="mp-pills">
+                  <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
+                  <span class="status-pill status-<%= policy.statusName %>"><%= policy.statusLabel %></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mp-side">
+              <div class="kv"><span class="k"><%= t('checkout.endDate') %></span><span class="v"><%= policy.endDateLabel %></span></div>
+              <% if (policy.nextPaymentDateLabel) { %>
+                <div class="kv"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= policy.nextPaymentDateLabel %></span></div>
+              <% } %>
+              <div class="table-actions">
+                <a class="btn btn-outline btn-sm" href="/my-policies/<%= policy.id %>"><%= t('myPolicies.details') %></a>
+                <% if (policy.isActive) { %>
+                  <a class="btn btn-light btn-sm" href="/claims/new/<%= policy.id %>"><%= t('myPolicies.addClaim') %></a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <% if (totalPages > 1) { %>
+        <nav class="pager">
+          <% if (page > 1) { %><a class="pg" href="<%= buildHref({ page: page - 1 }) %>">←</a><% } %>
+          <% for (let n = 1; n <= totalPages; n++) { %>
+            <a class="pg <%= n === page ? 'active' : '' %>" href="<%= buildHref({ page: n }) %>"><%= n %></a>
+          <% } %>
+          <% if (page < totalPages) { %><a class="pg" href="<%= buildHref({ page: page + 1 }) %>">→</a><% } %>
+        </nav>
+      <% } %>
+    <% } %>
+
+  </div>
+</div>

@@ -1,0 +1,33 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1>My Claims</h1>
+      <p>Your submitted claims and their current status.</p>
+    </div>
+
+    <div class="card claims-card">
+      <% if (claims.length === 0) { %>
+        <p class="co-empty">You haven't submitted any claims yet. <a href="/claims/new">Submit a claim</a>.</p>
+      <% } else { %>
+        <table class="claims-table">
+          <thead>
+            <tr><th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <% claims.forEach(claim => { %>
+              <tr>
+                <td><a href="/claims/<%= claim.id %>">#<%= claim.id %></a></td>
+                <td class="strong"><%= claim.policyName %></td>
+                <td><%= claim.incidentDateLabel %></td>
+                <td><%= claim.submittedDateLabel %></td>
+                <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } %>
+    </div>
+
+  </div>
+</div>

@@ -227,11 +227,14 @@ CREATE TABLE purchased_policy (
   discount_percent  DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
   discount_amount   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
   -- When the NEXT instalment falls due. NULL where there is no next payment: Travel,
-  -- a term that works out to a single instalment, or a cancelled policy.
-  -- KNOWN LIMITATION: nothing advances this. It is written once at purchase and is
-  -- therefore "the date the second instalment was due", not a live schedule — this
-  -- project has no billing job to collect instalment two and move the date on. See
-  -- docs/TRANSACTIONS.md; utils/purchaseDates.js is the only place the value is derived.
+  -- a term that works out to a single instalment, a fully-paid term, or a cancelled policy.
+  -- Task 9.1: this IS advanced now, but only by an explicit customer-initiated payment
+  -- (POST /my-policies/:id/pay), which moves it on one period per instalment collected and
+  -- sets it NULL once the last one is in. There is still NO billing scheduler — nothing
+  -- collects an instalment automatically; the customer has to come and pay it. The value
+  -- is always re-derived from start_date rather than incremented in place, so it cannot
+  -- drift on month-end starts. See docs/TRANSACTIONS.md and utils/purchaseDates.js
+  -- (computeNextPaymentDate at purchase, nextPaymentDateAfter thereafter).
   next_payment_date DATE          NULL,
   purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
@@ -283,15 +286,66 @@ CREATE TABLE payment (
 -- ============================================================
 -- 11. CLAIM
 -- ============================================================
+-- incident_location / estimated_amount (Task 9): the submit-claim form always had these
+-- two fields, but nothing on this table backed them until now — decision D34. Both are
+-- customer-reported, not authoritative (nothing recalculates estimated_amount server-side
+-- the way a purchase price is recalculated; it is the customer's own account of their
+-- claim, same trust level as `description`), so both stay NULL-able rather than forcing a
+-- number out of an old flow.
+--
+-- note (Task 9, pulled forward from Task 11 — decision D35): admin-authored, e.g. "approved
+-- for 60% coverage — missing repair invoice for the rest." Free text, not translated, same
+-- reasoning as `description` (Task 4.6): it is one person's own words, not authored site
+-- content. Visible to the claim's owner as well as any admin, not admin-only, since a
+-- customer needs to know WHY a status changed, not just that it did.
+--
+-- reference (Task 9.1, decision D37): the customer-facing claim number, e.g.
+-- 'CLM-2026-00042' — what a customer quotes back when they call, so it is stored and
+-- UNIQUE rather than rebuilt for display. Same shape and same reasoning as
+-- purchased_policy.reference, including why it is nullable: it embeds the AUTO_INCREMENT
+-- id, so it cannot be known before the row exists and is filled in by an UPDATE inside
+-- the same transaction (MySQL/MariaDB forbid a generated expression over AUTO_INCREMENT).
+-- It is assigned when a claim is SUBMITTED, not when a draft is created — otherwise
+-- abandoned drafts burn numbers out of a sequence customers read aloud. So a draft has
+-- NULL here legitimately; every submitted claim has one. UNIQUE permits many NULLs.
+--
+-- description / incident_date are NULLABLE as of Task 9.1 (decision D38), which reverses
+-- what Task 9 assumed. Drafts exist precisely so a customer can save a half-filled claim
+-- and come back to it. chk_claim_complete below keeps the old guarantee where it still
+-- matters: anything that is NOT a draft must have both.
+--
+-- is_deleted / deleted_at (D39): a customer may withdraw a claim while it is still theirs
+-- to withdraw. The row is NEVER removed — admins keep seeing withdrawn claims, because an
+-- audit trail with holes in it is worse than none, while the owner does not: their list
+-- hides it and the detail page 404s. Deliberately NOT a status row: 'deleted' is
+-- orthogonal to the workflow (a withdrawn claim still has to remember which state it WAS
+-- in), whereas 'draft' genuinely is one of the states, which is why that one IS a status.
 CREATE TABLE claim (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reference            VARCHAR(20)   NULL,
   purchased_policy_id  INT UNSIGNED  NOT NULL,
-  description          TEXT          NOT NULL,
-  incident_date        DATE          NOT NULL,
+  incident_location    VARCHAR(255)  NULL,
+  estimated_amount     DECIMAL(12,2) NULL,
+  description          TEXT          NULL,
+  incident_date        DATE          NULL,
   claim_date           TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  status_id            SMALLINT UNSIGNED NOT NULL,  -- submitted/reviewing/approved/rejected
+  status_id            SMALLINT UNSIGNED NOT NULL,  -- draft/submitted/reviewing/approved/rejected
+  note                 TEXT          NULL,
+  is_deleted           BOOLEAN       NOT NULL DEFAULT FALSE,
+  -- `TIMESTAMP NULL DEFAULT NULL`, both words load-bearing: under
+  -- explicit_defaults_for_timestamp = OFF (the MariaDB/XAMPP default) a bare nullable
+  -- TIMESTAMP silently acquires NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  -- CURRENT_TIMESTAMP, which would stamp every claim as deleted-now on any UPDATE.
+  deleted_at           TIMESTAMP     NULL DEFAULT NULL,
   CONSTRAINT fk_claim_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_claim_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
+  -- A CHECK cannot contain a subquery, so this compares against the literal id of the
+  -- 'draft' status seeded below (12). Kept in step with utils/statusIds.js's
+  -- getStatusId('claim', 'draft') — if the seed order ever changes, this number must too.
+  CONSTRAINT chk_claim_complete CHECK (
+    status_id = 12 OR (description IS NOT NULL AND incident_date IS NOT NULL)
+  ),
+  UNIQUE KEY uq_claim_reference (reference),
   INDEX idx_claim_pp     (purchased_policy_id),
   INDEX idx_claim_status (status_id),
   INDEX idx_claim_date   (claim_date)
@@ -365,7 +419,13 @@ INSERT INTO status (status_type_id, name, description) VALUES
   (3, 'submitted', 'Claim submitted, awaiting review'),
   (3, 'reviewing', 'Claim is under review'),
   (3, 'approved',  'Claim approved for payout'),
-  (3, 'rejected',  'Claim was rejected');
+  (3, 'rejected',  'Claim was rejected'),
+  -- Appended rather than inserted in workflow order ON PURPOSE (Task 9.1, D38): every
+  -- seeded claim/purchase/payment row references a status by its literal id, so slotting
+  -- 'draft' in at position 8 would silently repoint all of them. It gets id 12, which is
+  -- also the number chk_claim_complete above hardcodes. Display order is a view concern
+  -- (CLAIM_STATUS_NAMES lists it first); storage order is not.
+  (3, 'draft',     'Claim saved by the customer but not yet submitted');
 
 -- ============================================================
 -- SEED  — policy types

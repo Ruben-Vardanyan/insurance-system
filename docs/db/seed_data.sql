@@ -324,7 +324,11 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- cancelled row 8.
 INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs, billing_details, payment_frequency, discount_percent, discount_amount, next_payment_date) VALUES
   -- Արամ — ավտո + բժշկական
-  ('INS-2025-00001', 1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2025-02-01'),   -- active
+  -- next_payment_date is 2025-03-01, not 2025-02-01, because this purchase has TWO seeded
+  -- payments (see the payment block below) — the second instalment is already collected,
+  -- so the third is what's next. Every other row here still has one payment and so still
+  -- reads start_date + 1 period.
+  ('INS-2025-00001', 1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2025-03-01'),   -- active
   ('INS-2025-00002', 1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2025-04-01'),   -- active
   -- Նարինե — ճամփորդություն (ավարտված)
   ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
@@ -371,20 +375,62 @@ INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_metho
   (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',       '4314', '9087',  30000.00),  -- refunded
   (9,  '2025-04-01 13:30:00', 5, 'card',            'ArCa',       '9860', '4433',  63180.00),
   (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197140.00),
-  (11, '2025-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00);
+  (11, '2025-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00),
+  -- A SECOND instalment on purchase 1 (Task 9.1). Every other purchase here has exactly
+  -- one payment, which is what let the confirmation page get away with an unordered
+  -- `JOIN payment` for so long — with two rows that join returns two and picks one
+  -- arbitrarily, so this row is the fixture that both proves the bug and verifies its fix.
+  -- It is also what gives /my-policies/1 a real payment history to render. purchase 1's
+  -- next_payment_date is moved to 2025-03-01 above to stay consistent with it: two of
+  -- twelve monthly instalments paid means the third is what's next.
+  (1,  '2025-02-01 10:05:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00);
 
 -- ============================================================
 -- CLAIMS
 -- ============================================================
-INSERT INTO claim (purchased_policy_id, description, incident_date, claim_date, status_id) VALUES
+-- incident_location / estimated_amount / note: added for Task 9 (D34, D35). The four
+-- original rows predate both columns, so this fills them in rather than leaving every
+-- seeded claim NULL — a claim-detail page with real data in every field is a better demo
+-- than one that only shows placeholders on freshly-submitted claims. Row 1 shows the
+-- partial-coverage case the note column exists for; row 4 shows a rejection reason. Row 3's
+-- estimated_amount is left NULL on purpose: its own description states the cost in EUR (a
+-- foreign travel claim), and guessing an exchange rate here would invent a number the
+-- column was never given.
+--
+-- reference (Task 9.1): hardcoded literals, exactly as purchased_policy.reference already
+-- is. The INSERT is ordered and ids auto-increment from 1, so every value below is
+-- byte-identical to what utils/references.js's formatClaimReference(year, id) produces for
+-- that row — seeded and live-submitted claims tell the same story. The year is the year of
+-- claim_date, matching how INS-2024-00003 takes its year from its own purchase.
+--
+-- The last nine rows are deliberate fixtures, not filler: rows 5-13 all belong to user 1
+-- (Արամ, who holds purchased policies 1 and 2) so that /claims has 9 VISIBLE claims and
+-- genuinely pages at PAGE_SIZE 8 — the same reasoning policyController gives for choosing
+-- a page size that doesn't fit the seed on one page. Row 5 is withdrawn (is_deleted) and
+-- row 6 is a draft, which are the only fixtures that exercise the hidden-from-customer
+-- path, the admin "Withdrawn" marker, the blocked document download, and the NULL
+-- reference a draft legitimately carries.
+INSERT INTO claim (reference, purchased_policy_id, incident_location, estimated_amount, description, incident_date, claim_date, status_id, note, is_deleted, deleted_at) VALUES
   -- Արամ — ավտո վթար
-  (1, 'Ավտոմեքենան բախվել է Կիևյան կամրջի մոտ։ Առջևի бампернere և ձախ դռան վնաս կա։ Վնասի գնահատական՝ մոտ 350,000 դրամ։', '2025-03-15', '2025-03-16 09:00:00', 10),  -- approved
+  ('CLM-2025-00001', 1, 'Երևան, Կիևյան կամուրջ', 350000.00, 'Ավտոմեքենան բախվել է Կիևյան կամրջի մոտ։ Առջևի бампернere և ձախ դռան վնաս կա։ Վնասի գնահատական՝ մոտ 350,000 դրամ։', '2025-03-15', '2025-03-16 09:00:00', 10, 'Հաստատված է 80% ծածկույթով՝ ներկայացված վնասագիրը մասնակի էր։', FALSE, NULL),  -- approved, partial coverage
   -- Վարդան — բնակարան ջրհեղեղ
-  (5, 'Վերին հարկի խողովակի պայթյունի հետևանքով բնակարանի առաստաղն ու հատակը վնասվել են։ Գնահատական՝ 1,200,000 դրամ։', '2025-02-20', '2025-02-21 10:30:00', 9),   -- reviewing
+  ('CLM-2025-00002', 5, 'Երևան, Կոմիտասի պող. 48', 1200000.00, 'Վերին հարկի խողովակի պայթյունի հետևանքով բնակարանի առաստաղն ու հատակը վնասվել են։ Գնահատական՝ 1,200,000 դրամ։', '2025-02-20', '2025-02-21 10:30:00', 9, NULL, FALSE, NULL),   -- reviewing, no decision yet
   -- Նարինե — ճամփորդության ժամանակ բժշկական
-  (3, 'Փարիզում ճամփորդության ժամանակ ատամի սուր ցավ և արտակարգ բժշկական օգնություն։ Ծախս՝ €180։', '2024-06-08', '2024-06-09 14:00:00', 10),  -- approved
+  ('CLM-2024-00003', 3, 'Փարիզ, Ֆրանսիա', NULL, 'Փարիզում ճամփորդության ժամանակ ատամի սուր ցավ և արտակարգ բժշկական օգնություն։ Ծախս՝ €180։', '2024-06-08', '2024-06-09 14:00:00', 10, 'Հաստատված է ամբողջությամբ։', FALSE, NULL),  -- approved in full
   -- Կարեն — ավտո քերծվածք
-  (11, 'Կայանատեղիում անհայտ մեքենա քերծել է ավտոմեքենայի աջ կողմը։ Ներկման ծախս անհրաժեշտ է։', '2025-03-10', '2025-03-11 08:30:00', 11); -- rejected
+  ('CLM-2025-00004', 11, 'Երևան, կայանատեղի', NULL, 'Կայանատեղիում անհայտ մեքենա քերծել է ավտոմեքենայի աջ կողմը։ Ներկման ծախս անհրաժեշտ է։', '2025-03-10', '2025-03-11 08:30:00', 11, 'Մերժված է՝ երրորդ անձի կողմից հասցված վնասը ապահովագրված չէ այս պայմանագրով։', FALSE, NULL), -- rejected
+  -- Արամ — հետ կանչված դիմում. Ունի փաստաթուղթ, որի ԱՆՈՒՆԸ ադմինը տեսնում է, բայց բացել չի կարող։
+  ('CLM-2025-00005', 2, 'Երևան, Աբովյան փող. 3', 90000.00, 'Ատամնաբուժական այց, որի ծախսերը հետո ծածկվեցին գործատուի կողմից։ Դիմումը հետ եմ կանչում։', '2025-05-04', '2025-05-05 11:15:00', 8, NULL, TRUE, '2025-05-06 09:20:00'),  -- withdrawn by the customer
+  -- Արամ — սևագիր. Ոչ մի պարտադիր դաշտ լրացված չէ, հղում չկա — հենց դա է սևագրի իմաստը։
+  (NULL, 1, 'Երևան, Բագրատունյաց', NULL, NULL, NULL, '2025-06-01 18:40:00', 12, NULL, FALSE, NULL),  -- draft: no description, no incident_date, no reference
+  -- Արամ — ևս յոթ դիմում, որպեսզի /claims-ը իրական էջատում ունենա
+  ('CLM-2025-00007', 1, 'Երևան, Սարյան փող.', 120000.00, 'Կայանված մեքենայի հայելին կոտրվել է։', '2025-06-10', '2025-06-11 09:00:00', 8, NULL, FALSE, NULL),
+  ('CLM-2025-00008', 2, 'Երևան, Արշակունյաց', 65000.00, 'Շտապ բժշկական այց ջերմության պատճառով։', '2025-06-20', '2025-06-21 14:30:00', 9, NULL, FALSE, NULL),
+  ('CLM-2025-00009', 1, 'Աշտարակ', 240000.00, 'Կարկուտից մեքենայի կապոտի վնաս։', '2025-07-02', '2025-07-03 10:05:00', 10, 'Հաստատված է ամբողջությամբ։', FALSE, NULL),
+  ('CLM-2025-00010', 2, 'Երևան, Նոր Նորք', 45000.00, 'Դեղորայքի փոխհատուցման դիմում։', '2025-07-15', '2025-07-16 08:20:00', 11, 'Մերժված է՝ նշված դեղերը ծածկույթի ցանկում չեն։', FALSE, NULL),
+  ('CLM-2025-00011', 1, 'Երևան, Դավթաշեն', 310000.00, 'Հետընթացի ժամանակ բախում ցանկապատին։', '2025-08-01', '2025-08-02 16:45:00', 9, NULL, FALSE, NULL),
+  ('CLM-2025-00012', 2, 'Գյումրի', 88000.00, 'Ձեռքի կոտրվածք, շտապ օգնություն և գիպս։', '2025-08-19', '2025-08-20 12:00:00', 8, NULL, FALSE, NULL),
+  ('CLM-2025-00013', 1, 'Երևան, Երևան Մոլ', 150000.00, 'Կայանատեղիում դռան վնաս անհայտ մեքենայից։', '2025-09-05', '2025-09-06 19:10:00', 8, NULL, FALSE, NULL);
 
 -- ============================================================
 -- CLAIM DOCUMENTS
@@ -397,7 +443,11 @@ INSERT INTO claim_document (claim_id, file_path, file_name, mime_type) VALUES
   (2, '/uploads/claims/2/flood_photo2.jpg',     'flood_photo2.jpg',    'image/jpeg'),
   (2, '/uploads/claims/2/damage_report.pdf',    'damage_report.pdf',   'application/pdf'),
   (3, '/uploads/claims/3/medical_receipt.pdf',  'medical_receipt.pdf', 'application/pdf'),
-  (4, '/uploads/claims/4/scratch_photo.jpg',    'scratch_photo.jpg',   'image/jpeg');
+  (4, '/uploads/claims/4/scratch_photo.jpg',    'scratch_photo.jpg',   'image/jpeg'),
+  -- Claim 5 is withdrawn. This row exists so the withdrawn-claim path has something to
+  -- render: an admin sees the file's NAME on the claim, and the download route refuses it
+  -- for everyone — owner and admin alike — because it is the customer's personal data.
+  (5, '/uploads/claims/5/dental_invoice.pdf',   'dental_invoice.pdf',  'application/pdf');
 
 -- ============================================================
 -- NOTIFICATIONS

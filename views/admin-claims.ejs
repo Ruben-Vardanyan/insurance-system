@@ -17,6 +17,7 @@
       <% if (claims.length === 0) { %>
         <p class="co-empty">No claims match this filter.</p>
       <% } else { %>
+        <div class="table-scroll">
         <table class="claims-table">
           <thead>
             <tr><th>Claim ID</th><th>Customer</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
@@ -34,6 +35,7 @@
             <% }) %>
           </tbody>
         </table>
+        </div>
       <% } %>
     </div>
 

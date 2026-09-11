@@ -318,33 +318,49 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- monthly/annual/once choice, and the Task 6.5 reprice note already established "monthly
 -- plan, no discount" as their computed basis.
 -- discount_percent/discount_amount are 0 on every seeded row: they are all monthly-plan
--- purchases, and the discount only applies to the annual plan. next_payment_date is
--- start_date + 1 month for the monthly rows that still have instalments left, and NULL
--- where there is no next payment — the two Travel rows (paid in full, once) and the
--- cancelled row 8.
+-- purchases, and the discount only applies to the annual plan.
+--
+-- Task 9.2 amendment — DATES SHIFTED, PRICES NOT. Auto-lapse (utils/purchasedPolicy.js's
+-- syncLapsedPurchasedPolicies) now expires a purchase the moment end_date or
+-- next_payment_date passes, and this environment's clock reads 2026-09-12. Every row's
+-- original 2024/2025 span already predates that, which would auto-expire nearly the whole
+-- table on first load. So start_date/end_date below are shifted forward by exactly whole
+-- years (same month, same day) for the rows meant to still read as ACTIVE — that preserves
+-- the month-count monthsBetween() derives (Auto/Health/Life/Property are priced per month,
+-- not per day), so calculated_price and rating_inputs stay exactly as originally computed.
+-- next_payment_date on those same rows is hand-picked relative to "today" instead of
+-- mechanically start+1 period, to demonstrate a spread of states:
+--   row 1 (INS-2026-00001), row 9  — due within 14 days: exercises the .pp-due callout
+--   row 2, row 4, row 5, row 11    — due further out: active, callout hidden, still payable
+--   row 7  — LEFT UNCHANGED (2024-01-01..2044-01-01, next_payment_date 2024-02-01): a
+--            20-year term nowhere near ending, auto-expired anyway because nobody paid in
+--            two and a half years — the "missed payment" lapse path.
+--   row 10 — LEFT UNCHANGED (end_date 2025-08-10, already past): auto-expired by end date
+--            — the "term simply ended" lapse path, distinct from row 7's.
+-- Rows 3 (expired) and 8 (cancelled) are untouched — they already demonstrate those states
+-- directly via status_id, unaffected by any of this.
 INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs, billing_details, payment_frequency, discount_percent, discount_amount, next_payment_date) VALUES
   -- Արամ — ավտո + բժշկական
-  -- next_payment_date is 2025-03-01, not 2025-02-01, because this purchase has TWO seeded
-  -- payments (see the payment block below) — the second instalment is already collected,
-  -- so the third is what's next. Every other row here still has one payment and so still
-  -- reads start_date + 1 period.
-  ('INS-2025-00001', 1, 1, '2025-01-01', '2026-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2025-03-01'),   -- active
-  ('INS-2025-00002', 1, 4, '2025-03-01', '2026-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2025-04-01'),   -- active
+  -- next_payment_date is due in 8 days, not start+1 period, because this purchase has TWO
+  -- seeded payments (see the payment block below) and is the one with real payment history
+  -- to render — it's the flagship "pay now" demo.
+  ('INS-2025-00001', 1, 1, '2026-01-01', '2027-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-09-20'),   -- active, due soon
+  ('INS-2025-00002', 1, 4, '2026-03-01', '2027-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-11-01'),   -- active, healthy
   -- Նարինե — ճամփորդություն (ավարտված)
   ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
-  ('INS-2025-00004', 2, 5,  '2025-02-01', '2026-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, '2025-03-01'),  -- active
+  ('INS-2025-00004', 2, 5,  '2026-02-01', '2027-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, '2026-10-15'),  -- active, healthy
   -- Վարդան — տուն + ավտո
-  ('INS-2025-00005', 3, 9,  '2025-01-15', '2026-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2025-02-15'),  -- active
-  ('INS-2024-00006', 3, 2,  '2024-10-01', '2025-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2024-11-01'), -- active
+  ('INS-2025-00005', 3, 9,  '2026-01-15', '2027-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-12-15'),  -- active, healthy
+  ('INS-2024-00006', 3, 2,  '2025-10-01', '2026-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-09-22'), -- active, due soon
   -- Մարի — կյանք
-  ('INS-2024-00007', 4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}', '{"fullName":"Մարի Ավետիսյան","country":"Հայաստան","city":"Երևան","address":"Սայաթ-Նովայի պող. 18","idDocumentNumber":"AN0456789"}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- active (20 years)
+  ('INS-2024-00007', 4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}', '{"fullName":"Մարի Ավետիսյան","country":"Հայաստան","city":"Երևան","address":"Սայաթ-Նովայի պող. 18","idDocumentNumber":"AN0456789"}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- still says active, but auto-expires (missed payment) — 20-year term
   -- Հովհաննես — ավտո (չեղյալ)
   ('INS-2024-00008', 5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}', '{"fullName":"Հովհաննես Գրիգորյան","country":"Հայաստան","city":"Վանաձոր","address":"Տիգրան Մեծի փող. 33","idDocumentNumber":"AN0567890"}', 'monthly', 0.00, 0.00, NULL),  -- cancelled, nothing further due
   -- Աննա — բժշկական
-  ('INS-2025-00009', 6, 6,  '2025-04-01', '2026-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, '2025-05-01'),  -- active
+  ('INS-2025-00009', 6, 6,  '2026-04-01', '2027-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, '2026-09-13'),  -- active, due soon
   -- Կարեն — ճամփորդություն + ավտո
-  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- active
-  ('INS-2025-00011', 7, 1,  '2025-02-01', '2026-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, '2025-03-01');  -- active
+  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
+  ('INS-2025-00011', 7, 1,  '2026-02-01', '2027-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, '2026-10-01');  -- active, healthy
 
 -- ============================================================
 -- PAYMENTS
@@ -364,26 +380,29 @@ INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_dat
 -- matches the network in `provider` the same way the live checkout derives it
 -- (utils/cardBrand.js): Visa 4…, MasterCard 5…, ArCa 9…. NULL wherever no card was
 -- involved — the bank_transfer, cash and wallet rows.
+-- payment_date values below are shifted by the same whole-year offsets as their purchase's
+-- start_date above (Task 9.2 amendment), so a payment never appears to predate the policy
+-- it belongs to. Rows 3, 7, 8, 10 are untouched — their purchases weren't shifted either.
 INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, provider, card_first4, card_last4, amount) VALUES
-  (1,  '2025-01-01 10:30:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00),
-  (2,  '2025-03-01 11:00:00', 5, 'card',            'ArCa',       '9860', '7715',  94350.00),
+  (1,  '2026-01-01 10:30:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00),
+  (2,  '2026-03-01 11:00:00', 5, 'card',            'ArCa',       '9860', '7715',  94350.00),
   (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,    16000.00),
-  (4,  '2025-02-01 14:20:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,    55000.00),
-  (5,  '2025-01-15 16:00:00', 5, 'card',            'MasterCard', '5375', '2210', 105450.00),
-  (6,  '2024-10-01 10:00:00', 5, 'cash',            NULL,         NULL,   NULL,   120000.00),
+  (4,  '2026-02-01 14:20:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,    55000.00),
+  (5,  '2026-01-15 16:00:00', 5, 'card',            'MasterCard', '5375', '2210', 105450.00),
+  (6,  '2025-10-01 10:00:00', 5, 'cash',            NULL,         NULL,   NULL,   120000.00),
   (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,   107250.00),
   (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',       '4314', '9087',  30000.00),  -- refunded
-  (9,  '2025-04-01 13:30:00', 5, 'card',            'ArCa',       '9860', '4433',  63180.00),
+  (9,  '2026-04-01 13:30:00', 5, 'card',            'ArCa',       '9860', '4433',  63180.00),
   (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197140.00),
-  (11, '2025-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00),
+  (11, '2026-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00),
   -- A SECOND instalment on purchase 1 (Task 9.1). Every other purchase here has exactly
   -- one payment, which is what let the confirmation page get away with an unordered
   -- `JOIN payment` for so long — with two rows that join returns two and picks one
   -- arbitrarily, so this row is the fixture that both proves the bug and verifies its fix.
   -- It is also what gives /my-policies/1 a real payment history to render. purchase 1's
-  -- next_payment_date is moved to 2025-03-01 above to stay consistent with it: two of
-  -- twelve monthly instalments paid means the third is what's next.
-  (1,  '2025-02-01 10:05:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00);
+  -- next_payment_date is set above to a date soon after "today" to stay consistent with
+  -- it: two of twelve monthly instalments paid means the third is what's next.
+  (1,  '2026-02-01 10:05:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00);
 
 -- ============================================================
 -- CLAIMS

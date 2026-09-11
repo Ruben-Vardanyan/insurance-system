@@ -12,11 +12,38 @@ const pool = require('../config/db');
 const { policyTypeIcon } = require('./icons');
 const { formatAmd, formatCoverage, formatDate } = require('./format');
 const { toCompanyTile } = require('../controllers/companyController');
+const { getStatusId } = require('./statusIds');
+const { isDueSoon } = require('./purchaseDates');
 
-const PAGE_SIZE = 8;
+// A policy lapses the moment its cover period ends OR an instalment goes unpaid —
+// whichever comes first. There is no billing scheduler (see insurance_db.sql's own comment
+// on purchased_policy.next_payment_date), so nothing else in the app ever flips status_id
+// on its own; this runs inline on every read instead. One bulk UPDATE, scoped to a single
+// user, flips anything still 'active' but no longer entitled to be. Idempotent and cheap —
+// the WHERE already excludes rows with nothing to do, so a healthy user's page load costs
+// one extra no-op UPDATE.
+//
+// A single UPDATE on one table is already atomic under InnoDB's autocommit — this is not
+// "THE TRANSACTION" treatment (BEGIN/COMMIT + FOR UPDATE), because it isn't a multi-step
+// write that could be left half-applied; that machinery is reserved for the real multi-table
+// writes elsewhere (buying a policy, paying an instalment).
+async function syncLapsedPurchasedPolicies(userId) {
+    const [activeId, expiredId] = await Promise.all([
+        getStatusId('purchase', 'active'),
+        getStatusId('purchase', 'expired'),
+    ]);
+    await pool.query(
+        `UPDATE purchased_policy
+         SET status_id = ?
+         WHERE user_id = ? AND status_id = ?
+           AND (end_date < CURDATE()
+                OR (next_payment_date IS NOT NULL AND next_payment_date < CURDATE()))`,
+        [expiredId, userId, activeId]
+    );
+}
 
-// Every column the list and the detail page read. Kept as one string so the COUNT and the
-// paged SELECT below cannot drift apart on their joins.
+// Every column the list and the detail page read. Kept as one string so the two queries
+// below cannot drift apart on their joins.
 const BASE_FROM = `
     FROM purchased_policy pp
     JOIN status s ON s.id = pp.status_id
@@ -35,7 +62,7 @@ const BASE_SELECT = `
            c.id AS company_id, c.name_am AS company_name_am, c.name_en AS company_name_en,
            c.name_ru AS company_name_ru, c.rating, c.logo_url`;
 
-// One page of the user's purchased policies, searchable. Ownership (`pp.user_id = ?`) is
+// All of the user's purchased policies, searchable. Ownership (`pp.user_id = ?`) is
 // UNCONDITIONAL and always the first condition — every other filter is additive on top of
 // it, so no combination of query parameters can widen the result past what this user owns.
 //
@@ -43,13 +70,11 @@ const BASE_SELECT = `
 // the company name. Titles and names are matched across all three locale columns, not just
 // the active one, because localize() falls back to _am — a customer reading in English can
 // be looking at Armenian text and would otherwise search for what they see and find nothing.
-async function fetchPurchasedPolicyPage(userId, { search = '', page = 1, activeOnly = false } = {}) {
+async function fetchPurchasedPolicies(userId, { search = '' } = {}) {
+    await syncLapsedPurchasedPolicies(userId);
+
     const conditions = ['pp.user_id = ?'];
     const params = [userId];
-
-    if (activeOnly) {
-        conditions.push("s.name = 'active'");
-    }
 
     if (search) {
         conditions.push(`(
@@ -63,34 +88,24 @@ async function fetchPurchasedPolicyPage(userId, { search = '', page = 1, activeO
 
     const where = `WHERE ${conditions.join(' AND ')}`;
 
-    const [countRows] = await pool.query(`SELECT COUNT(*) AS total ${BASE_FROM} ${where}`, params);
-    const totalCount = countRows[0].total;
-    const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
-
-    const requested = Number.parseInt(page, 10);
-    const currentPage = Number.isInteger(requested) && requested > 0
-        ? Math.min(requested, totalPages)
-        : 1;
-    const offset = (currentPage - 1) * PAGE_SIZE;
-
-    // pp.id DESC is a required tie-break, not decoration: several purchases can share a
-    // purchased_at, and without a per-row-unique final key MySQL's order among equal values
-    // is unspecified — it can differ between the COUNT and the paged SELECT, which
-    // duplicates or drops a row across a page boundary.
+    // Active policies first — what still matters before what doesn't — then newest
+    // purchase first within each group. pp.id DESC is a final tie-break for purchases
+    // made in the same instant.
     const [rows] = await pool.query(
         `${BASE_SELECT} ${BASE_FROM} ${where}
-         ORDER BY pp.purchased_at DESC, pp.id DESC
-         LIMIT ? OFFSET ?`,
-        [...params, PAGE_SIZE, offset]
+         ORDER BY (s.name = 'active') DESC, pp.purchased_at DESC, pp.id DESC`,
+        params
     );
 
-    return { rows, totalCount, totalPages, page: currentPage };
+    return { rows, totalCount: rows.length };
 }
 
 // One purchased policy, or null. Ownership is in the WHERE — someone else's id returns no
 // rows, which the caller turns into the ordinary 404. Never a 403: that would confirm the
 // policy exists.
 async function fetchPurchasedPolicy(id, userId) {
+    await syncLapsedPurchasedPolicies(userId);
+
     const [rows] = await pool.query(
         `${BASE_SELECT} ${BASE_FROM} WHERE pp.id = ? AND pp.user_id = ?`,
         [id, userId]
@@ -135,13 +150,17 @@ function toPurchasedPolicyView(row, { localize, t, locale }) {
         validUntil: formatDate(row.end_date, locale),
         nextPaymentDateLabel: row.next_payment_date ? formatDate(row.next_payment_date, locale) : null,
         hasNextPayment: row.next_payment_date !== null,
+        // Within the "due soon" window, the /my-policies card swaps the raw date for a
+        // plain "Available" — the date itself isn't the useful fact once it's close enough
+        // to act on. Same window the detail page's .pp-due callout uses (utils/purchaseDates.js).
+        paymentAvailable: isDueSoon(row.next_payment_date),
         paymentFrequency: row.payment_frequency,
     };
 }
 
 module.exports = {
-    PAGE_SIZE,
-    fetchPurchasedPolicyPage,
+    fetchPurchasedPolicies,
     fetchPurchasedPolicy,
     toPurchasedPolicyView,
+    syncLapsedPurchasedPolicies,
 };

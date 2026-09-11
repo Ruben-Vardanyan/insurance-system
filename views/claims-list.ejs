@@ -10,6 +10,7 @@
       <% if (claims.length === 0) { %>
         <p class="co-empty">You haven't submitted any claims yet. <a href="/claims/new">Submit a claim</a>.</p>
       <% } else { %>
+        <div class="table-scroll">
         <table class="claims-table">
           <thead>
             <tr><th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
@@ -26,6 +27,7 @@
             <% }) %>
           </tbody>
         </table>
+        </div>
       <% } %>
     </div>
 

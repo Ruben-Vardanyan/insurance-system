@@ -11,13 +11,14 @@ const renderPage = require('../utils/renderPage');
 const { formatAmd, formatDate } = require('../utils/format');
 const { getStatusId } = require('../utils/statusIds');
 const {
-    fetchPurchasedPolicyPage,
+    fetchPurchasedPolicies,
     fetchPurchasedPolicy,
     toPurchasedPolicyView,
 } = require('../utils/purchasedPolicy');
 const {
     paymentMethodLabel,
     formatCardMask,
+    periodLabelKey,
     instalmentPlan,
 } = require('../utils/purchaseRecord');
 const {
@@ -27,7 +28,13 @@ const {
     cardFormView,
     cardFragments,
 } = require('../utils/cardPayment');
-const { toIsoDate, nextPaymentDateAfter } = require('../utils/purchaseDates');
+const {
+    toIsoDate,
+    nextPaymentDateAfter,
+    monthsPerPeriod,
+    isDueSoon,
+} = require('../utils/purchaseDates');
+const { durationLabel } = require('../utils/calculatorConfig');
 
 // ---------------------------------------------------------------------------
 // Shared: the payment history and instalment position of one purchase
@@ -80,18 +87,13 @@ async function listMyPolicies(req, res, next) {
 
     try {
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-        const { rows, totalCount, totalPages, page } = await fetchPurchasedPolicyPage(
-            req.session.user.id,
-            { search, page: req.query.page }
-        );
+        const { rows, totalCount } = await fetchPurchasedPolicies(req.session.user.id, { search });
 
         renderPage(res, next, 'my-policies', {
             title: t('myPolicies.title'),
             activeNav: 'MyPolicies',
             search,
             totalCount,
-            page,
-            totalPages,
             policies: rows.map((row) => toPurchasedPolicyView(row, { localize, t, locale })),
         });
     } catch (err) {
@@ -149,6 +151,7 @@ async function myPolicyDetail(req, res, next) {
         );
 
         const discountAmount = Number(row.discount_amount);
+        const isPaidInFull = plan.instalmentCount > 0 && plan.paidCount >= plan.instalmentCount;
 
         renderPage(res, next, 'purchased-policy', {
             title: t('myPolicies.detailTitle'),
@@ -163,12 +166,21 @@ async function myPolicyDetail(req, res, next) {
                 discountPercent: Number(row.discount_percent),
                 discountLabel: `−${formatAmd(discountAmount, locale)}`,
                 subtotalLabel: formatAmd(Number(row.calculated_price) + discountAmount, locale),
+                periodLabel: t(periodLabelKey(row.payment_frequency)),
                 instalmentLabel: formatAmd(plan.instalment, locale),
                 instalmentCount: plan.instalmentCount,
                 paidCount: plan.paidCount,
                 remaining: plan.remaining,
                 amountDueLabel: formatAmd(plan.amountDue, locale),
                 purchasedAtLabel: formatDate(row.purchased_at, locale),
+                paidAmountLabel: formatAmd(plan.sumPaid, locale),
+                isPaidInFull,
+                remainingAmountLabel: isPaidInFull
+                    ? null
+                    : formatAmd(Math.max(0, plan.total - plan.sumPaid), locale),
+                remainingDurationLabel: isPaidInFull
+                    ? null
+                    : durationLabel(plan.remaining * monthsPerPeriod(row.payment_frequency), t, 'months', 'plain'),
             },
             payments: payments.map((p) => ({
                 dateLabel: formatDate(p.payment_date, locale),
@@ -179,7 +191,7 @@ async function myPolicyDetail(req, res, next) {
                 statusName: p.status_name,
                 statusLabel: t(`status.${p.status_name}`),
             })),
-            canPay: isPayable(row, plan),
+            canPay: isPayable(row, plan) && isDueSoon(row.next_payment_date),
         });
     } catch (err) {
         next(err);
@@ -202,6 +214,10 @@ async function renderInstalmentForm(req, res, next, row, plan, errors, status) {
         title: t('myPolicies.payTitle'),
         hideFooter: true,
         activeNav: 'MyPolicies',
+        // Was missing entirely — without it, card-brand detection, digit grouping,
+        // first-error focus and the "Processing…" submit guard (all in public/js/cardForm.js)
+        // silently never ran on this form, unlike checkout's identical card fields.
+        extraScripts: ['/js/cardForm.js'],
         policy: toPurchasedPolicyView(row, { localize, t, locale }),
         instalment: {
             amountLabel: formatAmd(plan.amountDue, locale),

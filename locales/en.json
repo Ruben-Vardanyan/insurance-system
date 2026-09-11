@@ -368,13 +368,12 @@
   },
   "myPolicies": {
     "title": "My Policies",
-    "subtitle": "The policies you've bought, and what's due on them.",
+    "subtitle": "{{count}} policies",
     "searchPlaceholder": "Search by policy number, name or company",
     "empty": "You haven't bought a policy yet.",
     "emptyFiltered": "No policies match your search.",
     "browse": "Browse policies",
     "details": "Details",
-    "addClaim": "Add claim",
     "detailTitle": "Policy Details",
     "coverage": "Coverage",
     "contract": "Contract & Payment",
@@ -384,9 +383,13 @@
     "instalment": "Instalment",
     "paidSoFar": "Paid so far",
     "ofInstalments": "{{paid}} of {{count}}",
+    "remaining": "Remaining",
+    "paidInFull": "Paid in full",
+    "availableNow": "Available",
+    "availableUntil": "until {{date}}",
+    "payBy": "Pay by {{date}}",
     "nothingDue": "Nothing further due",
     "nextInstalment": "Next instalment",
-    "dueOn": "Due {{date}}",
     "payNow": "Pay now",
     "payTitle": "Pay Instalment",
     "paySubtitle": "Pay the next instalment on this policy.",
@@ -395,6 +398,7 @@
     "claimsForPolicy": "Claims for this policy ({{count}})"
   },
   "claims": {
-    "title": "My Claims"
+    "title": "My Claims",
+    "clearFilters": "Clear filters"
   }
 }

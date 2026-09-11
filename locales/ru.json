@@ -368,13 +368,12 @@
   },
   "myPolicies": {
     "title": "Мои полисы",
-    "subtitle": "Купленные вами полисы и предстоящие платежи.",
+    "subtitle": "{{count}} полисов",
     "searchPlaceholder": "Поиск по номеру, названию или компании",
     "empty": "Вы ещё не купили полис.",
     "emptyFiltered": "Полисы по запросу не найдены.",
     "browse": "Смотреть полисы",
     "details": "Подробнее",
-    "addClaim": "Подать заявку",
     "detailTitle": "Детали полиса",
     "coverage": "Покрытие",
     "contract": "Договор и платежи",
@@ -384,9 +383,13 @@
     "instalment": "Платёж",
     "paidSoFar": "Оплачено",
     "ofInstalments": "{{paid}} из {{count}}",
+    "remaining": "Осталось",
+    "paidInFull": "Оплачено полностью",
+    "availableNow": "Доступно",
+    "availableUntil": "до {{date}}",
+    "payBy": "Оплатите до {{date}}",
     "nothingDue": "Больше платежей нет",
     "nextInstalment": "Следующий платёж",
-    "dueOn": "Срок: {{date}}",
     "payNow": "Оплатить",
     "payTitle": "Оплата платежа",
     "paySubtitle": "Оплатите следующий платёж по этому полису.",
@@ -395,6 +398,7 @@
     "claimsForPolicy": "Заявки по этому полису ({{count}})"
   },
   "claims": {
-    "title": "Мои заявки"
+    "title": "Мои заявки",
+    "clearFilters": "Сбросить фильтры"
   }
 }

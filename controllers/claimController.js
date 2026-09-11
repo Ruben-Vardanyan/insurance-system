@@ -9,6 +9,7 @@ const { formatCoverage, formatDate } = require('../utils/format');
 const { toCompanyTile } = require('./companyController');
 const { getStatusId } = require('../utils/statusIds');
 const { detectFileType } = require('../utils/fileSignature');
+const { syncLapsedPurchasedPolicies } = require('../utils/purchasedPolicy');
 
 // storage/uploads/claims/<claim_id>/ — outside public/, matches docs/BUILD_PLAN.md Task 9
 // and the existing seed_data.sql paths. Never the client's filename or extension: both are
@@ -88,6 +89,11 @@ async function newClaimForm(req, res, next) {
     const { localize, t, locale } = res.locals;
 
     try {
+        // A policy that just lapsed (term ended, or an instalment went unpaid) must not be
+        // claimable — this query runs its own SQL rather than going through
+        // utils/purchasedPolicy.js, so it has to trigger the same lapse check itself.
+        await syncLapsedPurchasedPolicies(req.session.user.id);
+
         // Only ACTIVE policies are claimable — matches Task 9's own wording ("a claim can
         // only be filed against a policy the user actually holds") and is enforced here in
         // the query, not by filtering an unscoped list afterwards.
@@ -138,6 +144,10 @@ async function submitClaim(req, res, next) {
             err.status = 400;
             throw err;
         }
+
+        // Same lapse check as newClaimForm — a policy submitted against right as it lapses
+        // (term ended, or an instalment went unpaid moments ago) must be rejected here too.
+        await syncLapsedPurchasedPolicies(req.session.user.id);
 
         // Ownership + eligibility, enforced in the query (WHERE user_id = ?), not by
         // fetching an unscoped row and checking a field afterwards.

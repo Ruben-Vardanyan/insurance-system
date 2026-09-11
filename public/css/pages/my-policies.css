@@ -1,17 +1,24 @@
-/* MY POLICIES — a list of owned policies. Rows rather than the .claims-table used for
-   claims: a policy row carries a logo tile, two pills and two buttons, none of which a
-   table cell holds gracefully, and .claims-table has no cell affordance for actions. */
-.mp-list { display: flex; flex-direction: column; gap: 16px; }
+/* MY POLICIES — a grid of owned-policy cards.
 
-.mp-row {
+   Head band — same visual language as policy-browse's .browse-head, kept as its own
+   page-scoped copy rather than reusing that class from another page's stylesheet, so
+   this page has no cross-file CSS dependency on policy-browse.css. */
+.mp-head { background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 26px; }
+.mp-body { flex: 1; padding: 28px 0 56px; }
+
+.mp-grid {
   display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 26px;
-  align-items: center;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: start; /* a short card must not stretch to match a taller row neighbour */
+}
+@media (max-width: 1024px) {
+  .mp-grid { grid-template-columns: 1fr; }
 }
 
-.mp-main { display: flex; align-items: center; gap: 18px; min-width: 0; }
-.mp-info { min-width: 0; }
+.mp-card { display: flex; flex-direction: column; gap: 14px; }
+.mp-card-head { display: flex; align-items: flex-start; gap: 14px; }
+.mp-titles { flex: 1; min-width: 0; }
 /* tabular-nums so a column of INS-2025-000NN references stays vertically aligned even
    once ids widen past the padding (see utils/references.js). */
 .mp-ref {
@@ -23,10 +30,62 @@
 }
 .mp-pills { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 
-.mp-side { min-width: 0; }
-.mp-side .kv { font-size: 14px; padding: 8px 0; }
-.mp-side .table-actions { margin-top: 14px; }
+/* Status pill, top-right of the card head. Plain and static — the earlier
+   click-to-expand dropdown was dropped in favor of always showing the dates below
+   (see .mp-fact-grid) — so this only needs to hold its size against its flex
+   siblings, same reasoning as .mp-ref's white-space: nowrap. */
+.mp-status-badge { flex-shrink: 0; white-space: nowrap; }
 
-@media (max-width: 900px) {
-  .mp-row { grid-template-columns: 1fr; gap: 18px; }
+/* End date / next payment (or, for a non-active policy, its status + when that
+   happened), reusing the app's existing .info-grid/.info-box tiles (the same
+   component claim-detail's status boxes use) instead of plain text, for a card
+   that otherwise leaned entirely on pills and small print. auto-fit rather than a
+   fixed column count: a lone box (expired, or an active policy paid in full with
+   no next instalment) fills the row instead of leaving an awkward empty half. */
+.mp-fact-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* .info-box's default .v (19px/500) is sized for a hero stat, not a small card fact —
+   scoped down here rather than changed globally, since claim-detail's status boxes
+   still want the larger size. */
+.mp-fact-grid .info-box { padding: 12px 14px; }
+.mp-fact-grid .v { font-size: 14px; font-weight: 500; }
+
+/* "Available" — the next instalment can be paid right now (within 14 days of its due
+   date, utils/purchaseDates.js's isDueSoon). Accent-tinted so it reads as actionable
+   rather than just another fact, the same accent language the detail page's .pp-due
+   callout uses for the same state. */
+.mp-fact-grid .info-box-available { background: var(--accent-l); }
+.mp-fact-grid .info-box-available .k { color: var(--accent); }
+.mp-fact-grid .info-box-available .v { color: var(--accent); font-weight: 600; }
+/* The actual due date, kept as a quieter second line next to "Available" — the word alone
+   answers "can I act now?" but drops the date the word replaced, which is still worth
+   keeping in view. */
+.mp-fact-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted-2); }
+
+/* Phone width: auto-fit's 150px minimum no longer fits two boxes side by side inside
+   a card this narrow, so it was collapsing to one-per-row. Force two columns instead
+   and shrink everything a step further so a lone box (:only-child, e.g. an expired
+   policy with nothing else to show) still spans the full row rather than sitting at
+   half width with empty space beside it. Also guards the card header itself — the
+   reference + title + status pill row has no slack left at this width, so it's
+   allowed to wrap and everything in it steps down a size, rather than any one piece
+   (whichever line happens to be longest that day) forcing the row wider than the
+   screen. */
+@media (max-width: 480px) {
+  /* Card padding and .rp-name come from the shared phone type scale in base.css. */
+  .mp-grid { gap: 14px; }
+  .mp-card { gap: 10px; }
+  .mp-card-head { flex-wrap: wrap; gap: 10px; }
+  .mp-card .status-pill,
+  .mp-card .type-pill,
+  .mp-card .tag { font-size: 11px; padding: 3px 9px; }
+  .mp-ref { font-size: 11px; }
+  .mp-card .btn-sm { padding: 7px 12px; font-size: 13px; }
+
+  /* Tighter than base.css's phone .info-box: these tiles sit inside a card that is itself
+     one of two per row, so they get one more step down than a full-width hero stat. */
+  .mp-fact-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mp-fact-grid .info-box:only-child { grid-column: 1 / -1; }
+  .mp-fact-grid .info-box { padding: 8px 10px; }
+  .mp-fact-grid .v { font-size: 12px; }
+  .mp-fact-sub { font-size: 10px; }
 }

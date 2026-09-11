@@ -60,9 +60,10 @@
               overflow the band just above that. These are account-scoped pages, which is
               exactly what this menu is for. %>
           <div class="user-menu-panel" role="menu" hidden>
-            <a role="menuitem" href="/profile"><%= t('nav.profile') %></a>
             <a role="menuitem" href="/my-policies"><%= t('myPolicies.title') %></a>
             <a role="menuitem" href="/claims"><%= t('claims.title') %></a>
+            <a role="menuitem" href="/profile"><%= t('nav.profile') %></a>
+            <div class="menu-divider"></div>
             <form method="post" action="/logout">
               <input type="hidden" name="_csrf" value="<%= csrfToken %>">
               <button role="menuitem" class="user-menu-danger" type="submit"><%= t('nav.logOut') %></button>
@@ -88,15 +89,26 @@
     <%# Navigation links first, then actions, then the language row and the
         session action — the same rhythm in both auth states. %>
     <% if (loggedIn) { %>
+      <%# Grouped rather than the previous flat list, for the same reason the user-menu
+          groups them: Dashboard/My Policies/My Claims are "your stuff", Policies/
+          Companies/Admin are the catalog you browse, and Profile is account settings —
+          three different intents, now visually fenced apart by .menu-divider instead
+          of reading as one undifferentiated stack. %>
       <a class="drawer-link <%= activeNav === 'Dashboard' ? 'active' : '' %>" href="/dashboard"><%= t('nav.dashboard') %></a>
-      <a class="drawer-link <%= activeNav === 'Profile' ? 'active' : '' %>" href="/profile"><%= t('nav.profile') %></a>
+      <a class="drawer-link" href="/my-policies"><%= t('myPolicies.title') %></a>
+      <a class="drawer-link" href="/claims"><%= t('claims.title') %></a>
+
+      <div class="menu-divider"></div>
+
       <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
       <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
       <% if (currentUser && currentUser.role === 'admin') { %>
         <a class="drawer-link <%= activeNav === 'Admin' ? 'active' : '' %>" href="/admin/claims">Admin</a>
       <% } %>
-      <a class="drawer-link" href="/my-policies"><%= t('myPolicies.title') %></a>
-      <a class="drawer-link" href="/claims"><%= t('claims.title') %></a>
+
+      <div class="menu-divider"></div>
+
+      <a class="drawer-link <%= activeNav === 'Profile' ? 'active' : '' %>" href="/profile"><%= t('nav.profile') %></a>
       <a class="btn btn-compare drawer-btn js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
       <a class="btn btn-light drawer-btn" href="/claims/new"><%= t('nav.newClaim') %></a>
     <% } else { %>

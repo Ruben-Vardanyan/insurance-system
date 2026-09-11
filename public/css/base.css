@@ -313,6 +313,12 @@ body.nav-open { overflow: hidden; }
 
 .drawer-btn { width: 100%; margin: 4px 0; }
 
+/* Fences one group of menu items off from the next — used inside both the drawer
+   and .user-menu-panel, wherever a flat list of links reads as several different
+   intents (your stuff / the catalog / account settings, or actions / sign out)
+   rather than one undifferentiated stack. */
+.menu-divider { border-top: 1px solid var(--border); margin: 8px 0; }
+
 /* Dividers fence the language row off from the links above and the session
    action below. */
 .drawer-lang {
@@ -384,6 +390,7 @@ body.nav-open { overflow: hidden; }
   white-space: nowrap;
 }
 .btn:hover { opacity: .88; }
+.btn:disabled { opacity: .45; cursor: not-allowed; pointer-events: none; }
 
 .btn-primary { background: var(--accent); color: #fff; font-weight: 600; }
 .btn-light    { background: var(--accent-l); color: var(--text); font-weight: 500; }
@@ -694,7 +701,11 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 }
 .kv:last-child { border-bottom: none; }
 .kv .k { color: var(--muted-2); }
-.kv .v { font-weight: 500; }
+/* text-align: right doesn't matter while .v stays on one line (justify-content:
+   space-between already puts the whole span on the right) — it only shows up once a long
+   value wraps to a second line, which used to fall back to the page's default left
+   alignment and read as misaligned under the first line. */
+.kv .v { font-weight: 500; text-align: right; }
 .kv .v.green  { color: var(--green); }
 .kv .v.accent { color: var(--accent); }
 .kv.total { border-top: 1px solid var(--border); border-bottom: none; padding-top: 18px; }
@@ -706,11 +717,26 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    views/admin-claims.ejs (Task 9) — extracted here rather than left in
    css/pages/dashboard.css so the three copies can't drift apart (same reasoning
    as decision D10). */
-.claims-card { margin-top: 22px; }
+/* A card holding a table has to be allowed to shrink below that table's width. As a grid
+   or flex child (the dashboard's .dash-grid, purchased-policy's .pp-grid) its default
+   min-width is auto — its content's width — which is the very overflow .table-scroll
+   below exists to contain. */
+.claims-card { margin-top: 22px; min-width: 0; }
+
+/* EVERY table in this app is wider than a phone: five or six columns of dates, references
+   and status pills. Without this the table drags the card, its grid track and the whole
+   page wider than the viewport, and the entire layout reads as broken rather than just
+   the table. Wrap the <table> in .table-scroll so the TABLE scrolls sideways on its own.
+   Pair it with nowrap headers: once the table is free to be wider than the screen, there
+   is no reason to let "Incident Date" wrap onto two lines just to squeeze into it. */
+.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll .claims-table { min-width: 560px; }
+
 .claims-table { width: 100%; border-collapse: collapse; }
 .claims-table th {
   text-align: left; font-size: 14px; font-weight: 400; color: var(--muted-2);
   padding: 12px 14px; border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 .claims-table td {
   padding: 16px 14px; font-size: 15px; color: var(--muted-2);
@@ -739,8 +765,10 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .rp-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
 
 /* ── PAGER ────────────────────────────────────────────── */
-/* Moved out of css/pages/policy-browse.css in Task 9.1. Four consumers now: /policies,
-   /claims, /claims/new and /my-policies — every server-paged list in the app. */
+/* Moved out of css/pages/policy-browse.css in Task 9.1, when several lists were paged.
+   /my-policies dropped its pager in the Task 9.2 redesign (it shows everything you own at
+   once), which leaves /policies as the only consumer today — kept here rather than pushed
+   back into policy-browse.css because the next paged list shouldn't have to re-extract it. */
 .pager { display: flex; justify-content: center; gap: 8px; margin-top: 34px; }
 .pg {
   min-width: 38px; height: 38px; border-radius: 8px;
@@ -766,6 +794,12 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    tall, and a top-aligned badge then sits ~11px above the block's optical centre. Rows
    without a sub-label are a single line, where the two are identical anyway. */
 .cov-list li { display: flex; gap: 14px; align-items: center; }
+/* A flex item's default min-width is auto, not 0 — it refuses to shrink below its
+   content's intrinsic width. A long coverage label (or a long Armenian/Russian
+   translation with no natural break point) then forced this row, the card, and the whole
+   page wider than the viewport instead of wrapping, which is why this card read as "not
+   responsive at all" on narrow screens. Same fix as .mp-titles in my-policies.css. */
+.cov-list li > div { min-width: 0; }
 .cov-n { font-size: 16px; font-weight: 500; }
 .cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
 
@@ -1253,4 +1287,44 @@ footer.site-footer {
   .footer-links { gap: 10px 22px; }
   .footer-links a { font-size: 14px; }
   .footer-copy   { padding-top: 16px; font-size: 13px; }
+}
+
+/* ── PHONE TYPE SCALE ─────────────────────────────────── */
+/* One step-down for every shared component, rather than each page re-deciding what
+   "smaller on a phone" means. These values were tuned on /my-policies, /my-policies/:id
+   and the instalment payment page (Task 9.2), where the desktop sizes — a 24px serif card
+   title, a 19px info-box stat, 26px of card padding — left a 360px screen with more
+   chrome than content. Promoted here so policy-detail, checkout, the company pages,
+   claim-detail, the dashboard and the claim tables all read the same way at that width.
+   Last block in the file, so it wins over the 900px/1024px tiers above at equal
+   specificity. A page that genuinely needs to go smaller still (a card inside a card, like
+   .mp-fact-grid's tiles) overrides from its own stylesheet, which loads after this one. */
+@media (max-width: 480px) {
+  .card { padding: 18px; }
+  .card-title { font-size: 19px; }
+  .card-sub { font-size: 13px; margin-bottom: 16px; }
+
+  .info-box { padding: 10px 12px; }
+  .info-box .k { font-size: 10px; margin-bottom: 3px; }
+  .info-box .v { font-size: 15px; }
+
+  .kv { font-size: 13px; padding: 10px 0; }
+  .kv.total { padding-top: 14px; }
+  .kv.total .k,
+  .kv.total .v { font-size: 15px; }
+
+  /* Every claim/payment table in the app. The .table-scroll wrapper above is what stops a
+     wide one dragging the page with it; this is only the type step-down. */
+  .claims-table th,
+  .claims-table td { padding: 10px 8px; font-size: 13px; }
+
+  .cov-title { font-size: 16px; margin-bottom: 12px; }
+  .cov-title.mt { margin-top: 18px; }
+  .cov-list { gap: 12px; }
+  .cov-list li { gap: 10px; }
+  .cov-n { font-size: 14px; }
+  .cov-s { font-size: 12px; }
+
+  .rp-company { font-size: 13px; }
+  .rp-name { font-size: 16px; }
 }

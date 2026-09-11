@@ -112,16 +112,40 @@ function nextPaymentDateAfter(startDate, paymentFrequency, instalmentsPaid, inst
     if (paymentFrequency === 'once' || instalmentsPaid >= instalmentCount) {
         return null;
     }
-    const monthsPerPeriod = paymentFrequency === 'annual' ? 12 : 1;
-    return addMonths(startDate, monthsPerPeriod * instalmentsPaid);
+    return addMonths(startDate, monthsPerPeriod(paymentFrequency) * instalmentsPaid);
+}
+
+// How many calendar months one instalment period spans. Shared by nextPaymentDateAfter
+// above and by the purchased-policy detail page's "time remaining" figure (Task 9.2) —
+// one definition of "annual = 12 months, monthly = 1" instead of two.
+function monthsPerPeriod(paymentFrequency) {
+    return paymentFrequency === 'annual' ? 12 : 1;
+}
+
+// How close a next instalment has to be before it reads as "available now" rather than a
+// plain future date — the /my-policies card's fact box (Task 9.2) and the purchased-policy
+// detail page's "pay now" callout both use this. Display only: it does not gate
+// isPayable()/the POST — paying early via a direct link stays allowed, exactly as decision
+// D42 (docs/BUILD_PLAN.md) already documents.
+const DUE_SOON_DAYS = 14;
+
+function isDueSoon(nextPaymentDate) {
+    if (!nextPaymentDate) return false;
+    const days = Math.round(
+        (toCalendarDate(nextPaymentDate) - toCalendarDate(new Date())) / 86400000
+    );
+    return days >= 0 && days <= DUE_SOON_DAYS;
 }
 
 module.exports = {
     today,
+    toCalendarDate,
     toIsoDate,
     computeEndDate,
     monthsBetween,
     daysBetween,
     computeNextPaymentDate,
     nextPaymentDateAfter,
+    monthsPerPeriod,
+    isDueSoon,
 };

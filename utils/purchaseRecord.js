@@ -86,6 +86,17 @@ function policyView(policyRow, { localize, t, locale }) {
     };
 }
 
+// The locale key naming one instalment period ("Per month" / "Per year" / paid-in-full's
+// "once"). Shared by the confirmation receipt and the purchased-policy detail page's money
+// block — one mapping instead of two copies that could drift.
+function periodLabelKey(paymentFrequency) {
+    return {
+        monthly: 'detail.calc.step.periodMonthly',
+        annual: 'detail.calc.step.periodAnnual',
+        once: 'detail.calc.step.periodOnce',
+    }[paymentFrequency];
+}
+
 // The confirmation page's figures, read STRAIGHT OFF the committed rows.
 //
 // This deliberately does NOT run calculatePremium. A receipt reports what was charged,
@@ -116,11 +127,7 @@ function buildReceipt(row, policyRow, { t, locale }) {
 
     // Travel is one payment and has no recurring figure to name (shared/pricing.js gives
     // it no `period` either), so these stay null and the view drops the row.
-    const periodLabelKey = {
-        monthly: 'detail.calc.step.periodMonthly',
-        annual: 'detail.calc.step.periodAnnual',
-        once: 'detail.calc.step.periodOnce',
-    }[row.payment_frequency];
+    const periodKey = periodLabelKey(row.payment_frequency);
 
     return {
         startDateLabel: formatDate(row.start_date, locale),
@@ -131,7 +138,7 @@ function buildReceipt(row, policyRow, { t, locale }) {
         discountPercent: Number(row.discount_percent),
         discountLabel: `−${formatAmd(discount, locale)}`,
         totalLabel: formatAmd(total, locale),
-        periodLabel: isTravel ? null : t(periodLabelKey),
+        periodLabel: isTravel ? null : t(periodKey),
         periodAmountLabel: isTravel ? null : formatAmd(paid, locale),
         periodCount: isTravel || paid <= 0 ? null : Math.round(total / paid),
         nextPaymentDateLabel: row.next_payment_date
@@ -158,14 +165,14 @@ function instalmentPlan({ calculatedPrice, firstPaymentAmount, paidCount, sumPai
     const instalment = Number(firstPaymentAmount);
 
     if (!Number.isFinite(instalment) || instalment <= 0) {
-        return { total, instalment: 0, instalmentCount: 0, paidCount, remaining: 0, amountDue: 0 };
+        return { total, instalment: 0, instalmentCount: 0, paidCount, remaining: 0, amountDue: 0, sumPaid: Number(sumPaid) };
     }
 
     const instalmentCount = Math.max(1, Math.round(total / instalment));
     const remaining = Math.max(0, instalmentCount - paidCount);
     const amountDue = Math.max(0, Math.min(instalment, total - Number(sumPaid)));
 
-    return { total, instalment, instalmentCount, paidCount, remaining, amountDue };
+    return { total, instalment, instalmentCount, paidCount, remaining, amountDue, sumPaid: Number(sumPaid) };
 }
 
 module.exports = {
@@ -175,6 +182,7 @@ module.exports = {
     formatCardMask,
     fetchPolicy,
     policyView,
+    periodLabelKey,
     buildReceipt,
     instalmentPlan,
 };

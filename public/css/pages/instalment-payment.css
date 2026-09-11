@@ -20,6 +20,12 @@
 .ip-name { font-size: 18px; font-weight: 600; margin-bottom: 3px; }
 .ip-ref { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ip-summary { margin-top: 8px; }
+/* Same reasoning as .pp-facts .kv on the detail page: a wrapped label ("Next payment")
+   next to a wrapped value used to both default to left alignment and collide — letting the
+   row wrap as a whole, instead of forcing both halves onto one cramped line, reads cleanly
+   at any width. */
+.ip-summary .kv { flex-wrap: wrap; row-gap: 4px; }
+.ip-summary .kv .v { min-width: 0; }
 
 .ip-actions { display: flex; gap: 12px; margin-top: 22px; }
 .ip-actions .btn { flex: 1; }
@@ -27,4 +33,11 @@
 
 @media (max-width: 520px) {
   .ip-actions { flex-direction: column; }
+}
+
+/* .kv and the card itself step down via the shared phone type scale in base.css. */
+@media (max-width: 480px) {
+  .ip-policy { gap: 12px; padding-bottom: 16px; }
+  .ip-name { font-size: 16px; }
+  .ip-ref { font-size: 12px; }
 }

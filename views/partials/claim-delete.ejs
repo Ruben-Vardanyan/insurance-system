@@ -1,0 +1,17 @@
+<%# Shared by claim-detail.ejs and submit-claim.ejs (edit mode) — only rendered when
+    claim.canManage is true (owner, and the claim is still draft/submitted). No
+    window.confirm(): clicking Delete swaps the trigger button for an inline "are you
+    sure" bar in place, toggled by a few lines in each page's own JS (ids below are that
+    JS's hook). The trigger sits wherever the calling page puts it (claim-detail's action
+    row, or its own small row on the edit form) — this partial doesn't assume a wrapper. %>
+<button type="button" class="btn btn-outline btn-danger" id="claimDeleteToggle"><%= t('claims.detail.delete') %></button>
+<div class="claim-delete-confirm" id="claimDeleteConfirm" hidden>
+  <span><%= t('claims.detail.deleteConfirm') %></span>
+  <div class="claim-delete-confirm-actions">
+    <button type="button" class="btn btn-outline btn-sm" id="claimDeleteCancel"><%= t('claims.new.cancel') %></button>
+    <form method="post" action="/claims/<%= claim.id %>/delete">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button class="btn btn-danger btn-sm" type="submit"><%= t('claims.detail.deleteConfirmBtn') %></button>
+    </form>
+  </div>
+</div>

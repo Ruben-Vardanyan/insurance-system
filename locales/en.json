@@ -426,7 +426,7 @@
       "incidentLocation": "Incident Location",
       "description": "Description of Incident",
       "uploadedFiles": "Uploaded Files",
-      "dropHint": "Drag & drop files here, or click to choose",
+      "dropHint": "Upload files here, or click to choose",
       "dropFormats": "JPG, PNG or PDF",
       "selectedFiles": "Selected Files",
       "documentsToInclude": "Documents to include",
@@ -439,7 +439,33 @@
         "invoice": "Repair or medical invoice",
         "idCopy": "Driver's license / ID copy",
         "witness": "Witness statements (if any)"
-      }
+      },
+      "editTitle": "Edit Claim",
+      "editIntro": "Update the details below. Changes are only allowed before an admin starts reviewing your claim.",
+      "update": "Update Claim",
+      "currentFiles": "Currently Uploaded",
+      "confirmFileRemoval": "The changes made cannot be undone. Update?",
+      "confirmAndUpdate": "Yes, update"
+    },
+    "detail": {
+      "title": "Claim Details",
+      "incidentDescription": "Incident Description",
+      "location": "Location",
+      "noteFromReviewer": "Note From Reviewer",
+      "noFiles": "No files were uploaded with this claim.",
+      "download": "Download",
+      "policyStatus": "Policy Status",
+      "validUntil": "Valid Until",
+      "edit": "Edit",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this claim? This can't be undone.",
+      "deleteConfirmBtn": "Yes, delete",
+      "withdrawn": "Withdrawn",
+      "withdrawnOn": "Withdrawn on {{date}}",
+      "adminReview": "Admin Review",
+      "noteLabel": "Note (visible to the customer)",
+      "notePlaceholder": "e.g. Approved for 60% coverage — missing repair invoice for the rest.",
+      "updateClaim": "Update Claim"
     }
   }
 }

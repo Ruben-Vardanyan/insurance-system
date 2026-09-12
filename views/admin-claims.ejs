@@ -30,7 +30,14 @@
                 <td class="strong"><%= claim.policyName %></td>
                 <td><%= claim.incidentDateLabel %></td>
                 <td><%= claim.submittedDateLabel %></td>
-                <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
+                <td>
+                  <span class="st-<%= claim.statusName %>"><%= claim.statusLabel %></span>
+                  <% if (claim.isDeleted) { %>
+                    <%# Withdrawn claims are never removed (D39) so admins keep an audit
+                        trail — flagged here so the queue doesn't read as still-actionable. %>
+                    <span class="status-pill status-cancelled"><%= t('claims.detail.withdrawn') %></span>
+                  <% } %>
+                </td>
               </tr>
             <% }) %>
           </tbody>

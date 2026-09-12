@@ -1,9 +1,15 @@
+<%
+  // mode is 'create' (POST /claims, via /claims/new/:policyId) or 'edit'
+  // (POST /claims/:id/edit, via /claims/:id/edit) — set by the controller. Everything
+  // below branches on it rather than being two near-identical templates.
+  const isEdit = mode === 'edit';
+%>
 <div class="page">
   <div class="wrap">
 
     <div class="card claim-hero">
-      <h1 class="serif"><%= t('claims.new.formTitle') %></h1>
-      <p><%= t('claims.new.formIntro') %></p>
+      <h1 class="serif"><%= isEdit ? t('claims.new.editTitle') : t('claims.new.formTitle') %></h1>
+      <p><%= isEdit ? t('claims.new.editIntro') : t('claims.new.formIntro') %></p>
     </div>
 
     <%# CSRF token travels in the query string, not a hidden field: csurf() runs as
@@ -13,7 +19,7 @@
         pipeline — multer hasn't parsed it — so csurf's own fallback to req.query._csrf
         (see node_modules/csurf's defaultValue()) is the only field it can actually
         check for this form. A hidden input would silently do nothing. %>
-    <form method="post" action="/claims?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+    <form id="claimForm" method="post" action="<%= isEdit ? `/claims/${claim.id}/edit` : '/claims' %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
 
       <%# The aside comes FIRST in the markup on purpose. On a wide screen the grid places
           it in the right column (submit-claim.css), beside the form; once the grid
@@ -26,15 +32,22 @@
 
           <%# Step 2 of filing a claim: the policy was chosen on /claims/new (step 1), so
               this block SHOWS it rather than asking again — the same owned-policy card as
-              /my-policies, minus that page's date tiles and buttons. The hidden id is what
-              the POST reads; it is client-supplied and therefore not trusted — submitClaim
-              re-checks ownership and 'active' on the server (decision D24/D40). %>
+              /my-policies, minus that page's date tiles and buttons. In edit mode the
+              policy can't be changed at all (the user's own call), so there is no "change
+              policy" link and no hidden field to tamper with — updateClaim never reads a
+              policy id from the body. In create mode the hidden id IS client-supplied and
+              therefore not trusted — submitClaim re-checks ownership and 'active' on the
+              server (decision D24/D40). %>
           <div class="card">
             <div class="rp-head-row">
               <div class="card-label"><%= t('claims.new.relatedPolicy') %></div>
-              <a class="rp-change" href="/claims/new"><%= t('claims.new.changePolicy') %></a>
+              <% if (!isEdit) { %>
+                <a class="rp-change" href="/claims/new"><%= t('claims.new.changePolicy') %></a>
+              <% } %>
             </div>
-            <input type="hidden" name="purchasedPolicyId" value="<%= policy.id %>">
+            <% if (!isEdit) { %>
+              <input type="hidden" name="purchasedPolicyId" value="<%= policy.id %>">
+            <% } %>
 
             <div class="mp-card rp-selected">
               <div class="mp-card-head">
@@ -79,25 +92,47 @@
             <div class="field-row">
               <div class="field">
                 <label for="idate"><%= t('claims.new.incidentDate') %></label>
-                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" required/>
+                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= isEdit ? claim.incidentDateIso : '' %>" required/>
               </div>
               <div class="field">
                 <label for="iamt"><%= t('claims.new.estimatedAmount') %></label>
-                <input id="iamt" name="estimatedAmount" type="number" min="0" step="1"/>
+                <input id="iamt" name="estimatedAmount" type="number" min="0" step="1" value="<%= isEdit ? claim.estimatedAmount : '' %>"/>
               </div>
             </div>
             <div class="field">
               <label for="iloc"><%= t('claims.new.incidentLocation') %></label>
-              <input id="iloc" name="incidentLocation" type="text"/>
+              <input id="iloc" name="incidentLocation" type="text" value="<%= isEdit ? claim.incidentLocation : '' %>"/>
             </div>
             <div class="field">
               <label for="idesc"><%= t('claims.new.description') %></label>
-              <textarea id="idesc" name="description" required></textarea>
+              <textarea id="idesc" name="description" required><%= isEdit ? claim.description : '' %></textarea>
             </div>
           </div>
 
           <div class="card">
             <h2 class="card-title"><%= t('claims.new.uploadedFiles') %></h2>
+
+            <% if (isEdit && claim.documents.length > 0) { %>
+              <h3 class="up-label"><%= t('claims.new.currentFiles') %></h3>
+              <% claim.documents.forEach(doc => { %>
+                <div class="file-row">
+                  <div class="file-thumb">📄</div>
+                  <div class="file-meta">
+                    <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
+                  </div>
+                  <div class="file-actions">
+                    <%# Same interaction as the not-yet-uploaded list below: click Remove,
+                        the row disappears immediately — no checkbox to tick. The checkbox
+                        still exists (hidden) so ITS value is what actually reaches the
+                        server; public/js/pages/submit-claim.js just checks it and hides
+                        the row in one click. %>
+                    <input type="checkbox" name="removeDocumentIds" value="<%= doc.id %>" class="existing-file-remove-input" hidden>
+                    <button type="button" class="link-btn file-remove existing-file-remove"><%= t('claims.new.removeFile') %></button>
+                  </div>
+                </div>
+              <% }) %>
+            <% } %>
+
             <%# The box itself is the <label>, so every pixel of it opens the file picker
                 with no script at all — it used to be a <div> around a small inline label,
                 and clicks in the box's padding did nothing. Drag-and-drop, adding to the
@@ -116,18 +151,46 @@
               row matches the Uploaded Files column's width instead of spanning the page —
               and, once the grid collapses on narrow screens, source order already puts it
               last: Related Policy, Documents to include, Incident Details, Uploaded
-              Files, buttons. Cancel abandons the whole filing and returns to My Claims;
-              "Change policy" above is the way back to step 1 if only the policy is wrong. %>
-          <div class="claim-actions">
-            <a class="btn btn-outline btn-lg" href="/claims"><%= t('claims.new.cancel') %></a>
-            <button class="btn btn-primary btn-lg" type="submit"><%= t('claims.new.submit') %></button>
+              Files, buttons. Cancel abandons the edit/filing and returns to where it makes
+              sense to land: the claim's own page in edit mode, My Claims in create mode
+              (there is no claim yet to go back to). "Change policy" above is the way back
+              to step 1 if only the policy is wrong, create mode only. %>
+          <div class="claim-actions" id="claimActions">
+            <a class="btn btn-outline btn-lg" href="<%= isEdit ? `/claims/${claim.id}` : '/claims' %>"><%= t('claims.new.cancel') %></a>
+            <button class="btn btn-primary btn-lg" type="submit"><%= isEdit ? t('claims.new.update') : t('claims.new.submit') %></button>
           </div>
+
+          <%# Edit mode only: removing an already-uploaded file is permanent (unlike a
+              not-yet-uploaded pick, which can just be re-added), so submitting with any
+              marked for removal is gated behind one more inline confirmation — same "no
+              window.confirm()" idiom as claim-delete.ejs, wired in submit-claim.js. %>
+          <% if (isEdit) { %>
+            <div class="claim-delete-confirm" id="claimFileRemoveConfirm" hidden>
+              <span><%= t('claims.new.confirmFileRemoval') %></span>
+              <div class="claim-delete-confirm-actions">
+                <button type="button" class="btn btn-outline btn-sm" id="claimFileRemoveCancel"><%= t('claims.new.cancel') %></button>
+                <button type="button" class="btn btn-danger btn-sm" id="claimFileRemoveContinue"><%= t('claims.new.confirmAndUpdate') %></button>
+              </div>
+            </div>
+          <% } %>
 
         </div>
 
       </div>
 
     </form>
+
+    <%# Delete belongs to the claim that already exists, not the form being filled in above
+        — deliberately OUTSIDE that <form> (nested forms are invalid HTML and the delete
+        form inside partials/claim-delete.ejs needs its own <form>). A separate, quieter
+        row below the primary Cancel/Submit actions rather than a third button competing
+        with them — the "same length, next to each other" layout the owner asked for is
+        untouched by this. %>
+    <% if (isEdit && claim.canManage) { %>
+      <div class="claim-danger-zone">
+        <%- include('partials/claim-delete', { claim, csrfToken, t }) %>
+      </div>
+    <% } %>
 
   </div>
 </div>

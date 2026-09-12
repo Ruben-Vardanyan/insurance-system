@@ -121,3 +121,74 @@
         if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files);
     });
 })();
+
+// Edit mode's "already uploaded" rows — clicking Remove hides the row immediately, the
+// same one-click feel as removing a not-yet-uploaded file above. The row's hidden
+// checkbox (name="removeDocumentIds") is what the server actually reads; hiding the row
+// rather than deleting it from the DOM keeps that checkbox — now checked — inside the
+// form so its value still submits.
+document.querySelectorAll('.existing-file-remove').forEach((button) => {
+    button.addEventListener('click', () => {
+        const row = button.closest('.file-row');
+        const checkbox = row.querySelector('.existing-file-remove-input');
+        if (checkbox) checkbox.checked = true;
+        row.hidden = true;
+    });
+});
+
+// Edit mode only: submitting with any existing file marked for removal is gated behind
+// one more inline confirmation — removing an already-uploaded file is permanent, unlike a
+// not-yet-uploaded pick that can just be re-added. No browser confirm(): the submit
+// button's own click is intercepted once, the confirm bar takes over the actions row, and
+// "Yes, update" resubmits programmatically rather than looping back through this handler.
+(function () {
+    const form = document.getElementById('claimForm');
+    const actions = document.getElementById('claimActions');
+    const confirmBox = document.getElementById('claimFileRemoveConfirm');
+    const cancelBtn = document.getElementById('claimFileRemoveCancel');
+    const continueBtn = document.getElementById('claimFileRemoveContinue');
+
+    if (!form || !actions || !confirmBox || !cancelBtn || !continueBtn) return;
+
+    let confirmed = false;
+
+    form.addEventListener('submit', (e) => {
+        if (confirmed) return;
+        const hasRemovals = form.querySelectorAll('.existing-file-remove-input:checked').length > 0;
+        if (!hasRemovals) return;
+        e.preventDefault();
+        actions.hidden = true;
+        confirmBox.hidden = false;
+    });
+
+    cancelBtn.addEventListener('click', () => {
+        confirmBox.hidden = true;
+        actions.hidden = false;
+    });
+
+    continueBtn.addEventListener('click', () => {
+        confirmed = true;
+        if (form.requestSubmit) form.requestSubmit();
+        else form.submit();
+    });
+})();
+
+// Edit mode only (views/partials/claim-delete.ejs) — same toggle as claim-detail.js, no
+// browser confirm() popup. Guarded on the elements existing since the create-mode form
+// never renders this partial.
+(function () {
+    const toggle = document.getElementById('claimDeleteToggle');
+    const cancel = document.getElementById('claimDeleteCancel');
+    const confirmBox = document.getElementById('claimDeleteConfirm');
+
+    if (!toggle || !cancel || !confirmBox) return;
+
+    toggle.addEventListener('click', () => {
+        toggle.hidden = true;
+        confirmBox.hidden = false;
+    });
+    cancel.addEventListener('click', () => {
+        confirmBox.hidden = true;
+        toggle.hidden = false;
+    });
+})();

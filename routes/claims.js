@@ -8,6 +8,9 @@ const {
     selectClaimPolicy,
     newClaimForm,
     submitClaim,
+    editClaimForm,
+    updateClaim,
+    deleteClaim,
     listClaims,
     claimDetail,
     downloadDocument,
@@ -42,6 +45,12 @@ router.get('/claims/new/:policyId', requireAuth, newClaimForm);
 // rather than a hidden field — the view's own comment explains why a field can't work.
 router.post('/claims', requireAuth, upload, submitClaim);
 router.get('/claims', requireAuth, listClaims);
+// Editing/deleting a claim is only ever the owner's own call (decision D41) — both are
+// re-verified in the controller's own WHERE clauses, same as everything else here. Two
+// segments after /claims/:id, so neither collides with /claims/:id below.
+router.get('/claims/:id/edit', requireAuth, editClaimForm);
+router.post('/claims/:id/edit', requireAuth, upload, updateClaim);
+router.post('/claims/:id/delete', requireAuth, deleteClaim);
 router.get('/claims/:id', requireAuth, claimDetail);
 router.get('/claims/:claimId/documents/:docId', requireAuth, downloadDocument);
 

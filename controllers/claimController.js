@@ -6,6 +6,7 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { policyTypeIcon } = require('../utils/icons');
 const { formatCoverage, formatDate, splitFilenameExt } = require('../utils/format');
+const { toIsoDate } = require('../utils/purchaseDates');
 const { toCompanyTile } = require('./companyController');
 const { getStatusId } = require('../utils/statusIds');
 const { detectFileType } = require('../utils/fileSignature');
@@ -16,6 +17,16 @@ const {
     toPurchasedPolicyView,
     syncLapsedPurchasedPolicies,
 } = require('../utils/purchasedPolicy');
+
+// storage/ root, same one downloadDocument resolves file_path against — needed here too
+// so updateClaim can remove a document's file from disk after its row is gone.
+const STORAGE_ROOT = path.join(__dirname, '..', 'storage');
+
+// A claim can be edited or deleted only while it hasn't been looked at yet (decision D41,
+// docs/BUILD_PLAN.md): 'draft' or 'submitted'. Locked the moment an admin moves it to
+// reviewing/approved/rejected, because a later edit would invalidate the record the
+// decision was judged on.
+const EDITABLE_CLAIM_STATUSES = ['draft', 'submitted'];
 
 // storage/uploads/claims/<claim_id>/ — outside public/, matches docs/BUILD_PLAN.md Task 9
 // and the existing seed_data.sql paths. Never the client's filename or extension: both are
@@ -112,6 +123,7 @@ async function newClaimForm(req, res, next) {
         renderPage(res, next, 'submit-claim', {
             title: t('claims.new.formTitle'),
             activeNav: null,
+            mode: 'create',
             policy: toPurchasedPolicyView(row, { localize, t, locale }),
             documentChecklist: [
                 t('claims.new.checklist.policeReport'),
@@ -124,6 +136,64 @@ async function newClaimForm(req, res, next) {
     } catch (err) {
         next(err);
     }
+}
+
+// ---------------------------------------------------------------------------
+// Shared by submitClaim and updateClaim
+// ---------------------------------------------------------------------------
+
+// incidentDate/description/incidentLocation/estimatedAmount — the fields both the new-claim
+// form and the edit form post. Throws a 400 on the first thing wrong, same as before this
+// was pulled out of submitClaim.
+function validateClaimFields(body) {
+    const incidentDate = (body.incidentDate || '').trim();
+    const description = (body.description || '').trim();
+    if (!incidentDate || !description) {
+        const err = new Error('Incident date and description are required.');
+        err.status = 400;
+        throw err;
+    }
+    // A native <input type="date"> always submits YYYY-MM-DD; anything else means the
+    // field was tampered with or the browser fell back to free text.
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
+        const err = new Error('Enter a valid incident date.');
+        err.status = 400;
+        throw err;
+    }
+    if (new Date(incidentDate) > new Date()) {
+        const err = new Error('Incident date cannot be in the future.');
+        err.status = 400;
+        throw err;
+    }
+
+    const incidentLocation = (body.incidentLocation || '').trim() || null;
+
+    let estimatedAmount = null;
+    if (body.estimatedAmount && body.estimatedAmount.trim() !== '') {
+        estimatedAmount = Number.parseFloat(body.estimatedAmount);
+        if (!Number.isFinite(estimatedAmount) || estimatedAmount < 0) {
+            const err = new Error('Enter a valid estimated claim amount.');
+            err.status = 400;
+            throw err;
+        }
+    }
+
+    return { incidentDate, description, incidentLocation, estimatedAmount };
+}
+
+// Files arrive as buffers (middleware/upload.js's memoryStorage) — nothing is written to
+// disk yet. detectFileType() is the AUTHORITATIVE check: multer's fileFilter only saw the
+// client's mimetype claim, which is spoofable exactly like the extension is.
+function validateClaimFiles(files) {
+    return files.map((file) => {
+        const ext = detectFileType(file.buffer);
+        if (!ext) {
+            const err = new Error('One of the uploaded files is not a valid jpg, png, or pdf.');
+            err.status = 400;
+            throw err;
+        }
+        return { buffer: file.buffer, ext, originalName: file.originalname };
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -158,52 +228,8 @@ async function submitClaim(req, res, next) {
             throw err;
         }
 
-        const incidentDate = (req.body.incidentDate || '').trim();
-        const description = (req.body.description || '').trim();
-        if (!incidentDate || !description) {
-            const err = new Error('Incident date and description are required.');
-            err.status = 400;
-            throw err;
-        }
-        // A native <input type="date"> always submits YYYY-MM-DD; anything else means the
-        // field was tampered with or the browser fell back to free text.
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
-            const err = new Error('Enter a valid incident date.');
-            err.status = 400;
-            throw err;
-        }
-        if (new Date(incidentDate) > new Date()) {
-            const err = new Error('Incident date cannot be in the future.');
-            err.status = 400;
-            throw err;
-        }
-
-        const incidentLocation = (req.body.incidentLocation || '').trim() || null;
-
-        let estimatedAmount = null;
-        if (req.body.estimatedAmount && req.body.estimatedAmount.trim() !== '') {
-            estimatedAmount = Number.parseFloat(req.body.estimatedAmount);
-            if (!Number.isFinite(estimatedAmount) || estimatedAmount < 0) {
-                const err = new Error('Enter a valid estimated claim amount.');
-                err.status = 400;
-                throw err;
-            }
-        }
-
-        // Files arrive as buffers (middleware/upload.js's memoryStorage) — nothing is
-        // written to disk yet. detectFileType() is the AUTHORITATIVE check: multer's
-        // fileFilter only saw the client's mimetype claim, which is spoofable exactly
-        // like the extension is.
-        const files = req.files || [];
-        const validatedFiles = files.map((file) => {
-            const ext = detectFileType(file.buffer);
-            if (!ext) {
-                const err = new Error('One of the uploaded files is not a valid jpg, png, or pdf.');
-                err.status = 400;
-                throw err;
-            }
-            return { buffer: file.buffer, ext, originalName: file.originalname };
-        });
+        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body);
+        const validatedFiles = validateClaimFiles(req.files || []);
 
         const submittedStatusId = await getStatusId('claim', 'submitted');
 
@@ -304,7 +330,9 @@ async function listClaims(req, res, next) {
     try {
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
 
-        const conditions = ['pp.user_id = ?'];
+        // is_deleted = FALSE: a withdrawn claim is never removed (D39, the admin-facing
+        // audit trail), but it hides from the owner's own list the moment they withdraw it.
+        const conditions = ['pp.user_id = ?', 'c.is_deleted = FALSE'];
         const params = [req.session.user.id];
 
         // Matches what the list actually SHOWS: the claim number and the policy title.
@@ -369,11 +397,13 @@ async function claimDetail(req, res, next) {
 
         // Ownership enforced IN THE QUERY: a non-owner, non-admin session simply gets no
         // rows back, same as a nonexistent id — never a 403 that would confirm the claim
-        // exists.
+        // exists. A withdrawn claim (is_deleted) follows the same rule for its OWNER — the
+        // detail page 404s exactly like the list hides it (D39) — but an admin still sees
+        // it, since the point of not hard-deleting is the admin-facing audit trail.
         const [rows] = await pool.query(
             `SELECT c.id, c.reference AS claim_reference, c.description, c.incident_date,
                     c.incident_location, c.estimated_amount,
-                    c.claim_date, c.note, s.name AS status_name,
+                    c.claim_date, c.note, c.is_deleted, c.deleted_at, s.name AS status_name,
                     pp.id AS purchased_policy_id, pp.reference, pp.end_date, pp.user_id,
                     ps.name AS pp_status_name,
                     p.policy_type_id, p.title_am, p.title_en, p.title_ru, p.max_coverage_amount,
@@ -387,14 +417,19 @@ async function claimDetail(req, res, next) {
              JOIN policy p ON p.id = pp.policy_id
              JOIN policy_type pt ON pt.id = p.policy_type_id
              JOIN insurance_company co ON co.id = p.company_id
-             WHERE c.id = ? AND (pp.user_id = ? OR ? = 'admin')`,
-            [id, req.session.user.id, req.session.user.role]
+             WHERE c.id = ? AND (pp.user_id = ? OR ? = 'admin') AND (c.is_deleted = FALSE OR ? = 'admin')`,
+            [id, req.session.user.id, req.session.user.role, req.session.user.role]
         );
 
         if (rows.length === 0) {
             return next();
         }
         const row = rows[0];
+        const isOwner = row.user_id === req.session.user.id;
+        // Edit/delete are customer actions on their own claim, not something an admin does
+        // from this page (admin has its own review form below) — decision D41's window,
+        // AND-ed with actually owning the row.
+        const canManage = isOwner && !row.is_deleted && EDITABLE_CLAIM_STATUSES.includes(row.status_name);
 
         const [documents] = await pool.query(
             `SELECT id, file_name, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
@@ -402,7 +437,7 @@ async function claimDetail(req, res, next) {
         );
 
         renderPage(res, next, 'claim-detail', {
-            title: 'Claim Details',
+            title: t('claims.detail.title'),
             activeNav: null,
             isAdmin,
             claimStatusOptions: CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
@@ -419,6 +454,9 @@ async function claimDetail(req, res, next) {
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
                 note: row.note,
+                isDeleted: !!row.is_deleted,
+                deletedAtLabel: row.deleted_at ? formatDate(row.deleted_at, locale) : null,
+                canManage,
                 documents: documents.map((doc) => ({
                     id: doc.id,
                     fileName: doc.file_name,
@@ -488,7 +526,7 @@ async function adminClaimsList(req, res, next) {
         const statusFilter = CLAIM_STATUS_NAMES.includes(req.query.status) ? req.query.status : null;
 
         const [rows] = await pool.query(
-            `SELECT c.id, c.reference, c.incident_date, c.claim_date, s.name AS status_name,
+            `SELECT c.id, c.reference, c.incident_date, c.claim_date, c.is_deleted, s.name AS status_name,
                     p.title_am, p.title_en, p.title_ru,
                     u.first_name, u.last_name
              FROM claim c
@@ -517,6 +555,10 @@ async function adminClaimsList(req, res, next) {
                 submittedDateLabel: formatDate(row.claim_date, locale),
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
+                // Withdrawn claims are never removed (D39) so admins keep an audit trail —
+                // flagged here rather than filtered out, so the queue doesn't silently act
+                // on one a customer has since taken back.
+                isDeleted: !!row.is_deleted,
             })),
         });
     } catch (err) {
@@ -588,10 +630,261 @@ async function updateClaimStatus(req, res, next) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// GET /claims/:id/edit — same form as /claims/new/:policyId, pre-filled
+// ---------------------------------------------------------------------------
+
+// Ownership is in the WHERE (a non-owner gets the ordinary 404, never a 403). An owned
+// claim outside the D41 edit window (locked by an admin, or already withdrawn) redirects
+// to the detail page instead — ownership is already established at that point, so there is
+// nothing left to hide by 404ing it too.
+async function editClaimForm(req, res, next) {
+    const { localize, t, locale } = res.locals;
+
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        const [claimRows] = await pool.query(
+            `SELECT c.id, c.reference, c.description, c.incident_date, c.incident_location,
+                    c.estimated_amount, c.purchased_policy_id, c.is_deleted, s.name AS status_name
+             FROM claim c
+             JOIN status s ON s.id = c.status_id
+             JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
+             WHERE c.id = ? AND pp.user_id = ?`,
+            [id, req.session.user.id]
+        );
+        if (claimRows.length === 0) {
+            return next();
+        }
+        const claimRow = claimRows[0];
+        if (claimRow.is_deleted || !EDITABLE_CLAIM_STATUSES.includes(claimRow.status_name)) {
+            return res.redirect(`/claims/${id}`);
+        }
+
+        const policyRow = await fetchPurchasedPolicy(claimRow.purchased_policy_id, req.session.user.id);
+        if (!policyRow) {
+            return next();
+        }
+
+        const [documents] = await pool.query(
+            `SELECT id, file_name FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
+            [id]
+        );
+
+        renderPage(res, next, 'submit-claim', {
+            title: t('claims.new.editTitle'),
+            activeNav: null,
+            mode: 'edit',
+            policy: toPurchasedPolicyView(policyRow, { localize, t, locale }),
+            documentChecklist: [
+                t('claims.new.checklist.policeReport'),
+                t('claims.new.checklist.photos'),
+                t('claims.new.checklist.invoice'),
+                t('claims.new.checklist.idCopy'),
+                t('claims.new.checklist.witness'),
+            ],
+            claim: {
+                id: claimRow.id,
+                // ISO 'YYYY-MM-DD', the only form <input type="date"> accepts as a value —
+                // never the localized label the detail page shows.
+                incidentDateIso: claimRow.incident_date ? toIsoDate(claimRow.incident_date) : '',
+                estimatedAmount: claimRow.estimated_amount != null ? claimRow.estimated_amount : '',
+                incidentLocation: claimRow.incident_location || '',
+                description: claimRow.description || '',
+                documents: documents.map((doc) => ({
+                    id: doc.id,
+                    fileName: doc.file_name,
+                    fileNameParts: splitFilenameExt(doc.file_name),
+                })),
+            },
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// POST /claims/:id/edit — THE TRANSACTION
+// ---------------------------------------------------------------------------
+
+// Edits touch two tables when a document is added or removed (claim + claim_document), so
+// this gets the same transaction treatment as submitClaim — not the plain single-statement
+// UPDATE deleteClaim uses below, which never touches claim_document at all.
+async function updateClaim(req, res, next) {
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        // Ownership, enforced in the WHERE. This SELECT only decides whether to even
+        // attempt the write and which existing documents are real; it is NOT the edit-
+        // window check — that is re-verified atomically inside the transaction below, so
+        // an admin's status change landing between this read and that write can't slip
+        // an edit through (D41).
+        const [claimRows] = await pool.query(
+            `SELECT c.id FROM claim c
+             JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
+             WHERE c.id = ? AND pp.user_id = ?`,
+            [id, req.session.user.id]
+        );
+        if (claimRows.length === 0) {
+            return next();
+        }
+
+        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body);
+        const validatedFiles = validateClaimFiles(req.files || []);
+
+        const [existingDocs] = await pool.query(
+            'SELECT id, file_path FROM claim_document WHERE claim_id = ?',
+            [id]
+        );
+        const removeIdsRaw = Array.isArray(req.body.removeDocumentIds)
+            ? req.body.removeDocumentIds
+            : req.body.removeDocumentIds
+            ? [req.body.removeDocumentIds]
+            : [];
+        // Never trust a client-supplied document id as-is — only ones that actually belong
+        // to THIS claim are removed, same "ignore what doesn't check out" posture as
+        // purchasedPolicyId elsewhere in this file.
+        const removeIds = new Set(removeIdsRaw.map((v) => Number.parseInt(v, 10)));
+        const docsToRemove = existingDocs.filter((doc) => removeIds.has(doc.id));
+
+        const remainingCount = existingDocs.length - docsToRemove.length + validatedFiles.length;
+        if (remainingCount > 5) {
+            const err = new Error('A claim can have at most 5 documents.');
+            err.status = 400;
+            throw err;
+        }
+
+        const [draftStatusId, submittedStatusId] = await Promise.all([
+            getStatusId('claim', 'draft'),
+            getStatusId('claim', 'submitted'),
+        ]);
+
+        const connection = await pool.getConnection();
+        let newFilesWritten = false;
+        try {
+            await connection.beginTransaction();
+
+            // The atomic guard (D41): re-checked HERE, inside the write, with an
+            // affectedRows assertion — not as a prior SELECT — so a concurrent admin
+            // status change can't race past it.
+            const [updateResult] = await connection.query(
+                `UPDATE claim
+                 SET incident_date = ?, incident_location = ?, estimated_amount = ?, description = ?
+                 WHERE id = ? AND status_id IN (?, ?) AND is_deleted = FALSE`,
+                [incidentDate, incidentLocation, estimatedAmount, description, id, draftStatusId, submittedStatusId]
+            );
+            if (updateResult.affectedRows === 0) {
+                const err = new Error('This claim can no longer be edited.');
+                err.status = 409;
+                throw err;
+            }
+
+            for (const doc of docsToRemove) {
+                await connection.query('DELETE FROM claim_document WHERE id = ?', [doc.id]);
+            }
+
+            for (const file of validatedFiles) {
+                const diskName = `${crypto.randomUUID()}.${file.ext}`;
+                const filePath = `/uploads/claims/${id}/${diskName}`;
+                const mimeType = { jpg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf' }[file.ext];
+                await connection.query(
+                    `INSERT INTO claim_document (claim_id, file_path, file_name, mime_type)
+                     VALUES (?, ?, ?, ?)`,
+                    [id, filePath, file.originalName, mimeType]
+                );
+                file.diskPath = path.join(claimUploadDir(id), diskName);
+            }
+
+            if (validatedFiles.length > 0) {
+                await fs.mkdir(claimUploadDir(id), { recursive: true });
+                await Promise.all(validatedFiles.map((file) => fs.writeFile(file.diskPath, file.buffer)));
+                newFilesWritten = true;
+            }
+
+            await connection.commit();
+
+            // Removed files are deleted from disk AFTER commit, best-effort: the database
+            // is the source of truth for which documents exist, so an interruption here
+            // can only leave an orphaned file behind, never a row pointing at a missing
+            // one — the same asymmetry submitClaim's own comment describes, the other way
+            // around.
+            await Promise.all(
+                docsToRemove.map((doc) => fs.rm(path.join(STORAGE_ROOT, doc.file_path), { force: true }))
+            );
+
+            res.redirect(`/claims/${id}`);
+        } catch (err) {
+            await connection.rollback();
+            if (newFilesWritten) {
+                await Promise.all(
+                    validatedFiles
+                        .filter((file) => file.diskPath)
+                        .map((file) => fs.rm(file.diskPath, { force: true }))
+                );
+            }
+            throw err;
+        } finally {
+            connection.release();
+        }
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// POST /claims/:id/delete — soft delete, NOT a transaction (D41)
+// ---------------------------------------------------------------------------
+
+// A single-table UPDATE is already atomic under InnoDB's autocommit — D41 is explicit that
+// wrapping one statement in BEGIN/COMMIT is theatre, the same reasoning
+// syncLapsedPurchasedPolicies gives for its own bulk UPDATE. Ownership AND the edit window
+// are both enforced in this one WHERE, not by a prior SELECT, so this can't race an admin's
+// status change either. affectedRows === 0 covers every reason this could fail — wrong
+// owner, wrong id, already withdrawn, or locked past 'submitted' — and all of them get the
+// same generic 404 rather than a message that would tell a non-owner which one it was.
+async function deleteClaim(req, res, next) {
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        const [draftStatusId, submittedStatusId] = await Promise.all([
+            getStatusId('claim', 'draft'),
+            getStatusId('claim', 'submitted'),
+        ]);
+
+        const [result] = await pool.query(
+            `UPDATE claim c
+             JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
+             SET c.is_deleted = TRUE, c.deleted_at = NOW()
+             WHERE c.id = ? AND pp.user_id = ? AND c.status_id IN (?, ?) AND c.is_deleted = FALSE`,
+            [id, req.session.user.id, draftStatusId, submittedStatusId]
+        );
+
+        if (result.affectedRows === 0) {
+            return next();
+        }
+
+        res.redirect('/claims');
+    } catch (err) {
+        next(err);
+    }
+}
+
 module.exports = {
     selectClaimPolicy,
     newClaimForm,
     submitClaim,
+    editClaimForm,
+    updateClaim,
+    deleteClaim,
     listClaims,
     claimDetail,
     downloadDocument,

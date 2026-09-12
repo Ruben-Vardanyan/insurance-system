@@ -58,6 +58,17 @@
 .file-remove { cursor: pointer; font-family: inherit; }
 .file-remove:hover { background: var(--accent-l2); }
 
+/* Edit mode's "already uploaded" rows (.file-row, shared) — a plain checkbox rather than
+   JS-driven removal like the not-yet-uploaded list above: these files are real rows in the
+   database, so honestly reflecting "checked = will be removed on submit" needs no script
+   at all, and matches the project's own bias for the simplest thing that works. */
+.file-remove-check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted-2); cursor: pointer; white-space: nowrap; }
+
+/* Delete lives outside the edit <form> (see the view's own comment on why) but reads as
+   the form's last row, not a new page section — no card, no border, just enough space to
+   separate it from Cancel/Submit above. */
+.claim-danger-zone { margin-top: 18px; }
+
 /* documents checklist */
 .doc-row {
   display: flex; align-items: center; justify-content: space-between;

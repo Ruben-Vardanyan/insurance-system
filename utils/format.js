@@ -85,6 +85,16 @@ function splitFilenameExt(name) {
     return { base: name.slice(0, dot), ext: name.slice(dot) };
 }
 
+// Mirrors public/js/pages/submit-claim.js's client-side formatFileSize() for a file that's
+// already on disk (claim-detail, and the edit form's "currently uploaded" list) — a fixed
+// "MB, one decimal" reads as "0.0MB" for anything under ~50KB and rounds a real 1.98MB up
+// to a misleading "2.0MB", so the unit scales to the size and MB gets a second decimal.
+function formatFileSize(bytes) {
+    if (bytes < 1024) return `${bytes}B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)}KB`;
+    return `${(bytes / 1024 / 1024).toFixed(2)}MB`;
+}
+
 module.exports = {
     LOCALE_TAGS,
     formatAmd,
@@ -92,4 +102,5 @@ module.exports = {
     formatDurationRange,
     formatDate,
     splitFilenameExt,
+    formatFileSize,
 };

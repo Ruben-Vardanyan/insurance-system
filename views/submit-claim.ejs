@@ -116,9 +116,10 @@
               <h3 class="up-label"><%= t('claims.new.currentFiles') %></h3>
               <% claim.documents.forEach(doc => { %>
                 <div class="file-row">
-                  <div class="file-thumb">📄</div>
+                  <div class="file-thumb"><%= doc.icon %></div>
                   <div class="file-meta">
                     <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
+                    <div class="file-sub"><%= doc.summary %></div>
                   </div>
                   <div class="file-actions">
                     <%# Same interaction as the not-yet-uploaded list below: click Remove,
@@ -139,12 +140,30 @@
                 selection across several picks, and removing a file are all in
                 public/js/pages/submit-claim.js. %>
             <label class="dropzone" for="files">
-              <input id="files" name="documents" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple hidden/>
+              <input id="files" name="documents" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm" multiple hidden/>
               <span class="dropzone-hint"><%= t('claims.new.dropHint') %></span>
               <span class="dropzone-formats"><%= t('claims.new.dropFormats') %></span>
             </label>
             <h3 class="up-label"><%= t('claims.new.selectedFiles') %></h3>
-            <div id="fileList" data-remove-label="<%= t('claims.new.removeFile') %>"></div>
+            <%# data-invalid-file-message keeps its {{name}} placeholder literal — t() only
+                interpolates when given a params object, so with none here the client fills
+                it in itself (same pattern as nav.ejs's #compareStrings). %>
+            <%# Type labels for the "type · size" line on a not-yet-uploaded file — same
+                categories utils/icons.js's fileTypeLabel() uses server-side for an already-
+                uploaded one, just read from data-* here since this list is built entirely
+                client-side before the file ever reaches the server. %>
+            <div id="fileList"
+              data-remove-label="<%= t('claims.new.removeFile') %>"
+              data-invalid-file-message="<%= t('claims.new.invalidFileType') %>"
+              data-type-image="<%= t('claims.fileType.image') %>"
+              data-type-audio="<%= t('claims.fileType.audio') %>"
+              data-type-video="<%= t('claims.fileType.video') %>"
+              data-type-pdf="<%= t('claims.fileType.pdf') %>"
+              data-type-excel="<%= t('claims.fileType.excel') %>"
+              data-type-word="<%= t('claims.fileType.word') %>"
+              data-type-text="<%= t('claims.fileType.text') %>"
+              data-type-other="<%= t('claims.fileType.other') %>"
+            ></div>
           </div>
 
           <%# Inside .claim-main, not a full-width sibling of .claim-grid, so the button

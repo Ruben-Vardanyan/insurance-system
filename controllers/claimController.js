@@ -4,8 +4,8 @@ const crypto = require('crypto');
 
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
-const { policyTypeIcon } = require('../utils/icons');
-const { formatCoverage, formatDate, splitFilenameExt } = require('../utils/format');
+const { policyTypeIcon, fileTypeIcon, fileTypeLabel } = require('../utils/icons');
+const { formatCoverage, formatDate, splitFilenameExt, formatFileSize } = require('../utils/format');
 const { toIsoDate } = require('../utils/purchaseDates');
 const { toCompanyTile } = require('./companyController');
 const { getStatusId } = require('../utils/statusIds');
@@ -22,6 +22,19 @@ const {
 // so updateClaim can remove a document's file from disk after its row is gone.
 const STORAGE_ROOT = path.join(__dirname, '..', 'storage');
 
+// claim_document doesn't store its own size (docs/db/insurance_db.sql wasn't changed for
+// this — the value is already sitting right there in the file, so reading it at render
+// time avoids a schema change). Missing file returns null rather than throwing, so a page
+// still renders even if a document's file was somehow removed out from under its row.
+async function documentFileSize(filePath) {
+    try {
+        const stats = await fs.stat(path.join(STORAGE_ROOT, filePath));
+        return stats.size;
+    } catch {
+        return null;
+    }
+}
+
 // A claim can be edited or deleted only while it hasn't been looked at yet (decision D41,
 // docs/BUILD_PLAN.md): 'draft' or 'submitted'. Locked the moment an admin moves it to
 // reviewing/approved/rejected, because a later edit would invalidate the record the
@@ -34,6 +47,32 @@ const EDITABLE_CLAIM_STATUSES = ['draft', 'submitted'];
 const CLAIMS_UPLOAD_ROOT = path.join(__dirname, '..', 'storage', 'uploads', 'claims');
 
 const CLAIM_STATUS_NAMES = ['submitted', 'reviewing', 'approved', 'rejected'];
+
+// Keyed by the extension utils/fileSignature.js's detectFileType() returns — the DETECTED
+// type, never the client's claimed one — so this is what actually gets written as
+// claim_document.mime_type.
+const DOCUMENT_MIME_TYPES = {
+    jpg: 'image/jpeg',
+    png: 'image/png',
+    gif: 'image/gif',
+    webp: 'image/webp',
+    bmp: 'image/bmp',
+    pdf: 'application/pdf',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    mp3: 'audio/mpeg',
+    wav: 'audio/wav',
+    ogg: 'audio/ogg', // detectFileType can't tell Ogg audio from Ogg video by signature alone
+    mp4: 'video/mp4',
+    webm: 'video/webm',
+    txt: 'text/plain',
+};
+
+// Spellings a real extension can arrive in that don't match one of DOCUMENT_MIME_TYPES'
+// own keys — used only for the empty-file fallback below, so an empty "photo.jpeg" or
+// "clip.mov" isn't rejected on a technicality neither detectFileType() nor a real upload
+// ever cared about (jpg/jpeg and mp4/mov are already the same detected type either way).
+const EXTENSION_ALIASES = { jpeg: 'jpg', mov: 'mp4' };
 
 function claimUploadDir(claimId) {
     return path.join(CLAIMS_UPLOAD_ROOT, String(claimId));
@@ -186,9 +225,29 @@ function validateClaimFields(body) {
 // client's mimetype claim, which is spoofable exactly like the extension is.
 function validateClaimFiles(files) {
     return files.map((file) => {
+        // An empty file has no bytes to sniff at all — there's no content signature to be
+        // "authoritative" about, for anyone, ever. Rather than reject it outright (Windows'
+        // own "New > Word Document" leaves a genuinely empty .docx placeholder on disk
+        // until Word actually saves into it, and it's the owner's call that a customer
+        // should still be able to attach one), fall back to the extension the client sent
+        // — checked against the same allow-list every OTHER file's DETECTED type has to be
+        // in, so this still can't be used to sneak an arbitrary extension through, only an
+        // empty file claiming to be one of the types this app already accepts.
+        if (file.buffer.length === 0) {
+            const dot = file.originalname.lastIndexOf('.');
+            const rawExt = dot > 0 ? file.originalname.slice(dot + 1).toLowerCase() : '';
+            const ext = EXTENSION_ALIASES[rawExt] || rawExt;
+            if (!DOCUMENT_MIME_TYPES[ext]) {
+                const err = new Error(`"${file.originalname}" is empty, and its extension isn't one of the accepted types.`);
+                err.status = 400;
+                throw err;
+            }
+            return { buffer: file.buffer, ext, originalName: file.originalname };
+        }
+
         const ext = detectFileType(file.buffer);
         if (!ext) {
-            const err = new Error('One of the uploaded files is not a valid jpg, png, or pdf.');
+            const err = new Error(`"${file.originalname}" is not a valid image, PDF, Word, Excel, text, audio, or video file.`);
             err.status = 400;
             throw err;
         }
@@ -278,7 +337,7 @@ async function submitClaim(req, res, next) {
                 // client's name is kept in file_name, for display only.
                 const diskName = `${crypto.randomUUID()}.${file.ext}`;
                 const filePath = `/uploads/claims/${claimId}/${diskName}`;
-                const mimeType = { jpg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf' }[file.ext];
+                const mimeType = DOCUMENT_MIME_TYPES[file.ext];
                 await connection.query(
                     `INSERT INTO claim_document (claim_id, file_path, file_name, mime_type)
                      VALUES (?, ?, ?, ?)`,
@@ -432,8 +491,27 @@ async function claimDetail(req, res, next) {
         const canManage = isOwner && !row.is_deleted && EDITABLE_CLAIM_STATUSES.includes(row.status_name);
 
         const [documents] = await pool.query(
-            `SELECT id, file_name, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
+            `SELECT id, file_name, file_path, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
             [id]
+        );
+        const documentViews = await Promise.all(
+            documents.map(async (doc) => {
+                const size = await documentFileSize(doc.file_path);
+                const summaryParts = [fileTypeLabel(doc.mime_type, t)];
+                if (size != null) summaryParts.push(formatFileSize(size));
+                summaryParts.push(formatDate(doc.uploaded_at, locale));
+                return {
+                    id: doc.id,
+                    fileName: doc.file_name,
+                    // The full name is kept above for the download link's filename and the
+                    // row's title="" tooltip; base/ext render as two elements (see
+                    // .file-name-base/.file-name-ext in base.css) so CSS ellipsis can
+                    // shorten the base to fit while the extension always stays visible.
+                    fileNameParts: splitFilenameExt(doc.file_name),
+                    icon: fileTypeIcon(doc.mime_type),
+                    summary: summaryParts.join(' · '),
+                };
+            })
         );
 
         renderPage(res, next, 'claim-detail', {
@@ -457,16 +535,7 @@ async function claimDetail(req, res, next) {
                 isDeleted: !!row.is_deleted,
                 deletedAtLabel: row.deleted_at ? formatDate(row.deleted_at, locale) : null,
                 canManage,
-                documents: documents.map((doc) => ({
-                    id: doc.id,
-                    fileName: doc.file_name,
-                    // The full name is kept above for the download link's filename and the
-                    // row's title="" tooltip; base/ext render as two elements (see
-                    // .file-name-base/.file-name-ext in base.css) so CSS ellipsis can
-                    // shorten the base to fit while the extension always stays visible.
-                    fileNameParts: splitFilenameExt(doc.file_name),
-                    summary: `${doc.mime_type || ''} · ${formatDate(doc.uploaded_at, locale)}`,
-                })),
+                documents: documentViews,
                 relatedPolicy: toRelatedPolicy(row, { localize, t, locale }),
             },
         });
@@ -670,8 +739,25 @@ async function editClaimForm(req, res, next) {
         }
 
         const [documents] = await pool.query(
-            `SELECT id, file_name FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
+            `SELECT id, file_name, file_path, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
             [id]
+        );
+        const documentViews = await Promise.all(
+            documents.map(async (doc) => {
+                const size = await documentFileSize(doc.file_path);
+                // Same "type · size · uploaded date" shape claim-detail's already-uploaded
+                // files use — this list is the same kind of row, just editable.
+                const summaryParts = [fileTypeLabel(doc.mime_type, t)];
+                if (size != null) summaryParts.push(formatFileSize(size));
+                summaryParts.push(formatDate(doc.uploaded_at, locale));
+                return {
+                    id: doc.id,
+                    fileName: doc.file_name,
+                    fileNameParts: splitFilenameExt(doc.file_name),
+                    icon: fileTypeIcon(doc.mime_type),
+                    summary: summaryParts.join(' · '),
+                };
+            })
         );
 
         renderPage(res, next, 'submit-claim', {
@@ -694,11 +780,7 @@ async function editClaimForm(req, res, next) {
                 estimatedAmount: claimRow.estimated_amount != null ? claimRow.estimated_amount : '',
                 incidentLocation: claimRow.incident_location || '',
                 description: claimRow.description || '',
-                documents: documents.map((doc) => ({
-                    id: doc.id,
-                    fileName: doc.file_name,
-                    fileNameParts: splitFilenameExt(doc.file_name),
-                })),
+                documents: documentViews,
             },
         });
     } catch (err) {
@@ -792,7 +874,7 @@ async function updateClaim(req, res, next) {
             for (const file of validatedFiles) {
                 const diskName = `${crypto.randomUUID()}.${file.ext}`;
                 const filePath = `/uploads/claims/${id}/${diskName}`;
-                const mimeType = { jpg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf' }[file.ext];
+                const mimeType = DOCUMENT_MIME_TYPES[file.ext];
                 await connection.query(
                     `INSERT INTO claim_document (claim_id, file_path, file_name, mime_type)
                      VALUES (?, ?, ?, ?)`,

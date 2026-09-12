@@ -61,7 +61,42 @@ function errorHandler(err, req, res, next) {
   const statusCode = err.status || 500;
   const message = !isProduction && err.message ? err.message : 'Internal Server Error';
 
-  res.status(statusCode).send(`${statusCode} - ${message}`);
+  res.status(statusCode);
+
+  // Best-effort: the same styled page shell (nav/footer) notFoundHandler gives a 404,
+  // instead of the bare, unstyled text response this used to be for every other error —
+  // a rejected form value included, which a customer can actually hit in normal use. If
+  // res.locals.t isn't even set (attachI18n hasn't run yet, or is itself what failed),
+  // there's nothing to render a real page WITH, so this falls back to plain text exactly
+  // like before.
+  if (typeof res.locals.t !== 'function') {
+    return res.send(`${statusCode} - ${message}`);
+  }
+
+  // views/partials/nav.ejs's language-switch form needs csrfToken in scope on every
+  // render, this one included. server.js normally sets res.locals.csrfToken right after
+  // csrf() runs — but when THIS error IS a rejected CSRF token on a page that isn't one
+  // of CSRF_RECOVERABLE_PAGES above, csrf() threw before that middleware got to run, so
+  // res.locals.csrfToken was never set. req.csrfToken() stays callable regardless (the
+  // recoverable-page branch above already relies on exactly that), so it's fetched fresh
+  // here instead of assumed present.
+  let csrfToken = res.locals.csrfToken;
+  if (!csrfToken && typeof req.csrfToken === 'function') {
+    try {
+      csrfToken = req.csrfToken();
+    } catch {
+      csrfToken = '';
+    }
+  }
+
+  renderPage(res, next, 'error-page', {
+    title: res.locals.t('errorPage.title'),
+    activeNav: null,
+    hideFooter: true,
+    statusCode,
+    message,
+    csrfToken,
+  });
 }
 
 module.exports = { notFoundHandler, errorHandler };

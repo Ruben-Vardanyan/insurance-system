@@ -67,7 +67,7 @@
         <% } %>
         <% claim.documents.forEach(doc => { %>
           <div class="file-row">
-            <div class="file-thumb">📄</div>
+            <div class="file-thumb"><%= doc.icon %></div>
             <div class="file-meta">
               <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
               <div class="file-sub"><%= doc.summary %></div>

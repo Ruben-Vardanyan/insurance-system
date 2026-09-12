@@ -28,7 +28,10 @@
   --red-l2:     #FECACA;   /* hover fill for --red-l surfaces */
 
   --amber:      #D97706;
-  --amber-l:    #FEF3C7;   /* pill background for .status-reviewing/.status-submitted */
+  --amber-l:    #FEF3C7;   /* pill background for .status-submitted */
+
+  --purple:     #7C3AED;
+  --purple-l:   #EDE9FE;   /* pill background for .status-reviewing */
 
   --radius:     14px;
   --radius-sm:  10px;
@@ -540,11 +543,12 @@ body.nav-open { overflow: hidden; }
 .status-cancelled{ background: #F1F5F9; color: var(--muted-2); }
 .status-rejected { background: var(--red-l); color: var(--red); }
 /* claim statuses (Task 9) — same pill, three more names. approved reuses the active
-   look (both mean "the good outcome"); submitted/reviewing share amber since neither
-   is a final state yet. */
+   look (both mean "the good outcome"); submitted is amber ("waiting, nobody's looked
+   yet") and reviewing is purple ("actively being looked at") — two different stages,
+   not one shared "not final yet" color. */
 .status-approved  { background: var(--green-l); color: var(--green); }
 .status-submitted { background: var(--amber-l); color: var(--amber); }
-.status-reviewing { background: var(--amber-l); color: var(--amber); }
+.status-reviewing { background: var(--purple-l); color: var(--purple); }
 /* Task 9.1. `draft` is the customer's own scratch state — deliberately neutral rather
    than amber: amber means "someone is looking at it", and nobody is. The four payment
    statuses complete the set, because the purchased-policy page renders a payment history
@@ -758,10 +762,10 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .claims-table tr:last-child td { border-bottom: none; }
 .claims-table td a { color: var(--accent); text-decoration: none; font-weight: 500; }
 .claims-table td.strong { color: var(--text); font-weight: 600; }
-.st-approved  { color: var(--green) !important; font-weight: 500; }
-.st-reviewing,
-.st-submitted { color: var(--amber) !important; font-weight: 500; }
-.st-rejected  { color: var(--red)   !important; font-weight: 500; }
+.st-approved  { color: var(--green)  !important; font-weight: 500; }
+.st-submitted { color: var(--amber)  !important; font-weight: 500; }
+.st-reviewing { color: var(--purple) !important; font-weight: 500; }
+.st-rejected  { color: var(--red)    !important; font-weight: 500; }
 
 /* A right-aligned pair of buttons at the end of a list row. Born shared in Task 9.1 —
    the policy picker and /my-policies grew it at the same moment. */

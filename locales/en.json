@@ -427,7 +427,7 @@
       "description": "Description of Incident",
       "uploadedFiles": "Uploaded Files",
       "dropHint": "Upload files here, or click to choose",
-      "dropFormats": "JPG, PNG or PDF",
+      "dropFormats": "Images, Documents, Audio, or Video",
       "selectedFiles": "Selected Files",
       "documentsToInclude": "Documents to include",
       "submit": "Submit Claim",
@@ -445,7 +445,8 @@
       "update": "Update Claim",
       "currentFiles": "Currently Uploaded",
       "confirmFileRemoval": "The changes made cannot be undone. Update?",
-      "confirmAndUpdate": "Yes, update"
+      "confirmAndUpdate": "Yes, update",
+      "invalidFileType": "\"{{name}}\" is not an accepted file type."
     },
     "detail": {
       "title": "Claim Details",
@@ -466,6 +467,19 @@
       "noteLabel": "Note (visible to the customer)",
       "notePlaceholder": "e.g. Approved for 60% coverage — missing repair invoice for the rest.",
       "updateClaim": "Update Claim"
+    },
+    "fileType": {
+      "image": "Image",
+      "audio": "Audio",
+      "video": "Video",
+      "pdf": "PDF Document",
+      "excel": "Excel Document",
+      "word": "Word Document",
+      "text": "Text File",
+      "other": "File"
     }
+  },
+  "errorPage": {
+    "title": "Something went wrong"
   }
 }

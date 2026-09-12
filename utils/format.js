@@ -63,4 +63,33 @@ function formatDate(date, locale) {
     }).format(new Date(date));
 }
 
-module.exports = { LOCALE_TAGS, formatAmd, formatCoverage, formatDurationRange, formatDate };
+// "Screenshot_2026-09-12-01-36-30-287_com.brave.browser.jpg" -> { base: "…browser",
+// ext: ".jpg" }. A long filename has no natural break point for the browser to wrap on, so
+// left unbounded it forces its row (and once inside a flex/grid layout, the row's whole
+// container) wider than the screen rather than wrapping — the same overflow shape already
+// fixed elsewhere in this app for a coverage label. A fixed head/tail CHARACTER count was
+// tried and dropped: on a narrow phone the result still didn't fit, and the CSS
+// text-overflow:ellipsis added to catch that re-truncated the already-shortened string
+// from the END — silently eating the extension this function exists to protect. Splitting
+// base/extension into separate elements is what actually guarantees the extension survives
+// at ANY width: base gets `overflow: hidden; text-overflow: ellipsis` in CSS (base.css's
+// .file-name-base) and shrinks as needed; ext is `flex-shrink: 0` and never truncates.
+// Mirrored client-side in public/js/pages/submit-claim.js for files picked before upload,
+// which this function — being Node-only — can't reach directly.
+function splitFilenameExt(name) {
+    if (!name) return { base: name || '', ext: '' };
+    const dot = name.lastIndexOf('.');
+    // No dot, a leading dot with nothing before it (dotfiles like ".gitignore" have no
+    // "extension" in the everyday sense), or a trailing dot with nothing after it.
+    if (dot <= 0 || dot === name.length - 1) return { base: name, ext: '' };
+    return { base: name.slice(0, dot), ext: name.slice(dot) };
+}
+
+module.exports = {
+    LOCALE_TAGS,
+    formatAmd,
+    formatCoverage,
+    formatDurationRange,
+    formatDate,
+    splitFilenameExt,
+};

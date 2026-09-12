@@ -5,11 +5,17 @@ const crypto = require('crypto');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { policyTypeIcon } = require('../utils/icons');
-const { formatCoverage, formatDate } = require('../utils/format');
+const { formatCoverage, formatDate, splitFilenameExt } = require('../utils/format');
 const { toCompanyTile } = require('./companyController');
 const { getStatusId } = require('../utils/statusIds');
 const { detectFileType } = require('../utils/fileSignature');
-const { syncLapsedPurchasedPolicies } = require('../utils/purchasedPolicy');
+const { formatClaimReference } = require('../utils/references');
+const {
+    fetchPurchasedPolicies,
+    fetchPurchasedPolicy,
+    toPurchasedPolicyView,
+    syncLapsedPurchasedPolicies,
+} = require('../utils/purchasedPolicy');
 
 // storage/uploads/claims/<claim_id>/ — outside public/, matches docs/BUILD_PLAN.md Task 9
 // and the existing seed_data.sql paths. Never the client's filename or extension: both are
@@ -26,38 +32,8 @@ function claimUploadDir(claimId) {
 // Shared view-model builders
 // ---------------------------------------------------------------------------
 
-// One eligible-policy row -> the radio-list item submit-claim.ejs renders, plus the
-// data-* attributes public/js/pages/submit-claim.js reads to swap the facts panel
-// when a different radio is checked. Pre-formatted strings, not raw values, so the
-// client script never re-implements formatCoverage/formatDate.
-function toEligiblePolicy(row, { localize, t, locale }) {
-    return {
-        id: row.purchased_policy_id,
-        name: localize(row, 'title'),
-        typePill: { icon: policyTypeIcon(row.policy_type_id), label: localize(row, 'type_name') },
-        company: toCompanyTile(
-            {
-                id: row.company_id,
-                name_am: row.company_name_am,
-                name_en: row.company_name_en,
-                name_ru: row.company_name_ru,
-                rating: row.rating,
-                logo_url: row.logo_url,
-            },
-            localize
-        ),
-        facts: {
-            policyNumber: row.reference,
-            status: t('status.active'),
-            maxCoverage: formatCoverage(row.max_coverage_amount, locale, t),
-            validUntil: formatDate(row.end_date, locale),
-        },
-    };
-}
-
-// The "Related Policy" facts panel on claim-detail — same shape as toEligiblePolicy's
-// `facts`/`company`/`typePill`, but the policy's OWN status (which may not be active by
-// the time an old claim is viewed), not a hardcoded "active".
+// The "Related Policy" facts panel on claim-detail. Reads the policy's OWN status — which
+// may no longer be active by the time an old claim is viewed — never a hardcoded "active".
 function toRelatedPolicy(row, { localize, t, locale }) {
     return {
         name: localize(row, 'title'),
@@ -82,50 +58,68 @@ function toRelatedPolicy(row, { localize, t, locale }) {
 }
 
 // ---------------------------------------------------------------------------
-// GET /claims/new
+// GET /claims/new — step 1: pick the policy
 // ---------------------------------------------------------------------------
 
+// The same list /my-policies renders, narrowed to what can actually be claimed against.
+// fetchPurchasedPolicies runs the lapse sync before it reads, so a policy whose term ended
+// or whose instalment went unpaid this morning is already out of the list — not offered
+// here and then refused on the next step. Active-only is decision D40 as amended (Task 9.3):
+// a chooser that lists things you cannot choose is noise, and /my-policies is where a
+// customer sees an expired policy with its status.
+async function selectClaimPolicy(req, res, next) {
+    const { localize, t, locale } = res.locals;
+
+    try {
+        const { rows } = await fetchPurchasedPolicies(req.session.user.id, { activeOnly: true });
+
+        renderPage(res, next, 'claim-select-policy', {
+            title: t('nav.newClaim'),
+            activeNav: null,
+            policies: rows.map((row) => toPurchasedPolicyView(row, { localize, t, locale })),
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// GET /claims/new/:policyId — step 2: the incident form, policy already chosen
+// ---------------------------------------------------------------------------
+
+// Ownership is in fetchPurchasedPolicy's WHERE: another customer's id returns no row and
+// lands on the ordinary 404, never a 403 that would confirm the policy exists. An OWNED
+// but no-longer-active policy (a bookmarked link, or one that lapsed since the picker
+// rendered) goes back to the picker rather than onto a form the POST would then reject.
+// None of this is the security boundary — submitClaim re-checks both on the POST.
 async function newClaimForm(req, res, next) {
     const { localize, t, locale } = res.locals;
 
     try {
-        // A policy that just lapsed (term ended, or an instalment went unpaid) must not be
-        // claimable — this query runs its own SQL rather than going through
-        // utils/purchasedPolicy.js, so it has to trigger the same lapse check itself.
-        await syncLapsedPurchasedPolicies(req.session.user.id);
+        const policyId = Number.parseInt(req.params.policyId, 10);
+        if (!Number.isInteger(policyId) || policyId <= 0) {
+            return next();
+        }
 
-        // Only ACTIVE policies are claimable — matches Task 9's own wording ("a claim can
-        // only be filed against a policy the user actually holds") and is enforced here in
-        // the query, not by filtering an unscoped list afterwards.
-        const [rows] = await pool.query(
-            `SELECT pp.id AS purchased_policy_id, pp.reference, pp.end_date,
-                    p.policy_type_id, p.title_am, p.title_en, p.title_ru, p.max_coverage_amount,
-                    pt.name_am AS type_name_am, pt.name_en AS type_name_en, pt.name_ru AS type_name_ru,
-                    c.id AS company_id, c.name_am AS company_name_am, c.name_en AS company_name_en,
-                    c.name_ru AS company_name_ru, c.rating, c.logo_url
-             FROM purchased_policy pp
-             JOIN policy p ON p.id = pp.policy_id
-             JOIN policy_type pt ON pt.id = p.policy_type_id
-             JOIN insurance_company c ON c.id = p.company_id
-             JOIN status s ON s.id = pp.status_id
-             WHERE pp.user_id = ? AND s.name = 'active'
-             ORDER BY pp.purchased_at DESC`,
-            [req.session.user.id]
-        );
+        const row = await fetchPurchasedPolicy(policyId, req.session.user.id);
+        if (!row) {
+            return next();
+        }
+        if (row.status_name !== 'active') {
+            return res.redirect('/claims/new');
+        }
 
         renderPage(res, next, 'submit-claim', {
-            title: 'Submit a Claim',
+            title: t('claims.new.formTitle'),
             activeNav: null,
-            eligiblePolicies: rows.map((row) => toEligiblePolicy(row, { localize, t, locale })),
+            policy: toPurchasedPolicyView(row, { localize, t, locale }),
             documentChecklist: [
-                'Police or incident report',
-                'Photos of damage',
-                'Repair or medical invoice',
-                "Driver's license / ID copy",
-                'Witness statements (if any)',
+                t('claims.new.checklist.policeReport'),
+                t('claims.new.checklist.photos'),
+                t('claims.new.checklist.invoice'),
+                t('claims.new.checklist.idCopy'),
+                t('claims.new.checklist.witness'),
             ],
-            errors: {},
-            form: {},
         });
     } catch (err) {
         next(err);
@@ -245,6 +239,13 @@ async function submitClaim(req, res, next) {
             );
             claimId = claimResult.insertId;
 
+            // The claim number, which embeds the id the INSERT just generated and so
+            // cannot be written by that INSERT. Being in the same transaction is what
+            // makes the two-step safe: either the row commits WITH its number, or neither
+            // exists — same pattern purchaseController.js uses for a policy's reference.
+            const reference = formatClaimReference(new Date().getFullYear(), claimId);
+            await connection.query('UPDATE claim SET reference = ? WHERE id = ?', [reference, claimId]);
+
             for (const file of validatedFiles) {
                 // The random name is what's used on disk and in file_path — never the
                 // client's own filename, which would be a path-traversal hole. The
@@ -301,26 +302,47 @@ async function listClaims(req, res, next) {
     const { localize, t, locale } = res.locals;
 
     try {
+        const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+        const conditions = ['pp.user_id = ?'];
+        const params = [req.session.user.id];
+
+        // Matches what the list actually SHOWS: the claim number and the policy title.
+        // All three locale columns, not just the active one — same reasoning
+        // utils/purchasedPolicy.js's fetchPurchasedPolicies gives for its own search.
+        if (search) {
+            conditions.push(`(
+                c.reference LIKE ?
+                OR p.title_am LIKE ? OR p.title_en LIKE ? OR p.title_ru LIKE ?
+            )`);
+            const like = `%${search}%`;
+            params.push(like, like, like, like);
+        }
+
         const [rows] = await pool.query(
-            `SELECT c.id, c.incident_date, c.claim_date, s.name AS status_name,
-                    p.title_am, p.title_en, p.title_ru
+            `SELECT c.id, c.reference, c.incident_date, c.claim_date, c.estimated_amount,
+                    s.name AS status_name, p.title_am, p.title_en, p.title_ru
              FROM claim c
              JOIN status s ON s.id = c.status_id
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
              JOIN policy p ON p.id = pp.policy_id
-             WHERE pp.user_id = ?
-             ORDER BY c.claim_date DESC`,
-            [req.session.user.id]
+             WHERE ${conditions.join(' AND ')}
+             ORDER BY c.claim_date DESC, c.id DESC`,
+            params
         );
 
         renderPage(res, next, 'claims-list', {
-            title: 'My Claims',
+            title: t('claims.title'),
             activeNav: null,
+            search,
+            totalCount: rows.length,
             claims: rows.map((row) => ({
                 id: row.id,
+                reference: row.reference,
                 policyName: localize(row, 'title'),
                 incidentDateLabel: formatDate(row.incident_date, locale),
                 submittedDateLabel: formatDate(row.claim_date, locale),
+                estimatedAmountLabel: row.estimated_amount != null ? formatCoverage(row.estimated_amount, locale, t) : null,
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
             })),
@@ -349,7 +371,8 @@ async function claimDetail(req, res, next) {
         // rows back, same as a nonexistent id — never a 403 that would confirm the claim
         // exists.
         const [rows] = await pool.query(
-            `SELECT c.id, c.description, c.incident_date, c.incident_location, c.estimated_amount,
+            `SELECT c.id, c.reference AS claim_reference, c.description, c.incident_date,
+                    c.incident_location, c.estimated_amount,
                     c.claim_date, c.note, s.name AS status_name,
                     pp.id AS purchased_policy_id, pp.reference, pp.end_date, pp.user_id,
                     ps.name AS pp_status_name,
@@ -385,6 +408,9 @@ async function claimDetail(req, res, next) {
             claimStatusOptions: CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
             claim: {
                 id: row.id,
+                // NULL for a handful of claims filed before the reference generator was
+                // wired up (Task 9.4) — the view falls back to #<id> for those.
+                reference: row.claim_reference,
                 description: row.description,
                 incidentDateLabel: formatDate(row.incident_date, locale),
                 submittedDateLabel: formatDate(row.claim_date, locale),
@@ -396,6 +422,11 @@ async function claimDetail(req, res, next) {
                 documents: documents.map((doc) => ({
                     id: doc.id,
                     fileName: doc.file_name,
+                    // The full name is kept above for the download link's filename and the
+                    // row's title="" tooltip; base/ext render as two elements (see
+                    // .file-name-base/.file-name-ext in base.css) so CSS ellipsis can
+                    // shorten the base to fit while the extension always stays visible.
+                    fileNameParts: splitFilenameExt(doc.file_name),
                     summary: `${doc.mime_type || ''} · ${formatDate(doc.uploaded_at, locale)}`,
                 })),
                 relatedPolicy: toRelatedPolicy(row, { localize, t, locale }),
@@ -457,7 +488,7 @@ async function adminClaimsList(req, res, next) {
         const statusFilter = CLAIM_STATUS_NAMES.includes(req.query.status) ? req.query.status : null;
 
         const [rows] = await pool.query(
-            `SELECT c.id, c.incident_date, c.claim_date, s.name AS status_name,
+            `SELECT c.id, c.reference, c.incident_date, c.claim_date, s.name AS status_name,
                     p.title_am, p.title_en, p.title_ru,
                     u.first_name, u.last_name
              FROM claim c
@@ -477,6 +508,9 @@ async function adminClaimsList(req, res, next) {
             statusOptions: CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
             claims: rows.map((row) => ({
                 id: row.id,
+                // NULL for claims filed before the reference generator was wired up
+                // (Task 9.4) — the view falls back to #<id> for those.
+                reference: row.reference,
                 policyName: localize(row, 'title'),
                 customerName: `${row.first_name} ${row.last_name}`,
                 incidentDateLabel: formatDate(row.incident_date, locale),
@@ -555,6 +589,7 @@ async function updateClaimStatus(req, res, next) {
 }
 
 module.exports = {
+    selectClaimPolicy,
     newClaimForm,
     submitClaim,
     listClaims,

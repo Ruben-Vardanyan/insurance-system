@@ -1,0 +1,31 @@
+/* NEW CLAIM, STEP 1 — pick the policy. The head band, grid and card are the shared
+   owned-policy components in base.css; only what makes a card a LINK lives here. */
+
+/* Same treatment as a.company-card: an anchor styled as a card must not inherit link
+   colour or underline. .mp-card is already display:flex (column), which an <a> is free
+   to be. The lift makes the whole-card-is-a-link affordance visible without a button —
+   translateY needs its own transition entry since it animates a property box-shadow's
+   line doesn't cover. */
+.cp-card {
+  text-decoration: none;
+  color: inherit;
+  transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+.cp-card:hover,
+.cp-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--shadow-pop);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+/* Sits where the status pill sits on every other card rendering this component
+   (/my-policies, the claim form) — this list is active-only, so a pill that would always
+   read "Active" is dropped in favour of the one thing that's actually useful here: the
+   call to act. mp-status-badge's flex-shrink/white-space are still wanted, so the class
+   stays; only the fill/shape/weight are its own. */
+.cp-arrow {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}

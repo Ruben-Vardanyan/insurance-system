@@ -10,7 +10,7 @@
     %>
     <div class="card cd-hero">
       <h1 class="serif">Claim Details</h1>
-      <div class="cd-ref">#<%= claim.id %> &nbsp; <%= claim.relatedPolicy.name %></div>
+      <div class="cd-ref"><%= claim.reference || ('#' + claim.id) %> &nbsp; <%= claim.relatedPolicy.name %></div>
 
       <div class="info-grid cd-info">
         <div class="info-box"><div class="k">Status</div><div class="v"><span class="status-pill status-<%= claim.statusName %>"><%= claim.statusLabel %></span></div></div>
@@ -49,7 +49,7 @@
           <div class="file-row">
             <div class="file-thumb">📄</div>
             <div class="file-meta">
-              <div class="file-name"><%= doc.fileName %></div>
+              <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
               <div class="file-sub"><%= doc.summary %></div>
             </div>
             <div class="file-actions">

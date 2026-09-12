@@ -5,6 +5,7 @@ const multer = require('multer');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 const { claimDocumentsUpload } = require('../middleware/upload');
 const {
+    selectClaimPolicy,
     newClaimForm,
     submitClaim,
     listClaims,
@@ -29,9 +30,16 @@ function upload(req, res, next) {
 }
 
 // A claim belongs to a user, so every customer-facing route here is behind requireAuth.
-router.get('/claims/new', requireAuth, newClaimForm);
-// State-changing -> POST, never GET (project rule). CSRF is global (server.js);
-// views/submit-claim.ejs carries the hidden _csrf field.
+//
+// Filing a claim is two steps (decision D40, as amended in Task 9.3): pick which active
+// policy it is against, then fill in the incident on a form that already knows the policy.
+// Both are GETs — nothing is written until the POST. `/claims/new/:policyId` has two
+// segments after /claims, so it can never be caught by `/claims/:id` below.
+router.get('/claims/new', requireAuth, selectClaimPolicy);
+router.get('/claims/new/:policyId', requireAuth, newClaimForm);
+// State-changing -> POST, never GET (project rule). CSRF is global (server.js); because
+// this form is multipart, views/submit-claim.ejs sends _csrf in the action's query string
+// rather than a hidden field — the view's own comment explains why a field can't work.
 router.post('/claims', requireAuth, upload, submitClaim);
 router.get('/claims', requireAuth, listClaims);
 router.get('/claims/:id', requireAuth, claimDetail);

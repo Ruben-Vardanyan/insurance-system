@@ -726,11 +726,14 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 /* EVERY table in this app is wider than a phone: five or six columns of dates, references
    and status pills. Without this the table drags the card, its grid track and the whole
    page wider than the viewport, and the entire layout reads as broken rather than just
-   the table. Wrap the <table> in .table-scroll so the TABLE scrolls sideways on its own.
-   Pair it with nowrap headers: once the table is free to be wider than the screen, there
-   is no reason to let "Incident Date" wrap onto two lines just to squeeze into it. */
+   the table. Wrap the <table> in .table-scroll so the TABLE scrolls sideways on its own,
+   and let every cell sit on one line — the whole point of the scroll container is that
+   cells no longer have to shrink to fit, so wrapping them anyway (a policy title
+   breaking across three lines to stay inside a column that could just be wider) fights
+   the fix instead of using it. min-width is 660px, not the original 560: claims-list.ejs
+   grew a sixth column (Estimated Amount) after that number was picked. */
 .table-scroll { overflow-x: auto; max-width: 100%; }
-.table-scroll .claims-table { min-width: 560px; }
+.table-scroll .claims-table { min-width: 660px; }
 
 .claims-table { width: 100%; border-collapse: collapse; }
 .claims-table th {
@@ -741,6 +744,7 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .claims-table td {
   padding: 16px 14px; font-size: 15px; color: var(--muted-2);
   border-bottom: 1px solid var(--border);
+  white-space: nowrap;
 }
 .claims-table tr:last-child td { border-bottom: none; }
 .claims-table td a { color: var(--accent); text-decoration: none; font-weight: 500; }
@@ -763,6 +767,42 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    size depending on which page you were on. Unified here on claim-detail's values. */
 .rp-company { font-size: 15px; color: var(--muted-2); margin-bottom: 3px; }
 .rp-name { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+
+/* ── OWNED-POLICY CARD ────────────────────────────────── */
+/* The card for a policy the customer already holds: logo, reference + title, status pill
+   top-right, then the type pill and company tag. Built for /my-policies (Task 9.2) and
+   moved here in 9.3 when two more pages started rendering the same card — the new-claim
+   policy picker (GET /claims/new) and the claim form's "Related Policy" block. What each
+   page adds BELOW the pills is its own (the list's date tiles live in my-policies.css). */
+.mp-head { background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 26px; }
+.mp-body { flex: 1; padding: 28px 0 56px; }
+
+.mp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  align-items: start; /* a short card must not stretch to match a taller row neighbour */
+}
+@media (max-width: 1024px) {
+  .mp-grid { grid-template-columns: 1fr; }
+}
+
+.mp-card { display: flex; flex-direction: column; gap: 14px; }
+.mp-card-head { display: flex; align-items: flex-start; gap: 14px; }
+.mp-titles { flex: 1; min-width: 0; }
+/* tabular-nums so a column of INS-2025-000NN references stays vertically aligned even
+   once ids widen past the padding (see utils/references.js). */
+.mp-ref {
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  margin-bottom: 4px;
+}
+.mp-pills { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+/* Status pill, top-right of the card head: holds its size against its flex siblings,
+   same reasoning as .mp-ref's white-space: nowrap. */
+.mp-status-badge { flex-shrink: 0; white-space: nowrap; }
 
 /* ── PAGER ────────────────────────────────────────────── */
 /* Moved out of css/pages/policy-browse.css in Task 9.1, when several lists were paged.
@@ -1207,7 +1247,15 @@ footer.site-footer {
   flex-shrink: 0;
 }
 .file-meta { flex: 1; min-width: 0; }
-.file-name { font-size: 16px; font-weight: 500; margin-bottom: 2px; }
+/* Split into two elements (utils/format.js's splitFilenameExt, mirrored in
+   submit-claim.js) rather than truncated as one string: only .file-name-base is allowed
+   to shrink and ellipsize, so .file-name-ext — flex-shrink: 0 — is NEVER cut, at any
+   width. A single-string ellipsis (even one computed to preserve the tail, as this used
+   to be) still has to be re-truncated by CSS on a narrow-enough card, and CSS truncates
+   from wherever the overflow is, which silently ate the extension it was meant to keep. */
+.file-name { display: flex; min-width: 0; font-size: 16px; font-weight: 500; margin-bottom: 2px; }
+.file-name-base { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.file-name-ext { flex-shrink: 0; white-space: nowrap; }
 .file-sub  { font-size: 13px; color: var(--muted); }
 .file-actions { display: flex; gap: 10px; }
 .link-btn {
@@ -1327,4 +1375,16 @@ footer.site-footer {
 
   .rp-company { font-size: 13px; }
   .rp-name { font-size: 16px; }
+
+  /* Owned-policy card: the reference + title + status pill row has no slack left at this
+     width, so it may wrap and everything in it steps down a size, rather than any one
+     piece (whichever line is longest that day) forcing the row wider than the screen. */
+  .mp-grid { gap: 14px; }
+  .mp-card { gap: 10px; }
+  .mp-card-head { flex-wrap: wrap; gap: 10px; }
+  .mp-card .status-pill,
+  .mp-card .type-pill,
+  .mp-card .tag { font-size: 11px; padding: 3px 9px; }
+  .mp-ref { font-size: 11px; }
+  .mp-card .btn-sm { padding: 7px 12px; font-size: 13px; }
 }

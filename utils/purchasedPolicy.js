@@ -70,11 +70,18 @@ const BASE_SELECT = `
 // the company name. Titles and names are matched across all three locale columns, not just
 // the active one, because localize() falls back to _am — a customer reading in English can
 // be looking at Armenian text and would otherwise search for what they see and find nothing.
-async function fetchPurchasedPolicies(userId, { search = '' } = {}) {
+async function fetchPurchasedPolicies(userId, { search = '', activeOnly = false } = {}) {
     await syncLapsedPurchasedPolicies(userId);
 
     const conditions = ['pp.user_id = ?'];
     const params = [userId];
+
+    // The claim picker (GET /claims/new) lists only what can actually be claimed against.
+    // Runs AFTER the lapse sync above, so a policy that expired this morning is already
+    // out of the list rather than offered and then refused on the next step.
+    if (activeOnly) {
+        conditions.push("s.name = 'active'");
+    }
 
     if (search) {
         conditions.push(`(

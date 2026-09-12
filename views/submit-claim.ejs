@@ -2,8 +2,8 @@
   <div class="wrap">
 
     <div class="card claim-hero">
-      <h1 class="serif">Submit a Claim</h1>
-      <p>Fill in the details below. Our team will review and respond within 48 hours.</p>
+      <h1 class="serif"><%= t('claims.new.formTitle') %></h1>
+      <p><%= t('claims.new.formIntro') %></p>
     </div>
 
     <%# CSRF token travels in the query string, not a hidden field: csurf() runs as
@@ -15,98 +15,51 @@
         check for this form. A hidden input would silently do nothing. %>
     <form method="post" action="/claims?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
 
+      <%# The aside comes FIRST in the markup on purpose. On a wide screen the grid places
+          it in the right column (submit-claim.css), beside the form; once the grid
+          collapses to one column, source order is reading order, and the owner wants the
+          policy and the checklist read before the form fields: Related Policy, Documents to
+          include, Incident Details, Uploaded Files, then the buttons. %>
       <div class="claim-grid">
-
-        <div class="claim-main">
-
-          <%#
-            Policy first, incident details second: the customer picks WHICH active policy
-            a claim is against before describing what happened, not after. This card used
-            to sit in the sidebar, after Incident Details in reading order — moved here to
-            match the actual order of the task.
-          %>
-          <div class="card">
-            <div class="card-label">Related Policy</div>
-
-            <% if (eligiblePolicies.length === 0) { %>
-              <p class="co-empty">You have no active policies to claim against. <a href="/policies">Browse policies</a> to buy one first.</p>
-            <% } else { %>
-              <%# RADIO, not a checkbox, and one name for the whole group: claim.purchased_policy_id
-                  is a single NOT NULL foreign key with no junction table behind it, so a claim
-                  belongs to exactly one purchased policy (decision D24). The name matches the
-                  'purchasedPolicyId' key Task 9's notification params use, so the form field,
-                  the column and the notification all say the same word. %>
-              <% eligiblePolicies.forEach((policy, i) => { %>
-                <label class="rp-row">
-                  <input type="radio" name="purchasedPolicyId" value="<%= policy.id %>" required <%= i === 0 ? 'checked' : '' %>
-                    data-policy-number="<%= policy.facts.policyNumber %>"
-                    data-status="<%= policy.facts.status %>"
-                    data-max-coverage="<%= policy.facts.maxCoverage %>"
-                    data-valid-until="<%= policy.facts.validUntil %>"/>
-                  <div class="logo-tile">
-                    <% if (policy.company.logoUrl) { %>
-                      <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
-                    <% } else { %>
-                      <%= policy.company.initial %>
-                    <% } %>
-                  </div>
-                  <div class="rp-info">
-                    <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
-                    <div class="rp-name"><%= policy.name %></div>
-                    <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
-                  </div>
-                </label>
-              <% }) %>
-
-              <div class="rp-facts">
-                <div class="kv"><span class="k">Policy #</span><span class="v" data-fact="policyNumber"><%= eligiblePolicies[0].facts.policyNumber %></span></div>
-                <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active" data-fact="status"><%= eligiblePolicies[0].facts.status %></span></span></div>
-                <div class="kv"><span class="k">Max Coverage</span><span class="v" data-fact="maxCoverage"><%= eligiblePolicies[0].facts.maxCoverage %></span></div>
-                <div class="kv"><span class="k">Valid Until</span><span class="v" data-fact="validUntil"><%= eligiblePolicies[0].facts.validUntil %></span></div>
-              </div>
-            <% } %>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Incident Details</h2>
-            <p class="card-sub">Provide accurate information about the incident.</p>
-
-            <div class="field-row">
-              <div class="field">
-                <label for="idate">Incident Date</label>
-                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" required/>
-              </div>
-              <div class="field">
-                <label for="iamt">Estimated Claim Amount (֏)</label>
-                <input id="iamt" name="estimatedAmount" type="number" min="0" step="1"/>
-              </div>
-            </div>
-            <div class="field">
-              <label for="iloc">Incident Location</label>
-              <input id="iloc" name="incidentLocation" type="text"/>
-            </div>
-            <div class="field">
-              <label for="idesc">Description Of Incident</label>
-              <textarea id="idesc" name="description" required></textarea>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2 class="card-title">Uploaded Files</h2>
-            <div class="dropzone">
-              <input id="files" name="documents" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple hidden/>
-              <label for="files">Drag &amp; Drop Files Here</label>
-            </div>
-            <h3 class="up-label">Selected Files</h3>
-            <div id="fileList"></div>
-          </div>
-
-        </div>
 
         <aside class="claim-side">
 
+          <%# Step 2 of filing a claim: the policy was chosen on /claims/new (step 1), so
+              this block SHOWS it rather than asking again — the same owned-policy card as
+              /my-policies, minus that page's date tiles and buttons. The hidden id is what
+              the POST reads; it is client-supplied and therefore not trusted — submitClaim
+              re-checks ownership and 'active' on the server (decision D24/D40). %>
           <div class="card">
-            <div class="card-label">Documents to include</div>
+            <div class="rp-head-row">
+              <div class="card-label"><%= t('claims.new.relatedPolicy') %></div>
+              <a class="rp-change" href="/claims/new"><%= t('claims.new.changePolicy') %></a>
+            </div>
+            <input type="hidden" name="purchasedPolicyId" value="<%= policy.id %>">
+
+            <div class="mp-card rp-selected">
+              <div class="mp-card-head">
+                <div class="logo-tile sm">
+                  <% if (policy.company.logoUrl) { %>
+                    <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+                  <% } else { %>
+                    <%= policy.company.initial %>
+                  <% } %>
+                </div>
+                <div class="mp-titles">
+                  <div class="mp-ref"><%= policy.reference %></div>
+                  <div class="rp-name"><%= policy.name %></div>
+                </div>
+                <span class="status-pill status-<%= policy.statusName %> mp-status-badge"><%= policy.statusLabel %></span>
+              </div>
+              <div class="mp-pills">
+                <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
+                <span class="tag"><%= policy.company.name %> · ★ <%= policy.company.rating %></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label"><%= t('claims.new.documentsToInclude') %></div>
             <% documentChecklist.forEach(item => { %>
               <div class="doc-row">
                 <span class="icon-dot yes">✓</span>
@@ -117,10 +70,61 @@
 
         </aside>
 
-      </div>
+        <div class="claim-main">
 
-      <div class="claim-submit">
-        <button class="btn btn-primary btn-block btn-lg" type="submit" <%= eligiblePolicies.length === 0 ? 'disabled' : '' %>>Submit Claim</button>
+          <div class="card">
+            <h2 class="card-title"><%= t('claims.new.incidentDetails') %></h2>
+            <p class="card-sub"><%= t('claims.new.incidentDetailsSub') %></p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="idate"><%= t('claims.new.incidentDate') %></label>
+                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" required/>
+              </div>
+              <div class="field">
+                <label for="iamt"><%= t('claims.new.estimatedAmount') %></label>
+                <input id="iamt" name="estimatedAmount" type="number" min="0" step="1"/>
+              </div>
+            </div>
+            <div class="field">
+              <label for="iloc"><%= t('claims.new.incidentLocation') %></label>
+              <input id="iloc" name="incidentLocation" type="text"/>
+            </div>
+            <div class="field">
+              <label for="idesc"><%= t('claims.new.description') %></label>
+              <textarea id="idesc" name="description" required></textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title"><%= t('claims.new.uploadedFiles') %></h2>
+            <%# The box itself is the <label>, so every pixel of it opens the file picker
+                with no script at all — it used to be a <div> around a small inline label,
+                and clicks in the box's padding did nothing. Drag-and-drop, adding to the
+                selection across several picks, and removing a file are all in
+                public/js/pages/submit-claim.js. %>
+            <label class="dropzone" for="files">
+              <input id="files" name="documents" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple hidden/>
+              <span class="dropzone-hint"><%= t('claims.new.dropHint') %></span>
+              <span class="dropzone-formats"><%= t('claims.new.dropFormats') %></span>
+            </label>
+            <h3 class="up-label"><%= t('claims.new.selectedFiles') %></h3>
+            <div id="fileList" data-remove-label="<%= t('claims.new.removeFile') %>"></div>
+          </div>
+
+          <%# Inside .claim-main, not a full-width sibling of .claim-grid, so the button
+              row matches the Uploaded Files column's width instead of spanning the page —
+              and, once the grid collapses on narrow screens, source order already puts it
+              last: Related Policy, Documents to include, Incident Details, Uploaded
+              Files, buttons. Cancel abandons the whole filing and returns to My Claims;
+              "Change policy" above is the way back to step 1 if only the policy is wrong. %>
+          <div class="claim-actions">
+            <a class="btn btn-outline btn-lg" href="/claims"><%= t('claims.new.cancel') %></a>
+            <button class="btn btn-primary btn-lg" type="submit"><%= t('claims.new.submit') %></button>
+          </div>
+
+        </div>
+
       </div>
 
     </form>

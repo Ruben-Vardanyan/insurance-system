@@ -1,2 +1,3 @@
-/* MY CLAIMS — layout is entirely shared components (.page-head, .claims-card,
-   .claims-table from base.css). Nothing page-specific to add yet. */
+/* MY CLAIMS — layout is entirely shared components: .mp-head/.mp-body (base.css, the
+   same head band /my-policies uses), .search-row/.search-box/.btn-search (base.css),
+   .claims-card/.claims-table/.table-scroll (base.css). Nothing page-specific to add yet. */

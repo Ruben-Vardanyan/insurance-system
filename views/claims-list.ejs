@@ -1,28 +1,65 @@
-<div class="page">
+<%# Same head-band/search shape as /my-policies (.mp-head/.mp-body, shared in base.css
+    since Task 9.3) — search here matches what the table actually shows: the claim
+    number and the policy it's against. The table itself keeps its existing look
+    (.claims-table, .st-<status> colours) per the owner's call; only the column order and
+    set changed: Status moved right after the claim number, and Estimated Amount — in the
+    schema and shown on claim-detail, but missing from this list — was added. %>
+<section class="mp-head">
   <div class="wrap">
-
     <div class="page-head">
-      <h1>My Claims</h1>
-      <p>Your submitted claims and their current status.</p>
+      <h1><%= t('claims.title') %></h1>
+      <p><%= t('claims.subtitle', { count: totalCount }) %></p>
     </div>
+
+    <%# GET, so no CSRF token — same reasoning as my-policies.ejs's search form. %>
+    <form class="search-row" method="get" action="/claims">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('claims.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
 
     <div class="card claims-card">
       <% if (claims.length === 0) { %>
-        <p class="co-empty">You haven't submitted any claims yet. <a href="/claims/new">Submit a claim</a>.</p>
+        <%# Two empty states, not one — same reasoning as my-policies.ejs: telling someone
+            with real claims that they have none, just because their search matched
+            nothing, is the classic bug of collapsing "no results" into "nothing exists". %>
+        <% if (search) { %>
+          <p class="co-empty"><%= t('claims.emptyFiltered') %> <a href="/claims"><%= t('claims.clearFilters') %></a></p>
+        <% } else { %>
+          <p class="co-empty"><%= t('claims.empty') %> <a href="/claims/new"><%= t('nav.newClaim') %></a></p>
+        <% } %>
       <% } else { %>
         <div class="table-scroll">
         <table class="claims-table">
           <thead>
-            <tr><th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
+            <tr>
+              <th><%= t('claims.columns.claimNumber') %></th>
+              <th><%= t('checkout.status') %></th>
+              <th><%= t('claims.columns.policy') %></th>
+              <th><%= t('claims.columns.incidentDate') %></th>
+              <th><%= t('claims.columns.submitted') %></th>
+              <th><%= t('claims.columns.estimatedAmount') %></th>
+            </tr>
           </thead>
           <tbody>
             <% claims.forEach(claim => { %>
               <tr>
-                <td><a href="/claims/<%= claim.id %>">#<%= claim.id %></a></td>
+                <%# reference is NULL for a handful of claims filed before the reference
+                    generator was wired up (Task 9.4) — #<id> is the same fallback the
+                    claim number itself was displayed as before that. %>
+                <td><a href="/claims/<%= claim.id %>"><%= claim.reference || ('#' + claim.id) %></a></td>
+                <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
                 <td class="strong"><%= claim.policyName %></td>
                 <td><%= claim.incidentDateLabel %></td>
                 <td><%= claim.submittedDateLabel %></td>
-                <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
+                <td><%= claim.estimatedAmountLabel || '—' %></td>
               </tr>
             <% }) %>
           </tbody>

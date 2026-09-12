@@ -1777,6 +1777,16 @@ which the old "you have no active policies" empty state didn't. Eligibility is s
 enforced server-side, in the query, on the step-2 GET and again on the POST — the button
 being hidden is UX, not the security boundary.
 
+> **Amended, Task 9.3.** The two-step shape D40 describes is now what is actually built
+> (`GET /claims/new` picks the policy, `GET /claims/new/:policyId` is the form; before 9.3
+> the code was a single page with a radio list). The picker is **active-only**, by the
+> owner's call. D40's reason for listing expired policies — letting a customer see *why*
+> they can't file — is served today by `/my-policies`, which shows every policy with its
+> status and was built after D40; the picker is a chooser, and a chooser that lists things
+> you cannot choose is noise. The server-side checks are unchanged: `fetchPurchasedPolicy`'s
+> ownership WHERE + an `active` check on the step-2 GET, and `submitClaim`'s own re-check on
+> the POST.
+
 **D41 — a claim can be edited or deleted only while `draft` or `submitted`; delete is a
 soft delete, not a transaction.** Locked the moment an admin moves it to
 `reviewing`/`approved`/`rejected`, because the decision was made against that exact

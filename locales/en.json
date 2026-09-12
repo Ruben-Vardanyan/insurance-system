@@ -399,6 +399,47 @@
   },
   "claims": {
     "title": "My Claims",
-    "clearFilters": "Clear filters"
+    "subtitle": "{{count}} claims",
+    "searchPlaceholder": "Search by claim number or policy",
+    "empty": "You haven't submitted any claims yet.",
+    "emptyFiltered": "No claims match your search.",
+    "clearFilters": "Clear filters",
+    "columns": {
+      "claimNumber": "Claim #",
+      "policy": "Policy",
+      "incidentDate": "Incident Date",
+      "submitted": "Submitted",
+      "estimatedAmount": "Estimated Amount"
+    },
+    "new": {
+      "choosePolicy": "Choose the policy this claim is for.",
+      "choose": "Choose",
+      "noActivePolicies": "You have no active policies to claim against.",
+      "changePolicy": "Change policy",
+      "relatedPolicy": "Related Policy",
+      "formTitle": "Submit a Claim",
+      "formIntro": "Fill in the details below. Our team will review and respond within 48 hours.",
+      "incidentDetails": "Incident Details",
+      "incidentDetailsSub": "Provide accurate information about the incident.",
+      "incidentDate": "Incident Date",
+      "estimatedAmount": "Estimated Claim Amount (֏)",
+      "incidentLocation": "Incident Location",
+      "description": "Description of Incident",
+      "uploadedFiles": "Uploaded Files",
+      "dropHint": "Drag & drop files here, or click to choose",
+      "dropFormats": "JPG, PNG or PDF",
+      "selectedFiles": "Selected Files",
+      "documentsToInclude": "Documents to include",
+      "submit": "Submit Claim",
+      "cancel": "Cancel",
+      "removeFile": "Remove",
+      "checklist": {
+        "policeReport": "Police or incident report",
+        "photos": "Photos of damage",
+        "invoice": "Repair or medical invoice",
+        "idCopy": "Driver's license / ID copy",
+        "witness": "Witness statements (if any)"
+      }
+    }
   }
 }

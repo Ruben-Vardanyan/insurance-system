@@ -66,18 +66,22 @@
 <div class="page auth-page">
   <div class="auth-card">
     <h1 class="serif">Login</h1>
-    <div class="field">
-      <label for="email">Email</label>
-      <input id="email" type="email"/>
-    </div>
-    <div class="field">
-      <label for="password">Password</label>
-      <input id="password" type="password"/>
-    </div>
-    <label class="check auth-check">
-      <input type="checkbox"/> Remember me
-    </label>
-    <button class="btn btn-primary btn-block btn-lg">Log In</button>
+    <!-- action makes this a real click-through for the static demo, matching what a
+         successful POST /login actually does. -->
+    <form action="dashboard.html">
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" type="email"/>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password"/>
+      </div>
+      <label class="check auth-check">
+        <input type="checkbox"/> Remember me
+      </label>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Log In</button>
+    </form>
     <p class="auth-alt">Don't have an account? <a href="register.html">Sign up →</a></p>
   </div>
 </div>

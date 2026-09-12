@@ -34,11 +34,17 @@
       </div>
 
       <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
       <div class="user-menu">
         <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <!-- My Policies / My Claims live in this dropdown rather than the top bar (Task
+             9.1): the bar already carries Dashboard/Policies/Companies plus Compare, New
+             Claim and the avatar, and it collapses to a burger at 1024px. -->
         <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
           <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
       </div>
@@ -55,11 +61,19 @@
   <div class="nav-backdrop"></div>
   <aside class="nav-drawer" id="nav-drawer">
     <a class="drawer-link" href="dashboard.html">Dashboard</a>
-    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
     <a class="drawer-link" href="policy-browse.html">Policies</a>
     <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
     <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
-    <a class="btn btn-light drawer-btn" href="submit-claim.html">New Claim</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
 
     <div class="drawer-lang">
       <button type="button" class="active">Eng</button>
@@ -77,16 +91,21 @@
     <div class="card conf-hero">
       <div class="conf-check">✓</div>
       <h1 class="serif">You're covered!</h1>
-      <p>Your policy has been successfully purchased. A confirmation email has been sent to <strong>rubenvardanyan@example.com</strong></p>
+      <!-- No email claim: nothing in this project sends one, and the reference below is
+           how a customer actually keeps hold of the purchase. -->
+      <p>Your policy has been successfully purchased. Keep your reference number for your records.</p>
       <div class="conf-ref">
         <div class="ref-k">Policy Reference</div>
-        <div class="ref-v">INS-2025-00847</div>
+        <div class="ref-v">INS-2026-00042</div>
       </div>
-    </div>
 
-    <div class="conf-actions">
-      <a class="btn btn-primary btn-lg" href="dashboard.html">Go to Dashboard</a>
-      <a class="btn btn-outline btn-lg" href="#">Download PDF</a>
+      <!-- Inside the hero, not in a row of its own below it. "Download PDF" is gone —
+           nothing generates one — which left this as a lone half-width cell in a
+           two-column grid, an orphan pinned to the left. It belongs here anyway: it's
+           the single next step, right where the eye already is after the reference. -->
+      <div class="conf-cta">
+        <a class="btn btn-primary btn-lg" href="dashboard.html">Go to Dashboard</a>
+      </div>
     </div>
 
     <div class="card">
@@ -101,20 +120,35 @@
 
       <div class="info-grid conf-info">
         <div class="info-box"><div class="k">Status</div><div class="v green">● Active</div></div>
-        <div class="info-box"><div class="k">Start Date</div><div class="v">Jan 15, 2025</div></div>
-        <div class="info-box"><div class="k">End Date</div><div class="v">Jan 15, 2025</div></div>
-        <div class="info-box"><div class="k">Duration</div><div class="v">6 Months</div></div>
-        <div class="info-box"><div class="k">Max Coverage</div><div class="v">10,000,000 AMD</div></div>
-        <div class="info-box"><div class="k">Claim Response</div><div class="v">24 Hours</div></div>
+        <div class="info-box"><div class="k">Start Date</div><div class="v">March 15, 2026</div></div>
+        <div class="info-box"><div class="k">End Date</div><div class="v">September 15, 2026</div></div>
+        <div class="info-box"><div class="k">Duration</div><div class="v">6 months</div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v">10M ֏</div></div>
+        <!-- A fixed service promise, the same for every policy — not a column, and not
+             derived from one. -->
+        <div class="info-box"><div class="k">Claim Response</div><div class="v">Within 48 hours</div></div>
       </div>
 
       <div class="conf-pay">
-        <div class="kv"><span class="k">Payment method</span><span class="v">💳 Visa ···4242</span></div>
-        <div class="kv"><span class="k">Payment date</span><span class="v">Jan 15, 2025 · 14:32</span></div>
-        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
-        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
-        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
-        <div class="kv"><span class="k">Total Paid</span><span class="v accent">162,100 AMD</span></div>
+        <div class="kv">
+          <span class="k">Payment Method</span>
+          <span class="v">Card · Visa · •••• 4242</span>
+        </div>
+        <div class="kv"><span class="k">Payment Date</span><span class="v">March 15, 2026</span></div>
+
+        <!-- Only rendered when a discount is actually deducted — a "Discount: 0" row is
+             clutter, not transparency. -->
+        <div class="kv"><span class="k">Before Discount</span><span class="v">280,800 ֏</span></div>
+        <div class="kv"><span class="k">Annual Plan Discount (9%)</span><span class="v green">−25,272 ֏</span></div>
+
+        <div class="kv"><span class="k">Total for Term</span><span class="v">255,528 ֏</span></div>
+        <div class="kv">
+          <span class="k">Monthly Instalment</span>
+          <span class="v">42,588 ֏ <small class="os-count">× 6</small></span>
+        </div>
+
+        <div class="kv"><span class="k">Paid Today</span><span class="v accent">42,588 ֏</span></div>
+        <div class="kv"><span class="k">Next Payment</span><span class="v">April 15, 2026</span></div>
       </div>
     </div>
 

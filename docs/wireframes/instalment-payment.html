@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Pay Instalment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/instalment-payment.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html" class="active">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link active" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<div class="page-narrow">
+  <div class="wrap ip-wrap">
+
+    <!-- A single narrow column, not checkout's two-column layout: there is no billing
+         block to collect (it was snapshotted at purchase) and the summary is four rows,
+         so a sidebar would be an empty column. action points back at
+         purchased-policy.html for this static demo — the real app redirects to the
+         policy's own page once the payment commits. -->
+    <form action="purchased-policy.html">
+      <div class="card">
+        <h1 class="card-title">Pay Instalment</h1>
+        <p class="card-sub">Pay the next instalment on this policy.</p>
+
+        <div class="ip-policy">
+          <div class="logo-tile sm">🏛</div>
+          <div>
+            <div class="rp-company">Ararat Insurance · ★ 9.2</div>
+            <div class="ip-name">Comprehensive Auto Shield</div>
+            <div class="ip-ref">INS-2025-00001</div>
+          </div>
+        </div>
+
+        <div class="ip-summary">
+          <div class="kv"><span class="k">Instalment</span><span class="v">6 / 12</span></div>
+          <div class="kv"><span class="k">Next Payment</span><span class="v">September 20, 2026</span></div>
+          <div class="kv"><span class="k">Total for Term</span><span class="v">540,000 ֏</span></div>
+          <!-- Display-only — there is no amount field on this form, since the server
+               derives what to charge from stored columns, exactly as checkout has no
+               price field a customer could tamper with. -->
+          <div class="kv total"><span class="k">Paying Today</span><span class="v">45,000 ֏</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Payment Method</h2>
+        <p class="card-sub">Enter your card details to complete this payment.</p>
+
+        <div class="card-details">
+          <div class="field">
+            <label for="chn">Cardholder Name</label>
+            <input id="chn" type="text" autocomplete="cc-name" value="Ruben Vardanyan"/>
+          </div>
+          <div class="field">
+            <!-- Empty, same as the number field below: it only fills in once digits
+                 are actually typed. -->
+            <div class="field-label-row">
+              <label for="cnum">Card Number</label>
+              <span class="card-brand"></span>
+            </div>
+            <!-- No value: never stored, logged, or re-rendered — unlike cardholder
+                 name/expiry, which DO echo back on a failed resubmission. -->
+            <input id="cnum" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23"/>
+          </div>
+          <div class="field-row field-row-tight">
+            <div class="field">
+              <label for="exp">Expiry</label>
+              <input id="exp" type="text" autocomplete="cc-exp" value="12 / 27"/>
+            </div>
+            <div class="field">
+              <!-- Never re-rendered, same reasoning as the card number above. -->
+              <label for="cvv">CVV</label>
+              <input id="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="ip-actions">
+          <button class="btn btn-primary btn-lg" type="submit">Pay 45,000 ֏</button>
+          <a class="btn btn-outline btn-lg" href="purchased-policy.html">Cancel</a>
+        </div>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/instalment-payment.js" defer></script>
+</body>
+</html>

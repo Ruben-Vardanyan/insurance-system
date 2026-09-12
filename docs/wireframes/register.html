@@ -66,33 +66,38 @@
 <div class="page auth-page">
   <div class="auth-card wide">
     <h1 class="serif">Create account</h1>
-    <div class="field-row">
-      <div class="field">
-        <label for="fn">First Name</label>
-        <input id="fn" type="text"/>
+    <!-- action makes this a real click-through for the static demo, matching what a
+         successful POST /register actually does (the app signs the customer straight
+         in, same as login). -->
+    <form action="dashboard.html">
+      <div class="field-row">
+        <div class="field">
+          <label for="fn">First Name</label>
+          <input id="fn" type="text"/>
+        </div>
+        <div class="field">
+          <label for="ln">Last Name</label>
+          <input id="ln" type="text"/>
+        </div>
       </div>
       <div class="field">
-        <label for="ln">Last Name</label>
-        <input id="ln" type="text"/>
+        <label for="em">Email</label>
+        <input id="em" type="email"/>
       </div>
-    </div>
-    <div class="field">
-      <label for="em">Email</label>
-      <input id="em" type="email"/>
-    </div>
-    <div class="field">
-      <label for="ph">Phone Number</label>
-      <input id="ph" type="tel"/>
-    </div>
-    <div class="field">
-      <label for="pw">Password</label>
-      <input id="pw" type="password"/>
-    </div>
-    <label class="check auth-check">
-      <input type="checkbox"/>
-      <span>I accept with <a href="privacy-policy.html">term of services</a> and <a href="privacy-policy.html">privacy policy</a></span>
-    </label>
-    <button class="btn btn-primary btn-block btn-lg">Sign Up</button>
+      <div class="field">
+        <label for="ph">Phone Number</label>
+        <input id="ph" type="tel"/>
+      </div>
+      <div class="field">
+        <label for="pw">Password</label>
+        <input id="pw" type="password"/>
+      </div>
+      <label class="check auth-check">
+        <input type="checkbox"/>
+        <span>I accept with <a href="privacy-policy.html">term of services</a> and <a href="privacy-policy.html">privacy policy</a></span>
+      </label>
+      <button class="btn btn-primary btn-block btn-lg" type="submit">Sign Up</button>
+    </form>
     <p class="auth-alt">Already have an account? <a href="login.html">Log In →</a></p>
   </div>
 </div>

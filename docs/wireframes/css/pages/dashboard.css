@@ -35,23 +35,9 @@
 .nt-msg { font-size: 16px; font-weight: 500; margin-bottom: 3px; }
 .nt-when { font-size: 14px; color: var(--muted); }
 
-/* claims table */
-.claims-card { margin-top: 22px; }
-.claims-table { width: 100%; border-collapse: collapse; }
-.claims-table th {
-  text-align: left; font-size: 14px; font-weight: 400; color: var(--muted-2);
-  padding: 12px 14px; border-bottom: 1px solid var(--border);
-}
-.claims-table td {
-  padding: 16px 14px; font-size: 15px; color: var(--muted-2);
-  border-bottom: 1px solid var(--border);
-}
-.claims-table tr:last-child td { border-bottom: none; }
-.claims-table td a { color: var(--accent); text-decoration: none; font-weight: 500; }
-.claims-table td.strong { color: var(--text); font-weight: 600; }
-.st-approved  { color: var(--green) !important; font-weight: 500; }
-.st-reviewing { color: var(--amber) !important; font-weight: 500; }
-.st-rejected  { color: var(--red)   !important; font-weight: 500; }
+/* .claims-card/.claims-table/.table-scroll/.st-* are shared components in base.css now
+   (My Claims and Admin Claims render the same table) — this page only adds its own
+   mobile override below, hiding a column too narrow to earn its place on a phone. */
 
 @media (max-width: 1020px) { .dash-grid { grid-template-columns: 1fr; } }
 @media (max-width: 760px)  { .claims-table th:nth-child(3), .claims-table td:nth-child(3) { display: none; } }

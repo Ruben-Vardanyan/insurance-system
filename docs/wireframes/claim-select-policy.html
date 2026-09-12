@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — New Claim</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/claim-select-policy.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<!-- Step 1 of filing a claim: which policy is it against? The same head band, grid and
+     card as /my-policies (shared .mp-* components), listing ACTIVE policies only — a
+     chooser over a handful of owned policies, not a catalog, so no search box. The whole
+     card is the link; a full-width button per card was tried and dropped as too heavy,
+     and the status pill was dropped too (every card here reads "Active" — the list
+     itself already says that). A small "Choose →" sign sits where the pill was, and the
+     card's hover state (border + lift) is the rest of the affordance. -->
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>New Claim</h1>
+      <p>Choose the policy this claim is for.</p>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <div class="mp-grid">
+
+      <a class="card mp-card cp-card" href="submit-claim.html">
+        <div class="mp-card-head">
+          <div class="logo-tile sm">🏛</div>
+          <div class="mp-titles">
+            <div class="mp-ref">INS-2025-00001</div>
+            <div class="rp-name">Comprehensive Auto Shield</div>
+          </div>
+          <span class="cp-arrow mp-status-badge">Choose →</span>
+        </div>
+        <div class="mp-pills">
+          <span class="type-pill">🚗 Auto</span>
+          <span class="tag">Ararat Insurance · ★ 9.2</span>
+        </div>
+      </a>
+
+      <a class="card mp-card cp-card" href="submit-claim.html">
+        <div class="mp-card-head">
+          <div class="logo-tile sm">🏥</div>
+          <div class="mp-titles">
+            <div class="mp-ref">INS-2025-00014</div>
+            <div class="rp-name">Essential Health Plan</div>
+          </div>
+          <span class="cp-arrow mp-status-badge">Choose →</span>
+        </div>
+        <div class="mp-pills">
+          <span class="type-pill">🏥 Health</span>
+          <span class="tag">Yerevan Medical Insurance · ★ 8.7</span>
+        </div>
+      </a>
+
+      <a class="card mp-card cp-card" href="submit-claim.html">
+        <div class="mp-card-head">
+          <div class="logo-tile sm">V</div>
+          <div class="mp-titles">
+            <div class="mp-ref">INS-2026-00041</div>
+            <div class="rp-name">Traveler Europe</div>
+          </div>
+          <span class="cp-arrow mp-status-badge">Choose →</span>
+        </div>
+        <div class="mp-pills">
+          <span class="type-pill">✈️ Travel</span>
+          <span class="tag">VitaSecure · ★ 8.1</span>
+        </div>
+      </a>
+
+    </div>
+
+    <!-- Empty state — no active policies to claim against:
+    <div class="card co-empty">
+      You have no active policy to file a claim against. <a href="policy-browse.html">Browse Policies</a>
+    </div>
+    -->
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/claim-select-policy.js" defer></script>
+</body>
+</html>

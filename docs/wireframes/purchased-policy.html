@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Policy Details</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/purchased-policy.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html" class="active">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link active" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap">
+
+    <!-- Sized to match /my-policies' card scale (Task 9.2) rather than the much larger
+         hero this page used to carry — it sits right below a page full of smaller cards,
+         so a dramatically bigger hero read as a jump, not a detail view. -->
+    <div class="card pp-hero">
+      <div class="pp-head">
+        <div class="logo-tile">🏛</div>
+        <div>
+          <div class="rp-company">Ararat Insurance · ★ 9.2</div>
+          <h1 class="rp-name">Comprehensive Auto Shield</h1>
+          <div class="pp-ref">INS-2025-00001</div>
+        </div>
+        <span class="status-pill status-active">Active</span>
+      </div>
+
+      <div class="info-grid pp-info">
+        <div class="info-box"><div class="k">Start Date</div><div class="v">March 1, 2026</div></div>
+        <div class="info-box"><div class="k">End Date</div><div class="v">March 1, 2027</div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v">10M ֏</div></div>
+      </div>
+
+      <div class="pp-actions">
+        <a class="btn btn-outline" href="claims-list.html">Claims for this Policy (2)</a>
+        <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      </div>
+    </div>
+
+    <!-- The one thing on this page a customer can act on, so it gets its own band rather
+         than a row buried in the money table — shown only within 14 days of the due date
+         (isDueSoon). Paying earlier is still reachable via the Contract card's own "Next
+         Payment" row, just not surfaced this prominently that far out. -->
+    <div class="card pp-due">
+      <div>
+        <div class="pp-due-k">Next Instalment</div>
+        <div class="pp-due-v">45,000 ֏</div>
+        <div class="pp-due-sub">Pay by September 20, 2026</div>
+      </div>
+      <a class="btn btn-primary btn-lg" href="instalment-payment.html">Pay Now</a>
+    </div>
+
+    <div class="pp-grid">
+
+      <div class="card">
+        <h2 class="card-title">Coverage</h2>
+        <p class="pp-desc">Comprehensive protection for your vehicle, covering collision, theft, and third-party liability up to the policy's maximum.</p>
+
+        <h3 class="cov-title">What's Covered</h3>
+        <ul class="cov-list">
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Collision Damage</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Theft Protection</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Third-Party Liability</div><div class="cov-s">Up to 5M ֏</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Roadside Assistance</div></div></li>
+        </ul>
+
+        <h3 class="cov-title mt">Not Covered</h3>
+        <ul class="cov-list">
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Off-Road Use</div></div></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Contract &amp; Payments</h2>
+        <div class="pp-facts">
+          <div class="kv"><span class="k">Policy #</span><span class="v">INS-2025-00001</span></div>
+          <div class="kv"><span class="k">Purchased On</span><span class="v">March 1, 2026</span></div>
+          <div class="kv"><span class="k">Payment Plan</span><span class="v">Monthly</span></div>
+          <div class="kv"><span class="k">Total for Term</span><span class="v">540,000 ֏</span></div>
+          <div class="kv"><span class="k">Monthly Instalment</span><span class="v">45,000 ֏</span></div>
+          <div class="kv"><span class="k">Paid So Far</span><span class="v">6 / 12</span></div>
+          <div class="kv">
+            <span class="k">Remaining</span>
+            <span class="v">270,000 ֏ <small class="os-count">· 6 months</small></span>
+          </div>
+          <div class="kv total"><span class="k">Next Payment</span><span class="v">September 20, 2026</span></div>
+        </div>
+      </div>
+
+      <div class="card pp-payments">
+        <h2 class="card-title">Payment History</h2>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th>Payment Date</th>
+              <th>Method</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>August 20, 2026</td>
+              <td>Card <span class="pp-card">· Visa · •••• 4242</span></td>
+              <td class="strong">45,000 ֏</td>
+              <td><span class="status-pill status-completed">Completed</span></td>
+            </tr>
+            <tr>
+              <td>July 20, 2026</td>
+              <td>Card <span class="pp-card">· Visa · •••• 4242</span></td>
+              <td class="strong">45,000 ֏</td>
+              <td><span class="status-pill status-completed">Completed</span></td>
+            </tr>
+            <tr>
+              <td>March 1, 2026</td>
+              <td>Card <span class="pp-card">· Visa · •••• 4242</span></td>
+              <td class="strong">45,000 ֏</td>
+              <td><span class="status-pill status-completed">Completed</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/purchased-policy.js" defer></script>
+</body>
+</html>

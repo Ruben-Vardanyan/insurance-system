@@ -34,11 +34,14 @@
       </div>
 
       <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
       <div class="user-menu">
         <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
         <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html" class="active">My Claims</a>
           <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
       </div>
@@ -49,17 +52,22 @@
     </button>
   </div>
 
-  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
-       which would kill the slide transition. They are hidden via visibility in
-       CSS, which still keeps them out of the tab order and the a11y tree. -->
   <div class="nav-backdrop"></div>
   <aside class="nav-drawer" id="nav-drawer">
     <a class="drawer-link" href="dashboard.html">Dashboard</a>
-    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link active" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
     <a class="drawer-link" href="policy-browse.html">Policies</a>
     <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
     <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
-    <a class="btn btn-light drawer-btn" href="submit-claim.html">New Claim</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
 
     <div class="drawer-lang">
       <button type="button" class="active">Eng</button>
@@ -74,39 +82,78 @@
 <div class="page">
   <div class="wrap">
 
-    <!-- These three boxes used to mirror the POLICY's own dates/duration/coverage --
-         fields that already have a home in the "Related Policy" card below, and don't
-         exist as columns on the claim at all in the case of Duration/Claim Response.
-         Fixed to show the CLAIM's own fields instead (design question #2, CLAUDE.md --
-         resolved, see decision D36, Task 9). -->
+    <!-- Sized to match /my-policies/:id's hero scale (Task 9.4), rather than this page's
+         own much larger hero (34px h1, 30px padding) it used to carry. Status now sits
+         in the head row next to the title, so the three info boxes below are the OTHER
+         headline facts (Incident Date / Submitted / Policy), not a repeat of the pill —
+         these are the CLAIM's own fields, not the policy's (resolved design question:
+         the boxes used to mirror start/end date/duration/coverage, none of which the
+         claim itself has). -->
     <div class="card cd-hero">
-      <h1 class="serif">Claim Details</h1>
-      <div class="cd-ref">#39 &nbsp; Essential Health Plan</div>
+      <div class="cd-head">
+        <div>
+          <h1 class="serif">Claim Details</h1>
+          <div class="cd-ref">CLM-2026-00024</div>
+        </div>
+        <span class="status-pill status-submitted">Submitted</span>
+      </div>
 
       <div class="info-grid cd-info">
-        <div class="info-box"><div class="k">Status</div><div class="v"><span class="status-pill status-reviewing">Reviewing</span></div></div>
-        <div class="info-box"><div class="k">Incident Date</div><div class="v">February 28, 2026</div></div>
-        <div class="info-box"><div class="k">Submitted</div><div class="v">March 1, 2026</div></div>
+        <div class="info-box"><div class="k">Incident Date</div><div class="v">September 10, 2026</div></div>
+        <div class="info-box"><div class="k">Submitted</div><div class="v">September 12, 2026</div></div>
+        <div class="info-box"><div class="k">Policy</div><div class="v">Auto Standard</div></div>
       </div>
+
+      <!-- Edit + Delete — only the claim's own owner sees this, and only while it's
+           still editable (draft/submitted; locked the moment an admin starts
+           reviewing it). No window.confirm(): Delete swaps for the inline "are you
+           sure" bar instead of a browser-blocking dialog. -->
+      <div class="cd-actions">
+        <a class="btn btn-outline" href="claim-edit.html">Edit</a>
+        <button type="button" class="btn btn-outline btn-danger">Delete</button>
+      </div>
+      <!-- The confirm state, shown here as a static example rather than toggled live:
+      <div class="claim-delete-confirm">
+        <span>Delete this claim? This can't be undone.</span>
+        <div class="claim-delete-confirm-actions">
+          <button type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm">Yes, delete</button>
+        </div>
+      </div>
+      -->
+
+      <!-- Once a claim is approved/reviewing/rejected, Edit/Delete are gone entirely —
+           no disabled buttons, since D41's window has already closed for good. -->
+
+      <!-- Withdrawn notice — admin-only. The owner of a withdrawn claim gets a 404 on
+           this page (the same as the list hiding it), since withdrawing IS an audit-
+           trail record, not a live view for its own owner to keep seeing.
+      <div class="cd-withdrawn">Withdrawn on September 6, 2026</div>
+      -->
     </div>
 
     <div class="cd-grid">
 
       <div class="card">
         <div class="card-label">Incident Description</div>
-        <p class="cd-desc">On February 28, 2026, I was admitted to Yerevan Medical Center for an emergency appendectomy. The surgery was completed successfully and I was discharged on December 30, 2024. Total medical expenses incurred were 450,000 including surgery, anesthesia, hospital stay, and post-operative medications.</p>
+        <p class="cd-desc">On September 10, 2026, an unknown vehicle scratched the right side of my car while it was parked at Republic Square. There is visible paint transfer and a dent on the rear door.</p>
 
-        <div class="cd-facts">
-          <div class="kv"><span class="k">Location</span><span class="v">Yerevan Medical Center</span></div>
-          <div class="kv"><span class="k">Estimated Amount</span><span class="v">450,000 AMD</span></div>
+        <div class="cd-facts cd-incident-facts">
+          <div class="kv"><span class="k">Location</span><span class="v">Yerevan, Republic Square</span></div>
+          <div class="kv"><span class="k">Estimated Amount</span><span class="v">15,000 ֏</span></div>
         </div>
+
+        <!-- Only shown once an admin has actually left one:
+        <div class="card-label cd-files-label">Note From Reviewer</div>
+        <p class="cd-desc">Approved for 60% coverage — missing repair invoice for the rest.</p>
+        -->
 
         <div class="card-label cd-files-label">Uploaded Files</div>
         <div class="file-row">
-          <div class="file-thumb">📄</div>
+          <div class="file-thumb">🖼️</div>
           <div class="file-meta">
-            <div class="file-name">File_name.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
+            <div class="file-name"><span class="file-name-base">scratch_damage_photo</span><span class="file-name-ext">.jpg</span></div>
+            <div class="file-sub">Image · 1.4MB</div>
           </div>
           <div class="file-actions">
             <a class="link-btn" href="#">Download</a>
@@ -115,23 +162,18 @@
         <div class="file-row">
           <div class="file-thumb">📄</div>
           <div class="file-meta">
-            <div class="file-name">File_name2.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
+            <div class="file-name"><span class="file-name-base">repair_invoice</span><span class="file-name-ext">.pdf</span></div>
+            <div class="file-sub">PDF Document · 220.5KB</div>
           </div>
           <div class="file-actions">
             <a class="link-btn" href="#">Download</a>
           </div>
         </div>
-        <div class="file-row">
-          <div class="file-thumb">📄</div>
-          <div class="file-meta">
-            <div class="file-name">File_name3.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
-          </div>
-          <div class="file-actions">
-            <a class="link-btn" href="#">Download</a>
-          </div>
-        </div>
+
+        <!-- No files uploaded:
+        <div class="card-label cd-files-label">Uploaded Files</div>
+        <p class="co-empty">No files were uploaded with this claim.</p>
+        -->
       </div>
 
       <div class="card">
@@ -141,32 +183,31 @@
           <div class="logo-tile">🏛</div>
           <div>
             <div class="rp-company">Ararat Insurance · ★ 9.2</div>
-            <div class="rp-name">Comprehensive Auto Shield</div>
+            <div class="rp-name">Auto Standard</div>
             <div class="type-pill">🚗 Auto</div>
           </div>
         </div>
 
-        <!-- Discount (5%) / Claimed Amount dropped: same reasoning as decision D25,
-             applied here for consistency -- neither has a backing column. -->
         <div class="cd-facts">
-          <div class="kv"><span class="k">Policy #</span><span class="v">POL-2024-0214</span></div>
+          <div class="kv"><span class="k">Policy #</span><span class="v">INS-2025-00001</span></div>
           <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active">Active</span></span></div>
-          <div class="kv"><span class="k">Max Coverage</span><span class="v">5,000,000 AMD</span></div>
-          <div class="kv"><span class="k">Valid Until</span><span class="v">Mar 1, 2025</span></div>
+          <div class="kv"><span class="k">Max Coverage</span><span class="v">10M ֏</span></div>
+          <div class="kv"><span class="k">Valid Until</span><span class="v">March 1, 2027</span></div>
         </div>
       </div>
 
-      <!-- Admin-only card (D35, pulled forward from Task 11): visible when the session
-           user's role is 'admin'. No dedicated admin wireframe existed before this --
-           claim-detail.html doubles as both views, same as the real page. -->
+      <!-- Admin-only card: spans both columns so it doesn't leave an orphaned
+           half-empty row next to Related Policy. -->
       <div class="card cd-admin-review">
         <div class="card-label">Admin Review</div>
-        <form method="post" action="#">
+        <!-- Self-targeting: the real POST redirects back to this same claim's page with
+             the new status applied. -->
+        <form method="post" action="claim-detail.html">
           <div class="field">
             <label for="status">Status</label>
             <select id="status">
-              <option>Submitted</option>
-              <option selected>Reviewing</option>
+              <option selected>Submitted</option>
+              <option>Reviewing</option>
               <option>Approved</option>
               <option>Rejected</option>
             </select>

@@ -34,11 +34,14 @@
       </div>
 
       <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
       <div class="user-menu">
         <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
         <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
           <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
       </div>
@@ -49,17 +52,22 @@
     </button>
   </div>
 
-  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
-       which would kill the slide transition. They are hidden via visibility in
-       CSS, which still keeps them out of the tab order and the a11y tree. -->
   <div class="nav-backdrop"></div>
   <aside class="nav-drawer" id="nav-drawer">
     <a class="drawer-link" href="dashboard.html">Dashboard</a>
-    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
     <a class="drawer-link" href="policy-browse.html">Policies</a>
     <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
     <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
-    <a class="btn btn-light drawer-btn" href="submit-claim.html">New Claim</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
 
     <div class="drawer-lang">
       <button type="button" class="active">Eng</button>
@@ -72,61 +80,87 @@
 </nav>
 
 <div class="page">
-  <div class="wrap pay-grid">
+  <!-- The form IS the grid wrapper, same as the real app (a single POST /purchase
+       carries the card, billing and quote fields together). action points at
+       confirmation.html for this static demo — the real one redirects to the newly
+       purchased policy's own confirmation once the transaction commits. -->
+  <form class="wrap pay-grid" action="confirmation.html">
 
     <div class="pay-main">
 
+      <!-- Card only, so there is no method chooser and no network chooser: the network
+           is read off the number's leading digits and echoed on the label row via
+           #cardBrand — nothing it displays is submitted or trusted. The number and CVV
+           are never stored, logged, or re-rendered. -->
       <div class="card">
-        <h1 class="card-title">Payment Method</h1>
-        <p class="card-sub">Choose how you'd like to pay for your policy.</p>
+        <h1 class="card-title">Payment</h1>
+        <p class="card-sub">Enter your card details to complete the purchase.</p>
 
-        <div class="method-grid">
-          <button class="method active"><div class="m-ico">💳</div><div class="m-lbl">Credit / Debit</div></button>
-          <button class="method"><div class="m-ico">🏦</div><div class="m-lbl">Bank Transfer</div></button>
-          <button class="method"><div class="m-ico">📱</div><div class="m-lbl">Online Wallet</div></button>
-          <button class="method"><div class="m-ico">💵</div><div class="m-lbl">Cash</div></button>
-        </div>
-
-        <div class="field">
-          <label for="chn">Cardholder Name</label>
-          <input id="chn" type="text" value="1234 1234 1234 1234"/>
-        </div>
-        <div class="field">
-          <label for="cnum">Card Number</label>
-          <input id="cnum" type="text" value="Ruben Vardanyan"/>
-        </div>
-        <div class="field-row">
+        <div class="card-details">
           <div class="field">
-            <label for="exp">Expiry Date</label>
-            <input id="exp" type="text" value="12 / 27"/>
+            <label for="chn">Cardholder Name</label>
+            <input id="chn" type="text" autocomplete="cc-name" value="Ruben Vardanyan"/>
           </div>
           <div class="field">
-            <label for="cvv">CVV</label>
-            <input id="cvv" type="text" value="206"/>
+            <!-- The detected network sits on the label row, not inside the input: inside,
+                 it needed a reserved 130px of right padding, and a full 16-digit number
+                 in a phone-width field ran under it. Empty here, same as the number
+                 field itself — it only fills in once digits are actually typed. -->
+            <div class="field-label-row">
+              <label for="cnum">Card Number</label>
+              <span class="card-brand"></span>
+            </div>
+            <!-- No value: the card number is never stored, logged, or re-rendered —
+                 unlike cardholder name/expiry below, which DO echo back on a failed
+                 resubmission, this field is always blank on every page load. -->
+            <input id="cnum" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23"/>
+          </div>
+          <!-- Stays two-up at every width: an expiry and a CVV are short, always paired,
+               and sit side by side on the physical card. -->
+          <div class="field-row field-row-tight">
+            <div class="field">
+              <label for="exp">Expiry</label>
+              <input id="exp" type="text" autocomplete="cc-exp" value="12 / 27"/>
+            </div>
+            <div class="field">
+              <!-- Never re-rendered, same reasoning as the card number above. -->
+              <label for="cvv">CVV</label>
+              <input id="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4"/>
+            </div>
           </div>
         </div>
       </div>
 
       <div class="card">
         <h2 class="card-title">Billing Information</h2>
-        <p class="card-sub">Enter the address associated with your payment method.</p>
+
+        <!-- Read-only and not submitted: the name on file IS the billing name. A
+             separate editable field would be a second name to store and reconcile. -->
         <div class="field">
           <label for="fname">Full Name</label>
-          <input id="fname" type="text" value="Ruben Vardanayan"/>
+          <input id="fname" type="text" value="Ruben Vardanyan" readonly/>
         </div>
+
         <div class="field-row">
           <div class="field">
             <label for="country">Country</label>
-            <input id="country" type="text" value="Armenia"/>
+            <input id="country" type="text" value="Armenia" autocomplete="country-name"/>
           </div>
           <div class="field">
             <label for="city">City</label>
-            <input id="city" type="text" value="Yerevan"/>
+            <input id="city" type="text" value="Yerevan" autocomplete="address-level2"/>
           </div>
         </div>
+
         <div class="field">
           <label for="addr">Address</label>
-          <input id="addr" type="text" value="Cascade"/>
+          <input id="addr" type="text" value="Cascade" autocomplete="street-address"/>
+        </div>
+
+        <div class="field">
+          <label for="idnum">ID Document Number</label>
+          <input id="idnum" type="text" value="AN0123456"/>
+          <p class="field-hint">Passport or national ID — required to issue the policy.</p>
         </div>
       </div>
 
@@ -144,18 +178,29 @@
           </div>
         </div>
 
-        <div class="kv"><span class="k">Start date</span><span class="v">March 15, 2026</span></div>
-        <div class="kv"><span class="k">End date</span><span class="v">Jul 15, 2026</span></div>
+        <div class="kv"><span class="k">Start Date</span><span class="v">March 15, 2026</span></div>
+        <div class="kv"><span class="k">End Date</span><span class="v">September 15, 2026</span></div>
         <div class="kv"><span class="k">Duration</span><span class="v">6 months</span></div>
+        <div class="kv"><span class="k">Payment Plan</span><span class="v">Monthly</span></div>
 
         <div class="os-gap"></div>
 
-        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
-        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
-        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
-        <div class="kv total"><span class="k">Total</span><span class="v">162,100 AMD</span></div>
+        <!-- Only rendered when a discount is actually deducted — a "Discount: 0" row is
+             clutter, not transparency. -->
+        <div class="kv"><span class="k">Before Discount</span><span class="v">280,800 ֏</span></div>
+        <div class="kv"><span class="k">Annual Plan Discount (9%)</span><span class="v green">−25,272 ֏</span></div>
+        <div class="kv"><span class="k">Total for Term</span><span class="v">255,528 ֏</span></div>
+        <div class="kv">
+          <span class="k">Monthly Instalment</span>
+          <span class="v">42,588 ֏ <small class="os-count">× 6</small></span>
+        </div>
 
-        <a class="btn btn-primary btn-block btn-lg os-pay" href="confirmation.html">Pay</a>
+        <!-- What the card is actually charged today: the first instalment, not the
+             whole term. -->
+        <div class="kv total"><span class="k">Paying Today</span><span class="v">42,588 ֏</span></div>
+        <div class="kv os-next"><span class="k">Next Payment</span><span class="v">April 15, 2026</span></div>
+
+        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit">Pay 42,588 ֏</button>
 
         <div class="os-trust">
           <span>SSL Secured</span>
@@ -166,7 +211,7 @@
       </div>
     </aside>
 
-  </div>
+  </form>
 </div>
 
 <footer class="site-footer">

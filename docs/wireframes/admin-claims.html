@@ -35,11 +35,14 @@
       </div>
 
       <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
       <div class="user-menu">
         <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
         <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
           <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
       </div>
@@ -56,12 +59,20 @@
   <div class="nav-backdrop"></div>
   <aside class="nav-drawer" id="nav-drawer">
     <a class="drawer-link" href="dashboard.html">Dashboard</a>
-    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+
+    <div class="menu-divider"></div>
+
     <a class="drawer-link" href="policy-browse.html">Policies</a>
     <a class="drawer-link" href="company-list.html">Companies</a>
     <a class="drawer-link active" href="admin-claims.html">Admin</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
     <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
-    <a class="btn btn-light drawer-btn" href="submit-claim.html">New Claim</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
 
     <div class="drawer-lang">
       <button type="button" class="active">Eng</button>
@@ -90,45 +101,69 @@
     </div>
 
     <div class="card claims-card">
+      <div class="table-scroll">
       <table class="claims-table">
         <thead>
           <tr><th>Claim ID</th><th>Customer</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th></tr>
         </thead>
         <tbody>
           <tr>
-            <td><a href="claim-detail.html">#42</a></td>
+            <td><a href="claim-detail.html">CLM-2026-00025</a></td>
             <td>Aram Petrosyan</td>
-            <td class="strong">Comprehensive Auto Shield</td>
-            <td>Jan 10, 2025</td>
-            <td>Jan 12, 2025</td>
-            <td class="st-approved">Approved</td>
+            <td class="strong">Auto Standard</td>
+            <td>September 10, 2026</td>
+            <td>September 12, 2026</td>
+            <td>
+              <span class="st-approved">Approved</span>
+            </td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">#39</a></td>
+            <td><a href="claim-detail.html">CLM-2026-00027</a></td>
             <td>Narine Grigoryan</td>
-            <td class="strong">Essential Health Plan</td>
-            <td>Dec 28, 2024</td>
-            <td>Dec 30, 2024</td>
-            <td class="st-reviewing">Reviewing</td>
+            <td class="strong">Term Life</td>
+            <td>September 3, 2026</td>
+            <td>September 12, 2026</td>
+            <td>
+              <span class="st-reviewing">Reviewing</span>
+            </td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">#35</a></td>
+            <td><a href="claim-detail.html">CLM-2025-00013</a></td>
             <td>Karen Sargsyan</td>
-            <td class="strong">Home Guard Premium</td>
-            <td>Nov 15, 2024</td>
-            <td>Nov 17, 2024</td>
-            <td class="st-rejected">Rejected</td>
+            <td class="strong">Home Shield Basic</td>
+            <td>September 5, 2025</td>
+            <td>September 6, 2025</td>
+            <td>
+              <span class="st-rejected">Rejected</span>
+            </td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">#44</a></td>
+            <td><a href="claim-detail.html">CLM-2026-00024</a></td>
             <td>Vardan Hakobyan</td>
-            <td class="strong">Home Guard Premium</td>
-            <td>Feb 20, 2025</td>
-            <td>Feb 21, 2025</td>
-            <td class="st-submitted">Submitted</td>
+            <td class="strong">Auto Standard</td>
+            <td>September 10, 2026</td>
+            <td>September 12, 2026</td>
+            <td>
+              <span class="st-submitted">Submitted</span>
+            </td>
+          </tr>
+          <!-- Withdrawn claims are never removed (the point of an audit trail), so admins
+               keep seeing them — flagged with a badge rather than filtered out, so the
+               queue doesn't read as still-actionable. -->
+          <tr>
+            <td><a href="claim-detail.html">CLM-2025-00007</a></td>
+            <td>Ruben Vardanyan</td>
+            <td class="strong">Comprehensive Auto Shield</td>
+            <td>June 10, 2025</td>
+            <td>June 11, 2025</td>
+            <td>
+              <span class="st-submitted">Submitted</span>
+              <span class="status-pill status-cancelled">Withdrawn</span>
+            </td>
           </tr>
         </tbody>
       </table>
+      </div>
     </div>
 
   </div>

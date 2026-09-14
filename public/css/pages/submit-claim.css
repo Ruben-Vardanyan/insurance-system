@@ -78,12 +78,13 @@
 .doc-l { font-size: 16px; text-align: right; flex: 1; }
 
 /* Cancel + (optionally) Save as Draft + Submit, same shape as the instalment page's
-   .ip-actions. Save as Draft is back (Task 9.1's own scope, D38) — wrap rather than squeeze
-   three buttons across a phone width; each still grows equally when there's room. */
+   .ip-actions: equal-width, one row, down to the same phone breakpoint that page also
+   drops to a column at — not a wrap, which leaves an orphaned lone button on its own row
+   the moment three no longer fit. Save as Draft is back (Task 9.1's own scope, D38). */
 /* No margin-top: it's a flex child of .claim-main now (the view), which already gives
    every card in that column the same 22px gap — a margin here would double it. */
-.claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.claim-actions .btn { flex: 1 1 160px; }
+.claim-actions { display: flex; gap: 12px; }
+.claim-actions .btn { flex: 1; }
 
 @media (max-width: 1020px) {
   /* Single column. Drop the explicit placement so source order stands: policy, checklist,
@@ -102,4 +103,7 @@
   .dropzone-hint { font-size: 15px; }
   .doc-l { font-size: 14px; }
   .doc-row { padding: 11px 0; }
+  /* Same "column" fallback .ip-actions uses on the instalment page, just at this page's
+     own existing phone breakpoint instead of introducing another one. */
+  .claim-actions { flex-direction: column; }
 }

@@ -20,7 +20,7 @@
       </div>
 
       <div class="info-grid cd-info">
-        <div class="info-box"><div class="k"><%= t('claims.new.incidentDate') %></div><div class="v"><%= claim.incidentDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('claims.new.incidentDate') %></div><div class="v"><%= claim.incidentDateLabel || '—' %></div></div>
         <div class="info-box"><div class="k"><%= t('claims.columns.submitted') %></div><div class="v"><%= claim.submittedDateLabel %></div></div>
         <div class="info-box"><div class="k"><%= t('claims.columns.policy') %></div><div class="v"><%= claim.relatedPolicy.name %></div></div>
       </div>
@@ -30,6 +30,13 @@
             (D39), so there is no "your own withdrawn claim" view to design for. %>
         <div class="cd-withdrawn"><%= t('claims.detail.withdrawnOn', { date: claim.deletedAtLabel }) %></div>
       <% } else if (claim.canManage) { %>
+        <%# Draft-only, sits ABOVE the actions rather than replacing them (unlike the
+            withdrawn notice above) — a draft is still editable/deletable, just not yet
+            submitted. Reuses .cd-withdrawn's existing neutral palette (same one
+            .status-draft already uses) rather than inventing a new style for it. %>
+        <% if (claim.statusName === 'draft') { %>
+          <div class="cd-withdrawn"><%= t('claims.detail.draftNotice') %></div>
+        <% } %>
         <div class="cd-actions">
           <a class="btn btn-outline" href="/claims/<%= claim.id %>/edit"><%= t('claims.detail.edit') %></a>
           <%- include('partials/claim-delete', { claim, csrfToken, t }) %>
@@ -107,7 +114,15 @@
         </div>
       </div>
 
-      <% if (isAdmin) { %>
+      <% if (isAdmin && claim.statusName === 'draft') { %>
+        <%# A draft was never submitted for review — 'draft' isn't one of
+            claimStatusOptions either, so the select below would silently default to
+            whatever option the browser picks first if this form rendered here. %>
+        <div class="card cd-admin-review">
+          <div class="card-label"><%= t('claims.detail.adminReview') %></div>
+          <div class="cd-withdrawn"><%= t('claims.detail.draftNoticeAdmin') %></div>
+        </div>
+      <% } else if (isAdmin) { %>
         <div class="card cd-admin-review">
           <div class="card-label"><%= t('claims.detail.adminReview') %></div>
           <form method="post" action="/admin/claims/<%= claim.id %>/status">

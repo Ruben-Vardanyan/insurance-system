@@ -219,8 +219,11 @@
           <!-- Inside .claim-main, not a full-width sibling of the grid, so the button
                row matches the Uploaded Files column's width instead of spanning the
                page, and next to each other at every width, including mobile. -->
+          <!-- Save as Draft (Task 9.1's own scope, D38) skips the required attributes
+               above via formnovalidate — no script needed. -->
           <div class="claim-actions">
             <a class="btn btn-outline btn-lg" href="claims-list.html">Cancel</a>
+            <button class="btn btn-outline btn-lg" type="submit" formnovalidate>Save as Draft</button>
             <button class="btn btn-primary btn-lg" type="submit">Submit Claim</button>
           </div>
 

@@ -184,25 +184,32 @@ async function newClaimForm(req, res, next) {
 // incidentDate/description/incidentLocation/estimatedAmount — the fields both the new-claim
 // form and the edit form post. Throws a 400 on the first thing wrong, same as before this
 // was pulled out of submitClaim.
-function validateClaimFields(body) {
+//
+// requireComplete=false is the draft path (D38): incidentDate/description may be left
+// blank entirely (chk_claim_complete permits that for status 'draft'), but anything that
+// IS filled in still has to be well-formed — a draft is allowed to be incomplete, never
+// allowed to hold garbage.
+function validateClaimFields(body, { requireComplete = true } = {}) {
     const incidentDate = (body.incidentDate || '').trim();
     const description = (body.description || '').trim();
-    if (!incidentDate || !description) {
+    if (requireComplete && (!incidentDate || !description)) {
         const err = new Error('Incident date and description are required.');
         err.status = 400;
         throw err;
     }
-    // A native <input type="date"> always submits YYYY-MM-DD; anything else means the
-    // field was tampered with or the browser fell back to free text.
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
-        const err = new Error('Enter a valid incident date.');
-        err.status = 400;
-        throw err;
-    }
-    if (new Date(incidentDate) > new Date()) {
-        const err = new Error('Incident date cannot be in the future.');
-        err.status = 400;
-        throw err;
+    if (incidentDate) {
+        // A native <input type="date"> always submits YYYY-MM-DD; anything else means the
+        // field was tampered with or the browser fell back to free text.
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
+            const err = new Error('Enter a valid incident date.');
+            err.status = 400;
+            throw err;
+        }
+        if (new Date(incidentDate) > new Date()) {
+            const err = new Error('Incident date cannot be in the future.');
+            err.status = 400;
+            throw err;
+        }
     }
 
     const incidentLocation = (body.incidentLocation || '').trim() || null;
@@ -217,7 +224,12 @@ function validateClaimFields(body) {
         }
     }
 
-    return { incidentDate, description, incidentLocation, estimatedAmount };
+    return {
+        incidentDate: incidentDate || null,
+        description: description || null,
+        incidentLocation,
+        estimatedAmount,
+    };
 }
 
 // Files arrive as buffers (middleware/upload.js's memoryStorage) — nothing is written to
@@ -287,10 +299,14 @@ async function submitClaim(req, res, next) {
             throw err;
         }
 
-        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body);
+        // Anything other than the literal 'draft' button is treated as a real submission —
+        // a missing/tampered intent must never silently downgrade a submit into a draft.
+        const isDraft = req.body.intent === 'draft';
+
+        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body, { requireComplete: !isDraft });
         const validatedFiles = validateClaimFiles(req.files || []);
 
-        const submittedStatusId = await getStatusId('claim', 'submitted');
+        const targetStatusId = await getStatusId('claim', isDraft ? 'draft' : 'submitted');
 
         // =====================================================================
         // THE TRANSACTION.
@@ -320,16 +336,20 @@ async function submitClaim(req, res, next) {
                    (purchased_policy_id, incident_location, estimated_amount, description,
                     incident_date, status_id)
                  VALUES (?, ?, ?, ?, ?, ?)`,
-                [purchasedPolicyId, incidentLocation, estimatedAmount, description, incidentDate, submittedStatusId]
+                [purchasedPolicyId, incidentLocation, estimatedAmount, description, incidentDate, targetStatusId]
             );
             claimId = claimResult.insertId;
 
-            // The claim number, which embeds the id the INSERT just generated and so
-            // cannot be written by that INSERT. Being in the same transaction is what
-            // makes the two-step safe: either the row commits WITH its number, or neither
-            // exists — same pattern purchaseController.js uses for a policy's reference.
-            const reference = formatClaimReference(new Date().getFullYear(), claimId);
-            await connection.query('UPDATE claim SET reference = ? WHERE id = ?', [reference, claimId]);
+            // The claim number embeds the id the INSERT just generated, so it cannot be
+            // written by that INSERT — same two-step pattern purchaseController.js uses for
+            // a policy's reference, either both commit or neither does. A draft skips this
+            // entirely (D37): it hasn't been submitted, so it doesn't get a customer-facing
+            // number yet — assigning one now would burn a number out of the sequence if the
+            // draft is ever abandoned.
+            if (!isDraft) {
+                const reference = formatClaimReference(new Date().getFullYear(), claimId);
+                await connection.query('UPDATE claim SET reference = ? WHERE id = ?', [reference, claimId]);
+            }
 
             for (const file of validatedFiles) {
                 // The random name is what's used on disk and in file_path — never the
@@ -346,11 +366,15 @@ async function submitClaim(req, res, next) {
                 file.diskPath = path.join(claimUploadDir(claimId), diskName);
             }
 
-            await connection.query(
-                `INSERT INTO notification (user_id, template_key, params)
-                 VALUES (?, 'claim.submitted', JSON_OBJECT('purchasedPolicyId', ?))`,
-                [req.session.user.id, purchasedPolicyId]
-            );
+            // A draft is the customer's own in-progress work — they already know it's
+            // sitting there, there's nothing to notify them of yet.
+            if (!isDraft) {
+                await connection.query(
+                    `INSERT INTO notification (user_id, template_key, params)
+                     VALUES (?, 'claim.submitted', JSON_OBJECT('purchasedPolicyId', ?))`,
+                    [req.session.user.id, purchasedPolicyId]
+                );
+            }
 
             if (validatedFiles.length > 0) {
                 await fs.mkdir(claimUploadDir(claimId), { recursive: true });
@@ -427,7 +451,7 @@ async function listClaims(req, res, next) {
                 id: row.id,
                 reference: row.reference,
                 policyName: localize(row, 'title'),
-                incidentDateLabel: formatDate(row.incident_date, locale),
+                incidentDateLabel: row.incident_date ? formatDate(row.incident_date, locale) : null,
                 submittedDateLabel: formatDate(row.claim_date, locale),
                 estimatedAmountLabel: row.estimated_amount != null ? formatCoverage(row.estimated_amount, locale, t) : null,
                 statusName: row.status_name,
@@ -525,7 +549,7 @@ async function claimDetail(req, res, next) {
                 // wired up (Task 9.4) — the view falls back to #<id> for those.
                 reference: row.claim_reference,
                 description: row.description,
-                incidentDateLabel: formatDate(row.incident_date, locale),
+                incidentDateLabel: row.incident_date ? formatDate(row.incident_date, locale) : null,
                 submittedDateLabel: formatDate(row.claim_date, locale),
                 incidentLocation: row.incident_location,
                 estimatedAmountLabel: row.estimated_amount != null ? formatCoverage(row.estimated_amount, locale, t) : null,
@@ -594,6 +618,10 @@ async function adminClaimsList(req, res, next) {
     try {
         const statusFilter = CLAIM_STATUS_NAMES.includes(req.query.status) ? req.query.status : null;
 
+        // status != 'draft' unconditionally, not just when no filter is picked: a draft is
+        // the customer's own unfinished work, never submitted for review, so it's excluded
+        // from the admin queue outright — CLAIM_STATUS_NAMES already can't select it as an
+        // explicit filter either.
         const [rows] = await pool.query(
             `SELECT c.id, c.reference, c.incident_date, c.claim_date, c.is_deleted, s.name AS status_name,
                     p.title_am, p.title_en, p.title_ru,
@@ -603,7 +631,7 @@ async function adminClaimsList(req, res, next) {
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
              JOIN policy p ON p.id = pp.policy_id
              JOIN \`user\` u ON u.id = pp.user_id
-             ${statusFilter ? 'WHERE s.name = ?' : ''}
+             WHERE s.name != 'draft' ${statusFilter ? 'AND s.name = ?' : ''}
              ORDER BY c.claim_date DESC`,
             statusFilter ? [statusFilter] : []
         );
@@ -620,7 +648,7 @@ async function adminClaimsList(req, res, next) {
                 reference: row.reference,
                 policyName: localize(row, 'title'),
                 customerName: `${row.first_name} ${row.last_name}`,
-                incidentDateLabel: formatDate(row.incident_date, locale),
+                incidentDateLabel: row.incident_date ? formatDate(row.incident_date, locale) : null,
                 submittedDateLabel: formatDate(row.claim_date, locale),
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
@@ -774,6 +802,11 @@ async function editClaimForm(req, res, next) {
             ],
             claim: {
                 id: claimRow.id,
+                statusName: claimRow.status_name,
+                // The redirect above already guarantees is_deleted=FALSE and an editable
+                // status by the time we reach this render, so this is always true here —
+                // matching claimDetail's own canManage, which the Delete partial reads.
+                canManage: true,
                 // ISO 'YYYY-MM-DD', the only form <input type="date"> accepts as a value —
                 // never the localized label the detail page shows.
                 incidentDateIso: claimRow.incident_date ? toIsoDate(claimRow.incident_date) : '',
@@ -806,9 +839,12 @@ async function updateClaim(req, res, next) {
         // attempt the write and which existing documents are real; it is NOT the edit-
         // window check — that is re-verified atomically inside the transaction below, so
         // an admin's status change landing between this read and that write can't slip
-        // an edit through (D41).
+        // an edit through (D41). status_name here is only used to pick which write below
+        // applies — the transaction re-checks the real status_id atomically, same as ever.
         const [claimRows] = await pool.query(
-            `SELECT c.id FROM claim c
+            `SELECT c.id, pp.id AS purchased_policy_id, s.name AS status_name
+             FROM claim c
+             JOIN status s ON s.id = c.status_id
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
              WHERE c.id = ? AND pp.user_id = ?`,
             [id, req.session.user.id]
@@ -816,8 +852,21 @@ async function updateClaim(req, res, next) {
         if (claimRows.length === 0) {
             return next();
         }
+        const { purchased_policy_id: purchasedPolicyId, status_name: currentStatusName } = claimRows[0];
 
-        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body);
+        // Same 'draft' button as submitClaim — anything else is a real (or finalizing) save.
+        const isDraftIntent = req.body.intent === 'draft';
+        if (isDraftIntent && currentStatusName !== 'draft') {
+            const err = new Error('Only a draft claim can be saved as a draft.');
+            err.status = 400;
+            throw err;
+        }
+        // Submitting a currently-draft claim is the finalize transition: it needs the same
+        // full validation, reference assignment and notification submitClaim gives a brand
+        // new claim, just against an existing row instead of a fresh INSERT.
+        const finalizing = !isDraftIntent && currentStatusName === 'draft';
+
+        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body, { requireComplete: !isDraftIntent });
         const validatedFiles = validateClaimFiles(req.files || []);
 
         const [existingDocs] = await pool.query(
@@ -846,6 +895,9 @@ async function updateClaim(req, res, next) {
             getStatusId('claim', 'draft'),
             getStatusId('claim', 'submitted'),
         ]);
+        // The status the row must currently be in for this write to be allowed — draft for
+        // a plain draft re-save or a finalize, submitted for an ordinary update.
+        const expectedStatusId = isDraftIntent || finalizing ? draftStatusId : submittedStatusId;
 
         const connection = await pool.getConnection();
         let newFilesWritten = false;
@@ -854,17 +906,34 @@ async function updateClaim(req, res, next) {
 
             // The atomic guard (D41): re-checked HERE, inside the write, with an
             // affectedRows assertion — not as a prior SELECT — so a concurrent admin
-            // status change can't race past it.
+            // status change can't race past it. Finalizing folds the draft->submitted
+            // transition into this same UPDATE rather than a second statement.
+            const setClauses = ['incident_date = ?', 'incident_location = ?', 'estimated_amount = ?', 'description = ?'];
+            const setParams = [incidentDate, incidentLocation, estimatedAmount, description];
+            if (finalizing) {
+                setClauses.push('status_id = ?');
+                setParams.push(submittedStatusId);
+            }
             const [updateResult] = await connection.query(
-                `UPDATE claim
-                 SET incident_date = ?, incident_location = ?, estimated_amount = ?, description = ?
-                 WHERE id = ? AND status_id IN (?, ?) AND is_deleted = FALSE`,
-                [incidentDate, incidentLocation, estimatedAmount, description, id, draftStatusId, submittedStatusId]
+                `UPDATE claim SET ${setClauses.join(', ')} WHERE id = ? AND status_id = ? AND is_deleted = FALSE`,
+                [...setParams, id, expectedStatusId]
             );
             if (updateResult.affectedRows === 0) {
                 const err = new Error('This claim can no longer be edited.');
                 err.status = 409;
                 throw err;
+            }
+
+            if (finalizing) {
+                // Same two-step reference + notification submitClaim does for a fresh
+                // submission (D37) — this claim just already had a row.
+                const reference = formatClaimReference(new Date().getFullYear(), id);
+                await connection.query('UPDATE claim SET reference = ? WHERE id = ?', [reference, id]);
+                await connection.query(
+                    `INSERT INTO notification (user_id, template_key, params)
+                     VALUES (?, 'claim.submitted', JSON_OBJECT('purchasedPolicyId', ?))`,
+                    [req.session.user.id, purchasedPolicyId]
+                );
             }
 
             for (const doc of docsToRemove) {

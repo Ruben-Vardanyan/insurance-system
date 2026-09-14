@@ -77,12 +77,13 @@
 .doc-row:last-child { border-bottom: none; }
 .doc-l { font-size: 16px; text-align: right; flex: 1; }
 
-/* Cancel + Submit, same shape as the instalment page's .ip-actions. (An earlier "Save as
-   Draft" was dropped for having no backing feature — this Cancel is a plain link away.) */
+/* Cancel + (optionally) Save as Draft + Submit, same shape as the instalment page's
+   .ip-actions. Save as Draft is back (Task 9.1's own scope, D38) — wrap rather than squeeze
+   three buttons across a phone width; each still grows equally when there's room. */
 /* No margin-top: it's a flex child of .claim-main now (the view), which already gives
    every card in that column the same 22px gap — a margin here would double it. */
-.claim-actions { display: flex; gap: 12px; }
-.claim-actions .btn { flex: 1; }
+.claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.claim-actions .btn { flex: 1 1 160px; }
 
 @media (max-width: 1020px) {
   /* Single column. Drop the explicit placement so source order stands: policy, checklist,

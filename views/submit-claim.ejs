@@ -174,9 +174,21 @@
               sense to land: the claim's own page in edit mode, My Claims in create mode
               (there is no claim yet to go back to). "Change policy" above is the way back
               to step 1 if only the policy is wrong, create mode only. %>
+          <%
+            // A draft can always be saved as a draft (create mode, or editing a claim
+            // that's already a draft); an already-submitted claim cannot go back to being
+            // one. The primary button submits for real either way, but reads "Submit
+            // Claim" rather than "Update Claim" while finalizing a draft — it's the first
+            // real submission, not an edit to something already reviewed-pending.
+            const showSaveAsDraft = !isEdit || claim.statusName === 'draft';
+            const isFinalizing = isEdit && claim.statusName === 'draft';
+          %>
           <div class="claim-actions" id="claimActions">
             <a class="btn btn-outline btn-lg" href="<%= isEdit ? `/claims/${claim.id}` : '/claims' %>"><%= t('claims.new.cancel') %></a>
-            <button class="btn btn-primary btn-lg" type="submit"><%= isEdit ? t('claims.new.update') : t('claims.new.submit') %></button>
+            <% if (showSaveAsDraft) { %>
+              <button class="btn btn-outline btn-lg" type="submit" name="intent" value="draft" formnovalidate><%= t('claims.new.saveAsDraft') %></button>
+            <% } %>
+            <button class="btn btn-primary btn-lg" type="submit" name="intent" value="submit"><%= (isEdit && !isFinalizing) ? t('claims.new.update') : t('claims.new.submit') %></button>
           </div>
 
           <%# Edit mode only: removing an already-uploaded file is permanent (unlike a

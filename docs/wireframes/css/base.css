@@ -1043,6 +1043,7 @@ footer.site-footer {
 .st-submitted { color: var(--amber)  !important; font-weight: 500; }
 .st-reviewing { color: var(--purple) !important; font-weight: 500; }
 .st-rejected  { color: var(--red)    !important; font-weight: 500; }
+.st-draft     { color: var(--muted-2) !important; font-weight: 500; }
 
 /* ── OWNED-POLICY CARD ────────────────────────────────── */
 /* Shared by My Policies, the New Claim policy picker, and the claim form's Related Policy

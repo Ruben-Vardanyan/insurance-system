@@ -57,7 +57,7 @@
                 <td><a href="/claims/<%= claim.id %>"><%= claim.reference || ('#' + claim.id) %></a></td>
                 <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
                 <td class="strong"><%= claim.policyName %></td>
-                <td><%= claim.incidentDateLabel %></td>
+                <td><%= claim.incidentDateLabel || '—' %></td>
                 <td><%= claim.submittedDateLabel %></td>
                 <td><%= claim.estimatedAmountLabel || '—' %></td>
               </tr>

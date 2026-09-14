@@ -766,6 +766,7 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .st-submitted { color: var(--amber)  !important; font-weight: 500; }
 .st-reviewing { color: var(--purple) !important; font-weight: 500; }
 .st-rejected  { color: var(--red)    !important; font-weight: 500; }
+.st-draft     { color: var(--muted-2) !important; font-weight: 500; }
 
 /* A right-aligned pair of buttons at the end of a list row. Born shared in Task 9.1 —
    the policy picker and /my-policies grew it at the same moment. */

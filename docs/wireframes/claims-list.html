@@ -88,7 +88,7 @@
   <div class="wrap">
     <div class="page-head">
       <h1>My Claims</h1>
-      <p>6 claims</p>
+      <p>7 claims</p>
     </div>
 
     <form class="search-row" method="get" action="claims-list.html">
@@ -118,6 +118,18 @@
           </tr>
         </thead>
         <tbody>
+          <!-- A draft (Task 9.1's own scope, D38) has no reference yet — assigned only at
+               submit — and its incident date/description may still be blank, so the date
+               cell falls back to the same em dash Estimated Amount already uses when
+               empty, rather than a formatted "Invalid Date". -->
+          <tr>
+            <td><a href="claim-detail.html">#28</a></td>
+            <td class="st-draft">Draft</td>
+            <td class="strong">Auto Standard</td>
+            <td>&mdash;</td>
+            <td>September 13, 2026</td>
+            <td>&mdash;</td>
+          </tr>
           <tr>
             <td><a href="claim-detail.html">CLM-2026-00027</a></td>
             <td class="st-reviewing">Reviewing</td>

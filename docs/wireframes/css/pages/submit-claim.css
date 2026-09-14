@@ -58,11 +58,12 @@
 .doc-row:last-child { border-bottom: none; }
 .doc-l { font-size: 16px; text-align: right; flex: 1; }
 
-/* Cancel + Submit, same length, next to each other at every width — including mobile.
-   No margin-top: it's a flex child of .claim-main, which already gives every card in
-   that column the same 22px gap. */
-.claim-actions { display: flex; gap: 12px; }
-.claim-actions .btn { flex: 1; }
+/* Cancel + (create mode only) Save as Draft + Submit/Update, next to each other at every
+   width, wrapping rather than squeezing three across a phone screen. No margin-top: it's
+   a flex child of .claim-main, which already gives every card in that column the same
+   22px gap. */
+.claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.claim-actions .btn { flex: 1 1 160px; }
 
 @media (max-width: 1020px) {
   /* Single column. Drop the explicit placement so source order stands: policy,

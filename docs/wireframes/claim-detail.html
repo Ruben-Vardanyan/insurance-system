@@ -130,6 +130,12 @@
            trail record, not a live view for its own owner to keep seeing.
       <div class="cd-withdrawn">Withdrawn on September 6, 2026</div>
       -->
+
+      <!-- Draft notice (Task 9.1's own scope, D38) — sits ABOVE cd-actions rather than
+           replacing it, unlike the withdrawn notice above: a draft is still editable and
+           deletable, just not yet submitted. Reuses .cd-withdrawn's own neutral palette.
+      <div class="cd-withdrawn">This claim is a draft — finish and submit it when you're ready.</div>
+      -->
     </div>
 
     <div class="cd-grid">
@@ -219,6 +225,14 @@
           <button class="btn btn-primary" type="submit">Update Claim</button>
         </form>
       </div>
+      <!-- A draft was never submitted for review — 'draft' isn't one of the status
+           options above either, so this form is replaced entirely rather than shown with
+           nothing meaningful selected, on a draft claim's own page:
+      <div class="card cd-admin-review">
+        <div class="card-label">Admin Review</div>
+        <div class="cd-withdrawn">Still being drafted by the customer — nothing to review yet.</div>
+      </div>
+      -->
 
     </div>
 

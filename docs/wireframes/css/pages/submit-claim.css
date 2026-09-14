@@ -58,13 +58,12 @@
 .doc-row:last-child { border-bottom: none; }
 .doc-l { font-size: 16px; text-align: right; flex: 1; }
 
-/* Cancel + (create mode only) Save as Draft + Submit/Update, same shape as the instalment
-   page's .ip-actions: equal-width, one row, down to this page's own phone breakpoint
-   below — not a wrap, which leaves an orphaned lone button on its own row the moment
-   three no longer fit. No margin-top: it's a flex child of .claim-main, which already
-   gives every card in that column the same 22px gap. */
-.claim-actions { display: flex; gap: 12px; }
-.claim-actions .btn { flex: 1; }
+/* Cancel + (create mode only) Save as Draft + Submit/Update, next to each other at every
+   width, wrapping rather than squeezing three across a phone screen. No margin-top: it's
+   a flex child of .claim-main, which already gives every card in that column the same
+   22px gap. */
+.claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.claim-actions .btn { flex: 1 1 160px; }
 
 @media (max-width: 1020px) {
   /* Single column. Drop the explicit placement so source order stands: policy,
@@ -83,7 +82,4 @@
   .dropzone-hint { font-size: 15px; }
   .doc-l { font-size: 14px; }
   .doc-row { padding: 11px 0; }
-  /* Same "column" fallback .ip-actions uses on the instalment page, just at this page's
-     own existing phone breakpoint instead of introducing another one. */
-  .claim-actions { flex-direction: column; }
 }

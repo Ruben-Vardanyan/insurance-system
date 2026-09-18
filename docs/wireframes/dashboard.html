@@ -48,9 +48,10 @@
              9.1): the bar already carries Dashboard/Policies/Companies plus Compare, New
              Claim, the bell and the avatar, and it collapses to a burger at 1024px. -->
         <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
           <a role="menuitem" href="my-policies.html">My Policies</a>
           <a role="menuitem" href="claims-list.html">My Claims</a>
-          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
           <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
@@ -65,8 +66,10 @@
   <div class="nav-backdrop"></div>
   <aside class="nav-drawer" id="nav-drawer">
     <a class="drawer-link active" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
     <a class="drawer-link" href="my-policies.html">My Policies</a>
     <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
     <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
 
     <div class="menu-divider"></div>
@@ -76,7 +79,6 @@
 
     <div class="menu-divider"></div>
 
-    <a class="drawer-link" href="profile.html">Profile</a>
     <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
     <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
 
@@ -95,7 +97,7 @@
 
     <div class="page-head">
       <h1>Dashboard</h1>
-      <p>Here's an overview of your insurance account.</p>
+      <p>Here's an overview of your insurance account</p>
     </div>
 
     <div class="dash-stats">
@@ -262,6 +264,54 @@
             <td class="strong">Home Shield Basic</td>
             <td>November 15, 2025</td><td>November 17, 2025</td>
             <td>&mdash;</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- Payment History preview: same table shape /payments.html uses, top 10, the
+         policy+reference combined cell (Task 10). "View all" is unconditional, same rule
+         Recent Claims above already follows — it isn't gated on exceeding the preview size. -->
+    <div class="card claims-card">
+      <div class="dash-card-head">
+        <h2 class="card-title dash-h">Payment History</h2>
+        <a class="dash-view-all" href="payments.html">View all →</a>
+      </div>
+      <div class="table-scroll">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Policy</th><th>Payment Date</th><th>Amount</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <a href="purchased-policy.html">Comprehensive Auto Shield</a>
+              <div class="pmt-ref">INS-2025-00001</div>
+            </td>
+            <td>September 1, 2026</td>
+            <td class="strong">45,000 ֏</td>
+            <td><span class="status-pill status-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <a href="purchased-policy.html">Essential Health Plan</a>
+              <div class="pmt-ref">INS-2025-00014</div>
+            </td>
+            <td>August 20, 2026</td>
+            <td class="strong">18,500 ֏</td>
+            <td><span class="status-pill status-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <a href="purchased-policy.html">Home Shield Basic</a>
+              <div class="pmt-ref">INS-2024-00089</div>
+            </td>
+            <td>August 5, 2026</td>
+            <td class="strong">62,000 ֏</td>
+            <td><span class="status-pill status-pending">Pending</span></td>
           </tr>
         </tbody>
       </table>

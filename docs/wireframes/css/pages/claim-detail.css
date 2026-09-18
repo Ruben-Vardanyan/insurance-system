@@ -82,6 +82,8 @@
   .cd-info .v { font-size: 13px; }
   .cd-grid { gap: 14px; }
   /* No margin-bottom here — .cd-desc's own padding-bottom + border-bottom is already the
-     full gap to whatever comes next (see the big comment above .cd-desc). */
-  .cd-desc { font-size: 13px; }
+     full gap to whatever comes next (see the big comment above .cd-desc). padding-bottom
+     follows base.css's own phone-scale step-down for .kv (13px -> 10px) — the
+     Location/Estimated Amount .kv rows right below already shrink to it. */
+  .cd-desc { font-size: 13px; padding-bottom: 10px; }
 }

@@ -102,6 +102,9 @@
   /* No margin-bottom here — .cd-desc's own padding-bottom + border-bottom (above) is
      already the full gap to whatever comes next, same reasoning as the rest of this
      card's dividers (see the big comment above .cd-desc). A leftover margin-bottom: 16px
-     used to sit here too, double-spacing this one boundary below 480px only. */
-  .cd-desc { font-size: 13px; }
+     used to sit here too, double-spacing this one boundary below 480px only.
+     padding-bottom follows base.css's own phone-scale step-down for .kv (13px -> 10px,
+     "PHONE TYPE SCALE") — the Location/Estimated Amount .kv rows right below already
+     shrink to it, so .cd-desc's own divider gap should match rather than sit 3px taller. */
+  .cd-desc { font-size: 13px; padding-bottom: 10px; }
 }

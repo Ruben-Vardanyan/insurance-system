@@ -190,6 +190,12 @@ function toPurchasedPolicyView(row, { localize, t, locale }) {
         cancellingNote: row.cancelled_at && row.status_name === 'active'
             ? t('myPolicies.cancelledNote', { date: formatDate(row.end_date, locale) })
             : null,
+        // The list card's own fact-grid box shows THIS, not endDateLabel again — the two
+        // boxes sit side by side there (End Date / Cancelled) and showing the same date
+        // twice under different labels reads as unclear, not merely redundant. This is a
+        // genuinely different fact: when cancellation was requested, not when coverage
+        // stops (which End Date, right next to it, already says).
+        cancelledAtLabel: row.cancelled_at ? formatDate(row.cancelled_at, locale) : null,
         // Only offered when there's actually a future payment to escape — cancelling a
         // policy that's already paid in full (or 'once', which never has one) changes
         // nothing (end_date and next_payment_date both stay exactly as they are), so the

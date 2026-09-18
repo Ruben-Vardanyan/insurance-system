@@ -2,72 +2,132 @@
   <div class="wrap">
 
     <div class="page-head">
-      <h1>Dashboard</h1>
-      <p>Here's an overview of your insurance account.</p>
+      <h1><%= t('dashboard.title') %></h1>
+      <p><%= t('dashboard.subtitle') %></p>
     </div>
 
     <div class="dash-stats">
-      <div class="ds-card"><div class="ds-ico">🛡️</div><div class="ds-v"><%= stats.activePolicies %></div><div class="ds-k">Active Policies</div></div>
-      <div class="ds-card"><div class="ds-ico">💰</div><div class="ds-v"><%= stats.totalPaid %></div><div class="ds-k">Total Paid</div></div>
-      <div class="ds-card"><div class="ds-ico">‼️</div><div class="ds-v"><%= stats.activeClaims %></div><div class="ds-k">Active Claims</div></div>
+      <a class="ds-card" href="/my-policies?status=active"><div class="ds-ico">🛡️</div><div class="ds-v"><%= stats.activePolicies %></div><div class="ds-k"><%= t('dashboard.stats.activePolicies') %></div></a>
+      <a class="ds-card" href="/payments?status=completed"><div class="ds-ico">💰</div><div class="ds-v"><%= stats.totalPaidLabel %></div><div class="ds-k"><%= t('dashboard.stats.totalPaid') %></div></a>
+      <a class="ds-card" href="/claims?status=approved"><div class="ds-ico">‼️</div><div class="ds-v"><%= stats.approvedClaims %></div><div class="ds-k"><%= t('dashboard.stats.approvedClaims') %></div></a>
     </div>
 
     <div class="dash-grid">
 
       <div class="card">
-        <h2 class="card-title dash-h">My Policies</h2>
-        <% myPolicies.forEach(policy => { %>
-          <div class="dp-row">
-            <div class="dp-top">
-              <div class="logo-tile sm"><%= policy.company.icon %></div>
-              <div class="dp-titles">
-                <div class="dp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
-                <div class="dp-name"><%= policy.name %></div>
-              </div>
-              <span class="status-pill status-<%= policy.statusClass %>"><%= policy.statusLabel %></span>
-            </div>
-            <div class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></div>
-            <div class="price dp-price"><%= policy.price %></div>
-          </div>
-        <% }) %>
+        <div class="dash-card-head">
+          <h2 class="card-title dash-h"><%= t('dashboard.myPolicies.title') %></h2>
+          <% if (hasMorePolicies) { %><a class="dash-view-all" href="/my-policies"><%= t('dashboard.myPolicies.viewAll') %></a><% } %>
+        </div>
+        <% if (myPolicies.length === 0) { %>
+          <p class="co-empty"><%= t('dashboard.myPolicies.empty') %> <a href="/policies"><%= t('myPolicies.browse') %></a></p>
+        <% } else { %>
+          <% myPolicies.forEach(policy => { %>
+            <%- include('partials/my-policy-card', { policy, compact: true }) %>
+          <% }) %>
+        <% } %>
       </div>
 
       <div class="card">
-        <h2 class="card-title dash-h">Notifications</h2>
-        <% notifications.forEach(n => { %>
-          <div class="nt-row">
-            <span class="nt-dot"></span>
-            <div>
-              <div class="nt-msg"><%= n.message %></div>
-              <div class="nt-when"><%= n.when %></div>
+        <div class="dash-card-head">
+          <h2 class="card-title dash-h"><%= t('dashboard.notifications.title') %></h2>
+          <% if (notifications.length > 0) { %><a class="dash-view-all" href="/notifications"><%= t('dashboard.notifications.viewAll') %></a><% } %>
+        </div>
+        <% if (notifications.length === 0) { %>
+          <p class="co-empty"><%= t('dashboard.notifications.empty') %></p>
+        <% } else { %>
+          <% notifications.forEach(n => { %>
+            <div class="nt-row <%= n.isRead ? 'is-read' : '' %>">
+              <span class="nt-dot"></span>
+              <div class="nt-body">
+                <div class="nt-msg"><%= n.message %></div>
+                <div class="nt-when"><%= n.whenLabel %></div>
+              </div>
+              <% if (!n.isRead) { %>
+                <form method="post" action="/notifications/<%= n.id %>/read" class="nt-read-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input type="hidden" name="returnTo" value="/dashboard">
+                  <button type="submit" class="nt-read-btn"><%= t('notifications.markRead') %></button>
+                </form>
+              <% } %>
             </div>
-          </div>
-        <% }) %>
+          <% }) %>
+        <% } %>
       </div>
 
     </div>
 
     <div class="card claims-card">
-      <h2 class="card-title dash-h">Recent Claims</h2>
-      <div class="table-scroll">
-      <table class="claims-table">
-        <thead>
-          <tr>
-            <th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% recentClaims.forEach(claim => { %>
-            <tr>
-              <td><a href="/claims/<%= claim.id %>">#<%= claim.ref %></a></td>
-              <td class="strong"><%= claim.policyName %></td>
-              <td><%= claim.incidentDate %></td><td><%= claim.submittedDate %></td>
-              <td class="st-<%= claim.statusClass %>"><%= claim.statusLabel %></td>
-            </tr>
-          <% }) %>
-        </tbody>
-      </table>
+      <div class="dash-card-head">
+        <h2 class="card-title dash-h"><%= t('dashboard.recentClaims.title') %></h2>
+        <% if (recentClaims.length > 0) { %><a class="dash-view-all" href="/claims"><%= t('dashboard.recentClaims.viewOlder') %></a><% } %>
       </div>
+      <% if (recentClaims.length === 0) { %>
+        <p class="co-empty"><%= t('dashboard.recentClaims.empty') %> <a href="/claims/new"><%= t('nav.newClaim') %></a></p>
+      <% } else { %>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th><%= t('claims.columns.claimNumber') %></th>
+              <th><%= t('checkout.status') %></th>
+              <th><%= t('claims.columns.policy') %></th>
+              <th><%= t('claims.columns.incidentDate') %></th>
+              <th><%= t('claims.columns.submitted') %></th>
+              <th><%= t('claims.columns.estimatedAmount') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% recentClaims.forEach(claim => { %>
+              <tr>
+                <td><a href="/claims/<%= claim.id %>"><%= claim.reference || ('#' + claim.id) %></a></td>
+                <td class="st-<%= claim.statusName %>"><%= claim.statusLabel %></td>
+                <td class="strong"><%= claim.policyName %></td>
+                <td><%= claim.incidentDateLabel || '—' %></td>
+                <td><%= claim.submittedDateLabel %></td>
+                <td><%= claim.estimatedAmountLabel || '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="card claims-card">
+      <div class="dash-card-head">
+        <h2 class="card-title dash-h"><%= t('dashboard.payments.title') %></h2>
+        <% if (payments.length > 0) { %><a class="dash-view-all" href="/payments"><%= t('dashboard.payments.viewAll') %></a><% } %>
+      </div>
+      <% if (payments.length === 0) { %>
+        <p class="co-empty"><%= t('dashboard.payments.empty') %></p>
+      <% } else { %>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th><%= t('claims.columns.policy') %></th>
+              <th><%= t('checkout.paymentDate') %></th>
+              <th><%= t('myPolicies.amount') %></th>
+              <th><%= t('checkout.status') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% payments.forEach(payment => { %>
+              <tr>
+                <td>
+                  <a href="/my-policies/<%= payment.purchasedPolicyId %>"><%= payment.policyName %></a>
+                  <div class="pmt-ref"><%= payment.reference %></div>
+                </td>
+                <td><%= payment.dateLabel %></td>
+                <td class="strong"><%= payment.amountLabel %></td>
+                <td><span class="status-pill status-<%= payment.statusName %>"><%= payment.statusLabel %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      <% } %>
     </div>
 
   </div>

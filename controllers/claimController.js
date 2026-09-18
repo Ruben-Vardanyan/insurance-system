@@ -407,11 +407,26 @@ async function submitClaim(req, res, next) {
 // GET /claims — the user's own claim history
 // ---------------------------------------------------------------------------
 
+// The customer's own list shows a draft alongside the four workflow statuses admin's own
+// CLAIM_STATUS_NAMES covers — a customer's list includes their own unfinished drafts, the
+// admin queue never does (they were never submitted for anyone to review).
+const CUSTOMER_CLAIM_STATUS_NAMES = ['draft', ...CLAIM_STATUS_NAMES];
+
 async function listClaims(req, res, next) {
     const { localize, t, locale } = res.locals;
 
     try {
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+        const statusFilter = CUSTOMER_CLAIM_STATUS_NAMES.includes(req.query.status) ? req.query.status : null;
+
+        // "Policy's Claims (N)" on purchased-policy.ejs links here with ?policy=<id> — narrows
+        // the list to that one purchased policy. fetchPurchasedPolicy's WHERE already scopes
+        // by user_id, so a policy id that isn't this customer's own simply resolves to null
+        // and the filter is silently dropped, same as an unknown ?status= value above.
+        const policyIdParam = Number.parseInt(req.query.policy, 10);
+        const filteredPolicy = Number.isInteger(policyIdParam) && policyIdParam > 0
+            ? await fetchPurchasedPolicy(policyIdParam, req.session.user.id)
+            : null;
 
         // is_deleted = FALSE: a withdrawn claim is never removed (D39, the admin-facing
         // audit trail), but it hides from the owner's own list the moment they withdraw it.
@@ -430,6 +445,16 @@ async function listClaims(req, res, next) {
             params.push(like, like, like, like);
         }
 
+        if (statusFilter) {
+            conditions.push('s.name = ?');
+            params.push(statusFilter);
+        }
+
+        if (filteredPolicy) {
+            conditions.push('pp.id = ?');
+            params.push(filteredPolicy.id);
+        }
+
         const [rows] = await pool.query(
             `SELECT c.id, c.reference, c.incident_date, c.claim_date, c.estimated_amount,
                     s.name AS status_name, p.title_am, p.title_en, p.title_ru
@@ -444,8 +469,13 @@ async function listClaims(req, res, next) {
 
         renderPage(res, next, 'claims-list', {
             title: t('claims.title'),
-            activeNav: null,
+            activeNav: 'MyClaims',
             search,
+            statusFilter,
+            statusOptions: CUSTOMER_CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
+            filteredPolicy: filteredPolicy
+                ? { id: filteredPolicy.id, name: localize(filteredPolicy, 'title') }
+                : null,
             totalCount: rows.length,
             claims: rows.map((row) => ({
                 id: row.id,

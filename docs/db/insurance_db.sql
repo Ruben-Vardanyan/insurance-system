@@ -172,6 +172,16 @@ CREATE TABLE `user` (
   -- (see docs/BUILD_PLAN.md Task 8 notes). Never treated as a secret (unlike password):
   -- stored and displayed in plain text, same as any other profile field.
   id_document_number VARCHAR(50),
+  -- Which notification categories this customer wants (Task 10), e.g.
+  -- {"policyRenewal":true,"claimStatus":true,"paymentConfirmation":true,
+  --  "newPolicyRecommendations":false,"promotionalOffers":false}. NULL for any row that
+  -- predates this column or has never opened the toggle — the app falls back to the same
+  -- defaults the profile page always showed (renewal/claim/payment on, the rest off).
+  -- Deliberately NOT enforced anywhere: every notification-writing transaction in this app
+  -- (purchase, claim, instalment, admin status change) still writes unconditionally. This is
+  -- a stated preference record, not a delivery filter — same kind of documented limitation
+  -- as "no billing scheduler" elsewhere in this file.
+  notification_preferences JSON NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_user_email (email),

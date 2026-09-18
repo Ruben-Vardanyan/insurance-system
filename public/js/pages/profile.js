@@ -1,6 +1,5 @@
 // profile.js
-// TODO: GET /api/users/me to prefill; POST /profile to save
-// TODO: toggles -> PATCH /api/users/me/preferences (persist immediately on click)
-// TODO: changing email should require re-verification before it takes effect
-// NOTE: the card-sub text here reads "Provide accurate information about the incident."
-//       which looks copied from the claim form — confirm the intended copy with the design.
+// Server-rendered, three plain POST forms — no client-side work needed beyond the global
+// .toggle handler in main.js. The stale "Provide accurate information about the incident."
+// subtitle bug this file used to flag is fixed (CLAUDE.md's first open design question,
+// resolved in Task 10).

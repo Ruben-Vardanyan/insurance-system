@@ -63,7 +63,12 @@
    overflow and that propagation stops — which silently breaks `body.nav-open
    { overflow: hidden }` below, so the page kept scrolling behind the open burger menu.
    If horizontal scroll needs fixing, fix the element that actually overflows. */
-html { scroll-behavior: smooth; }
+/* tap-highlight-color kills the gray/blue flash mobile WebKit/Blink draws over a
+   tapped link, button or .chip while it registers the touch — purely cosmetic,
+   `:active`/`:hover` styles still fire normally. Set on html rather than a single
+   class so it covers every tappable element project-wide, including ones with no
+   dedicated class of their own (e.g. the .mp-card / .claims-table row links). */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
 
 body {
   font-family: 'DM Sans', -apple-system, system-ui, sans-serif;
@@ -182,6 +187,42 @@ nav.topbar {
 .lang-menu li:hover { background: var(--accent-l); color: var(--accent); }
 .lang-menu li.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
 .lang-menu li.active:hover { background: var(--accent-l2); }
+
+/* Bell icon + unread badge (Task 10). Icon-only, same footprint as the avatar next to it —
+   a 4th word in .nav-links would crowd Dashboard/Policies/Companies, see nav.ejs's own
+   comment. public/js/notificationBadge.js updates .nav-badge's text/hidden state on a
+   30s poll; the count rendered here is only the page's initial server-side value. */
+.nav-bell {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  transition: background var(--dur), color var(--dur);
+}
+.nav-bell:hover { background: var(--accent-l); color: var(--accent); }
+.nav-badge {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+/* The drawer's own bell row (a labelled link, not an icon) carries the same badge inline
+   after the label rather than pinned to a corner. */
+.drawer-link-notif { display: flex; align-items: center; gap: 8px; }
+.drawer-link-notif .nav-badge { position: static; }
 
 /* Avatar + its menu. Same open/close mechanics as .lang-switcher (the `hidden`
    attribute, synced with aria-expanded in main.js), just right-aligned. */
@@ -735,6 +776,11 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    min-width is auto — its content's width — which is the very overflow .table-scroll
    below exists to contain. */
 .claims-card { margin-top: 22px; min-width: 0; }
+/* On /claims, /payments and the claim picker, .claims-card is the first thing inside
+   .mp-body — which already carries its own top padding, so this margin only added a
+   redundant gap on top of that one. Dashboard (not an .mp-body page) still gets it, its
+   only spacing between this card and .dash-grid above. */
+.mp-body .claims-card { margin-top: 0; }
 
 /* EVERY table in this app is wider than a phone: five or six columns of dates, references
    and status pills. Without this the table drags the card, its grid track and the whole
@@ -762,6 +808,9 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .claims-table tr:last-child td { border-bottom: none; }
 .claims-table td a { color: var(--accent); text-decoration: none; font-weight: 500; }
 .claims-table td.strong { color: var(--text); font-weight: 600; }
+/* /payments' combined "policy name + reference" cell — one column instead of two, since
+   the reference on its own means nothing without the name next to it. */
+.pmt-ref { font-size: 12px; color: var(--muted); margin-top: 2px; }
 .st-approved  { color: var(--green)  !important; font-weight: 500; }
 .st-submitted { color: var(--amber)  !important; font-weight: 500; }
 .st-reviewing { color: var(--purple) !important; font-weight: 500; }
@@ -772,6 +821,39 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    the policy picker and /my-policies grew it at the same moment. */
 .table-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 .table-actions .btn { white-space: nowrap; }
+
+/* ── NOTIFICATION ROW ─────────────────────────────────── */
+/* Promoted from dashboard.css (Task 10) once views/notifications.ejs needed the exact same
+   row — same D10 extraction precedent as the claims table above. */
+.nt-row {
+  display: flex; gap: 16px; align-items: flex-start;
+  padding: 18px 0; border-bottom: 1px solid var(--border);
+}
+.nt-row:last-child { border-bottom: none; }
+.nt-body { flex: 1; min-width: 0; }
+.nt-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent-l); flex-shrink: 0; margin-top: 2px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.nt-dot::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.nt-msg { font-size: 16px; font-weight: 500; margin-bottom: 3px; }
+.nt-when { font-size: 14px; color: var(--muted); }
+/* Read rows fade rather than disappear — "seen" is still a row worth scanning, just not
+   one that needs to grab attention the way an unread one does. */
+.nt-row.is-read .nt-dot { background: transparent; }
+.nt-row.is-read .nt-dot::after { background: var(--border); }
+/* Not var(--muted-2) here — it sits too close to .nt-when's var(--muted) to tell the
+   message and its timestamp apart once both are gray. Read state is already carried by
+   the dot going hollow and the weight dropping; the message itself stays full-contrast. */
+.nt-row.is-read .nt-msg { font-weight: 400; }
+.nt-read-form { flex-shrink: 0; }
+.nt-read-btn {
+  background: none; border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 12px; font-size: 13px; font-weight: 500; color: var(--accent);
+  cursor: pointer; white-space: nowrap;
+}
+.nt-read-btn:hover { border-color: var(--accent); background: var(--accent-l); }
 
 /* ── POLICY SUMMARY LINE ──────────────────────────────── */
 /* The "Company · ★ rating" / policy-title pair that appears wherever one purchased policy
@@ -788,8 +870,8 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    moved here in 9.3 when two more pages started rendering the same card — the new-claim
    policy picker (GET /claims/new) and the claim form's "Related Policy" block. What each
    page adds BELOW the pills is its own (the list's date tiles live in my-policies.css). */
-.mp-head { background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 26px; }
-.mp-body { flex: 1; padding: 28px 0 56px; }
+.mp-head { background: var(--surface); border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+.mp-body { flex: 1; padding: 20px 0 56px; }
 
 .mp-grid {
   display: grid;
@@ -1181,6 +1263,27 @@ a.chip { display: inline-block; text-decoration: none; }
    those rest on a pale --accent-l fill, where opacity has nothing to dim against. */
 .chip.active:hover { opacity: .88; }
 
+/* A small colored dot before a status chip's label (My Claims' filter row) — same colors
+   the .st-* claim-status text already uses in the table below, so a chip reads as "which
+   status" at a glance instead of needing to read every label. */
+.chip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.chip-dot-draft      { background: var(--muted-2); }
+.chip-dot-submitted  { background: var(--amber); }
+.chip-dot-reviewing  { background: var(--purple); }
+.chip-dot-approved   { background: var(--green); }
+.chip-dot-rejected   { background: var(--red); }
+/* /my-policies' own status chips — same colors .status-active/.status-expired/
+   .status-cancelled already use for the pill on each card. */
+.chip-dot-active     { background: var(--green); }
+.chip-dot-expired    { background: var(--muted-2); }
+.chip-dot-cancelled  { background: var(--muted-2); }
+/* /payments' own status chips — same colors .status-completed/.status-pending/
+   .status-failed/.status-refunded already use for the pill in the table below. */
+.chip-dot-completed  { background: var(--green); }
+.chip-dot-pending    { background: var(--amber); }
+.chip-dot-failed     { background: var(--red); }
+.chip-dot-refunded   { background: var(--muted-2); }
+
 /* ── CHECK / CROSS ICON LIST ──────────────────────────── */
 .icon-dot {
   width: 26px; height: 26px;
@@ -1349,6 +1452,20 @@ footer.site-footer {
   .footer-links { gap: 10px 22px; }
   .footer-links a { font-size: 14px; }
   .footer-copy   { padding-top: 16px; font-size: 13px; }
+}
+
+/* Notification row (/notifications): "Mark as read" has no room to sit inline with the
+   message below the width the nav itself collapses at, so it drops to its own line —
+   indented to align under the message text (dot width + gap) rather than starting flush
+   with the left edge, which would read as disconnected from the row it belongs to. */
+@media (max-width: 1024px) {
+  /* .nt-row's own `gap: 16px` already spaces the wrapped button off the message line above
+     it. Indented to align under the message text (dot width + gap) — but the flex-basis
+     has to be 100% MINUS that indent, not a plain 100%: margin sits outside flex-basis, so
+     "100%" plus a 38px margin-left asked for 38px more than the row actually has, pushing
+     the button past the row's own right edge. */
+  .nt-row { flex-wrap: wrap; }
+  .nt-read-form { flex: 1 0 calc(100% - 38px); margin-left: 38px; }
 }
 
 /* ── CLAIM DELETE (shared partial) ───────────────────────── */

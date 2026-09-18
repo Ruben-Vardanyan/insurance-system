@@ -62,8 +62,10 @@ No React, no TypeScript, no ORM — raw SQL via mysql2 so the queries are visibl
 
 Flagged during the wireframe rebuild, still to confirm with the design:
 
-1. Profile → "Basic Information" subtitle reads *"Provide accurate information about the
-   incident."* — looks like claim-form copy pasted onto the profile page.
+~~1. Profile → "Basic Information" subtitle reads *"Provide accurate information about the
+   incident."* — looks like claim-form copy pasted onto the profile page.~~ **Resolved:**
+   the subtitle now reads "Keep your personal details up to date." — see Task 10 in
+   `docs/BUILD_PLAN.md`. Fixed in `views/profile.ejs` and `docs/wireframes/profile.html`.
 ~~2. Claim Detail's status boxes describe the *policy* (start/end date, max coverage) rather
    than the claim (incident date, submitted date, claim status).~~ **Resolved:** the three
    hero boxes now show the claim's own status, incident date, and submitted date — see

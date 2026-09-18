@@ -2,116 +2,11 @@ const express = require('express');
 const router = express.Router();
 
 const renderPage = require('../utils/renderPage');
-const { requireAuth } = require('../middleware/auth');
 
-// ---- placeholder data (Task 3: static only, no DB yet) ----------------
+// GET /dashboard moved to routes/dashboard.js in Task 10 — it is DB-backed now, not a
+// static mockup.
 
-const companies = [
-    {icon: '🏛', name: 'Ararat Insurance', rating: 9.2, activePolicyCount: 12, foundedYear: 1998, tags: ['Auto', 'Health', 'Property']},
-    {icon: '🔵', name: 'Cascade Life', rating: 9.4, activePolicyCount: 8, foundedYear: 2005, tags: ['Life', 'Travel']},
-    {icon: '🟢', name: 'Shield Armenia', rating: 8.8, activePolicyCount: 9, foundedYear: 2010, tags: ['Auto', 'Property']},
-    {icon: '🟡', name: 'VitaSecure', rating: 8.1, activePolicyCount: 6, foundedYear: 2012, tags: ['Travel', 'Health']},
-];
-
-const policies = [
-    {
-        id: 1,
-        company: companies[0],
-        name: 'Comprehensive Auto Shield',
-        typePill: {icon: '🚗', label: 'Auto'},
-        stats: {maxCoverage: '10M ֏', duration: '365 Day', claimResponse: '24 Hours', basePrice: '28,000 ֏'},
-        price: '28,000 ֏/mo.',
-        description: 'Full coverage for your vehicle including collision, liability, theft, and natural disaster protection. Designed for drivers who want complete peace of mind on Armenian roads and beyond.',
-        covered: [
-            {name: 'Collision damage', limit: 'Up to 10,000,000 ֏'},
-            {name: 'Third-party liability', limit: 'Up to 5,000,000 ֏'},
-            {name: 'Theft & vandalism', limit: 'Up to 8,000,000 ֏'},
-            {name: 'Natural disasters (flood, hail, fire)', limit: 'Up to 10,000,000 ֏'},
-            {name: '24/7 roadside assistance', limit: 'Included'},
-        ],
-        notCovered: ['Driving under influence', 'Intentional damage', 'Racing or off-road events'],
-    },
-    {
-        id: 2,
-        company: companies[1],
-        name: 'Essential Health Plan',
-        typePill: {icon: '💼', label: 'Life'},
-        stats: {maxCoverage: '5M ֏', duration: '365 Day', claimResponse: '48 Hours', basePrice: '19,900 ֏'},
-        price: '19,900 ֏/mo.',
-        description: 'Medical and dental coverage for everyday care and unexpected emergencies, with a nationwide network of partner clinics and cashless treatment at admission.',
-        covered: [
-            {name: 'Inpatient hospitalization', limit: 'Up to 5,000,000 ֏'},
-            {name: 'Outpatient consultations', limit: 'Up to 500,000 ֏'},
-            {name: 'Emergency dental care', limit: 'Up to 300,000 ֏'},
-            {name: 'Prescribed medication', limit: 'Up to 200,000 ֏'},
-            {name: '24/7 telemedicine', limit: 'Included'},
-        ],
-        notCovered: ['Cosmetic procedures', 'Pre-existing conditions (first 12 months)', 'Experimental treatments'],
-    },
-    {
-        id: 3,
-        company: companies[3],
-        name: 'Travel Easy 90',
-        typePill: {icon: '✈️', label: 'Travel'},
-        stats: {maxCoverage: '2M ֏', duration: '365 Day', claimResponse: '24 Hours', basePrice: '7,890 ֏'},
-        price: '7,890 ֏/mo.',
-        description: 'Short-term travel and accident coverage for trips abroad, including emergency medical care, trip cancellation, and lost luggage protection.',
-        covered: [
-            {name: 'Emergency medical treatment abroad', limit: 'Up to 2,000,000 ֏'},
-            {name: 'Trip cancellation', limit: 'Up to 500,000 ֏'},
-            {name: 'Lost or delayed luggage', limit: 'Up to 200,000 ֏'},
-            {name: 'Emergency evacuation', limit: 'Included'},
-        ],
-        notCovered: ['Extreme sports', 'Travel to sanctioned countries', 'Pre-existing conditions'],
-    },
-    {
-        id: 4,
-        company: companies[0],
-        name: 'Home Guard Premium',
-        typePill: {icon: '🏠', label: 'Property'},
-        stats: {maxCoverage: '10M ֏', duration: '365 Day', claimResponse: '72 Hours', basePrice: '9,990 ֏'},
-        price: '9,990 ֏/mo.',
-        description: 'Home and real-estate coverage protecting your property against fire, natural disaster, theft, and structural damage.',
-        covered: [
-            {name: 'Fire and smoke damage', limit: 'Up to 10,000,000 ֏'},
-            {name: 'Natural disasters (flood, earthquake)', limit: 'Up to 10,000,000 ֏'},
-            {name: 'Burglary and theft', limit: 'Up to 3,000,000 ֏'},
-            {name: 'Structural damage', limit: 'Up to 5,000,000 ֏'},
-        ],
-        notCovered: ['Wear and tear', 'Unoccupied property beyond 60 days', 'War or civil unrest'],
-    },
-    {
-        id: 5,
-        company: companies[0],
-        name: 'Life +',
-        typePill: {icon: '🚗', label: 'Auto'},
-        stats: {maxCoverage: '20M ֏', duration: '365 Day', claimResponse: '24 Hours', basePrice: '42,000 ֏'},
-        price: '42,000 ֏/mo.',
-        description: 'Extended auto coverage with a higher liability ceiling for drivers who want maximum protection.',
-        covered: [
-            {name: 'Collision damage', limit: 'Up to 20,000,000 ֏'},
-            {name: 'Third-party liability', limit: 'Up to 10,000,000 ֏'},
-            {name: 'Theft & vandalism', limit: 'Up to 15,000,000 ֏'},
-            {name: '24/7 roadside assistance', limit: 'Included'},
-        ],
-        notCovered: ['Driving under influence', 'Intentional damage', 'Racing or off-road events'],
-    },
-    {
-        id: 6,
-        company: companies[0],
-        name: 'Casco',
-        typePill: {icon: '🚗', label: 'Auto'},
-        stats: {maxCoverage: '10M ֏', duration: '365 Day', claimResponse: '24 Hours', basePrice: '24,000 ֏'},
-        price: '24,000 ֏/mo.',
-        description: 'Standard collision damage waiver (CASCO) coverage for your vehicle at an accessible monthly rate.',
-        covered: [
-            {name: 'Collision damage', limit: 'Up to 10,000,000 ֏'},
-            {name: 'Theft & vandalism', limit: 'Up to 8,000,000 ֏'},
-            {name: '24/7 roadside assistance', limit: 'Included'},
-        ],
-        notCovered: ['Driving under influence', 'Intentional damage', 'Racing or off-road events'],
-    },
-];
+// GET /profile and its POST routes moved to routes/profile.js in Task 10 — same reason.
 
 router.get('/login', (req, res, next) => {
     renderPage(res, next, 'login', {
@@ -132,53 +27,6 @@ router.get('/privacy-policy', (req, res, next) => {
         title: 'Privacy Policy',
         activeNav: null,
         lastUpdated: 'January 15, 2025',
-    });
-});
-
-router.get('/dashboard', requireAuth, (req, res, next) => {
-    renderPage(res, next, 'dashboard', {
-        title: 'Dashboard',
-        activeNav: 'Dashboard',
-        stats: {activePolicies: 3, totalPaid: '162,000 ֏', activeClaims: 2},
-        myPolicies: [
-            {company: companies[0], name: 'Comprehensive Auto Shield', typePill: {icon: '🚗', label: 'Auto'}, price: '28,000 ֏/mo.', statusLabel: 'Active', statusClass: 'active'},
-            {company: companies[0], name: 'Comprehensive Auto Shield', typePill: {icon: '🚗', label: 'Auto'}, price: '28,000 ֏/mo.', statusLabel: 'Active', statusClass: 'active'},
-            {company: companies[0], name: 'Comprehensive Auto Shield', typePill: {icon: '🚗', label: 'Auto'}, price: '28,000 ֏/mo.', statusLabel: 'Active', statusClass: 'active'},
-        ],
-        notifications: [
-            {message: 'Your claim #CLM-0042 has been approved.', when: '2 hours ago'},
-            {message: 'Payment of 162,100 ֏ confirmed for Auto Shield policy.', when: 'Yesterday'},
-            {message: 'Your Home Guard policy expired. Renew now', when: '3 days ago'},
-            {message: 'Claim #CLM-0038 is under review.', when: '1 week ago'},
-        ],
-        recentClaims: [
-            {id: 42, ref: 'CLM-0042', policyName: 'Comprehensive Auto Shield', incidentDate: 'Jan 10, 2025', submittedDate: 'Jan 12, 2025', statusLabel: 'Approved', statusClass: 'approved'},
-            {id: 39, ref: 'CLM-0039', policyName: 'Essential Health Plan', incidentDate: 'Dec 28, 2024', submittedDate: 'Dec 30, 2024', statusLabel: 'Reviewing', statusClass: 'reviewing'},
-            {id: 35, ref: 'CLM-0035', policyName: 'Home Guard Premium', incidentDate: 'Nov 15, 2024', submittedDate: 'Nov 17, 2024', statusLabel: 'Rejected', statusClass: 'rejected'},
-        ],
-    });
-});
-
-router.get('/profile', requireAuth, (req, res, next) => {
-    renderPage(res, next, 'profile', {
-        title: 'Profile',
-        activeNav: 'Profile',
-        user: {
-            firstName: 'Ruben',
-            lastName: 'Vardanyan',
-            email: 'rubenvardanyan@gmail.com',
-            phone: '+374 91 123 456',
-            dateOfBirth: '16/03/2005',
-            gender: 'Male',
-            address: 'Armenia, Yerevan, Center',
-        },
-        preferences: [
-            {title: 'Policy renewal reminders', description: 'Get notified 30, 14, and 7 days before expiry.', on: true},
-            {title: 'Claim status updates', description: 'Be notified when your claim status changes.', on: true},
-            {title: 'Payment confirmations', description: 'Receive a confirmation after each successful payment.', on: true},
-            {title: 'New policy recommendations', description: 'Personalized suggestions based on your profile.', on: false},
-            {title: 'Promotional offers', description: 'Discounts and special offers from partner companies.', on: false},
-        ],
     });
 });
 

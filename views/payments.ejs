@@ -1,0 +1,81 @@
+<%# Same .mp-head/.mp-body/.claims-table shape as claims-list.ejs — a search box, a
+    status chip row, one table, no pagination (matches /claims and /my-policies, both
+    unpaginated full lists). buildHref mirrors claims-list.ejs's own: keeps q and status
+    riding together across every chip. %>
+<%
+  const buildHref = (overrides = {}) => {
+    const state = { q: search, status: statusFilter, ...overrides };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.status) params.set('status', state.status);
+    const qs = params.toString();
+    return '/payments' + (qs ? '?' + qs : '');
+  };
+%>
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1><%= t('payments.title') %></h1>
+      <p><%= t('payments.subtitle', { count: totalCount }) %></p>
+    </div>
+
+    <%# GET, so no CSRF token — same reasoning as claims-list.ejs's search form. %>
+    <form class="search-row" method="get" action="/payments">
+      <% if (statusFilter) { %><input type="hidden" name="status" value="<%= statusFilter %>"><% } %>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('payments.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+
+    <div class="chip-row">
+      <a class="chip <%= statusFilter ? '' : 'active' %>" href="<%= buildHref({ status: null }) %>"><%= t('claims.filters.all') %></a>
+      <% statusOptions.forEach(option => { %>
+        <a class="chip <%= statusFilter === option.name ? 'active' : '' %>" href="<%= buildHref({ status: option.name }) %>"><span class="chip-dot chip-dot-<%= option.name %>"></span><%= option.label %></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <div class="card claims-card">
+      <% if (payments.length === 0) { %>
+        <% if (search || statusFilter) { %>
+          <p class="co-empty"><%= t('payments.emptyFiltered') %> <a href="/payments"><%= t('claims.clearFilters') %></a></p>
+        <% } else { %>
+          <p class="co-empty"><%= t('payments.empty') %> <a href="/my-policies"><%= t('myPolicies.title') %></a></p>
+        <% } %>
+      <% } else { %>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th><%= t('claims.columns.policy') %></th>
+              <th><%= t('checkout.paymentDate') %></th>
+              <th><%= t('myPolicies.amount') %></th>
+              <th><%= t('checkout.status') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% payments.forEach(payment => { %>
+              <tr>
+                <td>
+                  <a href="/my-policies/<%= payment.purchasedPolicyId %>"><%= payment.policyName %></a>
+                  <div class="pmt-ref"><%= payment.reference %></div>
+                </td>
+                <td><%= payment.dateLabel %></td>
+                <td class="strong"><%= payment.amountLabel %></td>
+                <td><span class="status-pill status-<%= payment.statusName %>"><%= payment.statusLabel %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>

@@ -70,7 +70,7 @@ const BASE_SELECT = `
 // the company name. Titles and names are matched across all three locale columns, not just
 // the active one, because localize() falls back to _am — a customer reading in English can
 // be looking at Armenian text and would otherwise search for what they see and find nothing.
-async function fetchPurchasedPolicies(userId, { search = '', activeOnly = false } = {}) {
+async function fetchPurchasedPolicies(userId, { search = '', activeOnly = false, statusFilter = null } = {}) {
     await syncLapsedPurchasedPolicies(userId);
 
     const conditions = ['pp.user_id = ?'];
@@ -81,6 +81,11 @@ async function fetchPurchasedPolicies(userId, { search = '', activeOnly = false 
     // out of the list rather than offered and then refused on the next step.
     if (activeOnly) {
         conditions.push("s.name = 'active'");
+    } else if (statusFilter) {
+        // /my-policies' own status chip row (Task 10) — a specific status the customer
+        // picked, as opposed to activeOnly's fixed "active" used by the claim picker.
+        conditions.push('s.name = ?');
+        params.push(statusFilter);
     }
 
     if (search) {

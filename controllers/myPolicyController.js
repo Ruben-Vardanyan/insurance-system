@@ -82,17 +82,24 @@ function isPayable(row, plan) {
 // GET /my-policies
 // ---------------------------------------------------------------------------
 
+// purchase status vocabulary (status_type 'purchase' in the seed) — matches the same three
+// values toPurchasedPolicyView's statusName already reads off each row.
+const PURCHASE_STATUS_NAMES = ['active', 'expired', 'cancelled'];
+
 async function listMyPolicies(req, res, next) {
     const { localize, t, locale } = res.locals;
 
     try {
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-        const { rows, totalCount } = await fetchPurchasedPolicies(req.session.user.id, { search });
+        const statusFilter = PURCHASE_STATUS_NAMES.includes(req.query.status) ? req.query.status : null;
+        const { rows, totalCount } = await fetchPurchasedPolicies(req.session.user.id, { search, statusFilter });
 
         renderPage(res, next, 'my-policies', {
             title: t('myPolicies.title'),
             activeNav: 'MyPolicies',
             search,
+            statusFilter,
+            statusOptions: PURCHASE_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
             totalCount,
             policies: rows.map((row) => toPurchasedPolicyView(row, { localize, t, locale })),
         });

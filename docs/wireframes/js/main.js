@@ -139,12 +139,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Notification preference toggles (visual only for now)
+  // Notification preference toggles (profile.html, Task 10). Each button sits next to a
+  // real (hidden) checkbox that actually gets submitted — see profile.html's markup.
   document.querySelectorAll('.toggle').forEach(t => {
     t.addEventListener('click', () => {
       t.classList.toggle('on');
       t.classList.toggle('off');
-      // TODO: PATCH /api/users/me/preferences
+      const inputId = t.getAttribute('data-pref-input');
+      const input = inputId && document.getElementById(inputId);
+      if (input) input.checked = t.classList.contains('on');
     });
   });
 });

@@ -2,8 +2,13 @@
 .prof-hero { margin-bottom: 22px; padding: 28px 30px; }
 .prof-hero h1 { font-size: 32px; letter-spacing: -.3px; margin-bottom: 6px; }
 .prof-hero p { font-size: 15px; color: var(--muted-2); }
+.prof-member-since { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
 .prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+/* The password card is a third card in a 2-column grid — spanning both columns keeps it
+   from sitting alone next to an empty cell. */
+.prof-password-card { grid-column: 1 / -1; }
+.prof-password-card .field-row { max-width: 640px; }
 
 .pref-row {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;

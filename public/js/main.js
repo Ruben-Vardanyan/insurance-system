@@ -161,12 +161,17 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Notification preference toggles (visual only for now)
+  // Notification preference toggles (profile.ejs, Task 10). Each button sits next to a
+  // real (hidden) checkbox that actually gets submitted — the button is purely the visual
+  // pill; data-pref-input names which checkbox to keep in sync so the form POSTs the state
+  // the user sees, not whatever the checkbox's own default was.
   document.querySelectorAll('.toggle').forEach(t => {
     t.addEventListener('click', () => {
       t.classList.toggle('on');
       t.classList.toggle('off');
-      // TODO: PATCH /api/users/me/preferences
+      const inputId = t.getAttribute('data-pref-input');
+      const input = inputId && document.getElementById(inputId);
+      if (input) input.checked = t.classList.contains('on');
     });
   });
 

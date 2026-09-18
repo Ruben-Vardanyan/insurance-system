@@ -98,6 +98,18 @@
       </div>
       <button class="btn-search" type="submit">Search</button>
     </form>
+
+    <!-- Status filter (Task 10): a chip per claim status, "All" plus a colored dot per
+         chip so a status reads at a glance without reading every label — same colors the
+         .st-* text in the table below already uses. -->
+    <div class="chip-row">
+      <a class="chip active" href="claims-list.html">All</a>
+      <a class="chip" href="claims-list.html?status=draft"><span class="chip-dot chip-dot-draft"></span>Draft</a>
+      <a class="chip" href="claims-list.html?status=submitted"><span class="chip-dot chip-dot-submitted"></span>Submitted</a>
+      <a class="chip" href="claims-list.html?status=reviewing"><span class="chip-dot chip-dot-reviewing"></span>Reviewing</a>
+      <a class="chip" href="claims-list.html?status=approved"><span class="chip-dot chip-dot-approved"></span>Approved</a>
+      <a class="chip" href="claims-list.html?status=rejected"><span class="chip-dot chip-dot-rejected"></span>Rejected</a>
+    </div>
   </div>
 </section>
 

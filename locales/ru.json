@@ -5,6 +5,9 @@
     "policies": "Полисы",
     "profile": "Профиль",
     "companies": "Компании",
+    "notifications": "Уведомления",
+    "notificationsAria": "Уведомления ({{count}} непрочитанных)",
+    "payments": "Мои платежи",
     "newClaim": "Новая заявка",
     "compare": "Сравнить {{count}}/3",
     "logOut": "Выйти",
@@ -22,8 +25,8 @@
   "home": {
     "heroTag": "СТРАХОВАЯ ПЛОЩАДКА АРМЕНИИ",
     "heroTitleLead": "Найдите свою страховку",
-    "heroTitleAccent": "просто и быстро.",
-    "heroSubtitle": "Сравнивайте полисы ведущих компаний, рассчитывайте взнос и оформляйте страховку — всё в одном месте.",
+    "heroTitleAccent": "просто и быстро",
+    "heroSubtitle": "Сравнивайте полисы ведущих компаний, рассчитывайте взнос и оформляйте страховку — всё в одном месте",
     "browsePolicies": "Смотреть полисы",
     "compare": "Сравнить",
     "statCompaniesValue": "50+",
@@ -334,6 +337,9 @@
     "cityRequired": "Укажите город.",
     "addressRequired": "Укажите адрес.",
     "idDocumentRequired": "Введите корректный номер паспорта или ID.",
+    "currentPasswordRequired": "Введите ваш текущий пароль.",
+    "currentPasswordIncorrect": "Текущий пароль указан неверно.",
+    "passwordMismatch": "Пароли не совпадают.",
     "cardholderNameRequired": "Укажите имя держателя карты.",
     "cardNumberInvalid": "Введите корректный номер карты.",
     "cardBrandUnsupported": "Принимаются карты Visa, MasterCard, American Express и ArCa.",
@@ -353,7 +359,7 @@
     },
     "payment": {
       "annual_received": "Ваш ежегодный платёж по полису «{{policyTitle}}» получен. Спасибо.",
-      "instalment_received": "Ваш платёж по полису \"{{policyTitle}}\" получен. Спасибо."
+      "instalment_received": "Оплата по полису \"{{policyTitle}}\" произведена."
     },
     "welcome": {
       "policy_active": "Добро пожаловать в InsureNow. Ваш полис «{{policyTitle}}» активен."
@@ -405,6 +411,10 @@
     "empty": "Вы ещё не подавали заявок.",
     "emptyFiltered": "Нет заявок, соответствующих запросу.",
     "clearFilters": "Сбросить фильтры",
+    "filters": {
+      "all": "Все",
+      "byPolicy": "Показаны заявки по полису «{{policy}}»."
+    },
     "columns": {
       "claimNumber": "Заявка №",
       "policy": "Полис",
@@ -481,6 +491,90 @@
       "word": "Документ Word",
       "text": "Текстовый файл",
       "other": "Файл"
+    }
+  },
+  "dashboard": {
+    "title": "Панель управления",
+    "subtitle": "Обзор вашего страхового аккаунта",
+    "stats": {
+      "activePolicies": "Активные полисы",
+      "totalPaid": "Всего оплачено",
+      "approvedClaims": "Одобренные заявки"
+    },
+    "myPolicies": {
+      "title": "Мои полисы",
+      "viewAll": "Смотреть все →",
+      "empty": "Вы ещё не приобрели полис."
+    },
+    "notifications": {
+      "title": "Уведомления",
+      "viewAll": "Смотреть все →",
+      "empty": "Пока нет уведомлений."
+    },
+    "recentClaims": {
+      "title": "Последние заявки",
+      "viewOlder": "Смотреть все →",
+      "empty": "Вы ещё не подавали заявок."
+    },
+    "payments": {
+      "title": "История платежей",
+      "viewAll": "Смотреть все →",
+      "empty": "Вы ещё не совершали платежей."
+    }
+  },
+  "notifications": {
+    "title": "Уведомления",
+    "subtitle": "{{count}} уведомлений",
+    "empty": "Пока нет уведомлений.",
+    "markRead": "Отметить как прочитанное"
+  },
+  "payments": {
+    "title": "Мои платежи",
+    "subtitle": "{{count}} платежей",
+    "searchPlaceholder": "Поиск по номеру полиса или названию",
+    "empty": "Вы ещё не совершали платежей.",
+    "emptyFiltered": "Платежи по вашему запросу не найдены."
+  },
+  "profile": {
+    "title": "Профиль",
+    "memberSince": "Клиент с {{date}}",
+    "saveChanges": "Сохранить изменения",
+    "basicInfo": {
+      "title": "Основная информация",
+      "subtitle": "Обновите свои личные данные."
+    },
+    "preferences": {
+      "title": "Настройки уведомлений",
+      "subtitle": "Выберите, какие обновления вы хотите получать.",
+      "save": "Сохранить настройки",
+      "policyRenewal": {
+        "title": "Напоминания о продлении полиса",
+        "description": "Получайте уведомление за 30, 14 и 7 дней до окончания срока."
+      },
+      "claimStatus": {
+        "title": "Обновления статуса заявки",
+        "description": "Получайте уведомление при изменении статуса вашей заявки."
+      },
+      "paymentConfirmation": {
+        "title": "Подтверждения платежей",
+        "description": "Получайте подтверждение после каждого успешного платежа."
+      },
+      "newPolicyRecommendations": {
+        "title": "Рекомендации новых полисов",
+        "description": "Персональные предложения на основе вашего профиля."
+      },
+      "promotionalOffers": {
+        "title": "Промо-предложения",
+        "description": "Скидки и специальные предложения от партнёрских компаний."
+      }
+    },
+    "password": {
+      "title": "Изменить пароль",
+      "subtitle": "Выберите новый пароль для вашего аккаунта.",
+      "current": "Текущий пароль",
+      "new": "Новый пароль",
+      "confirm": "Подтвердите новый пароль",
+      "save": "Изменить пароль"
     }
   },
   "errorPage": {

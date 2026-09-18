@@ -19,6 +19,10 @@ const compareRouter = require('./routes/compare');
 const purchaseRouter = require('./routes/purchase');
 const claimsRouter = require('./routes/claims');
 const myPoliciesRouter = require('./routes/myPolicies');
+const dashboardRouter = require('./routes/dashboard');
+const notificationsRouter = require('./routes/notifications');
+const paymentsRouter = require('./routes/payments');
+const profileRouter = require('./routes/profile');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -26,6 +30,7 @@ const {
 } = require('./middleware/errorHandlers');
 const { attachCurrentUser } = require('./middleware/auth');
 const { attachI18n } = require('./middleware/i18n');
+const { attachUnreadNotificationCount } = require('./middleware/notifications');
 const { checkConnection } = require('./config/db');
 const sessionStore = require('./config/sessionStore');
 const { SESSION_MAX_AGE_DEFAULT } = require('./config/sessionDuration');
@@ -96,6 +101,10 @@ app.use(
 // re-render a page from the error handler.
 app.use(attachCurrentUser);
 
+// nav.ejs's bell badge needs this on every page, same reasoning as attachCurrentUser —
+// must run before csrf() too, so a CSRF-failure re-render still has a badge count to show.
+app.use(attachUnreadNotificationCount);
+
 // same reasoning as attachCurrentUser above: locale/t/originalUrl must exist before
 // csrf() so nav.ejs can still render on a CSRF-failure re-render.
 app.use(attachI18n);
@@ -132,6 +141,11 @@ app.use('/', purchaseRouter);
 app.use('/', claimsRouter);
 // policies the customer already owns, and paying the next instalment (Task 9.1)
 app.use('/', myPoliciesRouter);
+// account dashboard, notifications, and profile (Task 10, DB-backed)
+app.use('/', dashboardRouter);
+app.use('/', notificationsRouter);
+app.use('/', paymentsRouter);
+app.use('/', profileRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

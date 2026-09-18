@@ -5,6 +5,9 @@
     "policies": "Policies",
     "profile": "Profile",
     "companies": "Companies",
+    "notifications": "Notifications",
+    "notificationsAria": "Notifications ({{count}} unread)",
+    "payments": "My Payments",
     "newClaim": "New Claim",
     "compare": "Compare {{count}}/3",
     "logOut": "Log Out",
@@ -22,8 +25,8 @@
   "home": {
     "heroTag": "ARMENIA'S INSURANCE MARKETPLACE",
     "heroTitleLead": "Find your insurance",
-    "heroTitleAccent": "simply and fast.",
-    "heroSubtitle": "Compare insurance policies from top companies, calculate your premium, and get covered — all in one place.",
+    "heroTitleAccent": "simply and fast",
+    "heroSubtitle": "Compare insurance policies from top companies, calculate your premium, and get covered — all in one place",
     "browsePolicies": "Browse Policies",
     "compare": "Compare",
     "statCompaniesValue": "50+",
@@ -334,6 +337,9 @@
     "cityRequired": "City is required.",
     "addressRequired": "Address is required.",
     "idDocumentRequired": "Enter a valid passport or ID number.",
+    "currentPasswordRequired": "Enter your current password.",
+    "currentPasswordIncorrect": "Your current password is incorrect.",
+    "passwordMismatch": "Passwords do not match.",
     "cardholderNameRequired": "Cardholder name is required.",
     "cardNumberInvalid": "Enter a valid card number.",
     "cardBrandUnsupported": "We accept Visa, MasterCard, American Express and ArCa cards.",
@@ -353,7 +359,7 @@
     },
     "payment": {
       "annual_received": "Your annual payment for \"{{policyTitle}}\" has been received. Thank you.",
-      "instalment_received": "Your instalment for \"{{policyTitle}}\" has been received. Thank you."
+      "instalment_received": "Your payment for \"{{policyTitle}}\" has been completed."
     },
     "welcome": {
       "policy_active": "Welcome to InsureNow. Your \"{{policyTitle}}\" policy is now active."
@@ -405,6 +411,10 @@
     "empty": "You haven't submitted any claims yet.",
     "emptyFiltered": "No claims match your search.",
     "clearFilters": "Clear filters",
+    "filters": {
+      "all": "All",
+      "byPolicy": "Showing claims for \"{{policy}}\"."
+    },
     "columns": {
       "claimNumber": "Claim #",
       "policy": "Policy",
@@ -481,6 +491,90 @@
       "word": "Word Document",
       "text": "Text File",
       "other": "File"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Here's an overview of your insurance account",
+    "stats": {
+      "activePolicies": "Active Policies",
+      "totalPaid": "Total Paid",
+      "approvedClaims": "Approved Claims"
+    },
+    "myPolicies": {
+      "title": "My Policies",
+      "viewAll": "View all →",
+      "empty": "You haven't bought a policy yet."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "viewAll": "View all →",
+      "empty": "No notifications yet."
+    },
+    "recentClaims": {
+      "title": "Recent Claims",
+      "viewOlder": "View all →",
+      "empty": "You haven't submitted any claims yet."
+    },
+    "payments": {
+      "title": "Payment History",
+      "viewAll": "View all →",
+      "empty": "You haven't made a payment yet."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "{{count}} notifications",
+    "empty": "No notifications yet.",
+    "markRead": "Mark as read"
+  },
+  "payments": {
+    "title": "My Payments",
+    "subtitle": "{{count}} payments",
+    "searchPlaceholder": "Search by policy number or name",
+    "empty": "You haven't made a payment yet.",
+    "emptyFiltered": "No payments match your search."
+  },
+  "profile": {
+    "title": "Profile",
+    "memberSince": "Member since {{date}}",
+    "saveChanges": "Save Changes",
+    "basicInfo": {
+      "title": "Basic Information",
+      "subtitle": "Keep your personal details up to date."
+    },
+    "preferences": {
+      "title": "Notification Preferences",
+      "subtitle": "Choose what updates you'd like to receive.",
+      "save": "Save Preferences",
+      "policyRenewal": {
+        "title": "Policy renewal reminders",
+        "description": "Get notified 30, 14, and 7 days before expiry."
+      },
+      "claimStatus": {
+        "title": "Claim status updates",
+        "description": "Be notified when your claim status changes."
+      },
+      "paymentConfirmation": {
+        "title": "Payment confirmations",
+        "description": "Receive a confirmation after each successful payment."
+      },
+      "newPolicyRecommendations": {
+        "title": "New policy recommendations",
+        "description": "Personalized suggestions based on your profile."
+      },
+      "promotionalOffers": {
+        "title": "Promotional offers",
+        "description": "Discounts and special offers from partner companies."
+      }
+    },
+    "password": {
+      "title": "Change Password",
+      "subtitle": "Choose a new password for your account.",
+      "current": "Current Password",
+      "new": "New Password",
+      "confirm": "Confirm New Password",
+      "save": "Change Password"
     }
   },
   "errorPage": {

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>InsureNow — Notifications</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/notifications.css"/>
+</head>
+<body>
+
+<!-- No original wireframe existed for this page (Task 10 adds it new) — it reuses the
+     .mp-head/.mp-body/.card shape /my-policies and /policies already establish, and the
+     .nt-row/.nt-dot language the dashboard's own notification preview already had,
+     rather than inventing a new visual style. -->
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link drawer-link-notif active" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Notifications</h1>
+      <p>12 notifications</p>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <div class="card">
+      <div class="nt-row">
+        <span class="nt-dot"></span>
+        <div class="nt-body">
+          <div class="nt-msg">Your "Comprehensive Auto Shield" claim has been approved. Reimbursement will be processed within 5 business days.</div>
+          <div class="nt-when">September 16, 2026</div>
+        </div>
+        <form method="post" action="notifications.html" class="nt-read-form">
+          <button type="submit" class="nt-read-btn">Mark as read</button>
+        </form>
+      </div>
+      <div class="nt-row">
+        <span class="nt-dot"></span>
+        <div class="nt-body">
+          <div class="nt-msg">Your annual payment for "Comprehensive Auto Shield" has been received. Thank you.</div>
+          <div class="nt-when">September 15, 2026</div>
+        </div>
+        <form method="post" action="notifications.html" class="nt-read-form">
+          <button type="submit" class="nt-read-btn">Mark as read</button>
+        </form>
+      </div>
+      <div class="nt-row">
+        <span class="nt-dot"></span>
+        <div class="nt-body">
+          <div class="nt-msg">Your "Home Shield Basic" policy expires in 14 days. Please renew.</div>
+          <div class="nt-when">September 12, 2026</div>
+        </div>
+        <form method="post" action="notifications.html" class="nt-read-form">
+          <button type="submit" class="nt-read-btn">Mark as read</button>
+        </form>
+      </div>
+      <!-- A read row: no "Mark as read" control, and both the dot and the message fade
+           (.nt-row.is-read in base.css) — "seen" still worth scanning, no longer needs to
+           grab attention. -->
+      <div class="nt-row is-read">
+        <span class="nt-dot"></span>
+        <div class="nt-body">
+          <div class="nt-msg">Your "Essential Health Plan" claim is under review. We'll be in touch within 3 business days.</div>
+          <div class="nt-when">September 6, 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Same pager /policies and /my-policies-before-9.2 already use. -->
+    <nav class="pager">
+      <a class="pg active" href="notifications.html?page=1">1</a>
+      <a class="pg" href="notifications.html?page=2">2</a>
+      <a class="pg" href="notifications.html?page=2">→</a>
+    </nav>
+
+    <!-- Empty state, shown as a comment same as the other list pages' convention:
+    <p class="co-empty">No notifications yet.</p>
+    -->
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="privacy-policy.html">Terms of Service</a>
+      <a href="privacy-policy.html">About</a>
+      <a href="privacy-policy.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/notifications.js" defer></script>
+</body>
+</html>

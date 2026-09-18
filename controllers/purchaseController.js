@@ -1,4 +1,4 @@
-const { body, validationResult } = require('express-validator');
+const { validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { formatAmd, formatDate } = require('../utils/format');
@@ -24,12 +24,12 @@ const {
 const {
     CARD_PAYMENT_METHOD,
     simulateGatewayAuthorization,
-    tReq,
     fieldErrors,
     cardFormView,
     cardValidators,
     cardFragments,
 } = require('../utils/cardPayment');
+const { billingValidators } = require('../utils/billingValidators');
 
 const {
     today,
@@ -242,16 +242,9 @@ async function checkoutView(req, res, next) {
 // ---------------------------------------------------------------------------
 
 // Billing is collected ONLY at purchase. An instalment paid later reuses the billing
-// snapshot taken here (decision D27) rather than re-asking, so these four rules stay with
-// checkout while the five card rules live in utils/cardPayment.js and are shared.
-const billingValidators = [
-    body('country').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.countryRequired')),
-    body('city').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.cityRequired')),
-    body('address').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.addressRequired')),
-    body('idDocumentNumber').trim().isLength({ min: 4, max: 50 })
-        .withMessage((v, { req }) => tReq(req, 'validation.idDocumentRequired')),
-];
-
+// snapshot taken here (decision D27) rather than re-asking. billingValidators now also
+// backs controllers/profileController.js's own edit form (Task 10) — see
+// utils/billingValidators.js.
 const purchaseValidators = [...billingValidators, ...cardValidators];
 
 // Re-renders checkout with inline errors, rebuilding the order summary from the same

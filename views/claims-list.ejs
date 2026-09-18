@@ -3,7 +3,24 @@
     number and the policy it's against. The table itself keeps its existing look
     (.claims-table, .st-<status> colours) per the owner's call; only the column order and
     set changed: Status moved right after the claim number, and Estimated Amount — in the
-    schema and shown on claim-detail, but missing from this list — was added. %>
+    schema and shown on claim-detail, but missing from this list — was added.
+
+    filteredPolicy (Task 10): set when this page was reached via purchased-policy.ejs's
+    "Policy's Claims (N)" button (?policy=<id>) — narrows the list to that one purchased
+    policy. buildHref (same pattern as policy-browse.ejs's own) keeps q/status/policy all
+    riding together across every chip link, so switching one filter never silently drops
+    another that was already active. %>
+<%
+  const buildHref = (overrides = {}) => {
+    const state = { q: search, status: statusFilter, policy: filteredPolicy ? filteredPolicy.id : null, ...overrides };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.status) params.set('status', state.status);
+    if (state.policy) params.set('policy', state.policy);
+    const qs = params.toString();
+    return '/claims' + (qs ? '?' + qs : '');
+  };
+%>
 <section class="mp-head">
   <div class="wrap">
     <div class="page-head">
@@ -11,14 +28,33 @@
       <p><%= t('claims.subtitle', { count: totalCount }) %></p>
     </div>
 
-    <%# GET, so no CSRF token — same reasoning as my-policies.ejs's search form. %>
+    <%# GET, so no CSRF token — same reasoning as my-policies.ejs's search form. Hidden
+        inputs mirror the chip row's own state, so typing a new search doesn't silently
+        drop an active status/policy filter — same convention policy-browse.ejs's two
+        forms use to stay in sync with each other. %>
     <form class="search-row" method="get" action="/claims">
+      <% if (statusFilter) { %><input type="hidden" name="status" value="<%= statusFilter %>"><% } %>
+      <% if (filteredPolicy) { %><input type="hidden" name="policy" value="<%= filteredPolicy.id %>"><% } %>
       <div class="search-box">
         <span>🔍</span>
         <input type="text" name="q" value="<%= search %>" placeholder="<%= t('claims.searchPlaceholder') %>"/>
       </div>
       <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
     </form>
+
+    <%# Same GET-link chip pattern as admin-claims.ejs's own status filter — plain <a>
+        rather than a form control, so it navigates immediately and keeps the URL
+        shareable. %>
+    <div class="chip-row">
+      <a class="chip <%= statusFilter ? '' : 'active' %>" href="<%= buildHref({ status: null }) %>"><%= t('claims.filters.all') %></a>
+      <% statusOptions.forEach(option => { %>
+        <a class="chip <%= statusFilter === option.name ? 'active' : '' %>" href="<%= buildHref({ status: option.name }) %>"><span class="chip-dot chip-dot-<%= option.name %>"></span><%= option.label %></a>
+      <% }) %>
+    </div>
+
+    <% if (filteredPolicy) { %>
+      <p class="claims-policy-filter"><%= t('claims.filters.byPolicy', { policy: filteredPolicy.name }) %> <a href="<%= buildHref({ policy: null }) %>"><%= t('claims.clearFilters') %></a></p>
+    <% } %>
   </div>
 </section>
 
@@ -28,9 +64,10 @@
     <div class="card claims-card">
       <% if (claims.length === 0) { %>
         <%# Two empty states, not one — same reasoning as my-policies.ejs: telling someone
-            with real claims that they have none, just because their search matched
-            nothing, is the classic bug of collapsing "no results" into "nothing exists". %>
-        <% if (search) { %>
+            with real claims that they have none, just because their search (or the status
+            or policy filter) matched nothing, is the classic bug of collapsing "no
+            results" into "nothing exists". %>
+        <% if (search || statusFilter || filteredPolicy) { %>
           <p class="co-empty"><%= t('claims.emptyFiltered') %> <a href="/claims"><%= t('claims.clearFilters') %></a></p>
         <% } else { %>
           <p class="co-empty"><%= t('claims.empty') %> <a href="/claims/new"><%= t('nav.newClaim') %></a></p>

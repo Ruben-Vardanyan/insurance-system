@@ -73,7 +73,7 @@
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <% preferences.forEach(pref => { %>
             <div class="pref-row">
-              <div>
+              <div class="pref-text">
                 <div class="pref-t"><%= t('profile.preferences.' + pref.key + '.title') %></div>
                 <div class="pref-d"><%= t('profile.preferences.' + pref.key + '.description') %></div>
               </div>

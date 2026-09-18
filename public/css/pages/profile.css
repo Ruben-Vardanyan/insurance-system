@@ -15,7 +15,21 @@
   padding: 20px 0; border-bottom: 1px solid var(--border);
 }
 .pref-row:last-child { border-bottom: none; }
+/* A flex item's default min-width is auto (its content's own width), not 0 — without this
+   the text block refuses to shrink below its longest word/line and forces .pref-row (and
+   everything above it, up to .wrap) to overflow horizontally on a narrow screen instead of
+   wrapping, which is what actually broke the whole page's side gutter on mobile. Same fix
+   already applied everywhere else a flex row pairs a text block with a fixed-width control
+   in this codebase (.pc-titles, .nt-body, .mp-titles, .file-meta — see base.css). */
+.pref-text { flex: 1; min-width: 0; }
 .pref-t { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
 .pref-d { font-size: 15px; color: var(--muted-2); }
 
 @media (max-width: 1020px) { .prof-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 480px) {
+  /* Same step-down as .card-sub's own phone value (13px) for description-weight text
+     elsewhere on this page — .pref-t/.pref-d had never been added to that scale. */
+  .pref-t { font-size: 15px; }
+  .pref-d { font-size: 13px; }
+}

@@ -40,12 +40,11 @@
             is already NULL (nothing left to pay), so the two are mutually exclusive by
             construction, not just by this else. %>
         <% if (policy.isCancelling) { %>
+          <%# No date here — End Date right next to it already covers "until when", and
+              a second date under a different label read as unclear rather than useful.
+              Just the fact, shown prominently rather than as a small label + value pair. %>
           <div class="info-box info-box-cancelling">
-            <div class="k"><%= t('status.cancelled') %></div>
-            <%# NOT endDateLabel — the box right next to this one already says that, and
-                repeating the same date under a different label read as unclear rather
-                than merely redundant. This is when cancellation was requested instead. %>
-            <div class="v"><%= policy.cancelledAtLabel %></div>
+            <div class="v"><%= t('status.cancelled') %></div>
           </div>
         <% } else if (policy.hasNextPayment) { %>
           <div class="info-box <%= policy.paymentAvailable ? 'info-box-available' : '' %>">

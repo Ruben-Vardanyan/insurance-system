@@ -30,12 +30,15 @@
    keeping in view. */
 .mp-fact-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted-2); }
 
-/* Cancelled (Task 10) takes the Next Payment slot once there's nothing left to pay —
-   the same muted gray .status-cancelled already uses for its own pill, not the accent
-   tint .info-box-available gets: this isn't something to act on, just a fact to note. */
-.mp-fact-grid .info-box-cancelling { background: #F1F5F9; }
-.mp-fact-grid .info-box-cancelling .k { color: var(--muted-2); }
-.mp-fact-grid .info-box-cancelling .v { color: var(--muted-2); }
+/* Cancelled (Task 10) takes the Next Payment slot once there's nothing left to pay. The
+   muted gray .status-cancelled uses for its own pill turned out to sit too close to
+   .info-box's own default background (var(--bg)) to read as a distinct state at a glance —
+   red instead, the same danger language the Cancel Policy button/confirm bar already use
+   on the detail page, so this box reads unmistakably as "something changed here". No .k
+   label line: just the single word, centered, standing in for the label+value pair the
+   other boxes show. */
+.mp-fact-grid .info-box-cancelling { background: var(--red-l); text-align: center; }
+.mp-fact-grid .info-box-cancelling .v { color: var(--red); font-weight: 600; }
 
 /* Phone width: auto-fit's 150px minimum no longer fits two boxes side by side inside
    a card this narrow, so it was collapsing to one-per-row. Force two columns instead

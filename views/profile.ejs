@@ -93,20 +93,27 @@
           <input type="hidden" name="_csrf" value="<%= csrfToken %>">
           <div class="field">
             <label for="curpw"><%= t('profile.password.current') %></label>
-            <input id="curpw" name="currentPassword" type="password" autocomplete="current-password"/>
+            <div class="password-wrap">
+              <input id="curpw" name="currentPassword" type="password" autocomplete="current-password"/>
+              <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
+            </div>
             <% if (passwordErrors.currentPassword) { %><p class="field-error"><%= passwordErrors.currentPassword %></p><% } %>
           </div>
-          <div class="field-row">
-            <div class="field">
-              <label for="newpw"><%= t('profile.password.new') %></label>
+          <div class="field">
+            <label for="newpw"><%= t('profile.password.new') %></label>
+            <div class="password-wrap">
               <input id="newpw" name="newPassword" type="password" autocomplete="new-password"/>
-              <% if (passwordErrors.newPassword) { %><p class="field-error"><%= passwordErrors.newPassword %></p><% } %>
+              <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
             </div>
-            <div class="field">
-              <label for="confirmpw"><%= t('profile.password.confirm') %></label>
+            <% if (passwordErrors.newPassword) { %><p class="field-error"><%= passwordErrors.newPassword %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="confirmpw"><%= t('profile.password.confirm') %></label>
+            <div class="password-wrap">
               <input id="confirmpw" name="confirmPassword" type="password" autocomplete="new-password"/>
-              <% if (passwordErrors.confirmPassword) { %><p class="field-error"><%= passwordErrors.confirmPassword %></p><% } %>
+              <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
             </div>
+            <% if (passwordErrors.confirmPassword) { %><p class="field-error"><%= passwordErrors.confirmPassword %></p><% } %>
           </div>
 
           <button class="btn btn-outline" type="submit"><%= t('profile.password.save') %></button>

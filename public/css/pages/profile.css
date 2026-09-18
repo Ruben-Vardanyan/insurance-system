@@ -18,23 +18,15 @@
    (one half of .prof-grid's own two columns) above 1020px, rather than stretching across
    the password card's own full two-column span — it only spans both columns so it doesn't
    sit alone next to an empty grid cell, not because its fields need that much room.
-   Current Password is targeted as `form > .field` (a DIRECT child) specifically so this
-   doesn't also match New/Confirm's own .field elements one level deeper inside
-   .field-row — .field-row already gets this same cap below, and applying it a second time
-   to its children halved them again, on top of the row's own halving. Below 1020px,
-   .prof-grid itself collapses to one column (this file's own rule below) and Basic
-   Information's fields go full width too, so this reverts to match — "small screens keep
-   as-is, full". */
-.prof-password-card form > .field,
-.prof-password-card .field-row { max-width: calc((100% - 22px) / 2); }
+   Current/New/Confirm are three plain sibling .field elements (no .field-row — they're
+   never meant to sit side by side, so wrapping two of them in a row that's then forced
+   back to one column was structure with nothing left for it to do) all capped alike here.
+   Below 1020px, .prof-grid itself collapses to one column (this file's own rule below) and
+   Basic Information's fields go full width too, so this reverts to match. */
+.prof-password-card form > .field { max-width: calc((100% - 22px) / 2); }
 @media (max-width: 1020px) {
-  .prof-password-card form > .field,
-  .prof-password-card .field-row { max-width: none; }
+  .prof-password-card form > .field { max-width: none; }
 }
-/* Kept single-column at every width, by request — base.css's own .field-row only collapses
-   below 900px (it's 1fr 1fr above that); this one selector opts New/Confirm Password out
-   of that at all screen sizes, rather than sitting two-up once the window is wide enough. */
-.prof-password-card .field-row { grid-template-columns: 1fr; }
 /* .btn's own white-space: nowrap (base.css) is right for an inline button whose width
    depends on its label, but these are full-width .btn-block submits — there's no layout
    reason to keep a long label (the Armenian translations run noticeably longer than their

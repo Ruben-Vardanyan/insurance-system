@@ -208,15 +208,15 @@
           <label for="curpw">Current Password</label>
           <input id="curpw" type="password"/>
         </div>
-        <div class="field-row">
-          <div class="field">
-            <label for="newpw">New Password</label>
-            <input id="newpw" type="password"/>
-          </div>
-          <div class="field">
-            <label for="confirmpw">Confirm New Password</label>
-            <input id="confirmpw" type="password"/>
-          </div>
+        <!-- Plain sibling .field elements, not a .field-row: these are never meant to sit
+             side by side, kept single-column at every screen width. -->
+        <div class="field">
+          <label for="newpw">New Password</label>
+          <input id="newpw" type="password"/>
+        </div>
+        <div class="field">
+          <label for="confirmpw">Confirm New Password</label>
+          <input id="confirmpw" type="password"/>
         </div>
 
         <button class="btn btn-outline">Change Password</button>

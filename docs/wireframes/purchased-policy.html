@@ -104,6 +104,15 @@
         <span class="status-pill status-active">Active</span>
       </div>
 
+      <!-- Cancellation doesn't flip status_id — the pill above still correctly reads
+           "Active" through the courtesy period the customer already paid for, so this is
+           the only place the hero tells the owner cancellation was requested at all.
+           Shown here as a static example (this page's own default state is "not yet
+           cancelled" — the Cancel Policy card below), same convention as the confirm-bar
+           example further down:
+      <p class="cancelled-note">Cancelled — coverage ends September 20, 2026</p>
+      -->
+
       <div class="info-grid pp-info">
         <div class="info-box"><div class="k">Start Date</div><div class="v">March 1, 2026</div></div>
         <div class="info-box"><div class="k">End Date</div><div class="v">March 1, 2027</div></div>

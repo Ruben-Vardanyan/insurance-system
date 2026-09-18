@@ -1427,14 +1427,12 @@ footer.site-footer {
   .page-head h1 { font-size: 32px; }
 }
 
-/* Below this the whole header collapses into the burger + drawer. Raised from 1024px:
-   .topbar-inner is a single-line flex row (logo + .nav-links + .nav-actions, all
-   white-space: nowrap, no wrap/shrink fallback) — for a logged-in admin, whose nav-links
-   carries an extra "Admin" entry on top of Dashboard/Policies/Companies, the row's natural
-   content width already exceeds 1024px, so it overflowed the page horizontally instead of
-   collapsing. 1200px (matching --maxw, the site's own "wide" number) gives real headroom
-   above that, verified against the actual reported overflow at 1061px. */
-@media (max-width: 1200px) {
+/* Below this the whole header collapses into the burger + drawer. Was briefly raised to
+   1200px when Admin still lived in .nav-links (a logged-in admin's row overflowed above
+   1024px) — reverted back to 1024px now that Admin has moved into the avatar dropdown
+   instead (see nav.ejs), which was the actual fix; the wider breakpoint is no longer
+   needed. */
+@media (max-width: 1024px) {
   .nav-links,
   .nav-actions  { display: none; }
   .nav-burger   { display: inline-flex; }

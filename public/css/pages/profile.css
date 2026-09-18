@@ -5,10 +5,25 @@
 .prof-member-since { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
 .prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+/* Grid items default to min-width: auto (their content's own width), same issue flex items
+   have — a .card's .btn-block Save button has white-space: nowrap (see .btn in base.css),
+   so its long Armenian label refused to shrink and forced the card, .prof-grid and .wrap
+   all wider than the viewport on a narrow screen. Same fix claim-detail.css already applies
+   for the identical reason: .cd-grid > .card { min-width: 0; }. */
+.prof-grid > .card { min-width: 0; }
 /* The password card is a third card in a 2-column grid — spanning both columns keeps it
    from sitting alone next to an empty cell. */
 .prof-password-card { grid-column: 1 / -1; }
-.prof-password-card .field-row { max-width: 640px; }
+/* Kept single-column at every width, by request — base.css's own .field-row only collapses
+   below 900px (it's 1fr 1fr above that); this one selector opts New/Confirm Password out
+   of that at all screen sizes, rather than sitting two-up once the window is wide enough. */
+.prof-password-card .field-row { grid-template-columns: 1fr; max-width: 640px; }
+/* .btn's own white-space: nowrap (base.css) is right for an inline button whose width
+   depends on its label, but these are full-width .btn-block submits — there's no layout
+   reason to keep a long label (the Armenian translations run noticeably longer than their
+   English source) on one line once the card has actually shrunk to the viewport (the
+   min-width: 0 fix above); wrapping is strictly safer than letting it overflow the pill. */
+.prof-grid .btn-block { white-space: normal; }
 
 .pref-row {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;

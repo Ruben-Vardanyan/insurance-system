@@ -28,14 +28,27 @@ const { isDueSoon } = require('./purchaseDates');
 // write that could be left half-applied; that machinery is reserved for the real multi-table
 // writes elsewhere (buying a policy, paying an instalment).
 async function syncLapsedPurchasedPolicies(userId) {
-    const [activeId, expiredId] = await Promise.all([
+    const [activeId, expiredId, cancelledId] = await Promise.all([
         getStatusId('purchase', 'active'),
         getStatusId('purchase', 'expired'),
+        getStatusId('purchase', 'cancelled'),
     ]);
+    // Two separate UPDATEs, not one: a row a customer cancelled (Task 10, cancelled_at set)
+    // retires as 'cancelled' once its (already pulled-in) end_date passes, everything else
+    // retires as 'expired' exactly as before. A cancelled row's own next_payment_date is
+    // already NULL (cleared at cancel time), so it can never independently trip the second
+    // UPDATE's own lapse condition — the two are mutually exclusive by construction, not
+    // just by the WHERE clause here.
     await pool.query(
         `UPDATE purchased_policy
          SET status_id = ?
-         WHERE user_id = ? AND status_id = ?
+         WHERE user_id = ? AND status_id = ? AND cancelled_at IS NOT NULL AND end_date < CURDATE()`,
+        [cancelledId, userId, activeId]
+    );
+    await pool.query(
+        `UPDATE purchased_policy
+         SET status_id = ?
+         WHERE user_id = ? AND status_id = ? AND cancelled_at IS NULL
            AND (end_date < CURDATE()
                 OR (next_payment_date IS NOT NULL AND next_payment_date < CURDATE()))`,
         [expiredId, userId, activeId]
@@ -53,6 +66,7 @@ const BASE_FROM = `
 
 const BASE_SELECT = `
     SELECT pp.id, pp.reference, pp.start_date, pp.end_date, pp.next_payment_date,
+           pp.cancelled_at,
            pp.calculated_price, pp.payment_frequency, pp.discount_percent, pp.discount_amount,
            pp.rating_inputs, pp.billing_details, pp.purchased_at,
            s.name AS status_name,
@@ -167,6 +181,20 @@ function toPurchasedPolicyView(row, { localize, t, locale }) {
         // to act on. Same window the detail page's .pp-due callout uses (utils/purchaseDates.js).
         paymentAvailable: isDueSoon(row.next_payment_date),
         paymentFrequency: row.payment_frequency,
+        // Set the moment the customer cancels (Task 10) — status_name stays 'active' for
+        // the rest of the courtesy period (see syncLapsedPurchasedPolicies), so this is the
+        // only signal a view has that cancellation was requested at all. isCancelling is
+        // false once the row has actually lapsed to 'cancelled' — by then the status pill
+        // already says so on its own, and the note would just repeat it.
+        isCancelling: !!row.cancelled_at && row.status_name === 'active',
+        cancellingNote: row.cancelled_at && row.status_name === 'active'
+            ? t('myPolicies.cancelledNote', { date: formatDate(row.end_date, locale) })
+            : null,
+        // Only offered when there's actually a future payment to escape — cancelling a
+        // policy that's already paid in full (or 'once', which never has one) changes
+        // nothing (end_date and next_payment_date both stay exactly as they are), so the
+        // button would do nothing meaningful and is left off rather than shown for show.
+        canCancel: row.status_name === 'active' && !row.cancelled_at && row.next_payment_date !== null,
     };
 }
 

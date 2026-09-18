@@ -33,7 +33,18 @@
           <div class="k"><%= t('checkout.endDate') %></div>
           <div class="v"><%= policy.endDateLabel %></div>
         </div>
-        <% if (policy.hasNextPayment) { %>
+        <%# Cancellation doesn't flip status_id (Task 10) — the pill above still correctly
+            reads "Active" through the courtesy period, so this box is the only place a
+            list card shows that cancellation was requested at all. Takes the Next Payment
+            slot rather than sitting as a note elsewhere: once cancelled, next_payment_date
+            is already NULL (nothing left to pay), so the two are mutually exclusive by
+            construction, not just by this else. %>
+        <% if (policy.isCancelling) { %>
+          <div class="info-box info-box-cancelling">
+            <div class="k"><%= t('status.cancelled') %></div>
+            <div class="v"><%= policy.endDateLabel %></div>
+          </div>
+        <% } else if (policy.hasNextPayment) { %>
           <div class="info-box <%= policy.paymentAvailable ? 'info-box-available' : '' %>">
             <div class="k"><%= t('checkout.nextPayment') %></div>
             <% if (policy.paymentAvailable) { %>

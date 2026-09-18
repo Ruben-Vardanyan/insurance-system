@@ -30,6 +30,13 @@
    keeping in view. */
 .mp-fact-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted-2); }
 
+/* Cancelled (Task 10) takes the Next Payment slot once there's nothing left to pay —
+   the same muted gray .status-cancelled already uses for its own pill, not the accent
+   tint .info-box-available gets: this isn't something to act on, just a fact to note. */
+.mp-fact-grid .info-box-cancelling { background: #F1F5F9; }
+.mp-fact-grid .info-box-cancelling .k { color: var(--muted-2); }
+.mp-fact-grid .info-box-cancelling .v { color: var(--muted-2); }
+
 /* Phone width: auto-fit's 150px minimum no longer fits two boxes side by side inside
    a card this narrow, so it was collapsing to one-per-row. Force two columns instead
    and shrink one step further than base.css's phone .info-box — these tiles sit inside

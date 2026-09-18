@@ -403,7 +403,13 @@
     "paySubtitle": "Pay the next instalment on this policy.",
     "payAmount": "Pay {{amount}}",
     "cancel": "Cancel",
-    "claimsForPolicy": "Claims for this policy ({{count}})"
+    "claimsForPolicy": "Claims for this policy ({{count}})",
+    "cancelPolicy": "Cancel Policy",
+    "cancelPolicySubtitle": "Stop future payments on this policy. You'll keep coverage until whatever you've already paid for.",
+    "cancelPolicyConfirm": "Cancel this policy? You'll keep coverage until {{date}}, then it won't renew.",
+    "cancelPolicyConfirmBtn": "Yes, cancel",
+    "keepPolicy": "Keep Policy",
+    "cancelledNote": "Cancelled — coverage ends {{date}}"
   },
   "claims": {
     "title": "My Claims",

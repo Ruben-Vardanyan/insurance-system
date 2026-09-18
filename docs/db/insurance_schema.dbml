@@ -216,6 +216,7 @@ Table "purchased_policy" {
   "discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "rate actually applied, snapshotted at sale — not read back from policy.annual_discount_percent, which admins can change"]
   "discount_amount" DECIMAL(10,2) [not null, default: 0.00, note: "dram value deducted at sale"]
   "next_payment_date" DATE [note: "when the next instalment falls due; NULL for Travel, single-instalment terms and cancelled policies. Written once at purchase — nothing advances it (no billing job)"]
+  "cancelled_at" TIMESTAMP [note: "set the moment a customer cancels (Task 10); status_id stays 'active' through the courtesy period, the lapse-sync job flips to 'cancelled' (instead of 'expired') once end_date passes. One-way, never cleared."]
   "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
   Note: '''

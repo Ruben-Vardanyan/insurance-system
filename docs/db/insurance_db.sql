@@ -249,6 +249,19 @@ CREATE TABLE purchased_policy (
   -- drift on month-end starts. See docs/TRANSACTIONS.md and utils/purchaseDates.js
   -- (computeNextPaymentDate at purchase, nextPaymentDateAfter thereafter).
   next_payment_date DATE          NULL,
+  -- Set the moment a customer cancels (POST /my-policies/:id/cancel, Task 10), NULL
+  -- otherwise. status_id stays 'active' through the courtesy period — cancelling does NOT
+  -- flip it immediately, so every existing "is this policy usable" check (claim eligibility
+  -- in claimController.js's newClaimForm/submitClaim, the claim picker's own query, dashboard
+  -- active-policy counts) keeps working unchanged. What actually happens on cancel: end_date
+  -- is pulled in to whatever's already been paid for (the old next_payment_date, for an
+  -- instalment plan with a balance left; unchanged if already paid in full or 'once'), and
+  -- next_payment_date is cleared so nothing further is ever collected. The existing
+  -- lapse-sync job (utils/purchasedPolicy.js's syncLapsedPurchasedPolicies, which already
+  -- auto-flips active -> expired once end_date passes) is what actually retires the row —
+  -- it now checks this column to flip to 'cancelled' instead of 'expired' for one. One-way:
+  -- no code path ever clears this back to NULL.
+  cancelled_at      TIMESTAMP     NULL,
   purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,

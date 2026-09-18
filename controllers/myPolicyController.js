@@ -207,6 +207,80 @@ async function myPolicyDetail(req, res, next) {
 }
 
 // ---------------------------------------------------------------------------
+// POST /my-policies/:id/cancel — THE TRANSACTION
+// ---------------------------------------------------------------------------
+
+// Cancelling does NOT flip status_id away from 'active' — the courtesy period a customer
+// already paid for has to stay fully usable (claims included), and every existing
+// "is this policy active" check in the app (claimController's newClaimForm/submitClaim,
+// fetchPurchasedPolicies' own activeOnly filter, dashboard stats) already means exactly
+// that. What cancelling actually does: pulls end_date in to whatever's already been paid
+// for, clears next_payment_date so nothing further is ever collected, and stamps
+// cancelled_at so the lapse-sync job (syncLapsedPurchasedPolicies) knows to retire this row
+// as 'cancelled' rather than 'expired' once that (possibly-shortened) end_date passes.
+async function cancelPolicy(req, res, next) {
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        const connection = await pool.getConnection();
+        try {
+            await connection.beginTransaction();
+
+            // FOR UPDATE: a double-click or two tabs must not race past the "already
+            // cancelled" guard below and each derive their own end_date from the same
+            // pre-cancel next_payment_date.
+            const [rows] = await connection.query(
+                `SELECT pp.status_id, pp.end_date, pp.next_payment_date, pp.cancelled_at,
+                        s.name AS status_name
+                 FROM purchased_policy pp
+                 JOIN status s ON s.id = pp.status_id
+                 WHERE pp.id = ? AND pp.user_id = ?
+                 FOR UPDATE`,
+                [id, req.session.user.id]
+            );
+            if (rows.length === 0) {
+                await connection.rollback();
+                return next();
+            }
+            const row = rows[0];
+
+            // Matches toPurchasedPolicyView's own canCancel exactly — a policy with
+            // nothing left to charge (paid in full, or 'once') has nothing for cancelling
+            // to change, so it's refused here too, not just hidden from the UI.
+            if (row.status_name !== 'active' || row.cancelled_at || row.next_payment_date === null) {
+                await connection.rollback();
+                const err = new Error('This policy cannot be cancelled.');
+                err.status = 409;
+                throw err;
+            }
+
+            // Paid up through next_payment_date — that becomes the new end_date.
+            const newEndDate = row.next_payment_date;
+
+            await connection.query(
+                `UPDATE purchased_policy
+                 SET cancelled_at = NOW(), next_payment_date = NULL, end_date = ?
+                 WHERE id = ? AND user_id = ?`,
+                [newEndDate, id, req.session.user.id]
+            );
+
+            await connection.commit();
+            res.redirect(`/my-policies/${id}`);
+        } catch (err) {
+            await connection.rollback();
+            throw err;
+        } finally {
+            connection.release();
+        }
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
 // GET /my-policies/:id/pay
 // ---------------------------------------------------------------------------
 
@@ -448,6 +522,7 @@ async function submitInstalment(req, res, next) {
 module.exports = {
     listMyPolicies,
     myPolicyDetail,
+    cancelPolicy,
     instalmentCheckout,
     submitInstalment,
 };

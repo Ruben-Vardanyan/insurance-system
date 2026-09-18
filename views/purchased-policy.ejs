@@ -18,6 +18,13 @@
         <span class="status-pill status-<%= policy.statusName %>"><%= policy.statusLabel %></span>
       </div>
 
+      <%# Cancellation doesn't flip status_id — the status pill above still (correctly)
+          reads "Active" for the rest of the courtesy period, so this is the only place
+          that tells the owner cancellation was requested at all. %>
+      <% if (policy.isCancelling) { %>
+        <p class="cancelled-note"><%= policy.cancellingNote %></p>
+      <% } %>
+
       <div class="info-grid pp-info">
         <div class="info-box"><div class="k"><%= t('checkout.startDate') %></div><div class="v"><%= policy.startDateLabel %></div></div>
         <div class="info-box"><div class="k"><%= t('checkout.endDate') %></div><div class="v"><%= policy.endDateLabel %></div></div>
@@ -142,6 +149,30 @@
       </div>
 
     </div>
+
+    <%# Its own block, separate from the hero's action row above — cancelling is a bigger
+        deal than "view claims"/"new claim", and only offered when there's a future
+        payment to escape (utils/purchasedPolicy.js's own canCancel): a fully-paid policy
+        has nothing for cancelling to change. No window.confirm(): matches
+        claim-delete.ejs's own inline "are you sure" pattern, toggled by
+        public/js/pages/purchased-policy.js. %>
+    <% if (policy.canCancel) { %>
+      <div class="card pp-cancel-card">
+        <h2 class="card-title"><%= t('myPolicies.cancelPolicy') %></h2>
+        <p class="card-sub"><%= t('myPolicies.cancelPolicySubtitle') %></p>
+        <button type="button" class="btn btn-outline btn-danger" id="policyCancelToggle"><%= t('myPolicies.cancelPolicy') %></button>
+        <div class="pp-cancel-confirm" id="policyCancelConfirm" hidden>
+          <span><%= t('myPolicies.cancelPolicyConfirm', { date: policy.nextPaymentDateLabel }) %></span>
+          <div class="pp-cancel-confirm-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="policyCancelDismiss"><%= t('myPolicies.keepPolicy') %></button>
+            <form method="post" action="/my-policies/<%= policy.id %>/cancel">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-danger btn-sm" type="submit"><%= t('myPolicies.cancelPolicyConfirmBtn') %></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% } %>
 
   </div>
 </div>

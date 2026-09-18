@@ -7,7 +7,6 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { formatDate } = require('../utils/format');
 const { resolveLocale, translate } = require('../middleware/i18n');
-const { billingValidators } = require('../utils/billingValidators');
 
 const BCRYPT_ROUNDS = 12;
 
@@ -44,7 +43,17 @@ const profileValidators = [
     body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired')),
     body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail')),
     body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage((v, { req }) => tReq(req, 'validation.invalidPhone')),
-    ...billingValidators,
+    // Billing fields are OPTIONAL here, unlike checkout's own identical-looking
+    // utils/billingValidators.js — those stay required (decision D27), but a customer who
+    // hasn't purchased anything yet has never been asked for these and must still be able
+    // to save their name/phone without also supplying a billing address and an ID document
+    // number up front. If they ARE filled in, idDocumentNumber still gets the same length
+    // check checkout applies, so a garbage value can't slip through either path.
+    body('country').trim(),
+    body('city').trim(),
+    body('address').trim(),
+    body('idDocumentNumber').trim().optional({ checkFalsy: true })
+        .isLength({ min: 4, max: 50 }).withMessage((v, { req }) => tReq(req, 'validation.idDocumentRequired')),
     // Excludes the user's own row, unlike registerValidators' identical check — editing
     // your profile without changing your email must not trip over your own existing row.
     body('email').custom(async (email, { req }) => {

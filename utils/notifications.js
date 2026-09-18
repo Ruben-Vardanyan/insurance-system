@@ -1,4 +1,5 @@
 const { localize } = require('./localize');
+const { resolvePreferences } = require('./notificationPreferences');
 
 // Every notification template needs {{policyTitle}} (see locales/*.json's notification.*
 // namespace), resolved via the purchase it references. A referenced purchased_policy row
@@ -61,4 +62,25 @@ async function countUnread(pool, userId) {
     return rows[0].total;
 }
 
-module.exports = { resolveNotificationText, countUnread, RESOLVABLE_NOTIFICATION_SQL };
+// Whether `userId` currently wants notifications of `category` (one of
+// utils/notificationPreferences.js's PREFERENCE_DEFS keys) — the enforcement half of Task
+// 10's preferences card, which used to save/load a value nothing ever read. Only
+// admin.claim_status_changed ('claimStatus') and payment.instalment_received
+// ('paymentConfirmation') actually call this: purchase.confirmed and claim.submitted are
+// receipts for the customer's OWN action, not something that happened to them, and stay
+// unconditional the same way an email receipt isn't optional. policyRenewal and the two
+// marketing categories gate nothing today — no code path writes those notification types.
+//
+// `queryable` is the pool OR an open transaction's connection: every real caller is already
+// inside the transaction that will (or won't) write the notification row, so this reads
+// through that same connection rather than checking out a second one from the pool
+// mid-transaction.
+async function isNotificationEnabled(queryable, userId, category) {
+    const [rows] = await queryable.query('SELECT notification_preferences FROM `user` WHERE id = ?', [userId]);
+    if (!rows[0]) {
+        return false;
+    }
+    return resolvePreferences(rows[0].notification_preferences)[category];
+}
+
+module.exports = { resolveNotificationText, countUnread, RESOLVABLE_NOTIFICATION_SQL, isNotificationEnabled };

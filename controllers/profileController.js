@@ -7,22 +7,9 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { formatDate } = require('../utils/format');
 const { resolveLocale, translate } = require('../middleware/i18n');
+const { PREFERENCE_DEFS, resolvePreferences } = require('../utils/notificationPreferences');
 
 const BCRYPT_ROUNDS = 12;
-
-// Fixed five categories — same set the profile page has always shown (Task 3's wireframe),
-// now backed by user.notification_preferences instead of being purely decorative. NOT
-// enforced anywhere: every notification-writing transaction elsewhere in this app keeps
-// writing unconditionally regardless of these toggles (see docs/db/insurance_db.sql's
-// comment on the column). defaultOn matches the wireframe's own defaults for a user who has
-// never touched this card, i.e. whose stored value is NULL.
-const PREFERENCE_DEFS = [
-    { key: 'policyRenewal', defaultOn: true },
-    { key: 'claimStatus', defaultOn: true },
-    { key: 'paymentConfirmation', defaultOn: true },
-    { key: 'newPolicyRecommendations', defaultOn: false },
-    { key: 'promotionalOffers', defaultOn: false },
-];
 
 function tReq(req, key) {
     return translate(resolveLocale(req), key);
@@ -82,12 +69,7 @@ async function loadProfileViewData(userId, { locale }) {
         [userId]
     );
     const row = rows[0];
-
-    // mysql2 doesn't always hand back a JSON column already parsed — same defensive
-    // parse utils/notifications.js's resolveNotificationText uses for notification.params.
-    const storedPrefs = typeof row.notification_preferences === 'string'
-        ? JSON.parse(row.notification_preferences)
-        : row.notification_preferences || {};
+    const resolvedPrefs = resolvePreferences(row.notification_preferences);
 
     return {
         user: {
@@ -103,7 +85,7 @@ async function loadProfileViewData(userId, { locale }) {
         },
         preferences: PREFERENCE_DEFS.map((def) => ({
             key: def.key,
-            on: storedPrefs[def.key] === undefined ? def.defaultOn : Boolean(storedPrefs[def.key]),
+            on: resolvedPrefs[def.key],
         })),
     };
 }

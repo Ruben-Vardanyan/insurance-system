@@ -11,6 +11,7 @@ const { toCompanyTile } = require('./companyController');
 const { getStatusId } = require('../utils/statusIds');
 const { detectFileType } = require('../utils/fileSignature');
 const { formatClaimReference } = require('../utils/references');
+const { isNotificationEnabled } = require('../utils/notifications');
 const {
     fetchPurchasedPolicies,
     fetchPurchasedPolicy,
@@ -738,11 +739,18 @@ async function updateClaimStatus(req, res, next) {
                 [statusId, note, id]
             );
 
-            await connection.query(
-                `INSERT INTO notification (user_id, template_key, params)
-                 VALUES (?, 'admin.claim_status_changed', JSON_OBJECT('purchasedPolicyId', ?, 'status', ?))`,
-                [ownerId, purchasedPolicyId, status]
-            );
+            // Gated by the owner's own 'Claim status updates' toggle (Task 10) — this is
+            // something an admin did TO them, unlike claim.submitted above (their own
+            // action, always sent). Read through `connection`, not `pool`, so this is part
+            // of the same transaction as the status UPDATE rather than a second checked-out
+            // connection mid-transaction.
+            if (await isNotificationEnabled(connection, ownerId, 'claimStatus')) {
+                await connection.query(
+                    `INSERT INTO notification (user_id, template_key, params)
+                     VALUES (?, 'admin.claim_status_changed', JSON_OBJECT('purchasedPolicyId', ?, 'status', ?))`,
+                    [ownerId, purchasedPolicyId, status]
+                );
+            }
 
             await connection.commit();
             res.redirect(`/claims/${id}`);

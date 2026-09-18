@@ -10,6 +10,7 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { formatAmd, formatDate } = require('../utils/format');
 const { getStatusId } = require('../utils/statusIds');
+const { isNotificationEnabled } = require('../utils/notifications');
 const {
     fetchPurchasedPolicies,
     fetchPurchasedPolicy,
@@ -418,11 +419,16 @@ async function submitInstalment(req, res, next) {
 
             // 3. A template key plus params, never a finished sentence, so it renders in
             //    whatever locale the customer is reading when they open it (Task 4.6).
-            await connection.query(
-                `INSERT INTO notification (user_id, template_key, params)
-                 VALUES (?, 'payment.instalment_received', JSON_OBJECT('purchasedPolicyId', ?))`,
-                [req.session.user.id, id]
-            );
+            //    Gated by 'Payment confirmations' (Task 10) — checked through `connection`
+            //    so it reads inside the same transaction as the writes above, not a second
+            //    connection checked out from the pool mid-transaction.
+            if (await isNotificationEnabled(connection, req.session.user.id, 'paymentConfirmation')) {
+                await connection.query(
+                    `INSERT INTO notification (user_id, template_key, params)
+                     VALUES (?, 'payment.instalment_received', JSON_OBJECT('purchasedPolicyId', ?))`,
+                    [req.session.user.id, id]
+                );
+            }
 
             await connection.commit();
 

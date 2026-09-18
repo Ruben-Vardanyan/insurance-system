@@ -192,7 +192,7 @@ Table "user" {
   "city" VARCHAR(100) [note: "billing field (Task 8), nullable"]
   "address" VARCHAR(255) [note: "billing field (Task 8), nullable"]
   "id_document_number" VARCHAR(50) [note: "passport or national/social ID, plain text (Task 8), nullable"]
-  "notification_preferences" JSON [note: "which notification categories this customer wants (Task 10), nullable; not enforced anywhere, a stated preference only"]
+  "notification_preferences" JSON [note: "which notification categories this customer wants (Task 10), nullable; enforced for claimStatus and paymentConfirmation only (see insurance_db.sql), the rest gate nothing yet"]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
 

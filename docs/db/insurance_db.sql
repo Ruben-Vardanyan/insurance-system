@@ -177,10 +177,13 @@ CREATE TABLE `user` (
   --  "newPolicyRecommendations":false,"promotionalOffers":false}. NULL for any row that
   -- predates this column or has never opened the toggle — the app falls back to the same
   -- defaults the profile page always showed (renewal/claim/payment on, the rest off).
-  -- Deliberately NOT enforced anywhere: every notification-writing transaction in this app
-  -- (purchase, claim, instalment, admin status change) still writes unconditionally. This is
-  -- a stated preference record, not a delivery filter — same kind of documented limitation
-  -- as "no billing scheduler" elsewhere in this file.
+  -- Enforced for the two categories that actually correspond to a real notification type —
+  -- claimStatus gates admin.claim_status_changed, paymentConfirmation gates
+  -- payment.instalment_received (utils/notifications.js's isNotificationEnabled). purchase-
+  -- .confirmed and claim.submitted are receipts for the customer's own action and always
+  -- send, ungated. policyRenewal and the two marketing categories gate nothing today: no
+  -- code path in this app writes a renewal reminder or a promotional notification — same
+  -- kind of documented limitation as "no billing scheduler" elsewhere in this file.
   notification_preferences JSON NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

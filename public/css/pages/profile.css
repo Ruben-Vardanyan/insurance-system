@@ -17,15 +17,18 @@
 /* Matches the width a field naturally has in the Basic Information card right next to it
    (one half of .prof-grid's own two columns) above 1020px, rather than stretching across
    the password card's own full two-column span — it only spans both columns so it doesn't
-   sit alone next to an empty grid cell, not because its fields need that much room. Current
-   Password is its own standalone .field (outside .field-row entirely), so both selectors
-   are named here rather than relying on .field-row's cap alone. Below 1020px, .prof-grid
-   itself collapses to one column (this file's own rule below) and Basic Information's
-   fields go full width too, so this reverts to match — "small screens keep as-is, full". */
-.prof-password-card .field,
+   sit alone next to an empty grid cell, not because its fields need that much room.
+   Current Password is targeted as `form > .field` (a DIRECT child) specifically so this
+   doesn't also match New/Confirm's own .field elements one level deeper inside
+   .field-row — .field-row already gets this same cap below, and applying it a second time
+   to its children halved them again, on top of the row's own halving. Below 1020px,
+   .prof-grid itself collapses to one column (this file's own rule below) and Basic
+   Information's fields go full width too, so this reverts to match — "small screens keep
+   as-is, full". */
+.prof-password-card form > .field,
 .prof-password-card .field-row { max-width: calc((100% - 22px) / 2); }
 @media (max-width: 1020px) {
-  .prof-password-card .field,
+  .prof-password-card form > .field,
   .prof-password-card .field-row { max-width: none; }
 }
 /* Kept single-column at every width, by request — base.css's own .field-row only collapses

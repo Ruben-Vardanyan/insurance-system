@@ -46,6 +46,16 @@ async function resolveNotificationText(pool, translate, notification, locale) {
     }
     params.policyTitle = localize(rows[0], 'title', locale);
 
+    // admin.claim_status_changed is the one template that carries a raw status name
+    // (claimController's updateClaimStatus writes it unconditionally — 'approved',
+    // 'rejected', etc.) rather than a display string, for the same reason policyTitle
+    // isn't stored pre-resolved: it has to render in whatever locale the viewer has NOW,
+    // not whichever one happened to be active when the row was written. Every other
+    // template's params has no `status` key, so this is a no-op for them.
+    if (params.status) {
+        params.status = translate(locale, `status.${params.status}`);
+    }
+
     return translate(locale, `notification.${notification.template_key}`, params);
 }
 

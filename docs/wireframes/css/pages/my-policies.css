@@ -19,6 +19,21 @@
 .mp-fact-grid .info-box-available .v { color: var(--accent); font-weight: 600; }
 .mp-fact-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted-2); }
 
+/* Cancelled takes the Next Payment slot once there's nothing left to pay — red, the same
+   danger language the Cancel Policy button/confirm bar use on the detail page, not the
+   muted gray .status-cancelled uses for its own pill (that turned out to sit too close to
+   .info-box's own default background to read as distinct). flex centers the single word:
+   CSS Grid stretches this box to match the taller End Date box next to it (two lines, k +
+   v), so a plain top-aligned line reads as mostly empty space otherwise. */
+.mp-fact-grid .info-box-cancelling {
+  background: var(--red-l);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mp-fact-grid .info-box-cancelling .v { color: var(--red); font-weight: 600; }
+
 .pc-actions { display: flex; gap: 10px; margin-top: 4px; }
 .pc-actions .btn { flex: 1; }
 

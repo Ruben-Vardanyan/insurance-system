@@ -46,6 +46,7 @@
           <a role="menuitem" href="my-policies.html">My Policies</a>
           <a role="menuitem" href="claims-list.html">My Claims</a>
           <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-claims.html">Administration</a>
           <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
@@ -201,6 +202,27 @@
         </div>
       </div>
 
+    </div>
+
+    <!-- Its own block, separate from the hero's action row above — cancelling is a bigger
+         deal than "view claims"/"new claim". Only offered when there's a future payment to
+         escape (a policy already paid in full, or a 'once' plan, has nothing left for
+         cancelling to change). No window.confirm(): clicking Cancel Policy swaps the button
+         for an inline "are you sure" bar, same mechanics as claim-detail.html's own
+         claim-delete-confirm. -->
+    <div class="card pp-cancel-card">
+      <h2 class="card-title">Cancel Policy</h2>
+      <p class="card-sub">Stop future payments on this policy. You'll keep coverage until whatever you've already paid for.</p>
+      <button type="button" class="btn btn-outline btn-danger">Cancel Policy</button>
+      <!-- The confirm state, shown here as a static example rather than toggled live:
+      <div class="pp-cancel-confirm">
+        <span>Cancel this policy? You'll keep coverage until September 20, 2026, then it won't renew.</span>
+        <div class="pp-cancel-confirm-actions">
+          <button type="button" class="btn btn-outline btn-sm">Keep Policy</button>
+          <button type="button" class="btn btn-danger btn-sm">Yes, cancel</button>
+        </div>
+      </div>
+      -->
     </div>
 
   </div>

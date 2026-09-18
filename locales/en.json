@@ -471,7 +471,7 @@
       "title": "Claim Details",
       "incidentDescription": "Incident Description",
       "location": "Location",
-      "noteFromReviewer": "Note From Reviewer",
+      "noteFromReviewer": "Administrator's Notes",
       "noFiles": "No files were uploaded with this claim.",
       "download": "Download",
       "policyStatus": "Policy Status",

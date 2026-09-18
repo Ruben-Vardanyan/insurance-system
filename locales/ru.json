@@ -471,7 +471,7 @@
       "title": "Детали заявки",
       "incidentDescription": "Описание происшествия",
       "location": "Место",
-      "noteFromReviewer": "Примечание от рецензента",
+      "noteFromReviewer": "Примечания администратора",
       "noFiles": "К этой заявке файлы не были загружены.",
       "download": "Скачать",
       "policyStatus": "Статус полиса",

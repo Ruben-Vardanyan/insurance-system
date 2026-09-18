@@ -13,7 +13,8 @@
     "logOut": "Log Out",
     "logIn": "Log In",
     "signUp": "Sign Up",
-    "menu": "Menu"
+    "menu": "Menu",
+    "admin": "Admin"
   },
   "footer": {
     "privacyPolicy": "Privacy Policy",

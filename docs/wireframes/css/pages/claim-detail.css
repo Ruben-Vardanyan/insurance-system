@@ -75,5 +75,7 @@
   .cd-info .k { font-size: 10px; }
   .cd-info .v { font-size: 13px; }
   .cd-grid { gap: 14px; }
-  .cd-desc { font-size: 13px; margin-bottom: 16px; }
+  /* No margin-bottom here — .cd-desc's own padding-bottom + border-bottom is already the
+     full gap to whatever comes next (see the big comment above .cd-desc). */
+  .cd-desc { font-size: 13px; }
 }

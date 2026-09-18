@@ -91,5 +91,9 @@
   .cd-info .v { font-size: 13px; }
 
   .cd-grid { gap: 14px; }
-  .cd-desc { font-size: 13px; margin-bottom: 16px; }
+  /* No margin-bottom here — .cd-desc's own padding-bottom + border-bottom (above) is
+     already the full gap to whatever comes next, same reasoning as the rest of this
+     card's dividers (see the big comment above .cd-desc). A leftover margin-bottom: 16px
+     used to sit here too, double-spacing this one boundary below 480px only. */
+  .cd-desc { font-size: 13px; }
 }

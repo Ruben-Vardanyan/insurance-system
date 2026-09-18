@@ -37,7 +37,16 @@
    on the detail page, so this box reads unmistakably as "something changed here". No .k
    label line: just the single word, centered, standing in for the label+value pair the
    other boxes show. */
-.mp-fact-grid .info-box-cancelling { background: var(--red-l); text-align: center; }
+/* CSS Grid stretches both boxes in the row to the taller one's height (End Date's own
+   two lines, k + v) — a single centered line just top-aligned inside that, reading as
+   mostly empty space. flex centers it in whatever height the row actually ends up. */
+.mp-fact-grid .info-box-cancelling {
+  background: var(--red-l);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
 .mp-fact-grid .info-box-cancelling .v { color: var(--red); font-weight: 600; }
 
 /* Phone width: auto-fit's 150px minimum no longer fits two boxes side by side inside

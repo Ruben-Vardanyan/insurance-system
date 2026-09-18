@@ -78,7 +78,7 @@
                 server-side at login only (middleware/auth.js). Moved here from the top
                 bar's own nav-links row (Task 10) — see the comment on navLinks above. %>
             <% if (currentUser && currentUser.role === 'admin') { %>
-              <a role="menuitem" href="/admin/claims"><%= t('nav.admin') %></a>
+              <a role="menuitem" href="/admin"><%= t('nav.admin') %></a>
             <% } %>
             <div class="menu-divider"></div>
             <form method="post" action="/logout">
@@ -124,7 +124,7 @@
       <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
       <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
       <% if (currentUser && currentUser.role === 'admin') { %>
-        <a class="drawer-link <%= activeNav === 'Admin' ? 'active' : '' %>" href="/admin/claims"><%= t('nav.admin') %></a>
+        <a class="drawer-link <%= activeNav === 'Admin' ? 'active' : '' %>" href="/admin"><%= t('nav.admin') %></a>
       <% } %>
 
       <div class="menu-divider"></div>

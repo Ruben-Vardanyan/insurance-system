@@ -1255,7 +1255,12 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
    whose stylesheet was a comment-only stub — rendering its chips as underlined inline
    links. Moved here in Task 9.1 (D10's own precedent: extract once there is a second
    consumer, rather than let copies drift). */
-a.chip { display: inline-block; text-decoration: none; }
+/* inline-flex + align-items: center, not inline-block — a plain text-only chip renders
+   identically either way, but .chip-dot (below) relies on this for TRUE vertical
+   centering: vertical-align: middle aligns to (baseline + half the font's x-height), not
+   the visual center of the line, which reads as "the dot sits a bit high" next to a tiny
+   8px circle even though it's textbook-correct CSS. */
+a.chip { display: inline-flex; align-items: center; text-decoration: none; }
 .chip {
   background: var(--surface);
   border: 1px solid var(--border-2);
@@ -1273,10 +1278,50 @@ a.chip { display: inline-block; text-decoration: none; }
    those rest on a pale --accent-l fill, where opacity has nothing to dim against. */
 .chip.active:hover { opacity: .88; }
 
+/* Admin section nav (Task 11) — the 4-page Dashboard/Users/Companies/Claims switcher on
+   every /admin* page. Deliberately NOT a .chip-row: a chip narrows results on the CURRENT
+   page (the status/role filters right below this bar); this navigates to a DIFFERENT page
+   entirely. Plain underline tabs — no fill, no box — so it reads as primary navigation
+   without competing visually with the filled .chip pills used for filters just below it.
+   Horizontal-scrolls rather than wraps at narrow widths, same pattern .table-scroll
+   already uses for the tables under it. */
+.admin-nav {
+  display: flex;
+  gap: 26px;
+  margin-bottom: 22px;
+  overflow-x: auto;
+  /* Setting overflow-x alone leaves overflow-y at its default `visible`, which the spec
+     then computes as `auto` too (the "one axis non-visible forces the other to auto"
+     rule) — that's what was showing a vertical scrollbar next to the horizontal one.
+     Pin it to hidden explicitly since this is a single row that never needs it. */
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  border-bottom: 1px solid var(--border);
+  /* Scrolls like a slider (drag/swipe/wheel all still work) with no visible track —
+     Firefox, then Chrome/Safari/Edge below. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.admin-nav::-webkit-scrollbar { display: none; }
+.admin-nav a {
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 12px 2px;
+  margin-bottom: -1px; /* sits flush on the container's own border-bottom above */
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--muted-2);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  transition: color .15s, border-color .15s;
+}
+.admin-nav a:hover { color: var(--accent); }
+.admin-nav a.active { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
+
 /* A small colored dot before a status chip's label (My Claims' filter row) — same colors
    the .st-* claim-status text already uses in the table below, so a chip reads as "which
    status" at a glance instead of needing to read every label. */
-.chip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.chip-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; flex-shrink: 0; }
 .chip-dot-draft      { background: var(--muted-2); }
 .chip-dot-submitted  { background: var(--amber); }
 .chip-dot-reviewing  { background: var(--purple); }

@@ -25,15 +25,12 @@
         <div class="info-box"><div class="k"><%= t('claims.columns.policy') %></div><div class="v"><%= claim.relatedPolicy.name %></div></div>
       </div>
 
-      <% if (claim.isDeleted) { %>
-        <%# Only an admin ever reaches this branch — the owner 404s on a withdrawn claim
-            (D39), so there is no "your own withdrawn claim" view to design for. %>
-        <div class="cd-withdrawn"><%= t('claims.detail.withdrawnOn', { date: claim.deletedAtLabel }) %></div>
-      <% } else if (claim.canManage) { %>
-        <%# Draft-only, sits ABOVE the actions rather than replacing them (unlike the
-            withdrawn notice above) — a draft is still editable/deletable, just not yet
-            submitted. Reuses .cd-withdrawn's existing neutral palette (same one
-            .status-draft already uses) rather than inventing a new style for it. %>
+      <%# A deleted claim never reaches this page any more — claimController.js's
+          claimDetail 404s it for everyone, admin included, so there is no "deleted"
+          branch here to render (a claim.isDeleted view-model field no longer exists). %>
+      <% if (claim.canManage) { %>
+        <%# Draft-only, sits ABOVE the actions. Reuses .cd-withdrawn's neutral palette
+            (same one .status-draft already uses) rather than inventing a new style. %>
         <% if (claim.statusName === 'draft') { %>
           <div class="cd-withdrawn"><%= t('claims.detail.draftNotice') %></div>
         <% } %>

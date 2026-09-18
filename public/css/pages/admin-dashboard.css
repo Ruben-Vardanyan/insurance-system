@@ -1,0 +1,28 @@
+/* ADMIN — DASHBOARD — the stat-tile row is the same visual pattern as the customer
+   dashboard's own .dash-stats/.ds-card (public/css/pages/dashboard.css), duplicated here
+   rather than promoted to base.css: one other page using an identical component isn't
+   the "appears on more than one page, so extract it" threshold D10 set for the card/grid
+   partials it did promote — this is 4 tiles instead of 3 and two of them aren't links. */
+.dash-stats { display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap; }
+.ds-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 14px; padding: 20px 26px; text-align: center; min-width: 148px;
+  display: block; text-decoration: none; color: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+a.ds-card:hover { border-color: var(--accent); box-shadow: 0 2px 10px rgba(0,0,0,.06); }
+.ds-ico { font-size: 38px; margin-bottom: 8px; }
+.ds-v { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+.ds-k { font-size: 13px; color: var(--muted); }
+
+/* Below 480px, 2 columns × 2 rows rather than squeezing all four into one shrunken row
+   (dashboard.css's own fix for its 3-card row) — four tiles crammed edge-to-edge on a
+   phone left each one too narrow to read its own label. An explicit grid guarantees
+   exactly 2-per-row at any width in this range, rather than leaving it to flex-wrap. */
+@media (max-width: 480px) {
+  .dash-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+  .ds-card { min-width: 0; padding: 16px 10px; border-radius: 12px; }
+  .ds-ico { font-size: 26px; margin-bottom: 6px; }
+  .ds-v { font-size: 15px; margin-bottom: 2px; }
+  .ds-k { font-size: 11px; line-height: 1.3; }
+}

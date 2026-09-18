@@ -1,0 +1,441 @@
+const fs = require('fs/promises');
+const path = require('path');
+
+const pool = require('../config/db');
+const renderPage = require('../utils/renderPage');
+const { formatAmd } = require('../utils/format');
+const { companyTileInitial } = require('../utils/icons');
+const { detectFileType } = require('../utils/fileSignature');
+const { toCompanyTile, LOGO_UPLOAD_ROOT, ALLOWED_LOGO_EXTENSIONS } = require('./companyController');
+
+const USER_ROLE_NAMES = ['customer', 'admin'];
+
+// ---------------------------------------------------------------------------
+// GET /admin
+// ---------------------------------------------------------------------------
+
+async function adminDashboard(req, res, next) {
+    const { t, locale } = res.locals;
+
+    try {
+        const [[userRows], [policyRows], [claimRows], [revenueRows]] = await Promise.all([
+            pool.query('SELECT COUNT(*) AS total FROM `user`'),
+            pool.query(
+                `SELECT COUNT(*) AS total
+                 FROM purchased_policy pp
+                 JOIN status s ON s.id = pp.status_id
+                 WHERE s.name = 'active'`
+            ),
+            pool.query(
+                `SELECT COUNT(*) AS total
+                 FROM claim c
+                 JOIN status s ON s.id = c.status_id
+                 WHERE s.name IN ('submitted', 'reviewing') AND c.is_deleted = FALSE`
+            ),
+            pool.query(
+                `SELECT COALESCE(SUM(pay.amount), 0) AS total
+                 FROM payment pay
+                 JOIN status s ON s.id = pay.status_id
+                 WHERE s.name = 'completed'`
+            ),
+        ]);
+
+        renderPage(res, next, 'admin-dashboard', {
+            title: t('admin.dashboard.title'),
+            activeNav: 'Admin',
+            stats: {
+                userCount: userRows[0].total,
+                activePolicyCount: policyRows[0].total,
+                pendingClaimCount: claimRows[0].total,
+                revenueLabel: formatAmd(revenueRows[0].total, locale),
+            },
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// GET /admin/users
+// ---------------------------------------------------------------------------
+
+async function adminUsersList(req, res, next) {
+    const { t } = res.locals;
+
+    try {
+        const roleFilter = USER_ROLE_NAMES.includes(req.query.role) ? req.query.role : null;
+        const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+        const conditions = [];
+        const params = [];
+        if (roleFilter) {
+            conditions.push('role = ?');
+            params.push(roleFilter);
+        }
+        if (search) {
+            conditions.push('(first_name LIKE ? OR last_name LIKE ? OR email LIKE ?)');
+            const like = `%${search}%`;
+            params.push(like, like, like);
+        }
+        const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+        const [rows] = await pool.query(
+            `SELECT id, first_name, last_name, email, role, is_active
+             FROM \`user\`
+             ${where}
+             ORDER BY first_name, last_name`,
+            params
+        );
+
+        renderPage(res, next, 'admin-users', {
+            title: t('admin.users.title'),
+            activeNav: 'Admin',
+            search,
+            roleFilter,
+            roleOptions: USER_ROLE_NAMES.map((name) => ({ name, label: t(`admin.users.role.${name}`) })),
+            // Every row's inline form redirects back here on save, filter (if any) included
+            // — same returnTo pattern the notification "mark read" form already uses.
+            returnTo: res.locals.originalUrl,
+            users: rows.map((row) => ({
+                id: row.id,
+                name: `${row.first_name} ${row.last_name}`,
+                email: row.email,
+                role: row.role,
+                isActive: !!row.is_active,
+                // The logged-in admin's own row: its controls render disabled, and the
+                // server rejects a write to this id too (see updateUserAccount) — an
+                // admin editing their own row could otherwise lock themselves out of the
+                // only admin session.
+                isSelf: row.id === req.session.user.id,
+            })),
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// POST /admin/users/:id — single-table UPDATE, no transaction needed (same precedent as
+// claimController.js's deleteClaim: one atomic statement doesn't need BEGIN/COMMIT).
+// ---------------------------------------------------------------------------
+
+async function updateUserAccount(req, res, next) {
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        // Blocked server-side as well as in the view (disabled controls) — never trust
+        // that the client actually kept them disabled.
+        if (id === req.session.user.id) {
+            const err = new Error('You cannot change your own role or active status.');
+            err.status = 403;
+            throw err;
+        }
+
+        const role = req.body.role;
+        if (!USER_ROLE_NAMES.includes(role)) {
+            const err = new Error('Unknown role.');
+            err.status = 400;
+            throw err;
+        }
+
+        if (req.body.isActive !== 'true' && req.body.isActive !== 'false') {
+            const err = new Error('Unknown active status.');
+            err.status = 400;
+            throw err;
+        }
+        const isActive = req.body.isActive === 'true';
+
+        const [result] = await pool.query(
+            'UPDATE `user` SET role = ?, is_active = ? WHERE id = ?',
+            [role, isActive, id]
+        );
+        if (result.affectedRows === 0) {
+            return next();
+        }
+
+        const returnTo = req.body.returnTo;
+        res.redirect(returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/admin/users');
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// GET /admin/companies
+// ---------------------------------------------------------------------------
+
+async function adminCompaniesList(req, res, next) {
+    const { localize, t } = res.locals;
+
+    try {
+        const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+        // Same three-locale-column match listCompanies (the public /companies page)
+        // already uses, so a search finds a company by whichever language its name was
+        // typed in, not just the viewer's own current locale.
+        const params = [];
+        let where = '';
+        if (search) {
+            where = 'WHERE (name_am LIKE ? OR name_en LIKE ? OR name_ru LIKE ?)';
+            const like = `%${search}%`;
+            params.push(like, like, like);
+        }
+
+        const [rows] = await pool.query(
+            `SELECT id, name_am, name_en, name_ru, rating, site_url, email, phone, logo_url
+             FROM insurance_company
+             ${where}
+             ORDER BY name_am`,
+            params
+        );
+
+        renderPage(res, next, 'admin-companies', {
+            title: t('admin.companies.title'),
+            activeNav: 'Admin',
+            search,
+            companies: rows.map((row) => toCompanyTile(row, localize)),
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// GET /admin/companies/:id/edit
+// ---------------------------------------------------------------------------
+
+function toEditFormCompany(id, values, hasLogo) {
+    return {
+        id,
+        nameAm: values.nameAm,
+        nameEn: values.nameEn || '',
+        nameRu: values.nameRu || '',
+        rating: values.rating != null ? values.rating : '',
+        siteUrl: values.siteUrl || '',
+        email: values.email || '',
+        phone: values.phone || '',
+        hasLogo,
+        initial: companyTileInitial(values.nameAm),
+    };
+}
+
+async function adminCompanyEditForm(req, res, next) {
+    const { t } = res.locals;
+
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        const [rows] = await pool.query(
+            `SELECT id, name_am, name_en, name_ru, rating, site_url, email, phone, logo_url
+             FROM insurance_company
+             WHERE id = ?`,
+            [id]
+        );
+        if (rows.length === 0) {
+            return next();
+        }
+        const row = rows[0];
+
+        renderPage(res, next, 'admin-company-edit', {
+            title: t('admin.companies.editTitle'),
+            activeNav: 'Admin',
+            errors: {},
+            company: toEditFormCompany(
+                id,
+                {
+                    nameAm: row.name_am,
+                    nameEn: row.name_en,
+                    nameRu: row.name_ru,
+                    rating: row.rating,
+                    siteUrl: row.site_url,
+                    email: row.email,
+                    phone: row.phone,
+                },
+                !!row.logo_url
+            ),
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// Hand-validated (not express-validator), same style claimController.js's
+// validateClaimFields uses — this form mixes ordinary fields with a file, which
+// express-validator's declarative chain doesn't cover any more cleanly here.
+function validateCompanyBody(body, t) {
+    const errors = {};
+    const nameAm = (body.nameAm || '').trim();
+    const nameEn = (body.nameEn || '').trim();
+    const nameRu = (body.nameRu || '').trim();
+    const siteUrl = (body.siteUrl || '').trim();
+    const email = (body.email || '').trim();
+    const phone = (body.phone || '').trim();
+    const ratingRaw = (body.rating || '').trim();
+
+    if (!nameAm) {
+        errors.nameAm = t('admin.companies.errors.nameRequired');
+    } else if (nameAm.length > 150) {
+        errors.nameAm = t('admin.companies.errors.tooLong');
+    }
+    if (nameEn.length > 150) errors.nameEn = t('admin.companies.errors.tooLong');
+    if (nameRu.length > 150) errors.nameRu = t('admin.companies.errors.tooLong');
+
+    // insurance_company.rating is DECIMAL(3,1) CHECK (rating BETWEEN 0 AND 10) — validated
+    // here too so a bad value re-renders the form with a field error instead of a raw
+    // MySQL constraint-violation 500.
+    let rating = null;
+    if (ratingRaw !== '') {
+        rating = Number.parseFloat(ratingRaw);
+        if (!Number.isFinite(rating) || rating < 0 || rating > 10) {
+            errors.rating = t('admin.companies.errors.invalidRating');
+        }
+    }
+
+    if (siteUrl) {
+        if (siteUrl.length > 255) {
+            errors.siteUrl = t('admin.companies.errors.tooLong');
+        } else if (!/^https?:\/\/.+/i.test(siteUrl)) {
+            errors.siteUrl = t('admin.companies.errors.invalidUrl');
+        }
+    }
+
+    if (email) {
+        if (email.length > 150) {
+            errors.email = t('admin.companies.errors.tooLong');
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            errors.email = t('admin.companies.errors.invalidEmail');
+        }
+    }
+
+    if (phone.length > 30) errors.phone = t('admin.companies.errors.tooLong');
+
+    return {
+        errors,
+        values: {
+            nameAm,
+            nameEn: nameEn || null,
+            nameRu: nameRu || null,
+            rating,
+            siteUrl: siteUrl || null,
+            email: email || null,
+            phone: phone || null,
+        },
+    };
+}
+
+// ---------------------------------------------------------------------------
+// POST /admin/companies/:id — single-table UPDATE, no DB transaction needed (same
+// precedent as updateUserAccount above). The logo file write can't be part of a MySQL
+// transaction regardless (the filesystem has no COMMIT/ROLLBACK) — written first, the row
+// updated after, and cleaned up by hand on either side's failure, same asymmetric pattern
+// claimController.js's submitClaim/updateClaim use for claim documents.
+// ---------------------------------------------------------------------------
+
+async function updateCompany(req, res, next) {
+    const { t } = res.locals;
+
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        const [existingRows] = await pool.query(
+            'SELECT id, name_am, logo_url FROM insurance_company WHERE id = ?',
+            [id]
+        );
+        if (existingRows.length === 0) {
+            return next();
+        }
+
+        const { errors, values } = validateCompanyBody(req.body, t);
+        if (Object.keys(errors).length > 0) {
+            res.status(400);
+            return renderPage(res, next, 'admin-company-edit', {
+                title: t('admin.companies.editTitle'),
+                activeNav: 'Admin',
+                errors,
+                company: toEditFormCompany(id, values, !!existingRows[0].logo_url),
+            });
+        }
+
+        // Files arrive as a buffer (middleware/uploadLogo.js's memoryStorage) — nothing on
+        // disk yet. detectFileType() is the AUTHORITATIVE check: multer's fileFilter only
+        // saw the client's claimed mimetype, which is spoofable exactly like an extension.
+        let newLogoPath = null;
+        let logoUrl = existingRows[0].logo_url;
+        // A picked file always wins over the checkbox (the client-side script already
+        // unchecks it the moment a file is picked — see public/js/pages/
+        // admin-company-edit.js — but the server can't trust that happened).
+        const removeLogo = !req.file && req.body.removeLogo === 'true';
+        if (req.file) {
+            const ext = detectFileType(req.file.buffer);
+            if (!ALLOWED_LOGO_EXTENSIONS.includes(ext)) {
+                const err = new Error('That file is not a valid image (jpg, png, gif, webp, or bmp).');
+                err.status = 400;
+                throw err;
+            }
+            await fs.mkdir(LOGO_UPLOAD_ROOT, { recursive: true });
+            // Deterministic "<id>.<ext>" name, never the client's own filename — the
+            // reachable URL (below) stays the same across re-uploads, so nothing else in
+            // the app has to learn a new value when a logo changes.
+            newLogoPath = path.join(LOGO_UPLOAD_ROOT, `${id}.${ext}`);
+            await fs.writeFile(newLogoPath, req.file.buffer);
+            logoUrl = `/companies/${id}/logo`;
+        } else if (removeLogo) {
+            logoUrl = null;
+        }
+
+        try {
+            await pool.query(
+                `UPDATE insurance_company
+                 SET name_am = ?, name_en = ?, name_ru = ?, rating = ?,
+                     site_url = ?, email = ?, phone = ?, logo_url = ?
+                 WHERE id = ?`,
+                [values.nameAm, values.nameEn, values.nameRu, values.rating,
+                    values.siteUrl, values.email, values.phone, logoUrl, id]
+            );
+        } catch (err) {
+            // The row write failed after a new logo file was already on disk — remove it
+            // rather than leaving an orphan nothing in the database points at.
+            if (newLogoPath) {
+                await fs.rm(newLogoPath, { force: true });
+            }
+            throw err;
+        }
+
+        // Old file cleanup happens AFTER the row commits, best-effort — same asymmetry
+        // claimController.js's updateClaim uses for removed documents: the database is the
+        // source of truth, so an interruption here can only orphan a file, never leave a
+        // row pointing at one that's gone. Runs on a replace (remove the old extension,
+        // e.g. swapping a .png for a .jpg) AND on an outright removal (remove every
+        // "<id>.*" file, since newLogoPath is null there so nothing is excluded).
+        if (newLogoPath || removeLogo) {
+            const entries = await fs.readdir(LOGO_UPLOAD_ROOT).catch(() => []);
+            await Promise.all(
+                entries
+                    .filter((name) => name.startsWith(`${id}.`) && path.join(LOGO_UPLOAD_ROOT, name) !== newLogoPath)
+                    .map((name) => fs.rm(path.join(LOGO_UPLOAD_ROOT, name), { force: true }))
+            );
+        }
+
+        res.redirect('/admin/companies');
+    } catch (err) {
+        next(err);
+    }
+}
+
+module.exports = {
+    adminDashboard,
+    adminUsersList,
+    updateUserAccount,
+    adminCompaniesList,
+    adminCompanyEditForm,
+    updateCompany,
+};

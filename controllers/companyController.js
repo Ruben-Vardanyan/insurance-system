@@ -1,8 +1,25 @@
+const fs = require('fs/promises');
+const path = require('path');
+
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { policyTypeIcon, companyTileInitial } = require('../utils/icons');
 const { formatAmd, formatCoverage, formatDurationRange } = require('../utils/format');
 const { basePriceTerm } = require('../shared/pricing');
+
+// storage/uploads/companies/ — outside public/, matches the same "never public/, served
+// only via an authorised route" rule claims documents already follow (CLAUDE.md), even
+// though a company logo is itself public content: the file is one of <id>.<ext>, never
+// a client-supplied name. Shared with controllers/adminController.js, which writes here;
+// this file only ever reads.
+const LOGO_UPLOAD_ROOT = path.join(__dirname, '..', 'storage', 'uploads', 'companies');
+
+// A subset of what utils/fileSignature.js's detectFileType() can recognize — a logo
+// upload only ever accepts an image, never a PDF/Word/audio/video even though the
+// detector can tell those apart too. Shared with adminController.js (which validates an
+// upload against it) and serveCompanyLogo below (which probes these as candidate
+// extensions) — one list, so the two can't drift apart.
+const ALLOWED_LOGO_EXTENSIONS = ['jpg', 'png', 'gif', 'webp', 'bmp'];
 
 // ---------------------------------------------------------------------------
 // Shared view-model builders
@@ -235,10 +252,62 @@ async function companyDetail(req, res, next) {
     }
 }
 
+// ---------------------------------------------------------------------------
+// GET /companies/:id/logo — public, no auth: a logo is marketing content shown to every
+// visitor on /companies and /companies/:id, not personal data. Still never served
+// straight out of public/ (CLAUDE.md) — this route is the one authorised way to reach
+// it, so the file's real on-disk name (and the directory it lives in) stays app-controlled.
+// ---------------------------------------------------------------------------
+
+async function serveCompanyLogo(req, res, next) {
+    try {
+        const id = Number.parseInt(req.params.id, 10);
+        if (!Number.isInteger(id) || id <= 0) {
+            return next();
+        }
+
+        const [rows] = await pool.query('SELECT logo_url FROM insurance_company WHERE id = ?', [id]);
+        if (rows.length === 0 || !rows[0].logo_url) {
+            return next();
+        }
+
+        // The filename is always exactly "<id>.<ext>" (adminController.js's updateCompany
+        // writes it and removes any other extension for the same id) — so rather than
+        // fs.readdir()'ing the WHOLE companies upload directory on every request (cost
+        // grows with the total number of companies' logos, not just this one), probe the
+        // handful of possible extensions directly. At most 5 fast stat calls, O(1)
+        // regardless of how many companies exist.
+        let filePath = null;
+        for (const ext of ALLOWED_LOGO_EXTENSIONS) {
+            const candidate = path.join(LOGO_UPLOAD_ROOT, `${id}.${ext}`);
+            try {
+                await fs.access(candidate);
+                filePath = candidate;
+                break;
+            } catch {
+                // not this extension — try the next
+            }
+        }
+        if (!filePath) {
+            return next();
+        }
+
+        // A replaced logo keeps the same URL (logo_url never changes once set), so a
+        // browser must revalidate rather than keep serving a stale cached image.
+        res.set('Cache-Control', 'no-cache');
+        res.sendFile(filePath);
+    } catch (err) {
+        next(err);
+    }
+}
+
 module.exports = {
     listCompanies,
     companyDetail,
+    serveCompanyLogo,
     toPolicyCard,
     toCompanyTile,
     coverageTagsByCompany,
+    LOGO_UPLOAD_ROOT,
+    ALLOWED_LOGO_EXTENSIONS,
 };

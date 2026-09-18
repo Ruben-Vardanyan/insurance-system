@@ -511,13 +511,14 @@ async function claimDetail(req, res, next) {
 
         // Ownership enforced IN THE QUERY: a non-owner, non-admin session simply gets no
         // rows back, same as a nonexistent id — never a 403 that would confirm the claim
-        // exists. A withdrawn claim (is_deleted) follows the same rule for its OWNER — the
-        // detail page 404s exactly like the list hides it (D39) — but an admin still sees
-        // it, since the point of not hard-deleting is the admin-facing audit trail.
+        // exists. A deleted claim 404s for EVERYONE, admin included — this used to carve
+        // out an exception for admins (the audit-trail read was the whole point of a soft
+        // delete over D39), but that's been dropped: deleted claims are no longer opened
+        // by anyone, only listed (still flagged, never linked — see admin-claims.ejs).
         const [rows] = await pool.query(
             `SELECT c.id, c.reference AS claim_reference, c.description, c.incident_date,
                     c.incident_location, c.estimated_amount,
-                    c.claim_date, c.note, c.is_deleted, c.deleted_at, s.name AS status_name,
+                    c.claim_date, c.note, s.name AS status_name,
                     pp.id AS purchased_policy_id, pp.reference, pp.end_date, pp.user_id,
                     ps.name AS pp_status_name,
                     p.policy_type_id, p.title_am, p.title_en, p.title_ru, p.max_coverage_amount,
@@ -536,8 +537,8 @@ async function claimDetail(req, res, next) {
              JOIN policy_type pt ON pt.id = p.policy_type_id
              JOIN insurance_company co ON co.id = p.company_id
              JOIN \`user\` u ON u.id = pp.user_id
-             WHERE c.id = ? AND (pp.user_id = ? OR ? = 'admin') AND (c.is_deleted = FALSE OR ? = 'admin')`,
-            [id, req.session.user.id, req.session.user.role, req.session.user.role]
+             WHERE c.id = ? AND (pp.user_id = ? OR ? = 'admin') AND c.is_deleted = FALSE`,
+            [id, req.session.user.id, req.session.user.role]
         );
 
         if (rows.length === 0) {
@@ -547,8 +548,9 @@ async function claimDetail(req, res, next) {
         const isOwner = row.user_id === req.session.user.id;
         // Edit/delete are customer actions on their own claim, not something an admin does
         // from this page (admin has its own review form below) — decision D41's window,
-        // AND-ed with actually owning the row.
-        const canManage = isOwner && !row.is_deleted && EDITABLE_CLAIM_STATUSES.includes(row.status_name);
+        // AND-ed with actually owning the row. No is_deleted check needed here any more:
+        // the query above already guarantees a deleted claim never reaches this line.
+        const canManage = isOwner && EDITABLE_CLAIM_STATUSES.includes(row.status_name);
 
         const [documents] = await pool.query(
             `SELECT id, file_name, file_path, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
@@ -592,8 +594,6 @@ async function claimDetail(req, res, next) {
                 statusName: row.status_name,
                 statusLabel: t(`status.${row.status_name}`),
                 note: row.note,
-                isDeleted: !!row.is_deleted,
-                deletedAtLabel: row.deleted_at ? formatDate(row.deleted_at, locale) : null,
                 canManage,
                 documents: documentViews,
                 relatedPolicy: toRelatedPolicy(row, { localize, t, locale }),
@@ -672,12 +672,45 @@ async function adminClaimsList(req, res, next) {
     const { localize, t, locale } = res.locals;
 
     try {
-        const statusFilter = CLAIM_STATUS_NAMES.includes(req.query.status) ? req.query.status : null;
+        // 'deleted' isn't a real status — a deleted claim keeps whatever status it had
+        // (submitted/reviewing/approved/rejected) at the moment it was withdrawn, per
+        // D39. So it's filtered on c.is_deleted directly, not joined against `status`
+        // like every other chip here.
+        const rawFilter = req.query.status;
+        const isDeletedFilter = rawFilter === 'deleted';
+        const statusFilter = isDeletedFilter || CLAIM_STATUS_NAMES.includes(rawFilter) ? rawFilter : null;
 
         // status != 'draft' unconditionally, not just when no filter is picked: a draft is
         // the customer's own unfinished work, never submitted for review, so it's excluded
         // from the admin queue outright — CLAIM_STATUS_NAMES already can't select it as an
         // explicit filter either.
+        //
+        // Deleted claims now appear ONLY behind the dedicated "Deleted" chip — every other
+        // view (the default "All" included) excludes them outright, rather than mixing
+        // them in with a badge next to still-actionable ones. This supersedes D39's
+        // original "always visible, flagged" audit-trail approach.
+        const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+
+        const conditions = ["s.name != 'draft'"];
+        const params = [];
+        if (isDeletedFilter) {
+            conditions.push('c.is_deleted = TRUE');
+        } else {
+            conditions.push('c.is_deleted = FALSE');
+            if (statusFilter) {
+                conditions.push('s.name = ?');
+                params.push(statusFilter);
+            }
+        }
+        // Same fields and shape as listClaims' own search (customer's /claims) — claim
+        // number and policy title, matched across all three locale columns so a search
+        // works whatever language the policy was titled in, not just the viewer's own.
+        if (search) {
+            conditions.push('(c.reference LIKE ? OR p.title_am LIKE ? OR p.title_en LIKE ? OR p.title_ru LIKE ?)');
+            const like = `%${search}%`;
+            params.push(like, like, like, like);
+        }
+
         const [rows] = await pool.query(
             `SELECT c.id, c.reference, c.incident_date, c.claim_date, c.is_deleted, s.name AS status_name,
                     p.title_am, p.title_en, p.title_ru,
@@ -687,16 +720,28 @@ async function adminClaimsList(req, res, next) {
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
              JOIN policy p ON p.id = pp.policy_id
              JOIN \`user\` u ON u.id = pp.user_id
-             WHERE s.name != 'draft' ${statusFilter ? 'AND s.name = ?' : ''}
+             WHERE ${conditions.join(' AND ')}
              ORDER BY c.claim_date DESC`,
-            statusFilter ? [statusFilter] : []
+            params
         );
 
         renderPage(res, next, 'admin-claims', {
             title: 'Admin — Claims',
             activeNav: 'Admin',
+            search,
             statusFilter,
-            statusOptions: CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
+            // The Is Deleted column only ever has anything in it on this one filter —
+            // every other view's rows are already is_deleted = FALSE by construction
+            // (see the WHERE clause above), so the column would be a column of "—" the
+            // rest of the time.
+            isDeletedFilter,
+            statusOptions: [
+                ...CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
+                // Reuses the same word the badge itself already shows (claims.detail.
+                // withdrawn) rather than a second, possibly-drifting translation of
+                // "Deleted".
+                { name: 'deleted', label: t('claims.detail.withdrawn') },
+            ],
             claims: rows.map((row) => ({
                 id: row.id,
                 // NULL for claims filed before the reference generator was wired up
@@ -738,11 +783,15 @@ async function updateClaimStatus(req, res, next) {
         }
         const note = (req.body.note || '').trim() || null;
 
+        // is_deleted = FALSE: a deleted claim is inert everywhere now (claimDetail's own
+        // WHERE 404s it for everyone, admin included) — without this guard here too, a
+        // stale review form or a replayed/bookmarked POST could still change status and
+        // fire a notification on a claim nobody can even open any more.
         const [rows] = await pool.query(
             `SELECT c.purchased_policy_id, c.status_id, pp.user_id
              FROM claim c
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
-             WHERE c.id = ?`,
+             WHERE c.id = ? AND c.is_deleted = FALSE`,
             [id]
         );
         if (rows.length === 0) {

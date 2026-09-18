@@ -46,7 +46,7 @@
           <a role="menuitem" href="my-policies.html">My Policies</a>
           <a role="menuitem" href="claims-list.html">My Claims</a>
           <a role="menuitem" href="payments.html">My Payments</a>
-          <a role="menuitem" href="admin-claims.html">Administration</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
           <div class="menu-divider"></div>
           <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
         </div>
@@ -133,10 +133,10 @@
       <!-- Once a claim is approved/reviewing/rejected, Edit/Delete are gone entirely —
            no disabled buttons, since D41's window has already closed for good. -->
 
-      <!-- Withdrawn notice — admin-only. The owner of a withdrawn claim gets a 404 on
-           this page (the same as the list hiding it), since withdrawing IS an audit-
-           trail record, not a live view for its own owner to keep seeing.
-      <div class="cd-withdrawn">Withdrawn on September 6, 2026</div>
+      <!-- Deleted-claim notice — now unreachable for EVERYONE, admin included: this page
+           404s on a deleted claim regardless of who's asking. Kept here only as a record
+           of the .cd-withdrawn markup shape, which the draft notice below still uses.
+      <div class="cd-withdrawn">Deleted on September 6, 2026</div>
       -->
 
       <!-- Draft notice (Task 9.1's own scope, D38) — sits ABOVE cd-actions rather than

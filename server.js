@@ -23,6 +23,7 @@ const dashboardRouter = require('./routes/dashboard');
 const notificationsRouter = require('./routes/notifications');
 const paymentsRouter = require('./routes/payments');
 const profileRouter = require('./routes/profile');
+const adminRouter = require('./routes/admin');
 const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
@@ -146,6 +147,9 @@ app.use('/', dashboardRouter);
 app.use('/', notificationsRouter);
 app.use('/', paymentsRouter);
 app.use('/', profileRouter);
+// admin panel: dashboard stats, user role/status edit, company edit (Task 11) — claims
+// review (routes/claims.js) predates this file and is untouched
+app.use('/', adminRouter);
 // page routes
 app.use('/', pagesRouter);
 // TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12

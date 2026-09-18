@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1><%= t('admin.companies.title') %></h1>
+      <p><%= t('admin.companies.subtitle') %></p>
+    </div>
+
+    <%- include('partials/admin-tabs') %>
+
+    <form class="search-row" method="get" action="/admin/companies">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('companies.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+
+    <div class="card claims-card">
+      <% if (companies.length === 0) { %>
+        <p class="co-empty"><%= t('companies.empty') %></p>
+      <% } else { %>
+      <div class="table-scroll">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th><%= t('admin.companies.columns.logo') %></th>
+            <th><%= t('admin.companies.columns.name') %></th>
+            <th><%= t('admin.companies.columns.rating') %></th>
+            <th><%= t('admin.companies.columns.actions') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% companies.forEach(company => { %>
+            <tr>
+              <td>
+                <div class="logo-tile sm">
+                  <% if (company.logoUrl) { %>
+                    <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
+                  <% } else { %>
+                    <%= company.initial %>
+                  <% } %>
+                </div>
+              </td>
+              <td class="strong"><%= company.name %></td>
+              <td>★ <%= company.rating %></td>
+              <td><a class="link-btn" href="/admin/companies/<%= company.id %>/edit"><%= t('admin.companies.edit') %></a></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>

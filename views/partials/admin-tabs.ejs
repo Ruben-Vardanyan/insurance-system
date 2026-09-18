@@ -1,0 +1,16 @@
+<%#
+  Shared in-page sub-nav for every /admin* page — its own .admin-nav component
+  (base.css), deliberately NOT .chip-row/.chip: those are the status/role FILTERS on
+  these same pages, and sharing one pill style for "go to a different page" and "narrow
+  this page's results" read as the same control twice. Kept OUT of the global
+  topbar/drawer on purpose: nav.ejs's own comments explain that a single extra "Admin"
+  entry there already crowded the row once (Task 10); four would repeat that.
+  `activeNav` is always 'Admin' on every one of these pages, so the active tab is
+  matched on the current path instead.
+%>
+<div class="admin-nav">
+  <a class="<%= originalUrl === '/admin' ? 'active' : '' %>" href="/admin"><%= t('admin.tabs.dashboard') %></a>
+  <a class="<%= originalUrl.startsWith('/admin/users') ? 'active' : '' %>" href="/admin/users"><%= t('admin.tabs.users') %></a>
+  <a class="<%= originalUrl.startsWith('/admin/companies') ? 'active' : '' %>" href="/admin/companies"><%= t('admin.tabs.companies') %></a>
+  <a class="<%= originalUrl.startsWith('/admin/claims') ? 'active' : '' %>" href="/admin/claims"><%= t('admin.tabs.claims') %></a>
+</div>

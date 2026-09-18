@@ -1,0 +1,102 @@
+<%
+  const buildHref = (overrides = {}) => {
+    const state = { q: search, role: roleFilter, ...overrides };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.role) params.set('role', state.role);
+    const qs = params.toString();
+    return '/admin/users' + (qs ? '?' + qs : '');
+  };
+%>
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1><%= t('admin.users.title') %></h1>
+      <p><%= t('admin.users.subtitle') %></p>
+    </div>
+
+    <%- include('partials/admin-tabs') %>
+
+    <form class="search-row" method="get" action="/admin/users">
+      <% if (roleFilter) { %><input type="hidden" name="role" value="<%= roleFilter %>"><% } %>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('admin.users.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+
+    <div class="chip-row">
+      <a class="chip <%= roleFilter ? '' : 'active' %>" href="<%= buildHref({ role: null }) %>"><%= t('claims.filters.all') %></a>
+      <% roleOptions.forEach(option => { %>
+        <a class="chip <%= roleFilter === option.name ? 'active' : '' %>" href="<%= buildHref({ role: option.name }) %>"><%= option.label %></a>
+      <% }) %>
+    </div>
+
+    <div class="card claims-card">
+      <% if (users.length === 0) { %>
+        <p class="co-empty"><%= t('admin.users.empty') %></p>
+      <% } else { %>
+
+        <%#
+          One <form> per editable row would have to wrap 3 <td>s inside one <tr>, which a
+          <form> can't do without breaking the table (browsers foster-parent it out).
+          Instead, each row's form is declared ONCE here, as a plain sibling of the table,
+          and the row's own <select>/<button> point at it by id via the HTML5 `form`
+          attribute — perfectly valid despite not being a DOM descendant, and it keeps the
+          table's 5 columns genuinely aligned with its 5 header cells.
+        %>
+        <% users.forEach(user => { if (!user.isSelf) { %>
+          <form id="user-form-<%= user.id %>" method="post" action="/admin/users/<%= user.id %>">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="hidden" name="returnTo" value="<%= returnTo %>">
+          </form>
+        <% } }) %>
+
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th><%= t('admin.users.columns.name') %></th>
+              <th><%= t('admin.users.columns.email') %></th>
+              <th><%= t('admin.users.columns.role') %></th>
+              <th><%= t('admin.users.columns.status') %></th>
+              <th><%= t('admin.users.columns.actions') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% users.forEach(user => { %>
+              <tr>
+                <td class="strong"><%= user.name %></td>
+                <td><%= user.email %></td>
+                <% if (user.isSelf) { %>
+                  <td><%= t(`admin.users.role.${user.role}`) %></td>
+                  <td><%= user.isActive ? t('admin.users.active') : t('admin.users.inactive') %></td>
+                  <td><span class="field-hint"><%= t('admin.users.self') %></span></td>
+                <% } else { %>
+                  <td>
+                    <select name="role" form="user-form-<%= user.id %>">
+                      <% roleOptions.forEach(option => { %>
+                        <option value="<%= option.name %>" <%= option.name === user.role ? 'selected' : '' %>><%= option.label %></option>
+                      <% }) %>
+                    </select>
+                  </td>
+                  <td>
+                    <select name="isActive" form="user-form-<%= user.id %>">
+                      <option value="true" <%= user.isActive ? 'selected' : '' %>><%= t('admin.users.active') %></option>
+                      <option value="false" <%= !user.isActive ? 'selected' : '' %>><%= t('admin.users.inactive') %></option>
+                    </select>
+                  </td>
+                  <td><button class="btn btn-outline" type="submit" form="user-form-<%= user.id %>"><%= t('admin.users.save') %></button></td>
+                <% } %>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>

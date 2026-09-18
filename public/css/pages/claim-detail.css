@@ -67,6 +67,14 @@
    doesn't leave an orphaned half-empty row next to Related Policy. */
 .cd-admin-review { grid-column: 1 / -1; }
 
+/* Who filed this claim — the reviewer had this in the admin queue's own list (adminClaimsList's
+   u.first_name/last_name join) but lost it the moment they opened one claim to act on it.
+   Same divider recipe as the rest of this page: border-bottom + padding-bottom on the
+   block above, no margin — see the big comment on .cd-desc for why. */
+.cd-submitter { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.cd-submitter-name { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.cd-submitter-contact { font-size: 13px; color: var(--muted); }
+
 @media (max-width: 1020px) { .cd-grid { grid-template-columns: 1fr; } }
 @media (max-width: 700px) {
   .cd-head { flex-wrap: wrap; }

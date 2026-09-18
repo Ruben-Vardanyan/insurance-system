@@ -213,6 +213,15 @@
            half-empty row next to Related Policy. -->
       <div class="card cd-admin-review">
         <div class="card-label">Admin Review</div>
+        <!-- Who filed this claim — visible to the reviewer only; the admin queue's own
+             list already showed this, but it was lost the moment one claim was opened. -->
+        <div class="cd-submitter">
+          <label class="form-label">Submitted by</label>
+          <div class="cd-submitter-name">Aram Petrosyan</div>
+          <div class="cd-submitter-contact">aram.petrosyan@mail.am · +374 91 111 001</div>
+          <div class="cd-submitter-contact">Komitas Ave 14, apt. 22, Yerevan, Armenia</div>
+          <div class="cd-submitter-contact">Passport or ID number: AN0123456</div>
+        </div>
         <!-- Self-targeting: the real POST redirects back to this same claim's page with
              the new status applied. -->
         <form method="post" action="claim-detail.html">
@@ -237,6 +246,13 @@
            nothing meaningful selected, on a draft claim's own page:
       <div class="card cd-admin-review">
         <div class="card-label">Admin Review</div>
+        <div class="cd-submitter">
+          <label class="form-label">Submitted by</label>
+          <div class="cd-submitter-name">Aram Petrosyan</div>
+          <div class="cd-submitter-contact">aram.petrosyan@mail.am · +374 91 111 001</div>
+          <div class="cd-submitter-contact">Komitas Ave 14, apt. 22, Yerevan, Armenia</div>
+          <div class="cd-submitter-contact">Passport or ID number: AN0123456</div>
+        </div>
         <div class="cd-withdrawn">Still being drafted by the customer — nothing to review yet.</div>
       </div>
       -->

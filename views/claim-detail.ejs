@@ -120,11 +120,25 @@
             whatever option the browser picks first if this form rendered here. %>
         <div class="card cd-admin-review">
           <div class="card-label"><%= t('claims.detail.adminReview') %></div>
+          <div class="cd-submitter">
+            <label class="form-label"><%= t('claims.detail.submittedBy') %></label>
+            <div class="cd-submitter-name"><%= claim.customer.name %></div>
+            <div class="cd-submitter-contact"><%= claim.customer.email %> · <%= claim.customer.phone %></div>
+            <% if (claim.customer.address) { %><div class="cd-submitter-contact"><%= claim.customer.address %></div><% } %>
+            <% if (claim.customer.idDocumentNumber) { %><div class="cd-submitter-contact"><%= t('checkout.idDocument') %>: <%= claim.customer.idDocumentNumber %></div><% } %>
+          </div>
           <div class="cd-withdrawn"><%= t('claims.detail.draftNoticeAdmin') %></div>
         </div>
       <% } else if (isAdmin) { %>
         <div class="card cd-admin-review">
           <div class="card-label"><%= t('claims.detail.adminReview') %></div>
+          <div class="cd-submitter">
+            <label class="form-label"><%= t('claims.detail.submittedBy') %></label>
+            <div class="cd-submitter-name"><%= claim.customer.name %></div>
+            <div class="cd-submitter-contact"><%= claim.customer.email %> · <%= claim.customer.phone %></div>
+            <% if (claim.customer.address) { %><div class="cd-submitter-contact"><%= claim.customer.address %></div><% } %>
+            <% if (claim.customer.idDocumentNumber) { %><div class="cd-submitter-contact"><%= t('checkout.idDocument') %>: <%= claim.customer.idDocumentNumber %></div><% } %>
+          </div>
           <form method="post" action="/admin/claims/<%= claim.id %>/status">
             <input type="hidden" name="_csrf" value="<%= csrfToken %>">
             <div class="field">

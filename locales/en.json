@@ -478,6 +478,7 @@
       "draftNotice": "This claim is a draft — finish and submit it when you're ready.",
       "draftNoticeAdmin": "Still being drafted by the customer — nothing to review yet.",
       "adminReview": "Admin Review",
+      "submittedBy": "Submitted by",
       "noteLabel": "Note (visible to the customer)",
       "notePlaceholder": "e.g. Approved for 60% coverage — missing repair invoice for the rest.",
       "updateClaim": "Update Claim"

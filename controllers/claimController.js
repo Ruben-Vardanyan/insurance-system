@@ -523,7 +523,11 @@ async function claimDetail(req, res, next) {
                     p.policy_type_id, p.title_am, p.title_en, p.title_ru, p.max_coverage_amount,
                     pt.name_am AS type_name_am, pt.name_en AS type_name_en, pt.name_ru AS type_name_ru,
                     co.id AS company_id, co.name_am AS company_name_am, co.name_en AS company_name_en,
-                    co.name_ru AS company_name_ru, co.rating, co.logo_url
+                    co.name_ru AS company_name_ru, co.rating, co.logo_url,
+                    u.first_name AS submitter_first_name, u.last_name AS submitter_last_name,
+                    u.email AS submitter_email, u.phone AS submitter_phone,
+                    u.country AS submitter_country, u.city AS submitter_city,
+                    u.address AS submitter_address, u.id_document_number AS submitter_id_document_number
              FROM claim c
              JOIN status s ON s.id = c.status_id
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
@@ -531,6 +535,7 @@ async function claimDetail(req, res, next) {
              JOIN policy p ON p.id = pp.policy_id
              JOIN policy_type pt ON pt.id = p.policy_type_id
              JOIN insurance_company co ON co.id = p.company_id
+             JOIN \`user\` u ON u.id = pp.user_id
              WHERE c.id = ? AND (pp.user_id = ? OR ? = 'admin') AND (c.is_deleted = FALSE OR ? = 'admin')`,
             [id, req.session.user.id, req.session.user.role, req.session.user.role]
         );
@@ -592,6 +597,26 @@ async function claimDetail(req, res, next) {
                 canManage,
                 documents: documentViews,
                 relatedPolicy: toRelatedPolicy(row, { localize, t, locale }),
+                // Who filed this — visible to the reviewer only. The owner already knows
+                // their own name/email/phone (it's their claim); an admin reviewing it from
+                // the queue had this in the list (adminClaimsList's own u.first_name/
+                // last_name join) but lost it the moment they opened one claim to act on it.
+                customer: isAdmin
+                    ? {
+                        name: `${row.submitter_first_name} ${row.submitter_last_name}`,
+                        email: row.submitter_email,
+                        phone: row.submitter_phone,
+                        // Filing a claim requires an owned purchased_policy, and buying one
+                        // always writes these at checkout (D27) — but a row can still predate
+                        // that (or have been edited directly), so this is NOT assumed present:
+                        // empty parts are dropped rather than left as a leading/stray comma,
+                        // and the view falls back to '—' if nothing is left at all.
+                        address: [row.submitter_address, row.submitter_city, row.submitter_country]
+                            .filter(Boolean)
+                            .join(', ') || null,
+                        idDocumentNumber: row.submitter_id_document_number || null,
+                    }
+                    : null,
             },
         });
     } catch (err) {

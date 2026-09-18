@@ -14,10 +14,24 @@
 /* The password card is a third card in a 2-column grid — spanning both columns keeps it
    from sitting alone next to an empty cell. */
 .prof-password-card { grid-column: 1 / -1; }
+/* Matches the width a field naturally has in the Basic Information card right next to it
+   (one half of .prof-grid's own two columns) above 1020px, rather than stretching across
+   the password card's own full two-column span — it only spans both columns so it doesn't
+   sit alone next to an empty grid cell, not because its fields need that much room. Current
+   Password is its own standalone .field (outside .field-row entirely), so both selectors
+   are named here rather than relying on .field-row's cap alone. Below 1020px, .prof-grid
+   itself collapses to one column (this file's own rule below) and Basic Information's
+   fields go full width too, so this reverts to match — "small screens keep as-is, full". */
+.prof-password-card .field,
+.prof-password-card .field-row { max-width: calc((100% - 22px) / 2); }
+@media (max-width: 1020px) {
+  .prof-password-card .field,
+  .prof-password-card .field-row { max-width: none; }
+}
 /* Kept single-column at every width, by request — base.css's own .field-row only collapses
    below 900px (it's 1fr 1fr above that); this one selector opts New/Confirm Password out
    of that at all screen sizes, rather than sitting two-up once the window is wide enough. */
-.prof-password-card .field-row { grid-template-columns: 1fr; max-width: 640px; }
+.prof-password-card .field-row { grid-template-columns: 1fr; }
 /* .btn's own white-space: nowrap (base.css) is right for an inline button whose width
    depends on its label, but these are full-width .btn-block submits — there's no layout
    reason to keep a long label (the Armenian translations run noticeably longer than their

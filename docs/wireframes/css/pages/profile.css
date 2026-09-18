@@ -14,8 +14,18 @@
 /* The password card is a third card in a 2-column grid — spanning both columns keeps it
    from sitting alone next to an empty cell. */
 .prof-password-card { grid-column: 1 / -1; }
+/* Matches the width a field naturally has in the Basic Information card right next to it
+   (one half of .prof-grid's own two columns) above 1020px, rather than stretching across
+   the password card's own full two-column span. Below 1020px, .prof-grid collapses to one
+   column and Basic Information's fields go full width too, so this reverts to match. */
+.prof-password-card .field,
+.prof-password-card .field-row { max-width: calc((100% - 22px) / 2); }
+@media (max-width: 1020px) {
+  .prof-password-card .field,
+  .prof-password-card .field-row { max-width: none; }
+}
 /* Kept single-column at every width — base.css's own .field-row is 1fr 1fr above 900px. */
-.prof-password-card .field-row { grid-template-columns: 1fr; max-width: 640px; }
+.prof-password-card .field-row { grid-template-columns: 1fr; }
 /* Full-width .btn-block submits have no layout reason to keep a long label on one line. */
 .prof-grid .btn-block { white-space: normal; }
 

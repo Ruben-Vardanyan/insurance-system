@@ -791,6 +791,52 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .field textarea:focus,
 .input:focus { border-color: var(--accent); background: #fff; }
 .field textarea { resize: vertical; min-height: 150px; }
+
+/* Calculator selects: a custom listbox in place of the native option popup, which the OS
+   draws outside the page and therefore over the sticky topbar regardless of z-index (the
+   same reason .lang-menu isn't a <select> either). Promoted here from
+   css/pages/policy-detail.css (Task 10) once claim-detail.ejs's admin review became a
+   second consumer. The trigger reuses `.field select`'s own box styling verbatim (listed
+   alongside it above) so the closed control is pixel-identical to the native select it
+   replaces. */
+.select-menu { position: relative; }
+.select-trigger { text-align: left; cursor: pointer; }
+.select-native {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+.select-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
+  padding: 6px;
+}
+.select-list li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+.select-list li.focused { background: var(--bg); }
+.select-list li.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
+.select-list li.active.focused { background: var(--accent-l2); }
+.select-list:focus-visible { outline: none; }
+
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 /* An expiry and a CVV are short, always paired, and sit side by side on the physical
    card, so stacking them (the default below 900px) wastes a whole row on four

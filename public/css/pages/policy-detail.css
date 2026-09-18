@@ -117,53 +117,8 @@
 .calc-inputs .field { margin-bottom: 0; }
 .calc-inputs .field.full { grid-column: 1 / -1; }
 
-/* Calculator selects: a custom listbox in place of the native option popup, which the OS
-   draws outside the page and therefore over the sticky topbar (see public/js/main.js and
-   the same note on .lang-menu in base.css). The trigger reuses the .field select rules
-   verbatim -- base.css lists `.field .select-trigger` alongside them -- so the closed
-   state is the control it replaces, down to the chevron and its hover/focus states. */
-.select-menu { position: relative; }
-.select-trigger { text-align: left; cursor: pointer; }
-/* Kept in the DOM as the value holder and change-event source, never seen. Not
-   display:none: a detached control can misbehave with form restoration on back/forward. */
-.select-native {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0;
-  border: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-}
-/* Same surface as .lang-menu, the site's other listbox: it should read as one component. */
-.select-list {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  max-height: 260px;
-  overflow-y: auto;
-  list-style: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
-  padding: 6px;
-}
-.select-list li {
-  padding: 10px 12px;
-  border-radius: 8px;
-  font-size: 15px;
-  color: var(--text);
-  cursor: pointer;
-}
-/* .focused is keyboard/pointer position, .active is the chosen value -- both tint with
-   --accent-l, the same lit row .lang-menu uses, so they never fight for attention. */
-.select-list li.focused { background: var(--bg); }
-.select-list li.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
-.select-list li.active.focused { background: var(--accent-l2); }
-.select-list:focus-visible { outline: none; }
+/* Calculator selects: a custom listbox in place of the native option popup — moved to
+   base.css (Task 10) once claim-detail.ejs's admin review became a second consumer. */
 
 /* Payment plan: a segmented toggle built from real radio inputs plus .chip (base.css) --
    Monthly/Annual are both a live choice, not a list to open, so this reads better than a

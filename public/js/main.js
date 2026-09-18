@@ -175,19 +175,23 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // ── Calculator selects: custom listbox, same mechanics as the two dropdowns above ──
+  // ── Custom listbox selects, same mechanics as the two dropdowns above ──
   //
   // A native <select>'s option list is drawn by the OS outside the page, so it paints over
-  // the sticky topbar no matter what z-index the header carries — the same reason the
-  // language switcher isn't a <select> either (see base.css). Scoped to .calc-inputs: the
-  // browse filters and the auth forms keep their native selects, where the OS picker on a
-  // phone is worth more than matching chrome.
+  // a sticky header no matter what z-index the header carries — the same reason the
+  // language switcher isn't a <select> either (see base.css). Scoped to .calc-inputs (the
+  // premium calculator) and .cd-admin-review (the admin claim-status select, Task 10 — the
+  // native popup opened pinned to the top of the viewport instead of flipping above its
+  // trigger on a scrolled claim page, covering the nav): the browse filters and the auth
+  // forms keep their native selects, where the OS picker on a phone is worth more than
+  // matching chrome.
   //
   // Progressive enhancement, deliberately: the real <select> stays in the DOM and remains
-  // the source of truth. This only writes to it and fires `change`, so the calculator
-  // (public/js/pages/policy-detail.js) reads .value and .selectedOptions exactly as before
-  // and needs no knowledge of this widget. With JS off, the native control is still there.
-  document.querySelectorAll('.calc-inputs select').forEach(select => {
+  // the source of truth. This only writes to it and fires `change`, so a caller reading
+  // .value/.selectedOptions off it (public/js/pages/policy-detail.js's calculator; the
+  // admin review form's own native submission) needs no knowledge of this widget. With JS
+  // off, the native control is still there.
+  function enhanceSelect(select) {
     const field = select.closest('.field');
     const label = field && field.querySelector('label');
 
@@ -306,7 +310,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     syncFromSelect();
-  });
+  }
+
+  document.querySelectorAll('.calc-inputs select').forEach(enhanceSelect);
+  document.querySelectorAll('.cd-admin-review select').forEach(enhanceSelect);
 });
 
 // TODO: shared fetch helper once the backend exists

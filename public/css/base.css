@@ -1070,15 +1070,66 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 
 /* The .lang-switcher comment above notes that Chromium never let CSS restyle a native
    option list -- which is why that control is a hand-built menu rather than a <select>.
-   A customisable-select model (Chrome 135+, appearance: base-select) once made the popup
-   stylable here too, matching .lang-menu. REVERTED: on /claims/:id, where the admin Status
-   select sits low on a scrolled page, the popup's own anchor-positioning didn't flip above
-   the trigger when there wasn't room below it -- it opened pinned to the TOP of the
-   viewport instead, covering the site nav. That's the browser's own positioning for this
-   still-experimental feature, not something fixable from here without hard-coding a
-   position this control doesn't otherwise need. Every <select> in the app now stays fully
-   native (list included); the border/hover/focus/chevron styling above still applies to
-   the closed control regardless. */
+   A customisable-select model (Chrome 135+, appearance: base-select) briefly tried
+   restyling the popup itself, matching .lang-menu -- REVERTED: on /claims/:id, where the
+   admin Status select sits low on a scrolled page, the popup's own anchor-positioning
+   didn't flip above the trigger when there wasn't room below it -- it opened pinned to the
+   TOP of the viewport instead, covering the site nav. That's the browser's own positioning
+   for this still-experimental feature, not something fixable without hard-coding a
+   position.
+
+   .select-menu/.select-trigger/.select-native/.select-list below are the real fix, and
+   were already solving this exact problem for the calculator's selects (public/js/main.js)
+   before Task 10 even started -- an OS-drawn native popup paints over a sticky header
+   regardless of z-index, the same reason .lang-menu isn't a <select> either. Promoted here
+   from css/pages/policy-detail.css (Task 10) once claim-detail.ejs's admin review became a
+   second consumer -- same D10 extraction precedent as every other shared-once-a-second-page-
+   needs-it promotion in this file. The trigger reuses `.field select`'s own box styling
+   verbatim (listed alongside it above) so the closed control is pixel-identical to the
+   native select it replaces. */
+.select-menu { position: relative; }
+.select-trigger { text-align: left; cursor: pointer; }
+/* Kept in the DOM as the value holder and change-event source, never seen. Not
+   display:none: a detached control can misbehave with form restoration on back/forward. */
+.select-native {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+/* Same surface as .lang-menu, the site's other listbox: it should read as one component. */
+.select-list {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
+  padding: 6px;
+}
+.select-list li {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 15px;
+  color: var(--text);
+  cursor: pointer;
+}
+/* .focused is keyboard/pointer position, .active is the chosen value -- both tint with
+   --accent-l, the same lit row .lang-menu uses, so they never fight for attention. */
+.select-list li.focused { background: var(--bg); }
+.select-list li.active { background: var(--accent-l); color: var(--accent); font-weight: 500; }
+.select-list li.active.focused { background: var(--accent-l2); }
+.select-list:focus-visible { outline: none; }
+
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field-error {
   margin-top: 6px;

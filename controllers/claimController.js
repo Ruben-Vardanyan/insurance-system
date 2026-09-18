@@ -714,7 +714,7 @@ async function updateClaimStatus(req, res, next) {
         const note = (req.body.note || '').trim() || null;
 
         const [rows] = await pool.query(
-            `SELECT c.purchased_policy_id, pp.user_id
+            `SELECT c.purchased_policy_id, c.status_id, pp.user_id
              FROM claim c
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
              WHERE c.id = ?`,
@@ -723,9 +723,16 @@ async function updateClaimStatus(req, res, next) {
         if (rows.length === 0) {
             return next();
         }
-        const { purchased_policy_id: purchasedPolicyId, user_id: ownerId } = rows[0];
+        const { purchased_policy_id: purchasedPolicyId, status_id: currentStatusId, user_id: ownerId } = rows[0];
 
         const statusId = await getStatusId('claim', status);
+        // The form always resubmits both fields together, so saving a note-only edit with
+        // the status dropdown left untouched still POSTs the claim's current status right
+        // back. Only a REAL change is a "your claim's status changed to X" event worth
+        // telling the owner about — comparing against the row's own status_id (not the
+        // form's hidden previous-value, which a stale re-render could get wrong) is what
+        // notified() below is actually gated on.
+        const statusActuallyChanged = statusId !== currentStatusId;
 
         // Two writes describing one event — the claim's new state, and telling its owner
         // about it — same reasoning as every other transaction in this project: without
@@ -739,12 +746,14 @@ async function updateClaimStatus(req, res, next) {
                 [statusId, note, id]
             );
 
-            // Gated by the owner's own 'Claim status updates' toggle (Task 10) — this is
-            // something an admin did TO them, unlike claim.submitted above (their own
-            // action, always sent). Read through `connection`, not `pool`, so this is part
-            // of the same transaction as the status UPDATE rather than a second checked-out
-            // connection mid-transaction.
-            if (await isNotificationEnabled(connection, ownerId, 'claimStatus')) {
+            // Only on a REAL status change (see statusActuallyChanged above) — a note-only
+            // edit must not tell the owner their status "changed to submitted" when it was
+            // already submitted. Gated by their own 'Claim status updates' toggle (Task 10)
+            // — this is something an admin did TO them, unlike claim.submitted above (their
+            // own action, always sent). Read through `connection`, not `pool`, so this is
+            // part of the same transaction as the status UPDATE rather than a second
+            // checked-out connection mid-transaction.
+            if (statusActuallyChanged && await isNotificationEnabled(connection, ownerId, 'claimStatus')) {
                 await connection.query(
                     `INSERT INTO notification (user_id, template_key, params)
                      VALUES (?, 'admin.claim_status_changed', JSON_OBJECT('purchasedPolicyId', ?, 'status', ?))`,

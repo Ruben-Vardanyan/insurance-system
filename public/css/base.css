@@ -1070,56 +1070,15 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 
 /* The .lang-switcher comment above notes that Chromium never let CSS restyle a native
    option list -- which is why that control is a hand-built menu rather than a <select>.
-   That is no longer universally true: the customisable-select model (Chrome 135+) makes
-   the popup stylable, so where it exists the list is built to match .lang-menu exactly.
-   Everywhere else this block is skipped and the popup stays native, with the restyled
-   control above still correct on its own. */
-@supports (appearance: base-select) {
- @media (hover: hover) and (pointer: fine) {
-  .field select { appearance: base-select; }
-  /* The UA's own arrow, replaced by the background chevron above so both paths match. */
-  .field select::picker-icon { display: none; }
-
-  .field select::picker(select) {
-    appearance: base-select;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    box-shadow: var(--shadow-pop);
-    padding: 6px;
-    margin-top: 6px;
-    /* Grid + gap for the same reason .lang-menu uses it: adjacent lit rows would
-       otherwise read as one solid block. */
-    display: grid;
-    gap: 4px;
-    opacity: 1;
-    translate: 0 0;
-    /* display/overlay need allow-discrete or the popup would pop in and out with no
-       transition at all -- both are discrete properties toggled by the top layer. */
-    transition: opacity .16s ease, translate .16s ease,
-                overlay .16s allow-discrete, display .16s allow-discrete;
-  }
-  .field select:not(:open)::picker(select) { opacity: 0; translate: 0 -4px; }
-  @starting-style {
-    .field select:open::picker(select) { opacity: 0; translate: 0 -4px; }
-  }
-
-  .field select option {
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 14px;
-    color: var(--text);
-    background: transparent;
-    cursor: pointer;
-  }
-  /* Selection is shown by fill and weight, as in .lang-menu, rather than by the UA's
-     tick -- which would indent every label to leave room for it. */
-  .field select option::checkmark { display: none; }
-  .field select option:hover { background: var(--accent-l); color: var(--accent); }
-  .field select option:checked { background: var(--accent-l); color: var(--accent); font-weight: 500; }
-  .field select option:checked:hover { background: var(--accent-l2); }
- }
-}
+   A customisable-select model (Chrome 135+, appearance: base-select) once made the popup
+   stylable here too, matching .lang-menu. REVERTED: on /claims/:id, where the admin Status
+   select sits low on a scrolled page, the popup's own anchor-positioning didn't flip above
+   the trigger when there wasn't room below it -- it opened pinned to the TOP of the
+   viewport instead, covering the site nav. That's the browser's own positioning for this
+   still-experimental feature, not something fixable from here without hard-coding a
+   position this control doesn't otherwise need. Every <select> in the app now stays fully
+   native (list included); the border/hover/focus/chevron styling above still applies to
+   the closed control regardless. */
 .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .field-error {
   margin-top: 6px;

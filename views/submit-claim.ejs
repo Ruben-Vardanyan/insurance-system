@@ -3,6 +3,24 @@
   // (POST /claims/:id/edit, via /claims/:id/edit) — set by the controller. Everything
   // below branches on it rather than being two near-identical templates.
   const isEdit = mode === 'edit';
+
+  // public/js/pages/submit-claim.js can't call t() itself — it's a static file, no EJS —
+  // so its client-side pre-check messages (same pattern as register.ejs's own
+  // validationMessages) are handed over here instead of being hardcoded there. The form
+  // carries novalidate: every one of these mirrors a server-side check in
+  // controllers/claimController.js's validateClaimFields, which remains the authoritative
+  // one — this is purely so a mistake shows up (with a scroll to the field) instantly,
+  // without a round trip.
+  const validationMessages = {
+    claimIncidentDateRequired: t('validation.claimIncidentDateRequired'),
+    claimIncidentDateInvalid: t('validation.claimIncidentDateInvalid'),
+    claimIncidentDateFuture: t('validation.claimIncidentDateFuture'),
+    claimEstimatedAmountInvalid: t('validation.claimEstimatedAmountInvalid'),
+    claimEstimatedAmountTooLarge: t('validation.claimEstimatedAmountTooLarge'),
+    claimIncidentLocationRequired: t('validation.claimIncidentLocationRequired'),
+    claimDescriptionRequired: t('validation.claimDescriptionRequired'),
+    claimDraftEmpty: t('validation.claimDraftEmpty'),
+  };
 %>
 <div class="page">
   <div class="wrap">
@@ -12,6 +30,14 @@
       <p><%= isEdit ? t('claims.new.editIntro') : t('claims.new.formIntro') %></p>
     </div>
 
+    <%# A whole-form problem (a rejected file, the document cap, a locked/draft-only/empty-
+        draft claim) has no single field to sit under, so it renders here instead — same
+        top-of-form .form-error every other page in the app uses (see login.ejs). Always in
+        the DOM (hidden when there's nothing to show) rather than conditionally created, so
+        public/js/pages/submit-claim.js can toggle the SAME element for its own client-side
+        "empty draft" check instead of having to build one from scratch. %>
+    <p id="claimFormError" class="form-error" <%= (typeof error === 'undefined' || !error) ? 'hidden' : '' %>><%= typeof error !== 'undefined' && error ? error : '' %></p>
+
     <%# CSRF token travels in the query string, not a hidden field: csurf() runs as
         global middleware in server.js, ahead of any route's multer, so it can only ever
         see req.body for an urlencoded/json request. For multipart/form-data (required
@@ -19,7 +45,13 @@
         pipeline — multer hasn't parsed it — so csurf's own fallback to req.query._csrf
         (see node_modules/csurf's defaultValue()) is the only field it can actually
         check for this form. A hidden input would silently do nothing. %>
-    <form id="claimForm" method="post" action="<%= isEdit ? `/claims/${claim.id}/edit` : '/claims' %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data">
+    <%# novalidate: the browser's own required/min/max popups are inconsistent across
+        fields (a number input's range check behaves differently from a date input's) and
+        can't show our translated .field-error text. public/js/pages/submit-claim.js does
+        the same checks itself on submit, shows the same styled error under the field, and
+        scrolls smoothly to the first one — the server (validateClaimFields) is still the
+        one that actually enforces all of this either way. %>
+    <form id="claimForm" method="post" action="<%= isEdit ? `/claims/${claim.id}/edit` : '/claims' %>?_csrf=<%= encodeURIComponent(csrfToken) %>" enctype="multipart/form-data" novalidate data-messages="<%= JSON.stringify(validationMessages) %>">
 
       <%# The aside comes FIRST in the markup on purpose. On a wide screen the grid places
           it in the right column (submit-claim.css), beside the form; once the grid
@@ -92,20 +124,31 @@
             <div class="field-row">
               <div class="field">
                 <label for="idate"><%= t('claims.new.incidentDate') %></label>
-                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= isEdit ? claim.incidentDateIso : '' %>" required/>
+                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= typeof formData !== 'undefined' ? (formData.incidentDate || '') : (isEdit ? claim.incidentDateIso : '') %>" required/>
+                <% if (typeof errors !== 'undefined' && errors.incidentDate) { %><p class="field-error"><%= errors.incidentDate %></p><% } %>
               </div>
               <div class="field">
                 <label for="iamt"><%= t('claims.new.estimatedAmount') %></label>
-                <input id="iamt" name="estimatedAmount" type="number" min="0" step="1" value="<%= isEdit ? claim.estimatedAmount : '' %>"/>
+                <%# A plain text field, not type="number": a number input accepts "e"/"+"/"-"
+                    exponent syntax that means nothing for a claim amount. submit-claim.js
+                    strips anything but digits as the customer types and reads the ceiling
+                    below off data-max-amount rather than a second hardcoded copy of
+                    MAX_ESTIMATED_AMOUNT; maxlength is a hard backstop at that same number's
+                    digit count, independent of the script, and inputmode gives phones a
+                    numeric keypad. %>
+                <input id="iamt" name="estimatedAmount" type="text" inputmode="numeric" maxlength="<%= String(maxEstimatedAmount).length %>" data-max-amount="<%= maxEstimatedAmount %>" value="<%= typeof formData !== 'undefined' ? (formData.estimatedAmount || '') : (isEdit ? claim.estimatedAmount : '') %>"/>
+                <% if (typeof errors !== 'undefined' && errors.estimatedAmount) { %><p class="field-error"><%= errors.estimatedAmount %></p><% } %>
               </div>
             </div>
             <div class="field">
               <label for="iloc"><%= t('claims.new.incidentLocation') %></label>
-              <input id="iloc" name="incidentLocation" type="text" value="<%= isEdit ? claim.incidentLocation : '' %>"/>
+              <input id="iloc" name="incidentLocation" type="text" value="<%= typeof formData !== 'undefined' ? (formData.incidentLocation || '') : (isEdit ? claim.incidentLocation : '') %>" required/>
+              <% if (typeof errors !== 'undefined' && errors.incidentLocation) { %><p class="field-error"><%= errors.incidentLocation %></p><% } %>
             </div>
             <div class="field">
               <label for="idesc"><%= t('claims.new.description') %></label>
-              <textarea id="idesc" name="description" required><%= isEdit ? claim.description : '' %></textarea>
+              <textarea id="idesc" name="description" required><%= typeof formData !== 'undefined' ? (formData.description || '') : (isEdit ? claim.description : '') %></textarea>
+              <% if (typeof errors !== 'undefined' && errors.description) { %><p class="field-error"><%= errors.description %></p><% } %>
             </div>
           </div>
 
@@ -116,7 +159,7 @@
               <h3 class="up-label"><%= t('claims.new.currentFiles') %></h3>
               <% claim.documents.forEach(doc => { %>
                 <div class="file-row">
-                  <div class="file-thumb"><%= doc.icon %></div>
+                  <div class="file-thumb"><% if (doc.isImage) { %><img src="<%= doc.previewUrl %>" alt=""><% } else { %><%= doc.icon %><% } %></div>
                   <div class="file-meta">
                     <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
                     <div class="file-sub"><%= doc.summary %></div>
@@ -155,6 +198,8 @@
             <div id="fileList"
               data-remove-label="<%= t('claims.new.removeFile') %>"
               data-invalid-file-message="<%= t('claims.new.invalidFileType') %>"
+              data-max-files="<%= maxDocuments %>"
+              data-max-files-message="<%= t('validation.claimMaxDocuments') %>"
               data-type-image="<%= t('claims.fileType.image') %>"
               data-type-audio="<%= t('claims.fileType.audio') %>"
               data-type-video="<%= t('claims.fileType.video') %>"
@@ -164,6 +209,11 @@
               data-type-text="<%= t('claims.fileType.text') %>"
               data-type-other="<%= t('claims.fileType.other') %>"
             ></div>
+            <%# Sits right under the last file row (rendered inside #fileList above it), so
+                a rejected-for-being-over-the-limit file is explained exactly where the
+                customer is already looking, not in a toast that can be missed or a banner
+                at the top of the page. public/js/pages/submit-claim.js fills/clears it. %>
+            <p id="fileListError" class="field-error"></p>
           </div>
 
           <%# Inside .claim-main, not a full-width sibling of .claim-grid, so the button
@@ -186,7 +236,12 @@
           <div class="claim-actions" id="claimActions">
             <a class="btn btn-outline btn-lg" href="<%= isEdit ? `/claims/${claim.id}` : '/claims' %>"><%= t('claims.new.cancel') %></a>
             <% if (showSaveAsDraft) { %>
-              <button class="btn btn-outline btn-lg" type="submit" name="intent" value="draft" formnovalidate><%= t('claims.new.saveAsDraft') %></button>
+              <%# formnovalidate is redundant now that the whole form carries novalidate
+                  (see the <form> tag above) — kept off here rather than left as dead
+                  markup. submit-claim.js still treats this button's own value="draft" as
+                  the signal to skip the "required" checks (but not the format/range ones)
+                  on submit, mirroring validateClaimFields' requireComplete=false. %>
+              <button class="btn btn-outline btn-lg" type="submit" name="intent" value="draft"><%= t('claims.new.saveAsDraft') %></button>
             <% } %>
             <button class="btn btn-primary btn-lg" type="submit" name="intent" value="submit"><%= (isEdit && !isFinalizing) ? t('claims.new.update') : t('claims.new.submit') %></button>
           </div>

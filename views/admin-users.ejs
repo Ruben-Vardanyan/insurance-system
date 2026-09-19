@@ -18,6 +18,10 @@
 
     <%- include('partials/admin-tabs') %>
 
+    <% if (typeof error !== 'undefined' && error) { %>
+      <p class="form-error"><%= error %></p>
+    <% } %>
+
     <form class="search-row" method="get" action="/admin/users">
       <% if (roleFilter) { %><input type="hidden" name="role" value="<%= roleFilter %>"><% } %>
       <div class="search-box">

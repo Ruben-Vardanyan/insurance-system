@@ -1416,6 +1416,15 @@ footer.site-footer {
   display: flex; align-items: center; justify-content: center;
   font-size: 26px;
   flex-shrink: 0;
+  overflow: hidden;
+}
+/* A not-yet-uploaded image (public/js/pages/submit-claim.js) gets a real thumbnail instead
+   of the generic type icon; object-fit: cover crops to the box rather than squeezing a
+   non-square photo, and overflow: hidden above keeps that crop inside .file-thumb's own
+   rounded corners. */
+.file-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
 }
 .file-meta { flex: 1; min-width: 0; }
 /* Split into two elements (utils/format.js's splitFilenameExt, mirrored in

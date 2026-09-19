@@ -12,6 +12,7 @@ const { getStatusId } = require('../utils/statusIds');
 const { detectFileType } = require('../utils/fileSignature');
 const { formatClaimReference } = require('../utils/references');
 const { isNotificationEnabled } = require('../utils/notifications');
+const { MAX_CLAIM_DOCUMENTS, MAX_ESTIMATED_AMOUNT } = require('../utils/claimLimits');
 const {
     fetchPurchasedPolicies,
     fetchPurchasedPolicy,
@@ -36,11 +37,58 @@ async function documentFileSize(filePath) {
     }
 }
 
+// The "type · size · uploaded date" summary row for a claim's documents — shared by
+// claimDetail, editClaimForm, and re-rendering the edit form after a validation error, so
+// the three don't drift into three slightly different versions of the same list.
+async function buildDocumentViews(claimId, { t, locale }) {
+    const [documents] = await pool.query(
+        `SELECT id, file_name, file_path, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
+        [claimId]
+    );
+    return Promise.all(
+        documents.map(async (doc) => {
+            const size = await documentFileSize(doc.file_path);
+            const summaryParts = [fileTypeLabel(doc.mime_type, t)];
+            if (size != null) summaryParts.push(formatFileSize(size));
+            summaryParts.push(formatDate(doc.uploaded_at, locale));
+            // doc.mime_type was set at upload time from utils/fileSignature.js's
+            // detectFileType() reading the file's actual bytes, never the client's claimed
+            // extension (see submitClaim/updateClaim) — so this is never fooled by, say, a
+            // PDF renamed to "photo.png". previewDocument (below) re-checks the same column
+            // itself before serving anything, so this flag is a display decision only, not
+            // the security boundary.
+            const isImage = Boolean(doc.mime_type && doc.mime_type.startsWith('image/'));
+            return {
+                id: doc.id,
+                fileName: doc.file_name,
+                fileNameParts: splitFilenameExt(doc.file_name),
+                icon: fileTypeIcon(doc.mime_type),
+                summary: summaryParts.join(' · '),
+                isImage,
+                previewUrl: isImage ? `/claims/${claimId}/documents/${doc.id}/preview` : null,
+            };
+        })
+    );
+}
+
 // A claim can be edited or deleted only while it hasn't been looked at yet (decision D41,
 // docs/BUILD_PLAN.md): 'draft' or 'submitted'. Locked the moment an admin moves it to
 // reviewing/approved/rejected, because a later edit would invalidate the record the
 // decision was judged on.
 const EDITABLE_CLAIM_STATUSES = ['draft', 'submitted'];
+
+// estimated_amount is DECIMAL(12,2) — mysql2 returns it as a string like "350000.00"
+// (utils/format.js's own comment), never a JS number. The edit form's amount field is a
+// plain digits-only text input (validateClaimFields' /^\d+$/), so pre-filling it with that
+// raw string would put a decimal point in a field the customer never typed one into — and
+// re-saving without touching it would then fail claimEstimatedAmountInvalid on a claim that
+// hasn't actually changed. Rounds rather than truncates so ".50" doesn't silently lose half
+// a dram — this only ever runs on values this app itself wrote, always whole AMD to begin
+// with, so the .00 is a formatting artifact of the column type, not real precision.
+function toAmountInputValue(decimalString) {
+    if (decimalString == null) return '';
+    return String(Math.round(Number(decimalString)));
+}
 
 // storage/uploads/claims/<claim_id>/ — outside public/, matches docs/BUILD_PLAN.md Task 9
 // and the existing seed_data.sql paths. Never the client's filename or extension: both are
@@ -165,13 +213,9 @@ async function newClaimForm(req, res, next) {
             activeNav: null,
             mode: 'create',
             policy: toPurchasedPolicyView(row, { localize, t, locale }),
-            documentChecklist: [
-                t('claims.new.checklist.policeReport'),
-                t('claims.new.checklist.photos'),
-                t('claims.new.checklist.invoice'),
-                t('claims.new.checklist.idCopy'),
-                t('claims.new.checklist.witness'),
-            ],
+            documentChecklist: documentChecklistItems(t),
+            maxDocuments: MAX_CLAIM_DOCUMENTS,
+            maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
         });
     } catch (err) {
         next(err);
@@ -183,52 +227,70 @@ async function newClaimForm(req, res, next) {
 // ---------------------------------------------------------------------------
 
 // incidentDate/description/incidentLocation/estimatedAmount — the fields both the new-claim
-// form and the edit form post. Throws a 400 on the first thing wrong, same as before this
-// was pulled out of submitClaim.
+// form and the edit form post. Collects every field's error into one map (like every other
+// form's `errors` local, e.g. authController.js's fieldErrors) instead of throwing on the
+// first thing wrong, so a customer sees every problem at once, not one at a time.
 //
 // requireComplete=false is the draft path (D38): incidentDate/description may be left
 // blank entirely (chk_claim_complete permits that for status 'draft'), but anything that
 // IS filled in still has to be well-formed — a draft is allowed to be incomplete, never
 // allowed to hold garbage.
-function validateClaimFields(body, { requireComplete = true } = {}) {
+function validateClaimFields(body, { requireComplete = true, t }) {
+    const errors = {};
     const incidentDate = (body.incidentDate || '').trim();
     const description = (body.description || '').trim();
-    if (requireComplete && (!incidentDate || !description)) {
-        const err = new Error('Incident date and description are required.');
-        err.status = 400;
-        throw err;
+
+    if (requireComplete && !incidentDate) {
+        errors.incidentDate = t('validation.claimIncidentDateRequired');
     }
-    if (incidentDate) {
+    if (requireComplete && !description) {
+        errors.description = t('validation.claimDescriptionRequired');
+    }
+
+    if (incidentDate && !errors.incidentDate) {
         // A native <input type="date"> always submits YYYY-MM-DD; anything else means the
         // field was tampered with or the browser fell back to free text.
         if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
-            const err = new Error('Enter a valid incident date.');
-            err.status = 400;
-            throw err;
-        }
-        if (new Date(incidentDate) > new Date()) {
-            const err = new Error('Incident date cannot be in the future.');
-            err.status = 400;
-            throw err;
+            errors.incidentDate = t('validation.claimIncidentDateInvalid');
+        } else if (new Date(incidentDate) > new Date()) {
+            errors.incidentDate = t('validation.claimIncidentDateFuture');
         }
     }
 
-    const incidentLocation = (body.incidentLocation || '').trim() || null;
+    const incidentLocation = (body.incidentLocation || '').trim();
+    if (requireComplete && !incidentLocation) {
+        errors.incidentLocation = t('validation.claimIncidentLocationRequired');
+    }
 
+    // A plain text field on the client (views/submit-claim.ejs), not <input type="number">
+    // — a number input's own "e"/"+"/"-" exponent syntax has no meaning for a claim amount
+    // and public/js/pages/submit-claim.js already strips anything but digits as the
+    // customer types. Digits-only here is the server-side mirror of that same rule, checked
+    // independently rather than trusted from the client.
     let estimatedAmount = null;
-    if (body.estimatedAmount && body.estimatedAmount.trim() !== '') {
-        estimatedAmount = Number.parseFloat(body.estimatedAmount);
-        if (!Number.isFinite(estimatedAmount) || estimatedAmount < 0) {
-            const err = new Error('Enter a valid estimated claim amount.');
-            err.status = 400;
-            throw err;
+    const estimatedAmountRaw = (body.estimatedAmount || '').trim();
+    if (estimatedAmountRaw !== '') {
+        if (!/^\d+$/.test(estimatedAmountRaw)) {
+            errors.estimatedAmount = t('validation.claimEstimatedAmountInvalid');
+        } else {
+            estimatedAmount = Number.parseInt(estimatedAmountRaw, 10);
+            if (estimatedAmount > MAX_ESTIMATED_AMOUNT) {
+                errors.estimatedAmount = t('validation.claimEstimatedAmountTooLarge');
+            }
         }
+    }
+
+    if (Object.keys(errors).length > 0) {
+        const err = new Error('Claim field validation failed.');
+        err.status = 400;
+        err.fieldErrors = errors;
+        throw err;
     }
 
     return {
         incidentDate: incidentDate || null,
         description: description || null,
-        incidentLocation,
+        incidentLocation: incidentLocation || null,
         estimatedAmount,
     };
 }
@@ -236,7 +298,12 @@ function validateClaimFields(body, { requireComplete = true } = {}) {
 // Files arrive as buffers (middleware/upload.js's memoryStorage) — nothing is written to
 // disk yet. detectFileType() is the AUTHORITATIVE check: multer's fileFilter only saw the
 // client's mimetype claim, which is spoofable exactly like the extension is.
-function validateClaimFiles(files) {
+//
+// There's no single form field a file error belongs to (the dropzone is one input backing
+// a variable-length file list), so this throws a translated, form-wide message rather than
+// a fieldErrors entry — same "err.message read by the catch block" shape validateClaimFields
+// used before this file, just for the one kind of problem that isn't field-shaped.
+function validateClaimFiles(files, t) {
     return files.map((file) => {
         // An empty file has no bytes to sniff at all — there's no content signature to be
         // "authoritative" about, for anyone, ever. Rather than reject it outright (Windows'
@@ -251,7 +318,7 @@ function validateClaimFiles(files) {
             const rawExt = dot > 0 ? file.originalname.slice(dot + 1).toLowerCase() : '';
             const ext = EXTENSION_ALIASES[rawExt] || rawExt;
             if (!DOCUMENT_MIME_TYPES[ext]) {
-                const err = new Error(`"${file.originalname}" is empty, and its extension isn't one of the accepted types.`);
+                const err = new Error(t('validation.claimFileEmptyUnknownType', { name: file.originalname }));
                 err.status = 400;
                 throw err;
             }
@@ -260,7 +327,7 @@ function validateClaimFiles(files) {
 
         const ext = detectFileType(file.buffer);
         if (!ext) {
-            const err = new Error(`"${file.originalname}" is not a valid image, PDF, Word, Excel, text, audio, or video file.`);
+            const err = new Error(t('validation.claimFileInvalid', { name: file.originalname }));
             err.status = 400;
             throw err;
         }
@@ -268,17 +335,143 @@ function validateClaimFiles(files) {
     });
 }
 
+// A draft is allowed to be incomplete but not empty (see the comment where this is called,
+// in submitClaim and updateClaim) — "at least one of: incident date, description, incident
+// location, estimated amount, or a file that will still be attached after this save."
+// keptExistingFileCount is 0 in create mode (there's nothing to keep yet); updateClaim
+// passes the count of already-uploaded documents that AREN'T being removed in this same
+// save, so re-saving a draft that already has evidence attached is never blocked on this.
+function isClaimBlank({ incidentDate, description, incidentLocation, estimatedAmount, newFileCount, keptExistingFileCount = 0 }) {
+    return !incidentDate
+        && !description
+        && !incidentLocation
+        && estimatedAmount == null
+        && newFileCount === 0
+        && keptExistingFileCount === 0;
+}
+
+// The document checklist is static and shown on both the new and edit forms.
+function documentChecklistItems(t) {
+    return [
+        t('claims.new.checklist.policeReport'),
+        t('claims.new.checklist.photos'),
+        t('claims.new.checklist.invoice'),
+        t('claims.new.checklist.idCopy'),
+        t('claims.new.checklist.witness'),
+    ];
+}
+
+// Re-renders views/submit-claim.ejs with the customer's own input intact plus a friendly,
+// translated error — the same "formData + errors" recovery every other form in the app
+// gives (see authController.js's register/login) — instead of falling through to the
+// generic error page. Used by submitClaim and updateClaim's catch blocks.
+//
+// mode 'create' rebuilds the policy view submitClaim itself never fetched (newClaimForm did,
+// on the earlier GET); mode 'edit' rebuilds everything editClaimForm's GET assembles, keyed
+// off claimId instead of policyId. Either way, if the underlying policy/claim can no longer
+// be shown at all (tampered id, lapsed policy, claim locked since the form loaded), this
+// sends the customer back to a page that IS still valid rather than rendering a broken one.
+async function renderClaimFormError(req, res, next, { mode, purchasedPolicyId, claimId, error, errors }) {
+    const { localize, t, locale } = res.locals;
+    const documentChecklist = documentChecklistItems(t);
+
+    if (mode === 'create') {
+        const policyRow = await fetchPurchasedPolicy(purchasedPolicyId, req.session.user.id);
+        if (!policyRow || policyRow.status_name !== 'active') {
+            return res.redirect('/claims/new');
+        }
+
+        res.status(400);
+        return renderPage(res, next, 'submit-claim', {
+            title: t('claims.new.formTitle'),
+            activeNav: null,
+            mode: 'create',
+            policy: toPurchasedPolicyView(policyRow, { localize, t, locale }),
+            documentChecklist,
+            maxDocuments: MAX_CLAIM_DOCUMENTS,
+            maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            error,
+            errors,
+            formData: req.body,
+        });
+    }
+
+    const [claimRows] = await pool.query(
+        `SELECT c.id, c.purchased_policy_id, c.is_deleted, s.name AS status_name
+         FROM claim c
+         JOIN status s ON s.id = c.status_id
+         JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
+         WHERE c.id = ? AND pp.user_id = ?`,
+        [claimId, req.session.user.id]
+    );
+    if (claimRows.length === 0) {
+        return next();
+    }
+    const claimRow = claimRows[0];
+    if (claimRow.is_deleted || !EDITABLE_CLAIM_STATUSES.includes(claimRow.status_name)) {
+        return res.redirect(`/claims/${claimId}`);
+    }
+
+    const policyRow = await fetchPurchasedPolicy(claimRow.purchased_policy_id, req.session.user.id);
+    if (!policyRow) {
+        return next();
+    }
+    const documentViews = await buildDocumentViews(claimId, { t, locale });
+
+    // Always 400: the guard just above already redirected away for any status outside
+    // EDITABLE_CLAIM_STATUSES, so by construction this only ever renders for a claim
+    // that's still draft or submitted — never the 409 "locked" case (see updateClaim's
+    // own catch, which handles that one directly instead of through this function).
+    res.status(400);
+    return renderPage(res, next, 'submit-claim', {
+        title: t('claims.new.editTitle'),
+        activeNav: null,
+        mode: 'edit',
+        policy: toPurchasedPolicyView(policyRow, { localize, t, locale }),
+        documentChecklist,
+        maxDocuments: MAX_CLAIM_DOCUMENTS,
+        maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+        claim: {
+            id: claimRow.id,
+            statusName: claimRow.status_name,
+            canManage: true,
+            documents: documentViews,
+        },
+        error,
+        errors,
+        formData: req.body,
+    });
+}
+
+// Called from routes/claims.js's multer wrapper when multer itself rejects the upload
+// (too many files, or one over the size limit) — BEFORE submitClaim/updateClaim ever run,
+// since multer's own error short-circuits the route entirely. Without this, that error fell
+// through to the generic error page instead of the same form + friendly message every other
+// claim-form problem gets; text fields are already in req.body by this point because they
+// appear earlier than the file input in the form's own field order, so multer has parsed
+// them before it reaches (and rejects on) the file that trips the limit.
+function handleClaimUploadError(req, res, next, mode, multerErr) {
+    const { t } = res.locals;
+    const error = multerErr.code === 'LIMIT_FILE_SIZE'
+        ? t('validation.claimFileTooLarge')
+        : t('validation.claimMaxDocuments');
+
+    const claimId = Number.parseInt(req.params.id, 10);
+    const purchasedPolicyId = Number.parseInt(req.body.purchasedPolicyId, 10);
+    renderClaimFormError(req, res, next, { mode, purchasedPolicyId, claimId, error, errors: {} })
+        .catch(next);
+}
+
 // ---------------------------------------------------------------------------
 // POST /claims — THE TRANSACTION
 // ---------------------------------------------------------------------------
 
 async function submitClaim(req, res, next) {
+    const { t } = res.locals;
     try {
         const purchasedPolicyId = Number.parseInt(req.body.purchasedPolicyId, 10);
         if (!Number.isInteger(purchasedPolicyId) || purchasedPolicyId <= 0) {
-            const err = new Error('A policy must be selected.');
-            err.status = 400;
-            throw err;
+            return res.redirect('/claims/new');
         }
 
         // Same lapse check as newClaimForm — a policy submitted against right as it lapses
@@ -295,17 +488,45 @@ async function submitClaim(req, res, next) {
             [purchasedPolicyId, req.session.user.id]
         );
         if (ownedRows.length === 0 || ownedRows[0].status_name !== 'active') {
-            const err = new Error('That policy is not available to claim against.');
-            err.status = 400;
-            throw err;
+            // A tampered hidden field or a policy that lapsed between the GET and this POST
+            // — not a form mistake a customer can fix inline, so send them back to pick
+            // again rather than render a form for a policy that's no longer valid.
+            return res.redirect('/claims/new');
         }
 
         // Anything other than the literal 'draft' button is treated as a real submission —
         // a missing/tampered intent must never silently downgrade a submit into a draft.
         const isDraft = req.body.intent === 'draft';
 
-        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body, { requireComplete: !isDraft });
-        const validatedFiles = validateClaimFiles(req.files || []);
+        let incidentDate, description, incidentLocation, estimatedAmount, validatedFiles;
+        try {
+            ({ incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body, { requireComplete: !isDraft, t }));
+            validatedFiles = validateClaimFiles(req.files || [], t);
+        } catch (validationErr) {
+            if (validationErr.status !== 400) throw validationErr;
+            return renderClaimFormError(req, res, next, {
+                mode: 'create',
+                purchasedPolicyId,
+                errors: validationErr.fieldErrors || {},
+                error: validationErr.fieldErrors ? null : validationErr.message,
+            });
+        }
+
+        // A draft may be incomplete (D38), but not EMPTY — chk_claim_complete only enforces
+        // description+incidentDate for a real submission, so nothing in the schema stops a
+        // customer from saving a claim with literally nothing in it. That produces a row on
+        // their own claims list with no date, no description, nothing to show for itself.
+        // "half-filled" is the schema comment's own words for what a draft is for; this is
+        // the application-level version of that rule. Real submissions never reach this
+        // check: requireComplete already forces incidentDate/description above.
+        if (isDraft && isClaimBlank({ incidentDate, description, incidentLocation, estimatedAmount, newFileCount: validatedFiles.length })) {
+            return renderClaimFormError(req, res, next, {
+                mode: 'create',
+                purchasedPolicyId,
+                error: t('validation.claimDraftEmpty'),
+                errors: {},
+            });
+        }
 
         const targetStatusId = await getStatusId('claim', isDraft ? 'draft' : 'submitted');
 
@@ -552,34 +773,19 @@ async function claimDetail(req, res, next) {
         // the query above already guarantees a deleted claim never reaches this line.
         const canManage = isOwner && EDITABLE_CLAIM_STATUSES.includes(row.status_name);
 
-        const [documents] = await pool.query(
-            `SELECT id, file_name, file_path, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
-            [id]
-        );
-        const documentViews = await Promise.all(
-            documents.map(async (doc) => {
-                const size = await documentFileSize(doc.file_path);
-                const summaryParts = [fileTypeLabel(doc.mime_type, t)];
-                if (size != null) summaryParts.push(formatFileSize(size));
-                summaryParts.push(formatDate(doc.uploaded_at, locale));
-                return {
-                    id: doc.id,
-                    fileName: doc.file_name,
-                    // The full name is kept above for the download link's filename and the
-                    // row's title="" tooltip; base/ext render as two elements (see
-                    // .file-name-base/.file-name-ext in base.css) so CSS ellipsis can
-                    // shorten the base to fit while the extension always stays visible.
-                    fileNameParts: splitFilenameExt(doc.file_name),
-                    icon: fileTypeIcon(doc.mime_type),
-                    summary: summaryParts.join(' · '),
-                };
-            })
-        );
+        const documentViews = await buildDocumentViews(id, { t, locale });
 
         renderPage(res, next, 'claim-detail', {
             title: t('claims.detail.title'),
             activeNav: null,
             isAdmin,
+            // One-shot: set only by updateClaim's own redirect when the D41 edit-window
+            // guard lost a race with an admin's status change, so the customer's rejected
+            // save gets explained on the page they land on instead of vanishing silently.
+            // Not persisted anywhere — a manually-typed/bookmarked ?locked=1 just shows the
+            // same generic sentence a moment early, nothing it reveals isn't already on
+            // this same page.
+            notice: req.query.locked === '1' ? t('validation.claimLocked') : null,
             claimStatusOptions: CLAIM_STATUS_NAMES.map((name) => ({ name, label: t(`status.${name}`) })),
             claim: {
                 id: row.id,
@@ -637,13 +843,16 @@ async function downloadDocument(req, res, next) {
         }
 
         // This route is the sole way to reach an uploaded file — the ownership-or-admin
-        // check happens here, in the query, before anything is read from disk.
+        // check happens here, in the query, before anything is read from disk. is_deleted
+        // = FALSE so a withdrawn claim's evidence is as inert as the claim itself — same
+        // invariant claimDetail's own query already enforces (a deleted claim 404s for
+        // everyone, admin included).
         const [rows] = await pool.query(
             `SELECT cd.file_path, cd.file_name
              FROM claim_document cd
              JOIN claim c ON c.id = cd.claim_id
              JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
-             WHERE cd.id = ? AND cd.claim_id = ? AND (pp.user_id = ? OR ? = 'admin')`,
+             WHERE cd.id = ? AND cd.claim_id = ? AND (pp.user_id = ? OR ? = 'admin') AND c.is_deleted = FALSE`,
             [docId, claimId, req.session.user.id, req.session.user.role]
         );
 
@@ -657,6 +866,58 @@ async function downloadDocument(req, res, next) {
         // res.download() sets Content-Disposition: attachment for us, so the file
         // downloads rather than renders inline in the browser.
         res.download(fullPath, rows[0].file_name, (err) => {
+            if (err) next(err);
+        });
+    } catch (err) {
+        next(err);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// GET /claims/:claimId/documents/:docId/preview
+// ---------------------------------------------------------------------------
+
+// A SEPARATE route from downloadDocument, not a query flag on it, so the two can never be
+// confused: downloadDocument always forces a download regardless of type, this one only
+// ever serves an image, inline, for the "Currently Uploaded" list and claim-detail's own
+// document rows to show a real thumbnail instead of the generic type icon.
+//
+// mime_type is read from claim_document, never re-derived from the client's original
+// filename or the on-disk path's extension — it was already set at upload time from
+// utils/fileSignature.js's detectFileType() reading the file's actual bytes (see
+// submitClaim/updateClaim), so a PDF renamed to "photo.png" was stored as
+// mime_type='application/pdf' and simply cannot reach the startsWith('image/') branch
+// below, no matter what its original filename claimed. Anything that isn't an
+// already-verified image 404s here, same as a row that doesn't exist or isn't this
+// customer's own — this route has exactly one job.
+async function previewDocument(req, res, next) {
+    try {
+        const claimId = Number.parseInt(req.params.claimId, 10);
+        const docId = Number.parseInt(req.params.docId, 10);
+        if (!Number.isInteger(claimId) || !Number.isInteger(docId)) {
+            return next();
+        }
+
+        // Same ownership-or-admin check as downloadDocument, in the query, before anything
+        // is read from disk — including is_deleted = FALSE, so a bookmarked preview URL
+        // can't keep showing a withdrawn claim's image after claim-detail and the edit
+        // form have both stopped being reachable for it.
+        const [rows] = await pool.query(
+            `SELECT cd.file_path, cd.mime_type
+             FROM claim_document cd
+             JOIN claim c ON c.id = cd.claim_id
+             JOIN purchased_policy pp ON pp.id = c.purchased_policy_id
+             WHERE cd.id = ? AND cd.claim_id = ? AND (pp.user_id = ? OR ? = 'admin') AND c.is_deleted = FALSE`,
+            [docId, claimId, req.session.user.id, req.session.user.role]
+        );
+
+        if (rows.length === 0 || !rows[0].mime_type || !rows[0].mime_type.startsWith('image/')) {
+            return next();
+        }
+
+        const fullPath = path.join(STORAGE_ROOT, rows[0].file_path);
+        res.type(rows[0].mime_type);
+        res.sendFile(fullPath, (err) => {
             if (err) next(err);
         });
     } catch (err) {
@@ -887,40 +1148,16 @@ async function editClaimForm(req, res, next) {
             return next();
         }
 
-        const [documents] = await pool.query(
-            `SELECT id, file_name, file_path, mime_type, uploaded_at FROM claim_document WHERE claim_id = ? ORDER BY uploaded_at`,
-            [id]
-        );
-        const documentViews = await Promise.all(
-            documents.map(async (doc) => {
-                const size = await documentFileSize(doc.file_path);
-                // Same "type · size · uploaded date" shape claim-detail's already-uploaded
-                // files use — this list is the same kind of row, just editable.
-                const summaryParts = [fileTypeLabel(doc.mime_type, t)];
-                if (size != null) summaryParts.push(formatFileSize(size));
-                summaryParts.push(formatDate(doc.uploaded_at, locale));
-                return {
-                    id: doc.id,
-                    fileName: doc.file_name,
-                    fileNameParts: splitFilenameExt(doc.file_name),
-                    icon: fileTypeIcon(doc.mime_type),
-                    summary: summaryParts.join(' · '),
-                };
-            })
-        );
+        const documentViews = await buildDocumentViews(id, { t, locale });
 
         renderPage(res, next, 'submit-claim', {
             title: t('claims.new.editTitle'),
             activeNav: null,
             mode: 'edit',
             policy: toPurchasedPolicyView(policyRow, { localize, t, locale }),
-            documentChecklist: [
-                t('claims.new.checklist.policeReport'),
-                t('claims.new.checklist.photos'),
-                t('claims.new.checklist.invoice'),
-                t('claims.new.checklist.idCopy'),
-                t('claims.new.checklist.witness'),
-            ],
+            documentChecklist: documentChecklistItems(t),
+            maxDocuments: MAX_CLAIM_DOCUMENTS,
+            maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
             claim: {
                 id: claimRow.id,
                 statusName: claimRow.status_name,
@@ -931,7 +1168,7 @@ async function editClaimForm(req, res, next) {
                 // ISO 'YYYY-MM-DD', the only form <input type="date"> accepts as a value —
                 // never the localized label the detail page shows.
                 incidentDateIso: claimRow.incident_date ? toIsoDate(claimRow.incident_date) : '',
-                estimatedAmount: claimRow.estimated_amount != null ? claimRow.estimated_amount : '',
+                estimatedAmount: toAmountInputValue(claimRow.estimated_amount),
                 incidentLocation: claimRow.incident_location || '',
                 description: claimRow.description || '',
                 documents: documentViews,
@@ -950,6 +1187,7 @@ async function editClaimForm(req, res, next) {
 // this gets the same transaction treatment as submitClaim — not the plain single-statement
 // UPDATE deleteClaim uses below, which never touches claim_document at all.
 async function updateClaim(req, res, next) {
+    const { t } = res.locals;
     try {
         const id = Number.parseInt(req.params.id, 10);
         if (!Number.isInteger(id) || id <= 0) {
@@ -978,17 +1216,31 @@ async function updateClaim(req, res, next) {
         // Same 'draft' button as submitClaim — anything else is a real (or finalizing) save.
         const isDraftIntent = req.body.intent === 'draft';
         if (isDraftIntent && currentStatusName !== 'draft') {
-            const err = new Error('Only a draft claim can be saved as a draft.');
-            err.status = 400;
-            throw err;
+            return renderClaimFormError(req, res, next, {
+                mode: 'edit',
+                claimId: id,
+                error: t('validation.claimDraftOnlyDraft'),
+                errors: {},
+            });
         }
         // Submitting a currently-draft claim is the finalize transition: it needs the same
         // full validation, reference assignment and notification submitClaim gives a brand
         // new claim, just against an existing row instead of a fresh INSERT.
         const finalizing = !isDraftIntent && currentStatusName === 'draft';
 
-        const { incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body, { requireComplete: !isDraftIntent });
-        const validatedFiles = validateClaimFiles(req.files || []);
+        let incidentDate, description, incidentLocation, estimatedAmount, validatedFiles;
+        try {
+            ({ incidentDate, description, incidentLocation, estimatedAmount } = validateClaimFields(req.body, { requireComplete: !isDraftIntent, t }));
+            validatedFiles = validateClaimFiles(req.files || [], t);
+        } catch (validationErr) {
+            if (validationErr.status !== 400) throw validationErr;
+            return renderClaimFormError(req, res, next, {
+                mode: 'edit',
+                claimId: id,
+                errors: validationErr.fieldErrors || {},
+                error: validationErr.fieldErrors ? null : validationErr.message,
+            });
+        }
 
         const [existingDocs] = await pool.query(
             'SELECT id, file_path FROM claim_document WHERE claim_id = ?',
@@ -1006,10 +1258,27 @@ async function updateClaim(req, res, next) {
         const docsToRemove = existingDocs.filter((doc) => removeIds.has(doc.id));
 
         const remainingCount = existingDocs.length - docsToRemove.length + validatedFiles.length;
-        if (remainingCount > 5) {
-            const err = new Error('A claim can have at most 5 documents.');
-            err.status = 400;
-            throw err;
+        if (remainingCount > MAX_CLAIM_DOCUMENTS) {
+            return renderClaimFormError(req, res, next, {
+                mode: 'edit',
+                claimId: id,
+                error: t('validation.claimMaxDocuments'),
+                errors: {},
+            });
+        }
+
+        // Same "not EMPTY" rule submitClaim applies, but only for a plain draft re-save —
+        // finalizing already forces incidentDate/description via requireComplete above, so
+        // it can never be blank here. remainingCount already accounts for both files kept
+        // from before this save and any newly added, so a draft that already has evidence
+        // attached is never blocked on this, even if every text field is cleared out.
+        if (isDraftIntent && isClaimBlank({ incidentDate, description, incidentLocation, estimatedAmount, newFileCount: 0, keptExistingFileCount: remainingCount })) {
+            return renderClaimFormError(req, res, next, {
+                mode: 'edit',
+                claimId: id,
+                error: t('validation.claimDraftEmpty'),
+                errors: {},
+            });
         }
 
         const [draftStatusId, submittedStatusId] = await Promise.all([
@@ -1105,6 +1374,17 @@ async function updateClaim(req, res, next) {
             connection.release();
         }
     } catch (err) {
+        // The atomic guard (D41) lost the race: an admin moved this claim past 'submitted'
+        // (or withdrew it) between the form loading and this save. renderClaimFormError
+        // can't be used here — its edit branch redirects away the moment the claim isn't
+        // in EDITABLE_CLAIM_STATUSES any more, which is exactly what just happened, so it
+        // would silently swallow this very message before ever rendering it. There is no
+        // form left that's still valid to show the customer, only the claim's own (now
+        // changed) detail page — ?locked=1 is a one-shot flag claimDetail reads once to
+        // explain why the edit didn't go through, not a persistent claim/URL state.
+        if (err.status === 409) {
+            return res.redirect(`/claims/${Number.parseInt(req.params.id, 10)}?locked=1`);
+        }
         next(err);
     }
 }
@@ -1160,6 +1440,8 @@ module.exports = {
     listClaims,
     claimDetail,
     downloadDocument,
+    previewDocument,
+    handleClaimUploadError,
     adminClaimsList,
     updateClaimStatus,
 };

@@ -59,33 +59,51 @@ async function adminDashboard(req, res, next) {
 // GET /admin/users
 // ---------------------------------------------------------------------------
 
+// Shared by the ordinary GET listing and by updateUserAccount's re-render on a rejected
+// POST, so the two can't drift into two different query builders for the same table.
+async function fetchUsersListView({ search, roleFilter, currentUserId }) {
+    const conditions = [];
+    const params = [];
+    if (roleFilter) {
+        conditions.push('role = ?');
+        params.push(roleFilter);
+    }
+    if (search) {
+        conditions.push('(first_name LIKE ? OR last_name LIKE ? OR email LIKE ?)');
+        const like = `%${search}%`;
+        params.push(like, like, like);
+    }
+    const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+
+    const [rows] = await pool.query(
+        `SELECT id, first_name, last_name, email, role, is_active
+         FROM \`user\`
+         ${where}
+         ORDER BY first_name, last_name`,
+        params
+    );
+
+    return rows.map((row) => ({
+        id: row.id,
+        name: `${row.first_name} ${row.last_name}`,
+        email: row.email,
+        role: row.role,
+        isActive: !!row.is_active,
+        // The logged-in admin's own row: its controls render disabled, and the
+        // server rejects a write to this id too (see updateUserAccount) — an
+        // admin editing their own row could otherwise lock themselves out of the
+        // only admin session.
+        isSelf: row.id === currentUserId,
+    }));
+}
+
 async function adminUsersList(req, res, next) {
     const { t } = res.locals;
 
     try {
         const roleFilter = USER_ROLE_NAMES.includes(req.query.role) ? req.query.role : null;
         const search = typeof req.query.q === 'string' ? req.query.q.trim() : '';
-
-        const conditions = [];
-        const params = [];
-        if (roleFilter) {
-            conditions.push('role = ?');
-            params.push(roleFilter);
-        }
-        if (search) {
-            conditions.push('(first_name LIKE ? OR last_name LIKE ? OR email LIKE ?)');
-            const like = `%${search}%`;
-            params.push(like, like, like);
-        }
-        const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
-
-        const [rows] = await pool.query(
-            `SELECT id, first_name, last_name, email, role, is_active
-             FROM \`user\`
-             ${where}
-             ORDER BY first_name, last_name`,
-            params
-        );
+        const users = await fetchUsersListView({ search, roleFilter, currentUserId: req.session.user.id });
 
         renderPage(res, next, 'admin-users', {
             title: t('admin.users.title'),
@@ -96,18 +114,7 @@ async function adminUsersList(req, res, next) {
             // Every row's inline form redirects back here on save, filter (if any) included
             // — same returnTo pattern the notification "mark read" form already uses.
             returnTo: res.locals.originalUrl,
-            users: rows.map((row) => ({
-                id: row.id,
-                name: `${row.first_name} ${row.last_name}`,
-                email: row.email,
-                role: row.role,
-                isActive: !!row.is_active,
-                // The logged-in admin's own row: its controls render disabled, and the
-                // server rejects a write to this id too (see updateUserAccount) — an
-                // admin editing their own row could otherwise lock themselves out of the
-                // only admin session.
-                isSelf: row.id === req.session.user.id,
-            })),
+            users,
         });
     } catch (err) {
         next(err);
@@ -120,44 +127,68 @@ async function adminUsersList(req, res, next) {
 // ---------------------------------------------------------------------------
 
 async function updateUserAccount(req, res, next) {
+    const { t } = res.locals;
+
     try {
         const id = Number.parseInt(req.params.id, 10);
         if (!Number.isInteger(id) || id <= 0) {
             return next();
         }
 
+        const returnTo = req.body.returnTo;
+        const safeReturnTo = returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/admin/users';
+
         // Blocked server-side as well as in the view (disabled controls) — never trust
-        // that the client actually kept them disabled.
+        // that the client actually kept them disabled. role/isActive only ever arrive as
+        // one of a fixed <select>'s values in the real UI, so these three only fire on a
+        // tampered request — still worth a real page instead of a raw crash, not a fix a
+        // customer will ever hit.
+        let error = null;
         if (id === req.session.user.id) {
-            const err = new Error('You cannot change your own role or active status.');
-            err.status = 403;
-            throw err;
+            error = t('validation.adminCannotEditSelf');
+        } else if (!USER_ROLE_NAMES.includes(req.body.role)) {
+            error = t('validation.adminUnknownRole');
+        } else if (req.body.isActive !== 'true' && req.body.isActive !== 'false') {
+            error = t('validation.adminUnknownStatus');
         }
 
-        const role = req.body.role;
-        if (!USER_ROLE_NAMES.includes(role)) {
-            const err = new Error('Unknown role.');
-            err.status = 400;
-            throw err;
+        if (error) {
+            // Re-render the same filtered list the request came from (parsed back out of
+            // returnTo) with a translated, inline error — same recovery every other form
+            // in the app gives, instead of falling through to the generic error page.
+            const requestedUrl = new URL(safeReturnTo, 'http://internal');
+            const roleFilter = USER_ROLE_NAMES.includes(requestedUrl.searchParams.get('role'))
+                ? requestedUrl.searchParams.get('role')
+                : null;
+            // .trim() matches adminUsersList's own req.query.q.trim() — without it, a
+            // returnTo carrying a stray leading/trailing space (e.g. a hand-edited link)
+            // would filter differently here than the ordinary GET for the same URL does.
+            const search = (requestedUrl.searchParams.get('q') || '').trim();
+            const users = await fetchUsersListView({ search, roleFilter, currentUserId: req.session.user.id });
+
+            res.status(id === req.session.user.id ? 403 : 400);
+            return renderPage(res, next, 'admin-users', {
+                title: t('admin.users.title'),
+                activeNav: 'Admin',
+                search,
+                roleFilter,
+                roleOptions: USER_ROLE_NAMES.map((name) => ({ name, label: t(`admin.users.role.${name}`) })),
+                returnTo: safeReturnTo,
+                users,
+                error,
+            });
         }
 
-        if (req.body.isActive !== 'true' && req.body.isActive !== 'false') {
-            const err = new Error('Unknown active status.');
-            err.status = 400;
-            throw err;
-        }
         const isActive = req.body.isActive === 'true';
-
         const [result] = await pool.query(
             'UPDATE `user` SET role = ?, is_active = ? WHERE id = ?',
-            [role, isActive, id]
+            [req.body.role, isActive, id]
         );
         if (result.affectedRows === 0) {
             return next();
         }
 
-        const returnTo = req.body.returnTo;
-        res.redirect(returnTo && returnTo.startsWith('/') && !returnTo.startsWith('//') ? returnTo : '/admin/users');
+        res.redirect(safeReturnTo);
     } catch (err) {
         next(err);
     }

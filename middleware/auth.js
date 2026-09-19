@@ -13,6 +13,19 @@ function requireAuth(req, res, next) {
     next();
 }
 
+// The mirror image of requireAuth — guards the guest-only routes (login/register, both
+// GET and POST). Without this, an already-logged-in session could still load the login
+// form via a bookmark or the back button, or resubmit valid credentials for a DIFFERENT
+// account and silently switch identity mid-session (register()/login() both call
+// req.session.regenerate() unconditionally, with no "you're already logged in" check of
+// their own). Found during the Task 12 audit.
+function redirectIfAuthenticated(req, res, next) {
+    if (req.session.user) {
+        return res.redirect('/dashboard');
+    }
+    next();
+}
+
 function requireAdmin(req, res, next) {
     if (!req.session.user || req.session.user.role !== 'admin') {
         return res.status(403).send('403 - Forbidden');
@@ -20,4 +33,4 @@ function requireAdmin(req, res, next) {
     next();
 }
 
-module.exports = { attachCurrentUser, requireAuth, requireAdmin };
+module.exports = { attachCurrentUser, requireAuth, requireAdmin, redirectIfAuthenticated };

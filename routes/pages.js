@@ -2,20 +2,23 @@ const express = require('express');
 const router = express.Router();
 
 const renderPage = require('../utils/renderPage');
+const { redirectIfAuthenticated } = require('../middleware/auth');
 
 // GET /dashboard moved to routes/dashboard.js in Task 10 — it is DB-backed now, not a
 // static mockup.
 
 // GET /profile and its POST routes moved to routes/profile.js in Task 10 — same reason.
 
-router.get('/login', (req, res, next) => {
+// Guest-only: an already-logged-in session gets sent to /dashboard rather than shown a
+// login/register form it has no reason to submit (Task 12 audit finding).
+router.get('/login', redirectIfAuthenticated, (req, res, next) => {
     renderPage(res, next, 'login', {
         title: res.locals.t('auth.loginTitle'),
         activeNav: null,
     });
 });
 
-router.get('/register', (req, res, next) => {
+router.get('/register', redirectIfAuthenticated, (req, res, next) => {
     renderPage(res, next, 'register', {
         title: res.locals.t('auth.registerTitle'),
         activeNav: null,

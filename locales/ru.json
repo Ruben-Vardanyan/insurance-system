@@ -345,7 +345,24 @@
     "cardNumberInvalid": "Введите корректный номер карты.",
     "cardBrandUnsupported": "Принимаются карты Visa, MasterCard, American Express и ArCa.",
     "expiryInvalid": "Введите срок действия в формате ММ / ГГ.",
-    "cvvInvalid": "Введите CVV из 3 или 4 цифр."
+    "cvvInvalid": "Введите CVV из 3 или 4 цифр.",
+    "claimIncidentDateRequired": "Укажите дату происшествия.",
+    "claimDescriptionRequired": "Укажите описание.",
+    "claimIncidentDateInvalid": "Введите корректную дату происшествия.",
+    "claimIncidentDateFuture": "Дата происшествия не может быть в будущем.",
+    "claimEstimatedAmountInvalid": "Введите корректную предполагаемую сумму возмещения.",
+    "claimEstimatedAmountTooLarge": "Предполагаемая сумма не может превышать 500 000 000 ֏.",
+    "claimIncidentLocationRequired": "Укажите место происшествия.",
+    "claimFileInvalid": "«{{name}}» не является допустимым изображением, PDF, Word, Excel, текстовым, аудио или видео файлом.",
+    "claimFileEmptyUnknownType": "Файл «{{name}}» пуст, а его расширение не входит в число допустимых.",
+    "claimFileTooLarge": "Один из выбранных файлов превышает 50 МБ.",
+    "claimMaxDocuments": "К заявке можно приложить не более 10 документов.",
+    "claimDraftOnlyDraft": "Только черновик заявки можно сохранить как черновик.",
+    "claimDraftEmpty": "Прежде чем сохранить черновик, заполните хотя бы одно поле (например, дату происшествия).",
+    "claimLocked": "Эту заявку больше нельзя редактировать.",
+    "adminCannotEditSelf": "Вы не можете изменить собственную роль или статус активности.",
+    "adminUnknownRole": "Неизвестная роль.",
+    "adminUnknownStatus": "Неизвестный статус активности."
   },
   "notification": {
     "claim": {

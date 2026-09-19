@@ -14,6 +14,20 @@
 
     const removeLabel = fileList.dataset.removeLabel || 'Remove';
     const invalidFileMessage = fileList.dataset.invalidFileMessage || null;
+    const maxFilesMessage = fileList.dataset.maxFilesMessage || null;
+    const fileListError = document.getElementById('fileListError');
+
+    // Read off the server's own utils/claimLimits.js (views/submit-claim.ejs renders it as
+    // this data attribute) rather than a second hardcoded copy that could drift from
+    // middleware/upload.js's multer `files` limit and claimController.js's own check. 10 is
+    // only the fallback for the attribute somehow being missing, not a real second source of
+    // truth. "Kept" existing rows (edit mode's already-uploaded list, minus whichever are
+    // marked for removal) count toward the total too, not just newly-picked ones.
+    const MAX_FILES = Number.parseInt(fileList.dataset.maxFiles, 10) || 10;
+
+    function existingKeptCount() {
+        return document.querySelectorAll('.existing-file-remove-input:not(:checked)').length;
+    }
 
     // Mirrors controllers/claimController.js's DOCUMENT_MIME_TYPES keys (plus jpeg/mov,
     // which detectFileType() folds into jpg/mp4) — purely a UX nicety so a wrong file
@@ -36,6 +50,27 @@
     // is the one object whose .files can be assigned back onto the input, which is where
     // the form submit reads them from; this array is the source of truth it's built from.
     let selected = [];
+
+    // One object URL per not-yet-uploaded image, so the thumbnail can show the actual
+    // picture instead of a generic icon — createObjectURL just references the already-
+    // in-memory File, it doesn't read or copy its bytes, so this is cheap even for a large
+    // photo. Object URLs otherwise live for the page's lifetime, so each one is revoked the
+    // moment its file leaves `selected` (removed one at a time, or re-render() rebuilds the
+    // list from a fresh pick) rather than left to leak.
+    const previewUrls = new Map();
+    function previewUrlFor(file) {
+        if (!previewUrls.has(file)) {
+            previewUrls.set(file, URL.createObjectURL(file));
+        }
+        return previewUrls.get(file);
+    }
+    function releasePreviewUrl(file) {
+        const url = previewUrls.get(file);
+        if (url) {
+            URL.revokeObjectURL(url);
+            previewUrls.delete(file);
+        }
+    }
 
     function sameFile(a, b) {
         return a.name === b.name && a.size === b.size && a.lastModified === b.lastModified;
@@ -122,7 +157,18 @@
                     <button type="button" class="link-btn file-remove"></button>
                 </div>
             `;
-            row.querySelector('.file-thumb').textContent = fileTypeIcon(file.type);
+            const thumb = row.querySelector('.file-thumb');
+            // Only for the formats ALLOWED_EXTENSIONS actually accepts as images (not every
+            // file.type the browser might report as image/* — svg, for instance, isn't in
+            // that list) — everything else keeps the generic type icon.
+            if (fileTypeCategory(file.type) === 'image') {
+                const img = document.createElement('img');
+                img.src = previewUrlFor(file);
+                img.alt = ''; // decorative: the filename is already shown as text next to it
+                thumb.appendChild(img);
+            } else {
+                thumb.textContent = fileTypeIcon(file.type);
+            }
             // file.name is whatever the OS file picker/drag gave it — not sanitized, so it
             // goes in via .title/.textContent, never interpolated into the innerHTML above.
             row.querySelector('.file-name').title = file.name;
@@ -137,7 +183,9 @@
             remove.textContent = removeLabel;
             remove.setAttribute('aria-label', `${removeLabel}: ${file.name}`);
             remove.addEventListener('click', () => {
+                releasePreviewUrl(file);
                 selected.splice(index, 1);
+                if (fileListError) fileListError.textContent = '';
                 syncInput();
                 render();
             });
@@ -146,23 +194,39 @@
     }
 
     // Merge, don't replace: picking twice (or dropping after picking) adds to what's
-    // already there. The same file chosen twice is kept once.
+    // already there. The same file chosen twice is kept once. A pick that would push the
+    // total (kept existing rows + already-selected + this pick) past MAX_FILES stops
+    // accepting right at the cap — the rest are rejected the same way a wrong file type
+    // is, just with their own message anchored under the list instead of a toast, since
+    // "you hit the limit" is worth leaving visible rather than letting it fade.
     function addFiles(files) {
-        const rejected = [];
+        const rejectedType = [];
+        let overCount = 0;
+        // Existing rows aren't touched by anything in this loop, so the count is read once
+        // rather than re-querying the DOM on every file in the batch.
+        const keptCount = existingKeptCount();
         Array.from(files).forEach((file) => {
             if (!ALLOWED_EXTENSIONS.has(fileExtension(file.name))) {
-                rejected.push(file.name);
+                rejectedType.push(file.name);
                 return;
             }
-            if (!selected.some((existing) => sameFile(existing, file))) {
-                selected.push(file);
+            if (selected.some((existing) => sameFile(existing, file))) {
+                return;
             }
+            if (keptCount + selected.length >= MAX_FILES) {
+                overCount += 1;
+                return;
+            }
+            selected.push(file);
         });
         // showToast is compareSelection.js's (loaded on every page, before this script) —
         // the same "one shared, transient message" this project already uses everywhere
         // instead of a browser-blocking alert().
-        if (rejected.length && invalidFileMessage && typeof showToast === 'function') {
-            showToast(invalidFileMessage.replace('{{name}}', rejected.join(', ')));
+        if (rejectedType.length && invalidFileMessage && typeof showToast === 'function') {
+            showToast(invalidFileMessage.replace('{{name}}', rejectedType.join(', ')));
+        }
+        if (fileListError) {
+            fileListError.textContent = overCount > 0 && maxFilesMessage ? maxFilesMessage : '';
         }
         syncInput();
         render();
@@ -205,6 +269,181 @@
     });
 })();
 
+// Client-side mirror of controllers/claimController.js's validateClaimFields — the form
+// carries novalidate (views/submit-claim.ejs) specifically so this can show the same
+// message under the same field a rejected round trip would, instantly, and scroll to the
+// first one. The server remains the one actually enforcing all of this; nothing here is a
+// security boundary. Registered before the "confirm file removal" listener below so that,
+// on a failed validation, stopImmediatePropagation() can stop that other listener from
+// ALSO reacting to the same submit — otherwise a customer could see a field error and the
+// "confirm removal" bar appear at once.
+(function () {
+    const form = document.getElementById('claimForm');
+    if (!form) return;
+
+    const messages = JSON.parse(form.dataset.messages || '{}');
+    const dateInput = form.elements.incidentDate;
+    const descInput = form.elements.description;
+    const locInput = form.elements.incidentLocation;
+    const amountInput = form.elements.estimatedAmount;
+    // Read off the same data-max-amount attribute the input's own maxlength is derived
+    // from (views/submit-claim.ejs), not a second hardcoded copy of
+    // claimController.js's MAX_ESTIMATED_AMOUNT that could drift from the server's.
+    const maxAmount = amountInput ? Number.parseInt(amountInput.dataset.maxAmount, 10) || 500000000 : 500000000;
+
+    function fieldWrap(input) {
+        return input && input.closest('.field');
+    }
+
+    function showError(input, message) {
+        const wrap = fieldWrap(input);
+        if (!wrap) return;
+        let error = wrap.querySelector('.field-error');
+        if (!error) {
+            error = document.createElement('p');
+            error.className = 'field-error';
+            wrap.appendChild(error);
+        }
+        error.textContent = message;
+    }
+
+    function clearError(input) {
+        const wrap = fieldWrap(input);
+        const error = wrap && wrap.querySelector('.field-error');
+        if (error) error.remove();
+    }
+
+    // #claimFormError is always in the DOM (views/submit-claim.ejs), hidden when empty, so
+    // a whole-form problem (nothing sits under one specific field) reuses the same element
+    // a rejected round trip would have rendered, instead of building a second one.
+    const formError = document.getElementById('claimFormError');
+    function showFormError(message) {
+        if (!formError) return;
+        formError.textContent = message;
+        formError.hidden = false;
+    }
+    function clearFormError() {
+        if (!formError) return;
+        formError.textContent = '';
+        formError.hidden = true;
+    }
+
+    // Mirrors claimController.js's isClaimBlank: a draft may be incomplete but not EMPTY.
+    // "Kept" existing rows (edit mode's already-uploaded list, minus whatever's marked for
+    // removal) count as content too, same as the server-side version.
+    function isDraftBlank() {
+        const textEmpty = [dateInput, descInput, locInput, amountInput].every(
+            (input) => !input || input.value.trim() === ''
+        );
+        if (!textEmpty) return false;
+        const filesInput = form.elements.documents;
+        const hasNewFiles = filesInput && filesInput.files && filesInput.files.length > 0;
+        const hasKeptExisting = document.querySelectorAll('.existing-file-remove-input:not(:checked)').length > 0;
+        return !hasNewFiles && !hasKeptExisting;
+    }
+
+    // Digits only, as the customer types — the "not a number field that allows an
+    // exponent sign" rule lives here on the client and in validateClaimFields on the
+    // server; the server's is the one that's actually authoritative.
+    if (amountInput) {
+        amountInput.addEventListener('input', () => {
+            const stripped = amountInput.value.replace(/[^0-9]/g, '');
+            if (stripped !== amountInput.value) amountInput.value = stripped;
+            clearError(amountInput);
+        });
+    }
+    [dateInput, descInput, locInput].forEach((input) => {
+        if (input) input.addEventListener('input', () => clearError(input));
+    });
+
+    // Mirrors validateClaimFields field-by-field: required checks only when requireComplete
+    // (skipped for "Save as Draft"), format/range checks always when a value is present.
+    // Returns the first invalid field (DOM/visual order), or null if everything passes.
+    function validate(requireComplete) {
+        let firstInvalid = null;
+        function fail(input, message) {
+            showError(input, message);
+            if (!firstInvalid) firstInvalid = input;
+        }
+
+        if (dateInput) {
+            const value = dateInput.value.trim();
+            if (requireComplete && !value) {
+                fail(dateInput, messages.claimIncidentDateRequired);
+            } else if (!value) {
+                clearError(dateInput);
+            } else if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
+                fail(dateInput, messages.claimIncidentDateInvalid);
+            } else if (new Date(value) > new Date()) {
+                fail(dateInput, messages.claimIncidentDateFuture);
+            } else {
+                clearError(dateInput);
+            }
+        }
+
+        if (amountInput) {
+            const value = amountInput.value.trim();
+            if (value === '') {
+                clearError(amountInput);
+            } else if (!/^\d+$/.test(value)) {
+                fail(amountInput, messages.claimEstimatedAmountInvalid);
+            } else if (Number.parseInt(value, 10) > maxAmount) {
+                fail(amountInput, messages.claimEstimatedAmountTooLarge);
+            } else {
+                clearError(amountInput);
+            }
+        }
+
+        if (locInput) {
+            const value = locInput.value.trim();
+            if (requireComplete && !value) {
+                fail(locInput, messages.claimIncidentLocationRequired);
+            } else {
+                clearError(locInput);
+            }
+        }
+
+        if (descInput) {
+            const value = descInput.value.trim();
+            if (requireComplete && !value) {
+                fail(descInput, messages.claimDescriptionRequired);
+            } else {
+                clearError(descInput);
+            }
+        }
+
+        return firstInvalid;
+    }
+
+    form.addEventListener('submit', (event) => {
+        // The "Save as Draft" button is the only submitter whose value is 'draft' — same
+        // signal the server reads (req.body.intent) to decide requireComplete.
+        const isDraftIntent = Boolean(event.submitter && event.submitter.value === 'draft');
+        const firstInvalid = validate(!isDraftIntent);
+
+        if (firstInvalid) {
+            clearFormError();
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus({ preventScroll: true });
+            return;
+        }
+
+        // Every per-field check passed. A draft with nothing in it at all is still a
+        // problem, just not one that sits under any single field.
+        if (isDraftIntent && isDraftBlank()) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            showFormError(messages.claimDraftEmpty);
+            formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
+
+        clearFormError();
+    });
+})();
+
 // Edit mode's "already uploaded" rows — clicking Remove hides the row immediately, the
 // same one-click feel as removing a not-yet-uploaded file above. The row's hidden
 // checkbox (name="removeDocumentIds") is what the server actually reads; hiding the row
@@ -216,6 +455,9 @@ document.querySelectorAll('.existing-file-remove').forEach((button) => {
         const checkbox = row.querySelector('.existing-file-remove-input');
         if (checkbox) checkbox.checked = true;
         row.hidden = true;
+        // Freeing up a slot always resolves whatever "too many files" message was showing.
+        const fileListError = document.getElementById('fileListError');
+        if (fileListError) fileListError.textContent = '';
     });
 });
 

@@ -1,4 +1,5 @@
 const multer = require('multer');
+const { MAX_CLAIM_DOCUMENTS } = require('../utils/claimLimits');
 
 // memoryStorage, not diskStorage: the destination folder is storage/uploads/claims/<claim_id>/,
 // and claim_id doesn't exist until the claim row is INSERTed inside submitClaim's
@@ -42,14 +43,14 @@ const upload = multer({
     limits: {
         // Evidence can now be a short video or audio clip, not just a photo or a document —
         // a few seconds of phone video easily exceeds the 5MB this used to be. 50MB is
-        // still small enough that 5 of them (the `files` cap below) stays a reasonable
-        // upload for the customer and a bounded amount of storage per claim.
+        // still small enough that MAX_CLAIM_DOCUMENTS of them stays a bounded amount of
+        // storage per claim.
         fileSize: 50 * 1024 * 1024,
-        files: 5,
+        files: MAX_CLAIM_DOCUMENTS,
     },
 });
 
 // Field name matches views/submit-claim.ejs's <input name="documents" multiple>.
-const claimDocumentsUpload = upload.array('documents', 5);
+const claimDocumentsUpload = upload.array('documents', MAX_CLAIM_DOCUMENTS);
 
 module.exports = { claimDocumentsUpload };

@@ -55,6 +55,14 @@ app.use(
                 // Keep it in production, where TLS terminates in front of the app; drop it
                 // otherwise. Every other default directive is left intact.
                 'upgrade-insecure-requests': isProduction ? [] : null,
+                // Helmet's default img-src is 'self' data: — no blob:. The not-yet-uploaded
+                // file preview (public/js/pages/submit-claim.js) shows a picture via
+                // URL.createObjectURL(file), which is a blob: URL; without this, the CSP
+                // silently blocks it and the <img> just shows as broken, with no console
+                // error pointing at CSP specifically on every browser. 'self'/data: are
+                // repeated explicitly because specifying this directive at all replaces
+                // helmet's default for it rather than adding to it.
+                'img-src': ["'self'", 'data:', 'blob:'],
             },
         },
     })

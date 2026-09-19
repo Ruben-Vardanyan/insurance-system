@@ -345,7 +345,24 @@
     "cardNumberInvalid": "Enter a valid card number.",
     "cardBrandUnsupported": "We accept Visa, MasterCard, American Express and ArCa cards.",
     "expiryInvalid": "Enter the expiry date as MM / YY.",
-    "cvvInvalid": "Enter the 3- or 4-digit CVV."
+    "cvvInvalid": "Enter the 3- or 4-digit CVV.",
+    "claimIncidentDateRequired": "Incident date is required.",
+    "claimDescriptionRequired": "Description is required.",
+    "claimIncidentDateInvalid": "Enter a valid incident date.",
+    "claimIncidentDateFuture": "Incident date cannot be in the future.",
+    "claimEstimatedAmountInvalid": "Enter a valid estimated claim amount.",
+    "claimEstimatedAmountTooLarge": "Estimated amount cannot exceed 500,000,000 ֏.",
+    "claimIncidentLocationRequired": "Incident location is required.",
+    "claimFileInvalid": "\"{{name}}\" is not a valid image, PDF, Word, Excel, text, audio, or video file.",
+    "claimFileEmptyUnknownType": "\"{{name}}\" is empty, and its extension isn't one of the accepted types.",
+    "claimFileTooLarge": "One of the selected files is larger than 50MB.",
+    "claimMaxDocuments": "A claim can have at most 10 documents.",
+    "claimDraftOnlyDraft": "Only a draft claim can be saved as a draft.",
+    "claimDraftEmpty": "Add at least one detail (like the incident date) before saving a draft.",
+    "claimLocked": "This claim can no longer be edited.",
+    "adminCannotEditSelf": "You cannot change your own role or active status.",
+    "adminUnknownRole": "Unknown role.",
+    "adminUnknownStatus": "Unknown active status."
   },
   "notification": {
     "claim": {

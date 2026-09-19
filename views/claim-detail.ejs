@@ -1,6 +1,15 @@
 <div class="page">
   <div class="wrap">
 
+    <%# One-shot notice from claimController.js's claimDetail (?locked=1): the edit the
+        customer just tried to save was rejected because an admin changed this claim's
+        status first. Same top-of-page .form-error every other page in the app uses for a
+        whole-page problem, just spelling "notice" since it's informational, not a mistake
+        the customer made. %>
+    <% if (typeof notice !== 'undefined' && notice) { %>
+      <p class="form-error"><%= notice %></p>
+    <% } %>
+
     <%#
       These three boxes used to mirror the POLICY's own dates/duration/coverage — fields
       that already have a home in the "Related Policy" card below, and don't exist as
@@ -71,7 +80,7 @@
         <% } %>
         <% claim.documents.forEach(doc => { %>
           <div class="file-row">
-            <div class="file-thumb"><%= doc.icon %></div>
+            <div class="file-thumb"><% if (doc.isImage) { %><img src="<%= doc.previewUrl %>" alt=""><% } else { %><%= doc.icon %><% } %></div>
             <div class="file-meta">
               <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
               <div class="file-sub"><%= doc.summary %></div>

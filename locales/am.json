@@ -345,7 +345,24 @@
     "cardNumberInvalid": "Մուտքագրեք վավեր քարտի համար։",
     "cardBrandUnsupported": "Ընդունվում են Visa, MasterCard, American Express և ArCa քարտերը։",
     "expiryInvalid": "Մուտքագրեք ժամկետը՝ ԱԱ / ՏՏ ձևաչափով։",
-    "cvvInvalid": "Մուտքագրեք 3 կամ 4 նիշանոց CVV։"
+    "cvvInvalid": "Մուտքագրեք 3 կամ 4 նիշանոց CVV։",
+    "claimIncidentDateRequired": "Դեպքի ամսաթիվը պարտադիր է։",
+    "claimDescriptionRequired": "Նկարագրությունը պարտադիր է։",
+    "claimIncidentDateInvalid": "Մուտքագրեք դեպքի վավեր ամսաթիվ։",
+    "claimIncidentDateFuture": "Դեպքի ամսաթիվը չի կարող լինել ապագայում։",
+    "claimEstimatedAmountInvalid": "Մուտքագրեք հայտի գնահատվող գումարի վավեր արժեք։",
+    "claimEstimatedAmountTooLarge": "Գնահատվող գումարը չի կարող գերազանցել 500,000,000 ֏։",
+    "claimIncidentLocationRequired": "Դեպքի վայրը պարտադիր է։",
+    "claimFileInvalid": "«{{name}}»-ը վավեր պատկեր, PDF, Word, Excel, տեքստային, աուդիո կամ վիդեո ֆայլ չէ։",
+    "claimFileEmptyUnknownType": "«{{name}}»-ը դատարկ է, և դրա ընդլայնումն ընդունելի տեսակներից չէ։",
+    "claimFileTooLarge": "Ընտրված ֆայլերից մեկը գերազանցում է 50ՄԲ-ը։",
+    "claimMaxDocuments": "Հայտը կարող է ունենալ առավելագույնը 10 փաստաթուղթ։",
+    "claimDraftOnlyDraft": "Միայն սևագիր հայտը կարող է պահվել որպես սևագիր։",
+    "claimDraftEmpty": "Սևագիրը պահելուց առաջ լրացրեք գոնե մեկ դաշտ (օրինակ՝ դեպքի ամսաթիվը)։",
+    "claimLocked": "Այս հայտն այլևս հնարավոր չէ խմբագրել։",
+    "adminCannotEditSelf": "Դուք չեք կարող փոխել ձեր սեփական դերը կամ ակտիվության կարգավիճակը։",
+    "adminUnknownRole": "Անհայտ դեր։",
+    "adminUnknownStatus": "Անհայտ ակտիվության կարգավիճակ։"
   },
   "notification": {
     "claim": {

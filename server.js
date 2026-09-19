@@ -24,7 +24,6 @@ const notificationsRouter = require('./routes/notifications');
 const paymentsRouter = require('./routes/payments');
 const profileRouter = require('./routes/profile');
 const adminRouter = require('./routes/admin');
-const debugRouter = require('./routes/debug');
 const {
     notFoundHandler,
     errorHandler
@@ -152,8 +151,6 @@ app.use('/', profileRouter);
 app.use('/', adminRouter);
 // page routes
 app.use('/', pagesRouter);
-// TEMPORARY (Task 2) — remove this mount and routes/debug.js during Task 12
-app.use('/', debugRouter);
 
 // 404 - no route matched
 app.use(notFoundHandler);

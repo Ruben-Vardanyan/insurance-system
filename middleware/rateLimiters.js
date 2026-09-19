@@ -18,10 +18,12 @@ function rateLimitHandler(page, titleKey) {
 
 // Separate instances per route so hammering one doesn't lock out the others.
 // 8 seeded accounts (Task 4) with unlimited password guesses would otherwise be an
-// open invitation to brute-force.
+// open invitation to brute-force. 20/15min (tightened during the Task 12 audit from an
+// initial 100, which was too generous to meaningfully slow down guessing) still comfortably
+// covers a real user fumbling their password a few times.
 const loginLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 20,
     standardHeaders: true,
     legacyHeaders: false,
     handler: rateLimitHandler('login', 'auth.loginTitle'),
@@ -29,7 +31,7 @@ const loginLimiter = rateLimit({
 
 const registerLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: 100,
+    max: 20,
     standardHeaders: true,
     legacyHeaders: false,
     handler: rateLimitHandler('register', 'auth.registerTitle'),

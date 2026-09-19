@@ -917,7 +917,6 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .pg:hover { border-color: var(--accent); color: var(--accent); }
 .pg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .pg.active:hover { opacity: .88; }
-.pg.dots { border: none; background: none; }
 
 /* ── COVERAGE LISTS ───────────────────────────────────── */
 /* Moved out of css/pages/policy-detail.css in Task 9.1: the purchased-policy page shows

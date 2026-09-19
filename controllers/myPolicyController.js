@@ -241,6 +241,9 @@ async function cancelPolicy(req, res, next) {
                  FOR UPDATE`,
                 [id, req.session.user.id]
             );
+            // Returns directly rather than throwing, so this IS the one place that must
+            // roll back for itself: the FOR UPDATE lock above can't be released back to the
+            // pool still open, and there's no outer catch on this path to do it instead.
             if (rows.length === 0) {
                 await connection.rollback();
                 return next();
@@ -249,9 +252,11 @@ async function cancelPolicy(req, res, next) {
 
             // Matches toPurchasedPolicyView's own canCancel exactly — a policy with
             // nothing left to charge (paid in full, or 'once') has nothing for cancelling
-            // to change, so it's refused here too, not just hidden from the UI.
+            // to change, so it's refused here too, not just hidden from the UI. No rollback
+            // here (unlike the not-found branch above, which returns directly): this
+            // throws, and the outer catch below rolls back once — a second, redundant
+            // rollback() on the same already-rolled-back connection was here before.
             if (row.status_name !== 'active' || row.cancelled_at || row.next_payment_date === null) {
-                await connection.rollback();
                 const err = new Error('This policy cannot be cancelled.');
                 err.status = 409;
                 throw err;
@@ -440,8 +445,9 @@ async function submitInstalment(req, res, next) {
                 sumPaid: lockedCompleted.reduce((sum, p) => sum + Number(p.amount), 0),
             });
 
+            // No rollback here (unlike the not-found branch above, which returns directly):
+            // this throws, and the outer catch below rolls back once already.
             if (!isPayable(locked[0], lockedPlan)) {
-                await connection.rollback();
                 const err = new Error('There is no instalment due on this policy.');
                 err.status = 409;
                 throw err;
@@ -458,8 +464,8 @@ async function submitInstalment(req, res, next) {
             // date, so the second's token no longer matches the row and it is refused. No
             // new column — next_payment_date already changes exactly once per instalment,
             // which is precisely what a version token has to do.
+            // Same reasoning as above: this throws, so the outer catch's rollback covers it.
             if (toIsoDate(locked[0].next_payment_date) !== (req.body.dueDate || '')) {
-                await connection.rollback();
                 const err = new Error('This instalment has already been paid.');
                 err.status = 409;
                 throw err;

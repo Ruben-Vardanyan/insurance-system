@@ -1,6 +1,6 @@
 # Authentication & Authorization
 
-How login, registration, logout, sessions and role checks work in InsureNow (Task 4).
+How login, registration, logout, sessions and role checks work in InsureNow.
 
 This document explains the design, the reasoning behind each decision, and where every
 piece lives — so the code can be defended, not just demonstrated.
@@ -37,7 +37,7 @@ never holds it.
 |---|---|
 | `routes/auth.js` | The three routes: `POST /register`, `POST /login`, `POST /logout` |
 | `controllers/authController.js` | All auth logic: validators, password hashing, session creation |
-| `middleware/auth.js` | `attachCurrentUser`, `requireAuth`, `requireAdmin` |
+| `middleware/auth.js` | `attachCurrentUser`, `requireAuth`, `requireAdmin`, `redirectIfAuthenticated` |
 | `middleware/rateLimiters.js` | Per-route brute-force limits |
 | `middleware/errorHandlers.js` | 404/500 handling + graceful recovery from a stale CSRF token |
 | `config/sessionStore.js` | MySQL-backed session store |
@@ -58,36 +58,40 @@ never holds it.
 Order matters. Each layer depends on the ones above it:
 
 ```
-1. helmet()                    security headers
-2. express.static()            /public assets
-3. cookieParser()              parse cookies
-4. express.urlencoded/json     parse request bodies  ← must precede CSRF
-5. session()                   load session from MySQL by cookie id
-6. attachCurrentUser           expose user to all views  ← before CSRF, see note
-7. attachI18n                  locale + t() for all views ← before CSRF, same reason
-8. csrf()                      verify token on POST/PUT/DELETE
-9. res.locals.csrfToken        expose a fresh token to all views
-10. routers (auth → lang → pages → debug)
-11. notFoundHandler / errorHandler
+1. helmet()                     security headers, incl. CSP
+2. express.static()             /public assets, and /shared (shared/pricing.js)
+3. cookieParser()                parse cookies
+4. express.urlencoded/json      parse request bodies  ← must precede CSRF
+5. session()                    load session from MySQL by cookie id
+6. attachCurrentUser            expose user to all views  ← before CSRF, see note
+7. attachUnreadNotificationCount  the nav bell's badge count  ← before CSRF, same reason
+8. attachI18n                   locale + t() for all views ← before CSRF, same reason
+9. csrf()                       verify token on POST/PUT/DELETE
+10. res.locals.csrfToken        expose a fresh token to all views
+11. routers (auth → lang → every feature router → pages)
+12. notFoundHandler / errorHandler
 ```
 
 Two details worth knowing:
 
 - **Body parsing must come before CSRF**, because `csurf` reads the `_csrf` field out of
   `req.body`.
-- **`attachCurrentUser` runs before `csrf()`** deliberately. If CSRF verification fails,
-  the error handler re-renders the page — and that page's `nav.ejs` needs `loggedIn` to
-  exist. Registering it after `csrf()` meant it never ran on a CSRF failure, and the
-  re-render crashed on an undefined variable.
-- **`attachI18n` runs before `csrf()`** for exactly the same reason (added in Task 4.5).
-  The CSRF-failure re-render calls `res.locals.t(...)` for its title and message, and
-  `nav.ejs` needs `locale` and `originalUrl` for the language switcher.
-- The `debug` router is temporary (Task 2) and gets removed in Task 12.
+- **`attachCurrentUser`, `attachUnreadNotificationCount`, and `attachI18n` all run before
+  `csrf()`** deliberately. If CSRF verification fails, the error handler re-renders the
+  page — and that page's `nav.ejs` needs `loggedIn`, the unread-notification count, `t()`,
+  `locale`, and `originalUrl` to all already exist. Registering any of them after `csrf()`
+  means it never runs on a CSRF failure, and the re-render crashes on an undefined
+  variable.
+- There is no `debug` router. A `GET /debug/db` route existed early on for confirming the
+  seed data loaded, but nothing in the app depends on it and it is not mounted.
 
 ---
 
 ## 4. Registration — `POST /register`
 
+0. **Guest-only** (`redirectIfAuthenticated`): an already-logged-in session is redirected
+   to `/dashboard` before anything else runs — see §8's note on this guard. Applies to the
+   `GET /register` form too (`routes/pages.js`).
 1. **Rate limit** (`registerLimiter`).
 2. **Validate** (`express-validator`): names non-empty, valid email, phone format,
    password ≥ 8 characters, terms accepted. A final async validator checks the email
@@ -124,6 +128,9 @@ rather than a 500 that leaks the constraint name.
 
 ## 5. Login — `POST /login`
 
+0. **Guest-only** (`redirectIfAuthenticated`): same guard as registration — an
+   already-logged-in session never reaches this handler at all, and can't view or
+   resubmit `GET /login` either.
 1. **Rate limit** (`loginLimiter`).
 2. **Validate** the email format and that a password was supplied.
 3. **Look up** the user by email (parameterized query).
@@ -244,16 +251,21 @@ The cookie is signed with `SESSION_SECRET` from `.env`, so a tampered id is reje
 
 ## 8. Authorization
 
-`middleware/auth.js` exports three functions:
+`middleware/auth.js` exports four functions:
 
 | Function | Behaviour |
 |---|---|
 | `attachCurrentUser` | Sets `res.locals.currentUser` and `res.locals.loggedIn` on every request |
 | `requireAuth` | Redirects to `/login` if there is no session user |
 | `requireAdmin` | Responds 403 unless `req.session.user.role === 'admin'` |
+| `redirectIfAuthenticated` | The mirror image of `requireAuth`: redirects an already-logged-in session to `/dashboard`. Guards `GET`/`POST /login` and `GET`/`POST /register` (`routes/pages.js`, `routes/auth.js`). Without it, an already-logged-in session could still load the login/register forms via a bookmark or the back button, or resubmit valid credentials for a *different* account and silently switch identity mid-session, since `register()`/`login()` both call `req.session.regenerate()` unconditionally with no "already logged in" check of their own. |
 
-`requireAuth` currently guards `GET /dashboard` and `GET /profile` in `routes/pages.js`.
-`requireAdmin` is ready for the admin panel in Task 11.
+`requireAuth` guards every route that needs a logged-in customer: `GET /dashboard`
+(`routes/dashboard.js`), the profile routes (`routes/profile.js`), and every
+customer-facing claims/policies/payments/notifications route. `requireAdmin` is stacked
+after `requireAuth` on all six admin routes in `routes/admin.js` (dashboard, user list,
+user role/status update, company list, company edit form, company update) — it is in
+active use, not reserved for a future task.
 
 The role is read from `req.session.user.role` — set server-side at login from the database
 row. It is never read from a form field, query string, or cookie.
@@ -299,13 +311,18 @@ exhausting one doesn't lock the others.
 
 | Route | Limit |
 |---|---|
-| `POST /login` | 100 per 15 min per IP |
-| `POST /register` | 100 per 15 min per IP |
+| `POST /login` | 20 per 15 min per IP |
+| `POST /register` | 20 per 15 min per IP |
 | `POST /logout` | 100 per 15 min per IP |
 
 Ten seeded accounts with unlimited password guesses would be an open invitation to
-brute-force. When the limit is hit, a custom handler re-renders the styled page with the
-message instead of `express-rate-limit`'s default plain-text response.
+brute-force. Login and register are capped tighter than logout specifically because they
+are the two routes a guessing attack would actually hit — 20 per 15 minutes is tight enough
+to make guessing impractical while still comfortably covering a real user who mistypes
+their password a few times in a row. Logout has no brute-force concern of its own, so it
+stays at the more permissive 100. When the limit is hit, a custom handler re-renders the
+styled page with the message instead of
+`express-rate-limit`'s default plain-text response.
 
 > Counters are in memory, so they reset on restart. Acceptable here; a shared store
 > would be required behind multiple instances.
@@ -390,53 +407,9 @@ The implementation was tested against a live server and database (43 checks):
 
 ---
 
-## 15. Files changed in Task 4
+## 15. Known gaps
 
-Everything added or touched while implementing authentication, relative to the
-end of Task 3. **25 files: 8 new, 17 modified** (+447 / −63 lines).
-
-### New files
-
-| File | Purpose |
-|---|---|
-| `controllers/authController.js` | The heart of the feature. Validator chains, bcrypt hashing, the `register`/`login`/`logout` handlers, session creation and the generic failure message. |
-| `routes/auth.js` | Mounts the three POST routes and chains each one's rate limiter → validators → controller. |
-| `middleware/auth.js` | `attachCurrentUser` (user → `res.locals`), `requireAuth` (redirect to `/login`), `requireAdmin` (403 unless admin). |
-| `middleware/rateLimiters.js` | One `express-rate-limit` instance per auth route, plus a handler that renders the styled page instead of plain text. |
-| `config/sessionStore.js` | MySQL-backed session store — replaces the dev-only in-memory default so logins and CSRF secrets survive a restart. |
-| `config/sessionDuration.js` | The two "Remember me" lifetimes (24 h / 182 days) in one shared place. |
-| `utils/renderPage.js` | The layout-wrapping render helper, **extracted** from `routes/pages.js` so the auth controller and error handler can re-render forms with errors. |
-| `docs/AUTH.md` | This document. |
-
-### Modified files
-
-| File | What changed |
-|---|---|
-| `server.js` | Mounted `attachCurrentUser` (before `csrf()`) and the auth router; switched sessions to the MySQL store; set the default cookie `maxAge`. |
-| `routes/pages.js` | Removed the hardcoded `loggedIn: true/false` from all 14 routes — it now comes from the session. Added `requireAuth` to `/dashboard` and `/profile`. Now imports the extracted `renderPage`. |
-| `middleware/errorHandlers.js` | Added graceful `EBADCSRFTOKEN` recovery: login/register re-render with a fresh token; logout completes instead of erroring. |
-| `views/login.ejs` | Wired to `POST /login`; error banner, sticky email, `novalidate`, `type="text"` email, password show/hide button. |
-| `views/register.ejs` | Wired to `POST /register`; per-field errors, sticky values, `.check-field` wrapper for the terms checkbox, password toggle. |
-| `views/partials/nav.ejs` | Added the CSRF-protected logout form to the logged-in navigation. |
-| `public/js/pages/login.js` | Replaced TODO stubs with client-side pre-validation mirroring the server rules. |
-| `public/js/pages/register.js` | Same, plus per-field error rendering and clearing errors as the user types. |
-| `public/js/main.js` | Added the shared show/hide password toggle (works on any `.password-wrap`). |
-| `public/css/base.css` | Added `.field-error` / `.form-error` styles (reusing the existing `--red` tokens) and the password-toggle styles. |
-| `public/css/pages/login.css` | Fluid spacing so the card fits short viewports without forcing a scroll. |
-| `public/css/pages/register.css` | Same, plus `.check-field` (the terms checkbox must not use `.field`, which would break its flex row) and a name-row breakpoint fix. |
-| `docs/db/insurance_db.sql` | **Schema change:** added the `sessions` table for the MySQL session store. |
-| `docs/db/seed_data.sql` | Replaced the 10 placeholder password hashes with real bcrypt hashes of the dev password. |
-| `package.json` / `package-lock.json` | Added the `express-mysql-session` dependency. |
-| `CLAUDE.md` | Added a pointer to this document in the file map. |
-
-> Nothing in `views/` other than the three files above was touched — Task 3's markup
-> and class names are unchanged, as required.
-
----
-
-## 16. Known gaps
-
-Out of scope for the coursework; see `docs/PRODUCTION-GAPS.md` (Task 12).
+Out of scope for the coursework; see `docs/PRODUCTION-GAPS.md`.
 
 | Gap | Impact |
 |---|---|
@@ -444,11 +417,4 @@ Out of scope for the coursework; see `docs/PRODUCTION-GAPS.md` (Task 12).
 | **Rate limits are per-process** | Counters reset on restart and aren't shared across instances |
 | **No TLS assumed locally** | `secure` cookies only apply when `IS_PRODUCTION=1` |
 | **No audit trail** | No record of logins or role changes — regulated insurance would require one |
-| **`requireAdmin` returns plain text** | Should render a styled 403 page (Task 11) |
-
-### Closed
-
-| Former gap | How it was closed |
-|---|---|
-| **Default session store** | Sessions are persisted in MySQL via `express-mysql-session` rather than the dev-only `MemoryStore`. See section 7. |
-| **Timing side-channel** | `login` now always runs `bcrypt.compare` — against a throwaway hash at the same cost factor when the email doesn't exist — so the unknown-address and wrong-password paths do the same work. See section 5. |
+| **`requireAdmin` returns plain text** | Should render a styled 403 page matching the rest of the site |

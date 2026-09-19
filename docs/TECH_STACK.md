@@ -14,8 +14,9 @@ Commands you type in the terminal to do something with the project.
 | `npm run dev` | Starts the server for **development**. Auto-restarts every time you save a file. Use this while coding. |
 | `npm start` | Starts the server for **production**. No auto-restart. Use this on the real deployed server. |
 | `npm run db:setup` | Creates the MySQL database and all its tables, from `docs/db/insurance_db.sql`. Run once, or whenever you want to rebuild the schema from scratch. |
-| `npm run db:seed` | Fills the database with demo data (companies, policies, users), from `docs/db/seed_data.sql`. Run after `db:setup`. |
-| `npm test` | Placeholder — no automated tests exist yet, so this just prints an error. |
+| `npm run db:seed` | Fills the database with demo data (companies, policies, users), from `docs/db/seed_data.sql`. Run after `db:setup`. Refuses to run twice without `--force` — see `scripts/db-seed.js`'s own comment for why. |
+| `npm test` | Runs `verify:pricing` (below) — real assertions, not a placeholder. |
+| `npm run verify:pricing` | Runs `scripts/verify-pricing.js`, which checks `shared/pricing.js`'s `calculatePremium` against a set of worked examples with known correct totals — the same formula the server and the browser's live calculator both use, so this is the one regression check the project has. |
 
 Note: `start` and `test` are special npm names, so they run without the word `run`
 (`npm start`, `npm test`). Everything else needs it: `npm run dev`, not `npm dev`.
@@ -105,9 +106,16 @@ not from a malicious page tricking your browser into submitting it.
 ### helmet
 **What:** Automatically sets a bunch of security-related HTTP headers (things that
 tell the browser "don't allow this page to be embedded in a frame," "don't guess
-content types," etc.).
-**Why here:** Cheap, standard protection against a handful of common web attacks,
-applied with one line (`app.use(helmet())`).
+content types," a Content-Security-Policy that restricts what a page is even allowed
+to load, etc.).
+**Why here:** Cheap, standard protection against a handful of common web attacks.
+`server.js` configures it with two small overrides on top of helmet's defaults: it
+drops the CSP's `upgrade-insecure-requests` directive outside production (otherwise
+testing over a LAN IP on a phone silently breaks every stylesheet and script, since
+the browser tries to upgrade them to `https://` on a server that only speaks `http://`),
+and it adds `blob:` to `img-src` so the claim form's not-yet-uploaded image previews
+(`URL.createObjectURL`, a `blob:` URL) aren't blocked by the CSP that would otherwise
+allow only `'self'` and `data:` for images.
 
 ### express-validator
 **What:** Checks that form input looks correct (a valid email, a non-empty
@@ -116,16 +124,23 @@ password, a price that's actually a number) before the code tries to use it.
 handlers — e.g. "reject registration if the email isn't a valid email."
 
 ### express-rate-limit
-**What:** Limits how many times someone can hit a route in a given time window
-(e.g. 10 login attempts per 15 minutes per IP address).
+**What:** Limits how many times someone can hit a route in a given time window — 20
+attempts per 15 minutes per IP address, on both login and registration, tight enough to
+make guessing a password against the seeded accounts impractical while still comfortably
+covering a real user who mistypes theirs a few times in a row.
 **Why here:** Stops someone from rapidly guessing passwords against `/login`.
 
 ### multer
-**What:** Handles **file uploads** — parses a form that includes a file (like a
-claim document) and saves it to disk.
-**Why here:** Needed for the claims feature, where a user uploads photos/PDFs as
-evidence. Files are saved to `storage/uploads/`, not `public/`, so they can't be
-accessed by just guessing a URL — a server route checks permission first.
+**What:** Handles **file uploads** — parses a multipart form that includes a file (like a
+claim document) and hands your code the file's bytes in memory.
+**Why here:** Needed for two upload flows: claim documents (`middleware/upload.js`, up to
+10 files per claim) and an admin's company logo (`middleware/uploadLogo.js`, one image).
+Both use multer's `memoryStorage()`, not disk storage — nothing touches disk until the
+code has verified the file's *actual* content (via `utils/fileSignature.js`, which reads
+the file's real byte signature rather than trusting the extension or the browser's claimed
+MIME type) and, for claims, until the database row it belongs to actually exists. Only
+then is it written to `storage/uploads/`, never `public/`, so it can't be reached by
+guessing a URL — a server route checks ownership first.
 
 ---
 

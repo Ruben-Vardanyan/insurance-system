@@ -10,6 +10,12 @@ Enum "payment_payment_method_enum" {
   "online_wallet"
 }
 
+Enum "purchased_policy_payment_frequency_enum" {
+  "monthly"
+  "annual"
+  "once"
+}
+
 Table "status_type" {
   "id" "TINYINT UNSIGNED" [pk, increment]
   "name" VARCHAR(50) [unique, not null]
@@ -204,6 +210,7 @@ Table "user" {
 
 Table "purchased_policy" {
   "id" "INT UNSIGNED" [pk, increment]
+  "reference" VARCHAR(20) [unique, note: "'INS-2026-00030'. Embeds the row's own id, so it's filled in by a second UPDATE in the same transaction as the INSERT — never NULL on a committed row"]
   "user_id" "INT UNSIGNED" [not null]
   "policy_id" "INT UNSIGNED" [not null]
   "start_date" DATE [not null]

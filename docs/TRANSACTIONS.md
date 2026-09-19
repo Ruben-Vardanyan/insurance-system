@@ -1,8 +1,9 @@
 # Transactions
 
 Ticket #48 is graded on **database transactions** and **UI simplicity**. This document covers
-the first: where the one real transaction in this project lives, what it protects against,
-and the decisions taken around it.
+the first: every multi-table write in the project that needs one, what each protects
+against, and the decisions taken around it. The purchase transaction below is the one to
+start with — every other transaction in the codebase (§9 onward) follows the same shape.
 
 Code: `controllers/purchaseController.js`, `submitPurchase()`.
 
@@ -143,11 +144,11 @@ The consequence is the **next payment date** shown on checkout and confirmation:
 date plus one period (one month, or one year), and hidden entirely where there is no second
 instalment.
 
-**Amended in Task 9.1.** That date is no longer purely informational: a customer can now
-pay the next instalment themselves from their purchased-policy page, and doing so advances
-the column one period (§12). What has *not* changed is the absence of automation — **there
-is still no billing scheduler**, nothing collects an instalment on its own, and a customer
-who never comes back is never charged again. That is consistent with payments being
+That date is not purely informational: a customer can pay the next instalment themselves
+from their purchased-policy page, and doing so advances the column one period (§12). What
+it does not do is trigger anything on its own — **there is still no billing scheduler**,
+nothing collects an instalment automatically, and a customer who never comes back is never
+charged again. That is consistent with payments being
 simulated throughout (see `docs/PRODUCTION-GAPS.md`); a real deployment needs a
 recurring-billing job plus a real processor, and that job is what would consume this date.
 
@@ -163,7 +164,7 @@ Four values are copied onto the purchase at the moment of sale rather than read 
 
 | Column | Why it is copied, not looked up |
 |---|---|
-| `discount_percent` / `discount_amount` | `policy.annual_discount_percent` is admin-editable (Task 11). Reading it back would restate what an existing customer paid the moment the rate changed. |
+| `discount_percent` / `discount_amount` | `policy.annual_discount_percent` is admin-editable. Reading it back would restate what an existing customer paid the moment the rate changed. |
 | `billing_details` (JSON) | `user` holds only the CURRENT address and the customer's next purchase overwrites it. An old policy would appear to have been sold to an address that did not exist then. |
 | `rating_inputs` (JSON) | Records WHY the price was what it was, so the figure stays reproducible. |
 | `card_first4` / `card_last4` / `provider` | The card is gone after the request; these eight digits and the network name are all that remain for the receipt. |
@@ -182,8 +183,8 @@ filter, because a delisted policy must not be buyable.
 
 Two receipt figures are derived rather than stored, and both are exact:
 `subtotal = total + discount` (how the discount was applied in the first place), and
-`instalment count = total / instalment` (exact because Task 6.8 builds the total *as*
-instalment × count rather than rounding the two independently).
+`instalment count = total / instalment` (exact because the total is built *as* instalment
+× count in the first place, rather than the two being rounded independently).
 
 ---
 
@@ -200,9 +201,10 @@ because authorisation returned first.
 that `mysql2` parses into an object for you; MariaDB — which is what XAMPP ships, and what
 this project runs against — hands the same column back as a **string**. Anything reading
 `rating_inputs`, `billing_details` or `notification.params` must `JSON.parse` defensively
-rather than assume an object. This already cost one round of debugging: spreading the raw
-string into the pricing inputs produced one property per character and made every
-confirmation page fail validation. Tasks 9 and 10 read `notification.params` — same trap.
+rather than assume an object — spreading the raw string instead produces one property per
+character, which is exactly wrong in a way that's easy to miss until something downstream
+fails validation. Every reader of `notification.params` (`utils/notifications.js`) parses
+it explicitly for this reason.
 
 ---
 
@@ -213,24 +215,32 @@ that a purchase's duration falls inside its own policy's `min_duration_days` /
 `max_duration_days`. That check lives in application code only —
 `shared/pricing.js`'s assertions, reached on every quote and every purchase.
 
-This is not theoretical: it is exactly how the seed came to contain a 20-year purchase that
-was out of range against its own policy (fixed in Task 6.1). `chk_pp_dates` (`end_date >
-start_date`) is enforceable and *is* enforced; the range check is not.
+This is not theoretical: it is exactly the kind of mistake that let a 20-year purchase end
+up out of range against its own policy in the seed data, undetected until read closely.
+`chk_pp_dates` (`end_date > start_date`) is enforceable and *is* enforced; the
+min/max-duration range check is not, and never can be with a plain `CHECK`.
 
 ---
 
 ## 9. Where the other multi-table writes are
 
-Task 8 was the first transaction in the codebase, not the last. Task 9 added two more —
-claim submission, and the admin status-change pulled forward from Task 11 (decision D35,
-`docs/BUILD_PLAN.md`). Task 9.1 added two further ones — the instalment payment and claim
-editing. All four are covered below.
+The purchase transaction above is not the only one. Five more multi-table writes each get
+their own explicit `beginTransaction`/`commit`/`rollback`, for the same reason: claim
+submission, an admin changing a claim's status, editing a claim, paying an instalment, and
+cancelling a policy. All six are covered below, each with the same shape — a single commit
+on success, a single rollback per failure path, and the connection released in a `finally`
+that always runs.
 
-Task 12's checklist re-audits every multi-table write for a transaction and a rollback path.
+Two writes that are deliberately **not** transactions: `adminController.js`'s
+`updateUserAccount` and `updateCompany`, and `claimController.js`'s `deleteClaim`. Each is
+a single-statement `UPDATE` (or, for `deleteClaim`, a single `UPDATE ... JOIN`), already
+atomic under InnoDB's autocommit — wrapping one statement in `BEGIN`/`COMMIT` adds nothing.
+Each function's own header comment says so explicitly, in case a later change adds a second
+statement and forgets it now needs a real transaction.
 
 ---
 
-## 10. Claim submission (Task 9)
+## 10. Claim submission
 
 Code: `controllers/claimController.js`, `submitClaim()`.
 
@@ -271,7 +281,8 @@ claim. A claim and its documents without a notification means the customer never
 their submission went through at all, and has no way to find `/claims/<id>` to check.
 
 **Files can't be part of the MySQL transaction — the filesystem has no COMMIT/ROLLBACK.**
-This is the one real wrinkle Task 9 adds that Task 8 didn't have. The upload path is
+This is the one real wrinkle claim submission has that the purchase transaction doesn't.
+The upload path is
 `storage/uploads/claims/<claim_id>/`, and `claim_id` doesn't exist until the `INSERT` runs
 — so the files are necessarily written *after* the claim row exists, which means *inside*
 the try block, ahead of `commit()`. Two consequences follow from that ordering:
@@ -298,12 +309,12 @@ after upload, which is also where the stored filename's extension comes from. Th
 original filename and extension are discarded entirely (kept only in `claim_document.file_name`
 for display) — using either in a path is a path-traversal hole this project doesn't have.
 
-**Isolation level**: unchanged from Task 8 — `REPEATABLE READ`, MySQL/InnoDB's default.
-Nothing here reads a row it then writes back a derived value from.
+**Isolation level**: `REPEATABLE READ`, MySQL/InnoDB's default, same as every transaction
+in this document. Nothing here reads a row it then writes back a derived value from.
 
 ---
 
-## 11. Admin claim status change (Task 9, pulled forward from Task 11)
+## 11. Admin claim status change
 
 Code: `controllers/claimController.js`, `updateClaimStatus()`.
 
@@ -312,7 +323,8 @@ Code: `controllers/claimController.js`, `updateClaimStatus()`.
 one, a crash between the two leaves a claim whose status changed silently, with the
 customer never told. `getStatusId('claim', status)` resolves the name an admin picked
 from a fixed four-option `<select>` (never a raw value trusted from the request body) to
-its id, the same cached lookup Task 8 introduced for purchase/payment statuses.
+its id — the same cached lookup (`utils/statusIds.js`) every status resolution in this
+project uses, purchase and payment included.
 
 The claim's owner (`purchased_policy.user_id`) is read in a plain `SELECT` *before* the
 transaction opens — it's a read, not a write, and nothing about it needs to be atomic
@@ -320,7 +332,7 @@ with what follows.
 
 ---
 
-## 12. Instalment payment (Task 9.1)
+## 12. Instalment payment
 
 Code: `controllers/myPolicyController.js`, `submitInstalment()`.
 
@@ -362,7 +374,7 @@ I/O has no business holding a transaction's locks open.
 
 ---
 
-## 13. Claim edit (Task 9.1)
+## 13. Claim edit
 
 Code: `controllers/claimController.js`, `updateClaim()`.
 
@@ -371,12 +383,17 @@ and removing documents — `claim` (the incident fields) and `claim_document` (i
 new files, deletes for removed ones) in one transaction, same reasoning as claim
 submission.
 
-**The edit window is re-checked atomically, not by a prior `SELECT`.** A guard read
-(`... WHERE c.id = ? AND pp.user_id = ? AND c.is_deleted = FALSE FOR UPDATE`) opens the
-transaction, and the `UPDATE` itself carries the status in its own `WHERE` clause with an
-`affectedRows === 1` assertion. Zero rows updated means an admin moved the claim to
-`reviewing` in the gap between the guard read and the write — caught here as a 409, not
-silently accepted. A plain `SELECT` then `UPDATE` would race exactly that.
+**The edit window is re-checked atomically, not by a prior `SELECT`.** There is no guard
+`SELECT` inside the transaction at all — ownership and the current status are read once,
+before `beginTransaction()`, purely to decide whether to attempt the write. The actual
+guarantee is entirely in the `UPDATE` itself: `WHERE id = ? AND status_id = ? AND
+is_deleted = FALSE`, carrying the status the row was expected to still be in, checked with
+an `affectedRows === 0` assertion after the query runs. Zero rows updated means an admin
+moved the claim to `reviewing` (or it was withdrawn) in the gap between that earlier read
+and this write — caught here as a 409, not silently accepted. A plain `SELECT` then
+`UPDATE` — even inside the same transaction — would race exactly that, since nothing stops
+a second connection's write from landing between them; folding the check into the
+`UPDATE`'s own `WHERE` clause is what makes it atomic.
 
 **New files and removed files are NOT treated symmetrically, and that asymmetry is
 deliberate.** New uploads: validate, `INSERT` the rows, `writeFile` inside the try before
@@ -388,3 +405,30 @@ rollback leaves a `claim_document` row pointing at nothing — unrecoverable, an
 the download route forever. A file left behind after a successful commit is an invisible,
 harmless, sweepable orphan. When the filesystem can't participate in the transaction,
 order the operations so the failure that *can* happen is the recoverable one.
+
+---
+
+## 14. Policy cancellation
+
+Code: `controllers/myPolicyController.js`, `cancelPolicy()`, `POST /my-policies/:id/cancel`.
+
+Cancelling touches only one table (`purchased_policy`: `cancelled_at`, `next_payment_date`,
+`end_date`), so a transaction here is not about coordinating multiple tables the way every
+other section above is — it exists because the write depends on a value (the row's own
+`next_payment_date`) read moments earlier in the same request, and that read has to be
+locked against a concurrent request changing it first.
+
+Reuses §12's `SELECT ... FOR UPDATE` pattern: a double-click or two open tabs must not both
+read the same pre-cancellation `next_payment_date` and each derive their own `end_date`
+from it. The locked read also re-checks eligibility (`status_name === 'active'`, not
+already cancelled, has a `next_payment_date` at all — matching the same `canCancel` rule
+the page's own "Cancel" button visibility is computed from) before allowing the write.
+
+**Two different failure shapes, on purpose.** A not-found row (wrong id, or someone else's
+policy) returns directly rather than throwing — `next()` still needs an explicit
+`rollback()` first here, since this path never reaches the `catch` block, and the
+transaction's `FOR UPDATE` lock can't be handed back to the connection pool while still
+open. An ineligible-to-cancel row instead throws a 409, letting the surrounding `catch`
+roll back once — no rollback is called before that throw, since a connection that's
+already been rolled back doesn't need rolling back a second time. `submitInstalment` (§12)
+follows the identical rule for its own two 409 guards.

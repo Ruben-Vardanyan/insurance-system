@@ -2,7 +2,7 @@
    .chip-row, .claims-card, .claims-table from base.css). */
 
 /* Status and "Is Deleted" are two separate columns, each ever holding one inline element
-   alone — no more mixed .st-*/.status-pill baseline mismatch to fix here (that only
+   alone — no more mixed .st-* / .status-pill baseline mismatch to fix here (that only
    happened when both sat in the same cell, before they were split apart). */
 
 /* Deleted claims only ever appear on the dedicated "Deleted" filter now (every other

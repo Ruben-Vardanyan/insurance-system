@@ -52,7 +52,7 @@
       <div class="check-field">
         <label class="check auth-check">
           <input type="checkbox" name="acceptTerms"/>
-          <span><%= t('auth.acceptPrefix') %> <a href="/privacy-policy"><%= t('auth.termsLink') %></a> <%= t('auth.and') %> <a href="/privacy-policy"><%= t('auth.privacyLink') %></a></span>
+          <span><%= t('auth.acceptPrefix') %> <a href="/terms-of-service"><%= t('auth.termsLink') %></a> <%= t('auth.and') %> <a href="/privacy-policy"><%= t('auth.privacyLink') %></a></span>
         </label>
         <% if (typeof errors !== 'undefined' && errors.acceptTerms) { %><p class="field-error"><%= errors.acceptTerms %></p><% } %>
       </div>

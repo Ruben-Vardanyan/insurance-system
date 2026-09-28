@@ -1928,6 +1928,43 @@ Documentation
 
 ---
 
+## Task 13 — Static/legal pages (About, Contact, Terms of Service)
+
+```
+The footer already renders four links — Privacy Policy, Terms of Service, About,
+Contact — but all four point at /privacy-policy, the only one of the four that's a
+real page (public/js/pages/privacy-policy.js even carried a TODO saying so). Build
+the other three and fix every link that still aliases to Privacy Policy instead of
+its real destination.
+
+- Add GET /terms-of-service, GET /about, GET /contact to routes/pages.js, following
+  the existing /privacy-policy pattern exactly: no DB, renderPage(res, next, page,
+  { title, activeNav: null, ...locals }).
+- Add views/terms-of-service.ejs, about.ejs, contact.ejs, same .page > .wrap > .card
+  hero + .card body shape as views/privacy-policy.ejs. Contact uses the existing .kv
+  class for its label/value rows (email, phone, address, hours) — no working form,
+  since no mail service is configured.
+- De-hardcode views/privacy-policy.ejs — it was the one page never wired into i18n
+  from Task 4.5/4.6. Its body now reads from legal.privacy.* like every other page
+  reads from t().
+- Add locales/{en,am,ru}.json's new top-level "legal" key: privacy.*, terms.*,
+  about.*, contact.*, following the existing flat-key-per-string convention (numbered
+  section headings/bodies, sNItemN for list items) rather than JSON arrays.
+- Each new page gets its own public/css/pages/<name>.css and public/js/pages/<name>.js
+  (required by the page-scoped loading convention in partials/head.ejs and
+  layout.ejs), plus a mobile heading step-down at the 700px breakpoint that the
+  original privacy-policy.css never had.
+- Fix every hardcoded /privacy-policy link that actually means Terms of Service:
+  views/partials/footer.ejs (all four hrefs), views/register.ejs's accept-terms
+  checkbox, views/payment.ejs's checkout terms line.
+- Mirror all of the above in docs/wireframes/: new terms-of-service.html, about.html,
+  contact.html (+ matching css/js), and the same footer-link fix applied across every
+  existing wireframe file plus the inline Terms links in payment.html and
+  register.html.
+```
+
+---
+
 ## Working notes for Claude Code
 
 - **One task per session.** Start a fresh session for each — long sessions drift and forget

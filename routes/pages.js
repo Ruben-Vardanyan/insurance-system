@@ -27,9 +27,31 @@ router.get('/register', redirectIfAuthenticated, (req, res, next) => {
 
 router.get('/privacy-policy', (req, res, next) => {
     renderPage(res, next, 'privacy-policy', {
-        title: 'Privacy Policy',
+        title: res.locals.t('legal.privacy.title'),
         activeNav: null,
         lastUpdated: 'January 15, 2025',
+    });
+});
+
+router.get('/terms-of-service', (req, res, next) => {
+    renderPage(res, next, 'terms-of-service', {
+        title: res.locals.t('legal.terms.title'),
+        activeNav: null,
+        lastUpdated: 'January 15, 2025',
+    });
+});
+
+router.get('/about', (req, res, next) => {
+    renderPage(res, next, 'about', {
+        title: res.locals.t('legal.about.title'),
+        activeNav: null,
+    });
+});
+
+router.get('/contact', (req, res, next) => {
+    renderPage(res, next, 'contact', {
+        title: res.locals.t('legal.contact.title'),
+        activeNav: null,
     });
 });
 

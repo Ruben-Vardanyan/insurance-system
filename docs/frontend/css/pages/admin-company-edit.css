@@ -1,0 +1,31 @@
+/* ADMIN — COMPANY EDIT — form layout is entirely shared components (.card, .field,
+ .field-row, .field-error, .field-hint, .btn, .check, .admin-nav from base.css). Two
+ small page-specific rules: the current-logo preview row, and the Save/Back action row
+ (claim-detail.css's .cd-actions does the same shape but lives on that page only). */
+.admin-logo-current {
+    display: flex;
+    align-items: center;
+    gap: 14px 20px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+}
+
+/* .field-hint (base.css) carries margin-top: 6px for its normal job — sitting under an
+ input inside .field. Used here instead as a flex sibling next to the logo tile and the
+ Remove checkbox, that same top margin pushes its text down out of vertical center with
+ them. Cancelled only in this context, not on the shared rule — .field-hint is correct
+ everywhere else it's actually under an input. */
+.admin-logo-current .field-hint {
+    margin-top: 0;
+}
+
+.admin-form-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+/* Below 900px base.css already collapses .field-row to one column — the logo preview row
+ stays side-by-side at any width (wrapping the Remove-logo checkbox onto its own line
+ instead, via flex-wrap above), the tile is small enough not to need a bigger change. */

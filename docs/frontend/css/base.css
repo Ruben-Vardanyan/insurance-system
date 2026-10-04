@@ -1,0 +1,2358 @@
+/* ============================================================
+ InsureNow — base.css
+ Design tokens + shared components (nav, footer, buttons,
+ cards, forms, badges). Page-specific rules live in css/pages/.
+ ============================================================ */
+
+:root {
+	--bg: #F5F7FB;
+	--surface: #FFFFFF;
+	--border: #E7EAF3;
+	--border-2: #DDE1EC;
+	--text: #0E1420;
+	--muted: #8A90A3;
+	--muted-2: #6B7286;
+	--accent: #1F26E8;
+	--accent-br: #3B3BFF;
+	--accent-l: #EDEFFF;
+	--accent-l2: #DFE3FF;
+	/* hover fill for --accent-l surfaces */
+	--green: #16A34A;
+	--green-l: #DCFCE7;
+	--green-b: #86EFAC;
+	--red: #EF4444;
+	--red-l: #FEE2E2;
+	--red-l2: #FECACA;
+	/* hover fill for --red-l surfaces */
+	--amber: #D97706;
+	--amber-l: #FEF3C7;
+	--purple: #7C3AED;
+	/* claim status "reviewing" — distinct from "submitted"'s amber:
+	 two different not-yet-final stages, not one shared color */
+	--purple-l: #EDE9FE;
+	--radius: 14px;
+	--radius-sm: 10px;
+	--shadow: 0 1px 2px rgba(15, 23, 42, .04);
+	--shadow-pop: 0 8px 24px rgba(15, 23, 42, .12);
+	--maxw: 1200px;
+	--topbar-h: 76px;
+	--dur: .18s;
+	--dur-drawer: .22s;
+
+	/* Stacking order for the header and its overlays. */
+	--z-menu: 20;
+	--z-backdrop: 40;
+	--z-drawer: 50;
+	--z-topbar: 60;
+}
+
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+/* The `hidden` attribute is only `display: none` in the UA stylesheet, so any
+ author `display` rule silently beats it — which is what the JS-toggled menus
+ (.lang-menu, .user-menu-panel) rely on to close. Make it win. */
+[hidden] {
+	display: none !important;
+}
+
+/* tap-highlight-color kills the gray/blue flash mobile WebKit/Blink draws over a
+ tapped link, button or .chip while it registers the touch — purely cosmetic,
+ `:active`/`:hover` styles still fire normally. Set on html rather than a single
+ class so it covers every tappable element project-wide, including ones with no
+ dedicated class of their own (e.g. the .mp-card / .claims-table row links). */
+html {
+	scroll-behavior: smooth;
+	-webkit-tap-highlight-color: transparent;
+}
+
+body {
+	font-family: 'DM Sans', -apple-system, system-ui, sans-serif;
+	background: var(--bg);
+	color: var(--text);
+	font-size: 15px;
+	line-height: 1.6;
+	-webkit-font-smoothing: antialiased;
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+}
+
+a {
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+	font-family: inherit;
+}
+
+img {
+	max-width: 100%;
+	display: block;
+}
+
+.serif {
+	font-family: 'DM Serif Display', Georgia, serif;
+	font-weight: 400;
+}
+
+/* ── LAYOUT ───────────────────────────────────────────── */
+.wrap {
+	max-width: var(--maxw);
+	margin: 0 auto;
+	padding: 0 24px;
+	width: 100%;
+}
+
+.page {
+	flex: 1;
+	padding: 32px 0 56px;
+}
+
+.page-narrow {
+	flex: 1;
+	padding: 32px 0 56px;
+}
+
+/* ── NAV ──────────────────────────────────────────────── */
+nav.topbar {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	/* Sticky, not fixed: it stays in flow, so no page needs top padding to avoid
+	 sliding under it. The z-index keeps it above the drawer backdrop, so the
+	 header itself never dims. */
+	position: sticky;
+	top: 0;
+	z-index: var(--z-topbar);
+}
+
+.topbar-inner {
+	max-width: var(--maxw);
+	margin: 0 auto;
+	padding: 0 24px;
+	height: var(--topbar-h);
+	display: flex;
+	align-items: center;
+	gap: 32px;
+}
+
+.logo {
+	font-family: 'DM Serif Display', Georgia, serif;
+	font-size: 24px;
+	color: var(--accent-br);
+	text-decoration: none;
+	letter-spacing: -.2px;
+	white-space: nowrap;
+}
+
+.nav-links {
+	display: flex;
+	gap: 26px;
+	align-items: center;
+}
+
+.nav-links a {
+	text-decoration: none;
+	color: var(--text);
+	font-size: 15px;
+	font-weight: 400;
+	white-space: nowrap;
+}
+
+.nav-links a:hover {
+	color: var(--accent);
+}
+
+.nav-links a.active {
+	color: var(--accent);
+	font-weight: 500;
+}
+
+.nav-actions {
+	margin-left: auto;
+	display: flex;
+	gap: 12px;
+	align-items: center;
+}
+
+/* Language switcher: a custom dropdown, not <select> — Chromium never lets CSS
+ restyle the native option-list popup (rounded corners, brand colors, etc.),
+ so the open state can only be made to match the rest of the site this way. */
+.lang-switcher {
+	position: relative;
+}
+
+.lang-trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: var(--surface);
+	border: 1px solid var(--border-2);
+	border-radius: 100px;
+	padding: 7px 14px;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--text);
+	cursor: pointer;
+	transition: border-color .18s, color .18s;
+}
+
+.lang-trigger:hover,
+.lang-trigger[aria-expanded="true"] {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.lang-trigger:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.lang-chevron {
+	color: var(--muted);
+	transition: transform .18s, color .18s;
+}
+
+.lang-trigger:hover .lang-chevron,
+.lang-trigger[aria-expanded="true"] .lang-chevron {
+	color: var(--accent);
+}
+
+.lang-trigger[aria-expanded="true"] .lang-chevron {
+	transform: rotate(180deg);
+}
+
+.lang-menu {
+	position: absolute;
+	top: calc(100% + 8px);
+	left: 50%;
+	transform: translateX(-50%);
+	width: max-content;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: var(--shadow-pop);
+	padding: 6px;
+	list-style: none;
+	z-index: var(--z-menu);
+	/* Grid rather than plain block flow: the rows carry a background on hover and
+	 when active, and without a gap two lit rows read as one solid block. */
+	display: grid;
+	gap: 4px;
+}
+
+.lang-menu li {
+	padding: 9px 12px;
+	border-radius: 8px;
+	font-size: 14px;
+	color: var(--text);
+	cursor: pointer;
+}
+
+.lang-menu li:hover {
+	background: var(--accent-l);
+	color: var(--accent);
+}
+
+.lang-menu li.active {
+	background: var(--accent-l);
+	color: var(--accent);
+	font-weight: 500;
+}
+
+.lang-menu li.active:hover {
+	background: var(--accent-l2);
+}
+
+/* Bell icon + unread badge (Task 10). Icon-only, same footprint as the avatar next to it —
+ a 4th word in .nav-links would crowd Dashboard/Policies/Companies. */
+.nav-bell {
+	position: relative;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--text);
+	transition: background var(--dur), color var(--dur);
+}
+
+.nav-bell:hover {
+	background: var(--accent-l);
+	color: var(--accent);
+}
+
+.nav-badge {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	min-width: 16px;
+	height: 16px;
+	padding: 0 4px;
+	border-radius: 999px;
+	background: var(--red);
+	color: #fff;
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 16px;
+	text-align: center;
+}
+
+.drawer-link-notif {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.drawer-link-notif .nav-badge {
+	position: static;
+}
+
+/* Notification row — shared by /dashboard's preview and /notifications' full list. */
+.nt-row {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+	padding: 18px 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.nt-row:last-child {
+	border-bottom: none;
+}
+
+.nt-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.nt-dot {
+	width: 22px;
+	height: 22px;
+	border-radius: 50%;
+	background: var(--accent-l);
+	flex-shrink: 0;
+	margin-top: 2px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.nt-dot::after {
+	content: '';
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--accent);
+}
+
+.nt-msg {
+	font-size: 16px;
+	font-weight: 500;
+	margin-bottom: 3px;
+}
+
+.nt-when {
+	font-size: 14px;
+	color: var(--muted);
+}
+
+.nt-row.is-read .nt-dot {
+	background: transparent;
+}
+
+.nt-row.is-read .nt-dot::after {
+	background: var(--border);
+}
+
+/* Not var(--muted-2) here — it sits too close to .nt-when's var(--muted) to tell the
+ message and its timestamp apart once both are gray. Read state is already carried by
+ the dot going hollow and the weight dropping; the message itself stays full-contrast. */
+.nt-row.is-read .nt-msg {
+	font-weight: 400;
+}
+
+.nt-read-form {
+	flex-shrink: 0;
+}
+
+.nt-read-btn {
+	background: none;
+	border: 1px solid var(--border);
+	border-radius: 8px;
+	padding: 6px 12px;
+	font-size: 13px;
+	font-weight: 500;
+	color: var(--accent);
+	cursor: pointer;
+	white-space: nowrap;
+}
+
+.nt-read-btn:hover {
+	border-color: var(--accent);
+	background: var(--accent-l);
+}
+
+/* Avatar + its menu. Same open/close mechanics as .lang-switcher (the `hidden`
+ attribute, synced with aria-expanded in main.js), just right-aligned. */
+.user-menu {
+	position: relative;
+	display: flex;
+}
+
+.avatar {
+	width: 40px;
+	height: 40px;
+	border: none;
+	border-radius: 50%;
+	background: var(--accent);
+	color: #fff;
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	transition: opacity var(--dur);
+}
+
+.avatar:hover {
+	opacity: .88;
+}
+
+.avatar:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.user-menu-panel {
+	position: absolute;
+	top: calc(100% + 8px);
+	right: 0;
+	min-width: 160px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: var(--shadow-pop);
+	padding: 6px;
+	z-index: var(--z-menu);
+	display: grid;
+	gap: 4px;
+}
+
+.user-menu-panel a,
+.user-menu-panel button {
+	display: block;
+	width: 100%;
+	text-align: left;
+	padding: 9px 12px;
+	border: none;
+	border-radius: 8px;
+	background: none;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--text);
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.user-menu-panel a:hover {
+	background: var(--accent-l);
+	color: var(--accent);
+}
+
+/* Scoped to the panel so it outweighs the `.user-menu-panel button` colour
+ above — a bare `.user-menu-danger` loses to it on specificity. */
+.user-menu-panel .user-menu-danger {
+	color: var(--red);
+	font-weight: 500;
+}
+
+.user-menu-panel .user-menu-danger:hover {
+	background: var(--red-l);
+}
+
+/* Fences the account-scoped links (My Policies, My Claims) off from Profile/Log Out below,
+ in both the dropdown and the drawer — Task 9.1: two different intents, not one
+ undifferentiated stack. */
+.menu-divider {
+	border-top: 1px solid var(--border);
+	margin: 8px 0;
+}
+
+/* ── BURGER + MOBILE DRAWER ───────────────────────────── */
+/* All three are display:none until the 768px breakpoint below. The drawer and
+ backdrop are hidden with `visibility`, not `display` or the `hidden`
+ attribute, because only that leaves the slide/fade transition able to run —
+ while still keeping them out of the tab order and the accessibility tree. */
+.nav-burger {
+	display: none;
+	margin-left: auto;
+	padding: 8px;
+	border: none;
+	background: none;
+	color: var(--text);
+	cursor: pointer;
+}
+
+.nav-burger:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.nav-backdrop {
+	display: none;
+	position: fixed;
+	inset: var(--topbar-h) 0 0 0;
+	background: rgba(15, 23, 42, .38);
+	opacity: 0;
+	visibility: hidden;
+	z-index: var(--z-backdrop);
+	transition: opacity var(--dur-drawer) ease, visibility var(--dur-drawer);
+}
+
+.nav-backdrop.open {
+	opacity: 1;
+	visibility: visible;
+}
+
+.nav-drawer {
+	display: none;
+	position: fixed;
+	top: var(--topbar-h);
+	right: 0;
+	bottom: 0;
+	width: min(78vw, 340px);
+	flex-direction: column;
+	gap: 4px;
+	padding: 10px 16px 24px;
+	background: var(--surface);
+	border-left: 1px solid var(--border);
+	box-shadow: var(--shadow-pop);
+	overflow-y: auto;
+	z-index: var(--z-drawer);
+	transform: translateX(100%);
+	visibility: hidden;
+	transition: transform var(--dur-drawer) ease, visibility var(--dur-drawer);
+}
+
+.nav-drawer.open {
+	transform: translateX(0);
+	visibility: visible;
+}
+
+body.nav-open {
+	overflow: hidden;
+}
+
+.drawer-link {
+	padding: 12px;
+	font-size: 15px;
+	color: var(--text);
+	text-decoration: none;
+	border-radius: 8px;
+	transition: background var(--dur), color var(--dur);
+}
+
+.drawer-link:hover {
+	background: var(--accent-l);
+	color: var(--accent);
+}
+
+.drawer-link.active {
+	background: var(--accent-l);
+	color: var(--accent);
+	font-weight: 500;
+}
+
+/* The current page already carries the --accent-l fill, so it needs a deeper one
+ to respond at all — otherwise hovering it looks broken. */
+.drawer-link.active:hover {
+	background: var(--accent-l2);
+}
+
+.drawer-btn {
+	width: 100%;
+	margin: 4px 0;
+}
+
+/* Dividers fence the language row off from the links above and the session
+ action below. */
+.drawer-lang {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	margin: 12px 0;
+	padding: 12px 0;
+	border-top: 1px solid var(--border);
+	border-bottom: 1px solid var(--border);
+}
+
+.drawer-lang button {
+	padding: 10px 4px;
+	border: none;
+	border-bottom: 2px solid transparent;
+	border-radius: 8px 8px 0 0;
+	background: none;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--muted-2);
+	cursor: pointer;
+	transition: background var(--dur), color var(--dur);
+}
+
+/* Before .active, so the selected language keeps its own colour on hover and
+ only picks up the fill. */
+.drawer-lang button:hover {
+	background: var(--accent-l);
+	color: var(--accent);
+}
+
+.drawer-lang button.active {
+	color: var(--text);
+	font-weight: 600;
+	border-bottom-color: var(--accent);
+}
+
+.drawer-logout {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: none;
+	border-radius: var(--radius-sm);
+	padding: 12px 22px;
+	background: var(--red-l);
+	color: var(--red);
+	font-family: inherit;
+	font-size: 15px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background var(--dur);
+}
+
+/* The desktop menu item rests transparent and fills red on hover; here the fill
+ is already the resting state, so deepen it to get the same response. */
+.drawer-logout:hover {
+	background: var(--red-l2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.nav-drawer,
+	.nav-backdrop {
+		transition: none;
+	}
+}
+
+/* ── BUTTONS ──────────────────────────────────────────── */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	border: none;
+	border-radius: var(--radius-sm);
+	font-size: 15px;
+	font-weight: 500;
+	padding: 12px 22px;
+	text-decoration: none;
+	transition: opacity .18s, border-color .18s, background .18s;
+	white-space: nowrap;
+}
+
+.btn:hover {
+	opacity: .88;
+}
+
+.btn:disabled {
+	opacity: .45;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+.btn-primary {
+	background: var(--accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+.btn-light {
+	background: var(--accent-l);
+	color: var(--text);
+	font-weight: 500;
+}
+
+/* .btn:hover's opacity fade is invisible on a near-white fill — deepen the tint
+ instead. Later in source than .btn:hover, so it wins at equal specificity. */
+.btn-light:hover {
+	background: var(--accent-l2);
+	opacity: 1;
+}
+
+.btn-outline {
+	background: var(--surface);
+	color: var(--text);
+	border: 1px solid var(--border-2);
+}
+
+.btn-outline:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+	opacity: 1;
+}
+
+/* "Compare +" toggled on — same solid-accent-fill language as .chip.active,
+ layered on top of .btn-outline (what every policy-card "Compare +" button
+ already uses). There was no state at all for an added policy before Task 7;
+ wired up once, site-wide, in public/js/compareSelection.js rather than
+ per-page. */
+.js-compare-toggle.is-added {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+	font-weight: 500;
+}
+
+.js-compare-toggle.is-added:hover {
+	opacity: .88;
+	border-color: var(--accent);
+	color: #fff;
+}
+
+/* The Compare pill — a dashed outline so it reads as a running tally rather than
+ a call to action. 100px matches the pill radius used by .lang-trigger/.chip. */
+.btn-compare {
+	background: var(--surface);
+	color: var(--text);
+	border: 1px dashed var(--border-2);
+	border-radius: 100px;
+	padding: 9px 18px;
+	font-size: 14px;
+}
+
+.btn-compare:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+	opacity: 1;
+}
+
+/* Carrying a selection is a different state, not a louder version of the same one: the
+ dashed, muted resting pill reads as "nothing here yet", which is exactly wrong once a
+ policy is in the list.
+ Green rather than accent: the nav already spends the accent twice, on Sign Up and on
+ the avatar, so an accent-filled badge blends into the row it is meant to stand out
+ from. Green is unused in the header, so the change is unmissable, and it carries the
+ right meaning — something is ready, go and look. Existing tokens only, no new ones.
+ Applied by public/js/compareSelection.js, which owns the count: the server cannot
+ know it, since the selection lives in localStorage. */
+.btn-compare.has-items {
+	background: var(--green-l);
+	border-style: solid;
+	border-color: var(--green-b);
+	color: var(--green);
+	font-weight: 500;
+}
+
+/* Deepen the tint rather than fade it — the same reasoning .btn-light:hover documents:
+ .btn:hover's opacity fade is invisible on a near-white fill. */
+.btn-compare.has-items:hover {
+	background: var(--green-b);
+	border-color: var(--green);
+	color: var(--green);
+	opacity: 1;
+}
+
+.btn-dark {
+	background: #0E1420;
+	color: #fff;
+	font-weight: 600;
+}
+
+.btn-block {
+	width: 100%;
+}
+
+.btn-sm {
+	padding: 8px 16px;
+	font-size: 14px;
+}
+
+.btn-lg {
+	padding: 14px 26px;
+	font-size: 15px;
+}
+
+/* ── CARDS ────────────────────────────────────────────── */
+.card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 26px;
+	box-shadow: var(--shadow);
+}
+
+.card-title {
+	font-family: 'DM Serif Display', Georgia, serif;
+	font-size: 24px;
+	letter-spacing: -.2px;
+	margin-bottom: 4px;
+}
+
+.card-sub {
+	font-size: 14px;
+	color: var(--muted);
+	margin-bottom: 22px;
+}
+
+/* Empty state inside a .card — "no companies match", "no active policies". Lives
+ here rather than in one page's stylesheet because both company pages use it and
+ the browse grid will too. */
+.co-empty {
+	padding: 34px;
+	text-align: center;
+	color: var(--muted-2);
+}
+
+.card-label {
+	font-size: 16px;
+	color: var(--muted-2);
+	font-weight: 400;
+	margin-bottom: 18px;
+}
+
+/* ── PAGE HEADINGS ────────────────────────────────────── */
+.page-head {
+	padding: 28px 0 22px;
+}
+
+.page-head h1 {
+	font-family: 'DM Serif Display', Georgia, serif;
+	font-size: 40px;
+	font-weight: 400;
+	letter-spacing: -.5px;
+	line-height: 1.15;
+}
+
+.page-head p {
+	color: var(--muted);
+	font-size: 15px;
+	margin-top: 8px;
+}
+
+/* ── BADGES / PILLS / TAGS ────────────────────────────── */
+.type-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	background: var(--accent-l);
+	color: var(--accent);
+	font-size: 13px;
+	font-weight: 500;
+	padding: 4px 12px;
+	border-radius: 8px;
+}
+
+.rating-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	background: var(--accent-l);
+	color: var(--accent);
+	font-size: 15px;
+	font-weight: 600;
+	padding: 6px 14px;
+	border-radius: 10px;
+}
+
+.tag {
+	display: inline-block;
+	font-size: 13px;
+	color: var(--muted-2);
+	background: var(--surface);
+	border: 1px solid var(--border);
+	padding: 5px 14px;
+	border-radius: 8px;
+}
+
+.status-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 14px;
+	font-weight: 500;
+	padding: 5px 14px;
+	border-radius: 100px;
+}
+
+.status-pill::before {
+	content: '●';
+	font-size: 9px;
+}
+
+.status-active {
+	background: var(--green-l);
+	color: var(--green);
+}
+
+.status-expired {
+	background: #F1F5F9;
+	color: var(--muted-2);
+}
+
+.status-cancelled {
+	background: #F1F5F9;
+	color: var(--muted-2);
+}
+
+.status-rejected {
+	background: var(--red-l);
+	color: var(--red);
+}
+
+/* claim statuses (Task 9) — approved reuses the active look (both mean "the good
+ outcome"); submitted is amber ("waiting, nobody's looked yet") and reviewing is purple
+ ("actively being looked at") — two different stages, not one shared color. draft is
+ the customer's own scratch state, deliberately neutral rather than amber. */
+.status-approved {
+	background: var(--green-l);
+	color: var(--green);
+}
+
+.status-submitted {
+	background: var(--amber-l);
+	color: var(--amber);
+}
+
+.status-reviewing {
+	background: var(--purple-l);
+	color: var(--purple);
+}
+
+.status-draft {
+	background: #F1F5F9;
+	color: var(--muted-2);
+}
+
+/* payment statuses (purchased-policy's payment history table) */
+.status-completed {
+	background: var(--green-l);
+	color: var(--green);
+}
+
+.status-pending {
+	background: var(--amber-l);
+	color: var(--amber);
+}
+
+.status-failed {
+	background: var(--red-l);
+	color: var(--red);
+}
+
+.status-refunded {
+	background: #F1F5F9;
+	color: var(--muted-2);
+}
+
+/* company / policy logo tile */
+.logo-tile {
+	width: 62px;
+	height: 62px;
+	border-radius: 12px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 26px;
+	flex-shrink: 0;
+}
+
+.logo-tile.sm {
+	width: 52px;
+	height: 52px;
+	font-size: 22px;
+}
+
+/* insurance_company.logo_url is NULL for every seeded row, so the tile normally
+ holds an initial. This keeps a real logo inside the tile once one is set. */
+.logo-tile img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+	border-radius: inherit;
+}
+
+/* ── SHARED CATALOG CARDS ─────────────────────────────
+ The company card and the policy card are rendered by the home page, the
+ companies list, the company detail page and — from Task 5.3 — the browse page.
+ They live here rather than in each page's stylesheet because the copies had
+ already drifted: home was still showing the pre-5.1 three-stat card and the
+ "AMD/mo." price that D6 and D7 removed.
+ 
+ Flex rather than grid for both grids. justify-content only has free space to
+ distribute on an incomplete row — a full row is N × basis + (N−1) × gap = 100%
+ — so complete rows stay flush and only a partial last row centres itself. Grid
+ has no notion of that: it took :last-child:nth-child(3n+1) arithmetic bounded
+ to each breakpoint, and a stray justify-self leaking into the single-column
+ layout was exactly the bug that produced.
+ 
+ The cost is the reverse of grid's: flex-basis needs the gap subtracted by hand,
+ where grid's 1fr did it for free. Change a gap and its calc()s move with it. */
+
+/* company cards */
+.company-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 22px;
+}
+
+/* 44px = the two 22px gaps between three cards */
+.company-grid > .company-card {
+	flex: 0 1 calc((100% - 44px) / 3);
+}
+
+.company-card {
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 24px;
+	transition: border-color var(--dur);
+}
+
+.company-card:hover {
+	border-color: var(--accent);
+}
+
+/* the whole card is the link to the detail page */
+a.company-card {
+	display: block;
+	text-decoration: none;
+	color: inherit;
+}
+
+.cc-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	margin-bottom: 20px;
+}
+
+.cc-name {
+	font-size: 19px;
+	font-weight: 600;
+	margin-bottom: 6px;
+}
+
+.cc-meta {
+	font-size: 15px;
+	color: var(--muted-2);
+	margin-bottom: 18px;
+}
+
+.cc-tags {
+	display: flex;
+	gap: 9px;
+	flex-wrap: wrap;
+}
+
+/* policy cards */
+.policy-grid {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 20px;
+}
+
+/* 40px = the two 20px gaps between three cards */
+.policy-grid > .policy-card {
+	flex: 0 1 calc((100% - 40px) / 3);
+}
+
+/* A column with an even rhythm rather than blocks floating at arbitrary distances.
+ Equal card heights across a row come free from the flex container's default
+ align-items:stretch, which is what lets margin-top:auto on the footer pin prices
+ and buttons to a common baseline — policy titles wrap to two lines often enough
+ that ragged card bottoms are the normal case, not the exception. */
+.policy-card {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius);
+	padding: 22px;
+	transition: border-color var(--dur);
+}
+
+.policy-card:hover {
+	border-color: var(--accent);
+}
+
+.pc-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.pc-titles {
+	flex: 1;
+	min-width: 0;
+}
+
+.pc-company {
+	font-size: 14px;
+	color: var(--muted-2);
+	margin-bottom: 2px;
+}
+
+.pc-name {
+	font-size: 20px;
+	font-weight: 600;
+	letter-spacing: -.2px;
+	line-height: 1.35;
+}
+
+/* The card is a flex column, so a stretch-by-default pill would run the full width
+ instead of hugging its label. */
+.policy-card > .type-pill {
+	align-self: flex-start;
+}
+
+/* Two stats, not the wireframe's three: "Claim Response" had no column behind it
+ and was dropped (decision D6). The values sit a step lighter than the policy
+ title and the captions are small uppercase, so they read as field labels rather
+ than as a second heading — without that the eye found two headings and no
+ hierarchy. */
+.pc-stats {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+}
+
+.pc-stats .s-v {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--text);
+	margin-bottom: 3px;
+}
+
+.pc-stats .s-k {
+	font-size: 11px;
+	font-weight: 500;
+	text-transform: uppercase;
+	letter-spacing: .06em;
+	color: var(--muted);
+}
+
+/* margin-top:auto pins the footer to the bottom, so prices and buttons line up
+ across a row whatever the titles did. Price above the actions at every width:
+ side by side they wrapped anyway on a narrow card, dropping the buttons into a
+ ragged half-row. */
+.pc-foot {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+	margin-top: auto;
+	padding-top: 16px;
+	border-top: 1px solid var(--border);
+}
+
+.pc-foot .price {
+	font-size: 22px;
+}
+
+.pc-actions {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 10px;
+}
+
+.pc-actions .btn {
+	width: 100%;
+}
+
+/* two across: one gap to subtract */
+@media (max-width: 1020px) {
+	.company-grid > .company-card {
+		flex-basis: calc((100% - 22px) / 2);
+	}
+
+	.policy-grid > .policy-card {
+		flex-basis: calc((100% - 20px) / 2);
+	}
+}
+
+/* one across: nothing to subtract, and nothing can be orphaned */
+@media (max-width: 700px) {
+	.company-grid > .company-card {
+		flex-basis: 100%;
+	}
+
+	.policy-grid > .policy-card {
+		flex-basis: 100%;
+	}
+}
+
+/* ── INFO BOX GRID (STATUS / START DATE / …) ──────────── */
+.info-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 16px;
+}
+
+.info-box {
+	background: var(--bg);
+	border-radius: var(--radius-sm);
+	padding: 16px 18px;
+}
+
+.info-box .k {
+	font-size: 12px;
+	letter-spacing: .7px;
+	text-transform: uppercase;
+	color: var(--muted);
+	margin-bottom: 6px;
+}
+
+.info-box .v {
+	font-size: 19px;
+	font-weight: 500;
+}
+
+.info-box .v.green {
+	color: var(--green);
+}
+
+/* ── KEY / VALUE ROWS ─────────────────────────────────── */
+.kv {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 16px;
+	padding: 13px 0;
+	border-bottom: 1px solid var(--border);
+	font-size: 15px;
+}
+
+.kv:last-child {
+	border-bottom: none;
+}
+
+.kv .k {
+	color: var(--muted-2);
+}
+
+.kv .v {
+	font-weight: 500;
+}
+
+.kv .v.green {
+	color: var(--green);
+}
+
+.kv .v.accent {
+	color: var(--accent);
+}
+
+.kv.total {
+	border-top: 1px solid var(--border);
+	border-bottom: none;
+	padding-top: 18px;
+}
+
+.kv.total .k {
+	color: var(--text);
+	font-size: 19px;
+}
+
+.kv.total .v {
+	font-size: 19px;
+	font-weight: 600;
+}
+
+/* ── FORMS ────────────────────────────────────────────── */
+.field {
+	margin-bottom: 18px;
+}
+
+.field label,
+.form-label {
+	display: block;
+	font-size: 14px;
+	color: var(--muted-2);
+	margin-bottom: 7px;
+}
+
+.field input,
+.field select,
+.field textarea,
+.input {
+	width: 100%;
+	padding: 12px 16px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	font-family: inherit;
+	font-size: 15px;
+	color: var(--text);
+	background: #FAFBFE;
+	outline: none;
+	transition: border-color .18s, background .18s;
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus,
+.input:focus {
+	border-color: var(--accent);
+	background: #fff;
+}
+
+.field textarea {
+	resize: vertical;
+	min-height: 150px;
+}
+
+/* Calculator selects: a custom listbox in place of the native option popup, which the OS
+ draws outside the page and therefore over the sticky topbar regardless of z-index (the
+ same reason .lang-menu isn't a <select> either). Promoted here from
+ css/pages/policy-detail.css (Task 10) once claim-detail.ejs's admin review became a
+ second consumer. The trigger reuses `.field select`'s own box styling verbatim (listed
+ alongside it above) so the closed control is pixel-identical to the native select it
+ replaces. */
+.select-menu {
+	position: relative;
+}
+
+.select-trigger {
+	text-align: left;
+	cursor: pointer;
+}
+
+.select-native {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	border: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+}
+
+.select-list {
+	position: absolute;
+	z-index: 20;
+	top: calc(100% + 6px);
+	left: 0;
+	right: 0;
+	max-height: 260px;
+	overflow-y: auto;
+	list-style: none;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-sm);
+	box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
+	padding: 6px;
+}
+
+.select-list li {
+	padding: 10px 12px;
+	border-radius: 8px;
+	font-size: 15px;
+	color: var(--text);
+	cursor: pointer;
+}
+
+.select-list li.focused {
+	background: var(--bg);
+}
+
+.select-list li.active {
+	background: var(--accent-l);
+	color: var(--accent);
+	font-weight: 500;
+}
+
+.select-list li.active.focused {
+	background: var(--accent-l2);
+}
+
+.select-list:focus-visible {
+	outline: none;
+}
+
+.field-row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 16px;
+}
+
+/* An expiry and a CVV are short, always paired, and sit side by side on the physical
+ card, so stacking them (the default below 900px) wastes a whole row on four
+ characters. */
+.field-row.field-row-tight {
+	grid-template-columns: 1fr 1fr;
+}
+
+.card-details {
+	margin-top: 4px;
+}
+
+/* The detected card network (Visa/Mastercard/…) sits on the label row, right-aligned
+ above the field it describes — out here rather than inside the input, so the input
+ keeps its whole width and a full 16-digit number never runs underneath it. */
+.field-label-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 7px;
+}
+
+.field-label-row label {
+	margin-bottom: 0;
+}
+
+.card-brand {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--accent);
+	white-space: nowrap;
+}
+
+.field-hint {
+	font-size: 13px;
+	color: var(--muted);
+	margin-top: 6px;
+}
+
+.field-error {
+	margin-top: 6px;
+	font-size: 13px;
+	color: var(--red);
+}
+
+.form-error {
+	background: var(--red-l);
+	color: var(--red);
+	border-radius: var(--radius-sm);
+	padding: 12px 16px;
+	font-size: 14px;
+	margin-bottom: 18px;
+}
+
+/* password field with a show/hide toggle */
+.password-wrap {
+	position: relative;
+}
+
+.password-wrap input {
+	padding-right: 46px;
+}
+
+.password-toggle {
+	position: absolute;
+	right: 8px;
+	top: 50%;
+	transform: translateY(-50%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: 0;
+	padding: 6px;
+	border-radius: var(--radius-sm);
+	color: var(--muted);
+	transition: color .18s;
+}
+
+.password-toggle:hover {
+	color: var(--accent);
+}
+
+.password-toggle:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 1px;
+}
+
+/* checkbox */
+.check {
+	display: flex;
+	align-items: center;
+	gap: 11px;
+	font-size: 15px;
+	color: var(--muted-2);
+	cursor: pointer;
+}
+
+.check input[type="checkbox"] {
+	width: 20px;
+	height: 20px;
+	accent-color: var(--accent);
+	cursor: pointer;
+	flex-shrink: 0;
+}
+
+/* toggle switch */
+.toggle {
+	width: 48px;
+	height: 27px;
+	border-radius: 100px;
+	position: relative;
+	flex-shrink: 0;
+	border: none;
+	transition: background .18s;
+}
+
+.toggle::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	width: 21px;
+	height: 21px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgba(0,0,0,.2);
+	transition: left .18s;
+}
+
+.toggle.on {
+	background: var(--accent);
+}
+
+.toggle.on::after {
+	left: calc(100% - 24px);
+}
+
+.toggle.off {
+	background: #9AA1B4;
+}
+
+.toggle.off::after {
+	left: 3px;
+}
+
+/* search bar + type chips */
+.search-row {
+	display: flex;
+	gap: 14px;
+	margin-bottom: 18px;
+	max-width: 680px;
+}
+
+.search-box {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	background: #FAFBFE;
+	border: 1px solid var(--border);
+	border-radius: 100px;
+	padding: 11px 20px;
+}
+
+.search-box input {
+	flex: 1;
+	border: none;
+	background: none;
+	outline: none;
+	font-family: inherit;
+	font-size: 14px;
+	color: var(--text);
+}
+
+.search-box input::placeholder {
+	color: var(--muted);
+}
+
+.btn-search {
+	background: var(--accent);
+	color: #fff;
+	border: none;
+	border-radius: 100px;
+	padding: 11px 32px;
+	font-size: 15px;
+	font-weight: 500;
+	/* Same mechanism and timing as .btn:hover (the Sign Up button) — a plain solid
+	 accent fill dims the same way regardless of which class puts it there. */
+	transition: opacity .18s;
+}
+
+.btn-search:hover {
+	opacity: .88;
+}
+
+/* Below 500px, .btn-search's full-size 32px horizontal padding + 15px label leaves the
+ search input too little room to show its placeholder — this is the one search-row
+ breakpoint the page needs, so it's scoped here rather than folded into the shared
+ 700px/1020px tiers used elsewhere on this page. */
+@media (max-width: 500px) {
+	.btn-search {
+		font-size: 13px;
+		padding: 10px 18px;
+	}
+}
+
+.chip-row {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+}
+
+/* .chip is also an <a> now (Task 10's status-filter chips) — strip the anchor's own
+ default underline/inline-ness so it reads as a pill, not a link. */
+/* inline-flex + align-items: center, not inline-block — a plain text-only chip renders
+ identically either way, but .chip-dot (below) relies on this for TRUE vertical
+ centering: vertical-align: middle aligns to (baseline + half the font's x-height), not
+ the visual center of the line, which reads as "the dot sits a bit high" next to a tiny
+ 8px circle even though it's textbook-correct CSS. */
+a.chip {
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+}
+
+.chip {
+	background: var(--surface);
+	border: 1px solid var(--border-2);
+	border-radius: 100px;
+	padding: 7px 18px;
+	font-size: 14px;
+	color: var(--text);
+	transition: opacity .18s, border-color .18s, color .18s;
+}
+
+.chip:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.chip.active {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+	font-weight: 500;
+}
+
+/* .chip.active is a solid accent fill with white text — the same look as .btn-primary
+ (Sign Up) — so it dims via opacity on hover exactly like .btn:hover does, rather than
+ the accent-l2 deepen-a-light-tint trick .drawer-link.active/.lang-menu li.active use:
+ those rest on a pale --accent-l fill, where opacity has nothing to dim against. */
+.chip.active:hover {
+	opacity: .88;
+}
+
+/* Admin section nav (Task 11) — the 4-page Dashboard/Users/Companies/Claims switcher on
+ every admin-*.html page. Deliberately NOT a .chip-row: a chip narrows results on the
+ CURRENT page (the status/role filters right below this bar); this navigates to a
+ DIFFERENT page entirely. Plain underline tabs — no fill, no box — so it reads as
+ primary navigation without competing visually with the filled .chip pills used for
+ filters just below it. Horizontal-scrolls rather than wraps at narrow widths, same
+ pattern .table-scroll already uses for the tables under it. */
+.admin-nav {
+	display: flex;
+	gap: 26px;
+	margin-bottom: 22px;
+	overflow-x: auto;
+	/* Setting overflow-x alone leaves overflow-y at its default `visible`, which the spec
+	 then computes as `auto` too (the "one axis non-visible forces the other to auto"
+	 rule) — that's what was showing a vertical scrollbar next to the horizontal one.
+	 Pin it to hidden explicitly since this is a single row that never needs it. */
+	overflow-y: hidden;
+	-webkit-overflow-scrolling: touch;
+	border-bottom: 1px solid var(--border);
+	/* Scrolls like a slider (drag/swipe/wheel all still work) with no visible track —
+	 Firefox, then Chrome/Safari/Edge below. */
+	scrollbar-width: none;
+	-ms-overflow-style: none;
+}
+
+.admin-nav::-webkit-scrollbar {
+	display: none;
+}
+
+.admin-nav a {
+	flex-shrink: 0;
+	white-space: nowrap;
+	padding: 12px 2px;
+	margin-bottom: -1px;
+	/* sits flush on the container's own border-bottom above */
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--muted-2);
+	text-decoration: none;
+	border-bottom: 2px solid transparent;
+	transition: color .15s, border-color .15s;
+}
+
+.admin-nav a:hover {
+	color: var(--accent);
+}
+
+.admin-nav a.active {
+	color: var(--accent);
+	font-weight: 700;
+	border-bottom-color: var(--accent);
+}
+
+/* A small colored dot before a status chip's label (My Claims' filter row), same colors
+ the .st-* claim-status text already uses in the table below. */
+.chip-dot {
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	margin-right: 6px;
+	flex-shrink: 0;
+}
+
+.chip-dot-draft {
+	background: var(--muted-2);
+}
+
+.chip-dot-submitted {
+	background: var(--amber);
+}
+
+.chip-dot-reviewing {
+	background: var(--purple);
+}
+
+.chip-dot-approved {
+	background: var(--green);
+}
+
+.chip-dot-rejected {
+	background: var(--red);
+}
+
+/* my-policies.html's own status chips — same colors .status-active/.status-expired/
+ .status-cancelled already use for the pill on each card. */
+.chip-dot-active {
+	background: var(--green);
+}
+
+.chip-dot-expired {
+	background: var(--muted-2);
+}
+
+.chip-dot-cancelled {
+	background: var(--muted-2);
+}
+
+/* /payments' own status chips — same colors .status-completed/.status-pending/
+ .status-failed/.status-refunded already use for the pill in the table below. */
+.chip-dot-completed {
+	background: var(--green);
+}
+
+.chip-dot-pending {
+	background: var(--amber);
+}
+
+.chip-dot-failed {
+	background: var(--red);
+}
+
+.chip-dot-refunded {
+	background: var(--muted-2);
+}
+
+/* ── CHECK / CROSS ICON LIST ──────────────────────────── */
+.icon-dot {
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 13px;
+	flex-shrink: 0;
+	font-weight: 700;
+}
+
+.icon-dot.yes {
+	background: var(--green-l);
+	color: var(--green);
+}
+
+.icon-dot.no {
+	background: var(--red-l);
+	color: var(--red);
+}
+
+/* ── PRICE TEXT ───────────────────────────────────────── */
+.price {
+	font-family: 'DM Serif Display', Georgia, serif;
+	font-size: 26px;
+	letter-spacing: -.3px;
+}
+
+.price.accent {
+	color: var(--accent);
+}
+
+/* ── FOOTER ───────────────────────────────────────────── */
+footer.site-footer {
+	background: var(--surface);
+	border-top: 1px solid var(--border);
+	margin-top: auto;
+}
+
+/* One line on desktop; the two centred tiers take over at 1024px, below. */
+.footer-inner {
+	max-width: var(--maxw);
+	margin: 0 auto;
+	padding: 26px 24px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 32px;
+}
+
+/* wrap + min-width:0 are both load-bearing: without wrap the four links form one
+ unbreakable line, and a flex item won't shrink below that min-content width —
+ which overflows the viewport in ru/am, where the labels are twice as long. */
+.footer-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 32px;
+	min-width: 0;
+}
+
+.footer-links a {
+	text-decoration: none;
+	font-size: 15px;
+	color: var(--text);
+	transition: color var(--dur);
+}
+
+.footer-links a:hover {
+	color: var(--accent);
+}
+
+/* Muted and a step smaller, so the links read as the primary tier. */
+.footer-copy {
+	font-size: 14px;
+	color: var(--muted-2);
+	min-width: 0;
+}
+
+/* ── UPLOADED FILE ROW ────────────────────────────────── */
+.file-row {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 16px 0;
+	border-bottom: 1px solid var(--border);
+}
+
+.file-row:last-child {
+	border-bottom: none;
+}
+
+.file-thumb {
+	width: 62px;
+	height: 62px;
+	border-radius: 10px;
+	background: var(--bg);
+	border: 1px solid var(--border);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 26px;
+	flex-shrink: 0;
+}
+
+.file-meta {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Split into two elements rather than one string: a long filename has no natural break
+ point, so left unbounded it forces the row (and its card) wider than the screen. Only
+ .file-name-base is allowed to shrink/ellipsize; .file-name-ext (flex-shrink: 0) never
+ truncates, so the extension always stays visible at any width. */
+.file-name {
+	display: flex;
+	min-width: 0;
+	font-size: 16px;
+	font-weight: 500;
+	margin-bottom: 2px;
+}
+
+.file-name-base {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	min-width: 0;
+}
+
+.file-name-ext {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+.file-sub {
+	font-size: 13px;
+	color: var(--muted);
+}
+
+.file-actions {
+	display: flex;
+	gap: 10px;
+}
+
+.link-btn {
+	background: var(--accent-l);
+	color: var(--accent);
+	border: none;
+	border-radius: 8px;
+	padding: 7px 16px;
+	font-size: 14px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+/* ── COMPARE TOAST ─────────────────────────────────────── */
+/* One shared, transient message for the "Compare +" toggle (Task 7) -- "list
+ is full", "different policy type" -- rather than a browser-blocking
+ alert()/confirm(). Style reference only: the wireframe set has no live
+ toast trigger, this documents the look the real app's
+ public/js/compareSelection.js injects and reuses for every message. */
+.compare-toast {
+	position: fixed;
+	left: 50%;
+	bottom: 24px;
+	transform: translateX(-50%) translateY(12px);
+	max-width: 90vw;
+	padding: 12px 20px;
+	background: #0E1420;
+	color: #fff;
+	border-radius: var(--radius-sm);
+	box-shadow: var(--shadow-pop);
+	font-size: 14px;
+	text-align: center;
+	opacity: 0;
+	pointer-events: none;
+	transition: opacity var(--dur), transform var(--dur);
+	z-index: var(--z-drawer);
+}
+
+.compare-toast.show {
+	opacity: 1;
+	transform: translateX(-50%) translateY(0);
+}
+
+/* ── DANGER BUTTON ────────────────────────────────────── */
+/* Layered on .btn-outline the same way .btn-outline:hover already tints toward --accent —
+ this tints toward --red instead, for the one destructive action in the app (withdrawing
+ a claim). The plain (non-outline) variant is the confirm step's actual "yes, do it"
+ button — solid, same weight as .btn-primary, so the two choices in a delete-confirm row
+ aren't equally quiet. */
+.btn-danger.btn-outline {
+	color: var(--red);
+	border-color: var(--red-l2);
+}
+
+.btn-danger.btn-outline:hover {
+	border-color: var(--red);
+	color: var(--red);
+	opacity: 1;
+}
+
+.btn-danger:not(.btn-outline) {
+	background: var(--red);
+	color: #fff;
+	font-weight: 600;
+}
+
+/* ── CLAIMS TABLE ─────────────────────────────────────── */
+/* Every claim/payment table in the app (My Claims, Admin Claims, the payment history on
+ My Policy Details). .table-scroll stops a wide table dragging its whole page wider than
+ the screen; nowrap on both th and td is what actually lets it scroll instead of just
+ wrapping cell text — a scroll container alone only moves the "doesn't fit" problem from
+ page-overflow to cell-wrapping. */
+.table-scroll {
+	overflow-x: auto;
+	max-width: 100%;
+}
+
+.table-scroll .claims-table {
+	min-width: 660px;
+}
+
+.claims-card {
+	margin-top: 22px;
+	min-width: 0;
+}
+
+/* On claims-list.html/payments.html/claim-select-policy.html, .claims-card is the first
+ thing inside .mp-body, which already has its own top padding. */
+.mp-body .claims-card {
+	margin-top: 0;
+}
+
+.claims-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.claims-table th {
+	text-align: left;
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--muted-2);
+	padding: 12px 14px;
+	border-bottom: 1px solid var(--border);
+	white-space: nowrap;
+}
+
+.claims-table td {
+	padding: 16px 14px;
+	font-size: 15px;
+	color: var(--muted-2);
+	border-bottom: 1px solid var(--border);
+	white-space: nowrap;
+}
+
+.claims-table tr:last-child td {
+	border-bottom: none;
+}
+
+.claims-table td a {
+	color: var(--accent);
+	text-decoration: none;
+	font-weight: 500;
+}
+
+.claims-table td.strong {
+	color: var(--text);
+	font-weight: 600;
+}
+
+/* payments.html's combined "policy name + reference" cell — one column instead of two. */
+.pmt-ref {
+	font-size: 12px;
+	color: var(--muted);
+	margin-top: 2px;
+}
+
+/* Plain colored TEXT for a status, not a pill — used by the claims list tables, where a
+ pill in every row read as heavier than the table wanted. */
+.st-approved {
+	color: var(--green) !important;
+	font-weight: 500;
+}
+
+.st-submitted {
+	color: var(--amber) !important;
+	font-weight: 500;
+}
+
+.st-reviewing {
+	color: var(--purple) !important;
+	font-weight: 500;
+}
+
+.st-rejected {
+	color: var(--red) !important;
+	font-weight: 500;
+}
+
+.st-draft {
+	color: var(--muted-2) !important;
+	font-weight: 500;
+}
+
+/* ── OWNED-POLICY CARD ────────────────────────────────── */
+/* Shared by My Policies, the New Claim policy picker, and the claim form's Related Policy
+ card (Task 9.3) — one card, three places it renders, so a change to one can't drift out
+ of sync with the other two. */
+.mp-head {
+	background: var(--surface);
+	border-bottom: 1px solid var(--border);
+	padding-bottom: 16px;
+}
+
+.mp-body {
+	flex: 1;
+	padding: 20px 0 56px;
+}
+
+.mp-grid {
+	display: grid;
+	grid-template-columns: repeat(2, 1fr);
+	gap: 22px;
+}
+
+@media (max-width: 800px) {
+	.mp-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+.mp-card {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.mp-card-head {
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+}
+
+.mp-titles {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Also the policy/company name pair on Claim Details' Related Policy card and the claim
+ form's own copy of this card — one small shared pair rather than three near-duplicates. */
+.rp-company {
+	font-size: 15px;
+	color: var(--muted-2);
+	margin-bottom: 3px;
+}
+
+.rp-name {
+	font-size: 20px;
+	font-weight: 600;
+	margin-bottom: 8px;
+}
+
+.mp-ref {
+	font-size: 13px;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	margin-bottom: 2px;
+}
+
+.mp-pills {
+	display: flex;
+	gap: 10px;
+	flex-wrap: wrap;
+	align-items: center;
+}
+
+/* A wide reference/name plus a status pill on one row needs the pill pinned to its own
+ corner, not squeezed by whatever the name's length happens to be that day. */
+.mp-status-badge {
+	flex-shrink: 0;
+	white-space: nowrap;
+}
+
+/* ── PAGER ────────────────────────────────────────────── */
+/* Moved out of css/pages/policy-browse.css (Task 10), once notifications.html became a
+ second consumer — same precedent as the live app's own base.css promotion. */
+.pager {
+	display: flex;
+	justify-content: center;
+	gap: 8px;
+	margin-top: 34px;
+}
+
+.pg {
+	min-width: 38px;
+	height: 38px;
+	border-radius: 8px;
+	background: var(--surface);
+	border: 1px solid var(--border);
+	font-size: 14px;
+	color: var(--text);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	text-decoration: none;
+	transition: opacity .18s, border-color .18s, color .18s;
+}
+
+.pg:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+.pg.active {
+	background: var(--accent);
+	border-color: var(--accent);
+	color: #fff;
+	font-weight: 600;
+}
+
+.pg.active:hover {
+	opacity: .88;
+}
+
+.pg.dots {
+	border: none;
+	background: none;
+}
+
+/* ── CLAIM DELETE (shared partial) ────────────────────── */
+/* The same markup on Claim Details and the claim edit form — no window.confirm(): clicking
+ Delete swaps the trigger button for this inline "are you sure" bar in place instead of a
+ browser-blocking dialog, the same reasoning .compare-toast above already uses instead of
+ alert(). */
+.claim-delete-confirm {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 14px;
+	flex-wrap: wrap;
+	flex-basis: 100%;
+	margin-top: 12px;
+	padding: 14px 18px;
+	border-radius: var(--radius-sm);
+	background: var(--red-l);
+	color: var(--red);
+	font-size: 14px;
+}
+
+.claim-delete-confirm-actions {
+	display: flex;
+	gap: 10px;
+	flex-shrink: 0;
+}
+
+@media (max-width: 480px) {
+	.mp-grid {
+		gap: 14px;
+	}
+
+	.mp-card {
+		gap: 10px;
+	}
+
+	.mp-card-head {
+		flex-wrap: wrap;
+		gap: 10px;
+	}
+
+	.mp-card .status-pill,
+	.mp-card .type-pill,
+	.mp-card .tag {
+		font-size: 11px;
+		padding: 3px 9px;
+	}
+
+	.mp-ref {
+		font-size: 11px;
+	}
+
+	.claim-delete-confirm {
+		flex-direction: column;
+		align-items: stretch;
+		text-align: center;
+	}
+
+	.claim-delete-confirm-actions {
+		justify-content: center;
+	}
+}
+
+@media (max-width: 900px) {
+	.info-grid {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	.field-row {
+		grid-template-columns: 1fr;
+	}
+
+	.page-head h1 {
+		font-size: 32px;
+	}
+}
+
+/* Below this the whole header collapses into the burger + drawer. Was briefly raised to
+ 1200px when Admin still lived in .nav-links — reverted back to 1024px now that it's
+ moved into the avatar dropdown instead, which was the actual fix. */
+@media (max-width: 1024px) {
+	.nav-links,
+	.nav-actions {
+		display: none;
+	}
+
+	.nav-burger {
+		display: inline-flex;
+	}
+
+	.nav-backdrop {
+		display: block;
+	}
+
+	.nav-drawer {
+		display: flex;
+	}
+}
+
+/* Two centred tiers — links, a rule, then the copyright — from the same width
+ the header collapses. A centred column stays symmetric at every width and in
+ every locale; the one-line row goes lopsided as soon as the links wrap. The
+ rule is a border on .footer-copy rather than its own element, so the markup
+ is identical in both layouts. */
+@media (max-width: 1024px) {
+	.footer-inner {
+		flex-direction: column;
+		align-items: center;
+		gap: 20px;
+		padding: 32px 24px 28px;
+	}
+
+	.footer-links {
+		justify-content: center;
+	}
+
+	.footer-copy {
+		width: 100%;
+		padding-top: 20px;
+		border-top: 1px solid var(--border);
+		text-align: center;
+	}
+}
+
+@media (max-width: 700px) {
+	.footer-inner {
+		padding: 26px 20px 24px;
+		gap: 16px;
+	}
+
+	.footer-links {
+		gap: 10px 22px;
+	}
+
+	.footer-links a {
+		font-size: 14px;
+	}
+
+	.footer-copy {
+		padding-top: 16px;
+		font-size: 13px;
+	}
+}
+
+/* Notification row (/notifications): "Mark as read" drops to its own line below the width
+ the nav itself collapses at, indented to align under the message text. */
+@media (max-width: 1024px) {
+	/* .nt-row's own `gap: 16px` already spaces the wrapped button off the message line above
+	 it. Indented to align under the message text — flex-basis has to be 100% MINUS that
+	 indent, not a plain 100%, since margin sits outside flex-basis. */
+	.nt-row {
+		flex-wrap: wrap;
+	}
+
+	.nt-read-form {
+		flex: 1 0 calc(100% - 38px);
+		margin-left: 38px;
+	}
+}

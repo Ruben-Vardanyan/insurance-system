@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="claims.detail.title">InsureNow — Claim Details</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/pages/claim-detail.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="page">
+    <div class="wrap">
+        <div class="card cd-hero">
+            <div class="cd-head">
+                <div>
+                    <h1 class="serif" data-i18n="claims.detail.title">Claim Details</h1>
+                    <div class="cd-ref">CLM-2026-00024</div>
+                </div>
+                <span class="status-pill status-submitted" data-i18n="claims.columns.submitted">Submitted</span>
+            </div>
+
+            <div class="info-grid cd-info">
+                <div class="info-box">
+                    <div class="k" data-i18n="claims.columns.incidentDate">Incident Date</div>
+                    <div class="v" data-date="2026-09-10">September 10, 2026</div>
+                </div>
+                <div class="info-box">
+                    <div class="k" data-i18n="claims.columns.submitted">Submitted</div>
+                    <div class="v" data-date="2026-09-12">September 12, 2026</div>
+                </div>
+                <div class="info-box">
+                    <div class="k" data-i18n="claims.columns.policy">Policy</div>
+                    <div class="v" data-policy="1">Auto Standard</div>
+                </div>
+            </div>
+
+            <!-- Edit + Delete — only the claim's own owner sees this, and only while it's
+                     still editable (draft/submitted; locked the moment an admin starts
+                     reviewing it). No window.confirm(): Delete swaps for the inline "are you
+                     sure" bar instead of a browser-blocking dialog. -->
+            <div class="cd-actions">
+                <a class="btn btn-outline" href="claim-edit.html" data-i18n="claims.detail.edit">Edit</a>
+                <button type="button" class="btn btn-outline btn-danger" data-i18n="claims.detail.delete">Delete
+                </button>
+            </div>
+            <!-- The confirm state, shown here as a static example rather than toggled live:
+            <div class="claim-delete-confirm">
+                <span data-i18n="claims.detail.deleteConfirm">Delete this claim? This can't be undone.</span>
+                <div class="claim-delete-confirm-actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-i18n="claims.new.cancel">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-i18n="claims.detail.deleteConfirmBtn">Yes, delete</button>
+                </div>
+            </div>
+            -->
+
+            <!-- Once a claim is approved/reviewing/rejected, Edit/Delete are gone entirely —
+                     no disabled buttons, since D41's window has already closed for good. -->
+
+            <!-- Deleted-claim notice — now unreachable for EVERYONE, admin included: this page
+                     404s on a deleted claim regardless of who's asking. Kept here only as a record
+                     of the .cd-withdrawn markup shape, which the draft notice below still uses.
+            <div class="cd-withdrawn" data-i18n="claims.detail.deletedOn" data-i18n-params='{"date":"@date:2026-09-06"}'>Deleted on September 6, 2026</div>
+            -->
+
+            <!-- Draft notice (Task 9.1's own scope, D38) — sits ABOVE cd-actions rather than
+                     replacing it, unlike the withdrawn notice above: a draft is still editable and
+                     deletable, just not yet submitted. Reuses .cd-withdrawn's own neutral palette.
+            <div class="cd-withdrawn" data-i18n="claims.detail.draftNotice">This claim is a draft — finish and submit it when you're ready.</div>
+            -->
+        </div>
+
+        <div class="cd-grid">
+
+            <div class="card">
+                <div class="card-label" data-i18n="claims.detail.incidentDescription">Incident Description</div>
+                <p class="cd-desc">On September 10, 2026, an unknown vehicle scratched the right side of my car while it
+                    was parked at Republic Square. There is visible paint transfer and a dent on the rear door.</p>
+
+                <div class="cd-facts cd-incident-facts">
+                    <div class="kv"><span class="k" data-i18n="claims.detail.location">Location</span><span class="v">Yerevan, Republic Square</span>
+                    </div>
+                    <div class="kv"><span class="k"
+                                          data-i18n="claims.columns.estimatedAmount">Estimated Amount</span><span
+                            class="v" data-amd="15000">15,000 ֏</span></div>
+                </div>
+
+                <!-- Only shown once an admin has actually left one:
+                <div class="card-label cd-files-label" data-i18n="claims.detail.noteFromReviewer">Administrator's Notes</div>
+                <p class="cd-desc">Approved for 60% coverage — missing repair invoice for the rest.</p>
+                -->
+
+                <div class="card-label cd-files-label" data-i18n="claims.new.uploadedFiles">Uploaded Files</div>
+                <div class="file-row">
+                    <div class="file-thumb">🖼️</div>
+                    <div class="file-meta">
+                        <div class="file-name"><span class="file-name-base">scratch_damage_photo</span><span
+                                class="file-name-ext">.jpg</span></div>
+                        <div class="file-sub"><span data-i18n="claims.fileType.image">Image</span> · 1.4MB</div>
+                    </div>
+                    <div class="file-actions">
+                        <a class="link-btn" href="#" data-i18n="claims.detail.download">Download</a>
+                    </div>
+                </div>
+                <div class="file-row">
+                    <div class="file-thumb">📄</div>
+                    <div class="file-meta">
+                        <div class="file-name"><span class="file-name-base">repair_invoice</span><span
+                                class="file-name-ext">.pdf</span></div>
+                        <div class="file-sub"><span data-i18n="claims.fileType.pdf">PDF Document</span> · 220.5KB</div>
+                    </div>
+                    <div class="file-actions">
+                        <a class="link-btn" href="#" data-i18n="claims.detail.download">Download</a>
+                    </div>
+                </div>
+
+                <!-- No files uploaded:
+                <div class="card-label cd-files-label" data-i18n="claims.new.uploadedFiles">Uploaded Files</div>
+                <p class="co-empty" data-i18n="claims.detail.noFiles">No files were uploaded with this claim.</p>
+                -->
+            </div>
+
+            <div class="card">
+                <div class="card-label" data-i18n="claims.new.relatedPolicy">Related Policy</div>
+
+                <div class="cd-policy">
+                    <div class="logo-tile" data-initial="1">🏛</div>
+                    <div>
+                        <div class="rp-company" data-company-line="1">Ararat Insurance · ★ 9.2</div>
+                        <div class="rp-name" data-policy="1">Auto Standard</div>
+                        <div class="type-pill" data-type-pill="1">🚗 Auto</div>
+                    </div>
+                </div>
+
+                <div class="cd-facts">
+                    <div class="kv"><span class="k" data-i18n="myPolicies.policyNumber">Policy #</span><span class="v">INS-2025-00001</span>
+                    </div>
+                    <div class="kv"><span class="k" data-i18n="claims.detail.policyStatus">Policy Status</span><span
+                            class="v"><span class="status-pill status-active"
+                                            data-i18n="status.active">Active</span></span></div>
+                    <div class="kv"><span class="k" data-i18n="policy.maxCoverage">Max Coverage</span><span class="v"
+                                                                                                            data-coverage="10000000">10M ֏</span>
+                    </div>
+                    <div class="kv"><span class="k" data-i18n="claims.detail.validUntil">Valid Until</span><span
+                            class="v" data-date="2027-03-01">March 1, 2027</span></div>
+                </div>
+            </div>
+
+            <!-- Admin-only card: spans both columns so it doesn't leave an orphaned
+                     half-empty row next to Related Policy. -->
+            <div class="card cd-admin-review">
+                <div class="card-label" data-i18n="claims.detail.adminReview">Admin Review</div>
+                <!-- Who filed this claim — visible to the reviewer only; the admin queue's own
+                         list already showed this, but it was lost the moment one claim was opened. -->
+                <div class="cd-submitter">
+                    <label class="form-label" data-i18n="claims.detail.submittedBy">Submitted by</label>
+                    <div class="cd-submitter-name">Aram Petrosyan</div>
+                    <div class="cd-submitter-contact">aram.petrosyan@mail.am · +374 91 111 001</div>
+                    <div class="cd-submitter-contact">Komitas Ave 14, apt. 22, Yerevan, Armenia</div>
+                    <div class="cd-submitter-contact"><span data-i18n="checkout.idDocument">Passport or ID number</span>:
+                        AN0123456
+                    </div>
+                </div>
+                <!-- Self-targeting: the real POST redirects back to this same claim's page with
+                         the new status applied. -->
+                <form method="post" action="claim-detail.html">
+                    <div class="field">
+                        <label for="status" data-i18n="checkout.status">Status</label>
+                        <select id="status">
+                            <option selected data-i18n="claims.columns.submitted">Submitted</option>
+                            <option data-i18n="status.reviewing">Reviewing</option>
+                            <option data-i18n="status.approved">Approved</option>
+                            <option data-i18n="status.rejected">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="note" data-i18n="claims.detail.noteLabel">Note (visible to the customer)</label>
+                        <textarea id="note"
+                                  placeholder="e.g. Approved for 60% coverage — missing repair invoice for the rest."
+                                  data-i18n-attr="placeholder:claims.detail.notePlaceholder"></textarea>
+                    </div>
+                    <button class="btn btn-primary" type="submit" data-i18n="claims.new.update">Update Claim</button>
+                </form>
+            </div>
+            <!-- A draft was never submitted for review — 'draft' isn't one of the status
+                     options above either, so this form is replaced entirely rather than shown with
+                     nothing meaningful selected, on a draft claim's own page:
+            <div class="card cd-admin-review">
+                <div class="card-label" data-i18n="claims.detail.adminReview">Admin Review</div>
+                <div class="cd-submitter">
+                    <label class="form-label" data-i18n="claims.detail.submittedBy">Submitted by</label>
+                    <div class="cd-submitter-name">Aram Petrosyan</div>
+                    <div class="cd-submitter-contact">aram.petrosyan@mail.am · +374 91 111 001</div>
+                    <div class="cd-submitter-contact">Komitas Ave 14, apt. 22, Yerevan, Armenia</div>
+                    <div class="cd-submitter-contact"><span data-i18n="checkout.idDocument">Passport or ID number</span>: AN0123456</div>
+                </div>
+                <div class="cd-withdrawn" data-i18n="claims.detail.draftNoticeAdmin">Still being drafted by the customer — nothing to review yet.</div>
+            </div>
+            -->
+
+        </div>
+
+    </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

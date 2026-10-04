@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="claims.new.formTitle">InsureNow — Submit a Claim</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/pages/submit-claim.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="page">
+    <div class="wrap">
+
+        <div class="card claim-hero">
+            <h1 class="serif" data-i18n="claims.new.formTitle">Submit a Claim</h1>
+            <p data-i18n="claims.new.formIntro">Fill in the details below. Our team will review and respond within 48
+                hours.</p>
+        </div>
+
+        <!-- action points at claim-detail.html for this static demo — the real app redirects
+                 to the newly-created claim's own page (POST /claims -> /claims/:id) once it
+                 commits. -->
+        <form action="claim-detail.html">
+
+            <!-- The aside comes FIRST in the markup on purpose: once the grid collapses to one
+                     column on a narrow screen, source order becomes reading order, and the policy
+                     and checklist should read before the form fields. On a wide screen it sits in
+                     the RIGHT column instead (see submit-claim.css). -->
+            <div class="claim-grid">
+
+                <aside class="claim-side">
+
+                    <!-- Step 2 of filing a claim: the policy was chosen on step 1 (New Claim), so
+                             this block SHOWS it rather than asking again — the same owned-policy card
+                             as My Policies, minus its date tiles and buttons, with a way back to step 1
+                             if only the policy is wrong. -->
+                    <div class="card">
+                        <div class="rp-head-row">
+                            <div class="card-label" data-i18n="claims.new.relatedPolicy">Related Policy</div>
+                            <a class="rp-change" href="claim-select-policy.html" data-i18n="claims.new.changePolicy">Change
+                                Policy</a>
+                        </div>
+
+                        <div class="mp-card rp-selected">
+                            <div class="mp-card-head">
+                                <div class="logo-tile sm" data-initial="1">🏛</div>
+                                <div class="mp-titles">
+                                    <div class="mp-ref">INS-2025-00001</div>
+                                    <div class="rp-name" data-policy="2">Comprehensive Auto Shield</div>
+                                </div>
+                                <span class="status-pill status-active mp-status-badge"
+                                      data-i18n="status.active">Active</span>
+                            </div>
+                            <div class="mp-pills">
+                                <span class="type-pill" data-type-pill="1">🚗 Auto</span>
+                                <span class="tag" data-company-line="1">Ararat Insurance · ★ 9.2</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-label" data-i18n="claims.new.documentsToInclude">Documents to Include</div>
+                        <div class="doc-row">
+                            <span class="icon-dot yes">✓</span>
+                            <span class="doc-l"
+                                  data-i18n="claims.new.checklist.policeReport">Police or incident report</span>
+                        </div>
+                        <div class="doc-row">
+                            <span class="icon-dot yes">✓</span>
+                            <span class="doc-l" data-i18n="claims.new.checklist.photos">Photos of damage</span>
+                        </div>
+                        <div class="doc-row">
+                            <span class="icon-dot yes">✓</span>
+                            <span class="doc-l"
+                                  data-i18n="claims.new.checklist.invoice">Repair or medical invoice</span>
+                        </div>
+                        <div class="doc-row">
+                            <span class="icon-dot yes">✓</span>
+                            <span class="doc-l"
+                                  data-i18n="claims.new.checklist.idCopy">Driver's license / ID copy</span>
+                        </div>
+                        <div class="doc-row">
+                            <span class="icon-dot yes">✓</span>
+                            <span class="doc-l"
+                                  data-i18n="claims.new.checklist.witness">Witness statements (if any)</span>
+                        </div>
+                    </div>
+
+                </aside>
+
+                <div class="claim-main">
+
+                    <div class="card">
+                        <h2 class="card-title" data-i18n="claims.new.incidentDetails">Incident Details</h2>
+                        <p class="card-sub" data-i18n="claims.new.incidentDetailsSub">Provide accurate information about
+                            the incident.</p>
+
+                        <div class="field-row">
+                            <div class="field">
+                                <label for="idate" data-i18n="claims.columns.incidentDate">Incident Date</label>
+                                <input id="idate" type="date" max="2026-09-12" required/>
+                            </div>
+                            <div class="field">
+                                <label for="iamt"><span
+                                        data-i18n="claims.columns.estimatedAmount">Estimated Amount</span> (֏)</label>
+                                <input id="iamt" type="number" min="0" step="1"/>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="iloc" data-i18n="claims.new.incidentLocation">Incident Location</label>
+                            <input id="iloc" type="text"/>
+                        </div>
+                        <div class="field">
+                            <label for="idesc" data-i18n="claims.detail.incidentDescription">Incident
+                                Description</label>
+                            <textarea id="idesc" required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h2 class="card-title" data-i18n="claims.new.uploadedFiles">Uploaded Files</h2>
+
+                        <!-- The box itself is the file input's <label>, so every pixel of it opens
+                                 the file picker with no script at all — clicking only the text used to
+                                 be the sole way in. .is-dragover (shown here as a static example) is
+                                 toggled while a file is held over it. -->
+                        <label class="dropzone is-dragover" for="files">
+                            <input id="files" type="file"
+                                   accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm"
+                                   multiple hidden/>
+                            <span class="dropzone-hint" data-i18n="claims.new.dropHint">Upload files here, or click to choose</span>
+                            <span class="dropzone-formats" data-i18n="claims.new.dropFormats">Images, Documents, Audio, or Video</span>
+                        </label>
+
+                        <h3 class="up-label" data-i18n="claims.new.selectedFiles">Selected Files</h3>
+                        <div id="fileList">
+                            <div class="file-row">
+                                <div class="file-thumb">🖼️</div>
+                                <div class="file-meta">
+                                    <div class="file-name"><span class="file-name-base">front_bumper_damage_photo</span><span
+                                            class="file-name-ext">.jpg</span></div>
+                                    <div class="file-sub"><span data-i18n="claims.fileType.image">Image</span> · 1.98MB
+                                    </div>
+                                </div>
+                                <div class="file-actions">
+                                    <button type="button" class="link-btn file-remove"
+                                            data-i18n="claims.new.removeFile">Remove
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="file-row">
+                                <div class="file-thumb">📝</div>
+                                <div class="file-meta">
+                                    <div class="file-name"><span class="file-name-base">police_report</span><span
+                                            class="file-name-ext">.docx</span></div>
+                                    <div class="file-sub"><span data-i18n="claims.fileType.word">Word Document</span> ·
+                                        340.2KB
+                                    </div>
+                                </div>
+                                <div class="file-actions">
+                                    <button type="button" class="link-btn file-remove"
+                                            data-i18n="claims.new.removeFile">Remove
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Inside .claim-main, not a full-width sibling of the grid, so the button
+                             row matches the Uploaded Files column's width instead of spanning the
+                             page, and next to each other at every width, including mobile. -->
+                    <!-- Save as Draft (Task 9.1's own scope, D38) skips the required attributes
+                             above via formnovalidate — no script needed. -->
+                    <div class="claim-actions">
+                        <a class="btn btn-outline btn-lg" href="claims-list.html"
+                           data-i18n="claims.new.cancel">Cancel</a>
+                        <button class="btn btn-outline btn-lg" type="submit" formnovalidate
+                                data-i18n="claims.new.saveAsDraft">Save as Draft
+                        </button>
+                        <button class="btn btn-primary btn-lg" type="submit" data-i18n="claims.new.submit">Submit
+                            Claim
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

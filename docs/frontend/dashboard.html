@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="dashboard.title">InsureNow — Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/pages/dashboard.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="page">
+    <div class="wrap">
+
+        <div class="page-head">
+            <h1 data-i18n="dashboard.title">Dashboard</h1>
+            <p data-i18n="dashboard.subtitle">Here's an overview of your insurance account</p>
+        </div>
+
+        <div class="dash-stats">
+            <a class="ds-card" href="my-policies.html">
+                <div class="ds-ico">🛡️</div>
+                <div class="ds-v">4</div>
+                <div class="ds-k" data-i18n="dashboard.stats.activePolicies">Active Policies</div>
+            </a>
+            <a class="ds-card" href="payments.html">
+                <div class="ds-ico">💰</div>
+                <div class="ds-v" data-amd="162000">162,000 ֏</div>
+                <div class="ds-k" data-i18n="dashboard.stats.totalPaid">Total Paid</div>
+            </a>
+            <a class="ds-card" href="claims-list.html">
+                <div class="ds-ico">‼️</div>
+                <div class="ds-v">2</div>
+                <div class="ds-k" data-i18n="dashboard.stats.approvedClaims">Approved Claims</div>
+            </a>
+        </div>
+
+        <div class="dash-grid">
+
+            <!-- "My Policies" preview: the same .mp-card /my-policies.html uses, just without
+                     its End Date/Next Payment fact-grid (Task 10) — this is a summary, the full
+                     facts are one click away on /my-policies. Top 3, newest/active first; "View
+                     all" only appears when there are more than 3 to see. -->
+            <div class="card">
+                <div class="dash-card-head">
+                    <h2 class="card-title dash-h" data-i18n="dashboard.myPolicies.title">My Policies</h2>
+                    <a class="dash-view-all" href="my-policies.html" data-i18n="dashboard.myPolicies.viewAll">View all
+                        →</a>
+                </div>
+
+                <div class="card mp-card">
+                    <div class="mp-card-head">
+                        <div class="logo-tile sm" data-initial="1">🏛</div>
+                        <div class="mp-titles">
+                            <div class="mp-ref">INS-2025-00001</div>
+                            <div class="rp-name" data-policy="2">Comprehensive Auto Shield</div>
+                        </div>
+                        <span class="status-pill status-active mp-status-badge" data-i18n="status.active">Active</span>
+                    </div>
+                    <div class="mp-pills">
+                        <span class="type-pill" data-type-pill="1">🚗 Auto</span>
+                        <span class="tag" data-company-line="1">Ararat Insurance · ★ 9.2</span>
+                    </div>
+                    <div class="pc-actions">
+                        <a class="btn btn-outline btn-sm" href="purchased-policy.html" data-i18n="myPolicies.details">Details</a>
+                        <a class="btn btn-primary btn-sm" href="submit-claim.html" data-i18n="nav.newClaim">New
+                            Claim</a>
+                    </div>
+                </div>
+
+                <div class="card mp-card">
+                    <div class="mp-card-head">
+                        <div class="logo-tile sm" data-initial="2">🏥</div>
+                        <div class="mp-titles">
+                            <div class="mp-ref">INS-2025-00014</div>
+                            <div class="rp-name" data-policy="5">Essential Health Plan</div>
+                        </div>
+                        <span class="status-pill status-active mp-status-badge" data-i18n="status.active">Active</span>
+                    </div>
+                    <div class="mp-pills">
+                        <span class="type-pill" data-type-pill="2">🏥 Health</span>
+                        <span class="tag" data-company-line="2">Yerevan Medical Insurance · ★ 8.7</span>
+                    </div>
+                    <div class="pc-actions">
+                        <a class="btn btn-outline btn-sm" href="purchased-policy.html" data-i18n="myPolicies.details">Details</a>
+                        <a class="btn btn-primary btn-sm" href="submit-claim.html" data-i18n="nav.newClaim">New
+                            Claim</a>
+                    </div>
+                </div>
+
+                <div class="card mp-card">
+                    <div class="mp-card-head">
+                        <div class="logo-tile sm" data-initial="1">🏠</div>
+                        <div class="mp-titles">
+                            <div class="mp-ref">INS-2024-00089</div>
+                            <div class="rp-name" data-policy="9">Home Shield Basic</div>
+                        </div>
+                        <span class="status-pill status-expired mp-status-badge"
+                              data-i18n="status.expired">Expired</span>
+                    </div>
+                    <div class="mp-pills">
+                        <span class="type-pill" data-type-pill="4">🏠 Property</span>
+                        <span class="tag" data-company-line="1">SecureHome · ★ 7.9</span>
+                    </div>
+                    <div class="pc-actions">
+                        <a class="btn btn-outline btn-sm" href="purchased-policy.html" data-i18n="myPolicies.details">Details</a>
+                        <button type="button" class="btn btn-primary btn-sm" disabled data-i18n="nav.newClaim">New
+                            Claim
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications preview: top 7 newest, unread/read distinguished by the dot
+                     (.nt-row.is-read fades both, Task 10) — same "Mark as read" control /notifications
+                     itself has, on every unread row here too. -->
+            <div class="card">
+                <div class="dash-card-head">
+                    <h2 class="card-title dash-h" data-i18n="dashboard.notifications.title">Notifications</h2>
+                    <a class="dash-view-all" href="notifications.html" data-i18n="dashboard.myPolicies.viewAll">View all
+                        →</a>
+                </div>
+                <div class="nt-row">
+                    <span class="nt-dot"></span>
+                    <div class="nt-body">
+                        <div class="nt-msg" data-i18n="notification.claim.approved"
+                             data-i18n-params='{"policyTitle":"@policy:2","days":5}'>Your claim #CLM-0042 has been
+                            approved.
+                        </div>
+                        <div class="nt-when" data-date="2026-09-16">September 16, 2026</div>
+                    </div>
+                    <form method="post" action="dashboard.html" class="nt-read-form">
+                        <button type="submit" class="nt-read-btn" data-i18n="notifications.markRead">Mark as read
+                        </button>
+                    </form>
+                </div>
+                <div class="nt-row">
+                    <span class="nt-dot"></span>
+                    <div class="nt-body">
+                        <div class="nt-msg" data-i18n="notification.payment.annual_received"
+                             data-i18n-params='{"policyTitle":"@policy:2"}'>Payment of 162,100 ֏ confirmed for Auto
+                            Shield policy.
+                        </div>
+                        <div class="nt-when" data-date="2026-09-15">September 15, 2026</div>
+                    </div>
+                    <form method="post" action="dashboard.html" class="nt-read-form">
+                        <button type="submit" class="nt-read-btn" data-i18n="notifications.markRead">Mark as read
+                        </button>
+                    </form>
+                </div>
+                <div class="nt-row">
+                    <span class="nt-dot"></span>
+                    <div class="nt-body">
+                        <div class="nt-msg" data-i18n="notification.policy.expiring_soon"
+                             data-i18n-params='{"policyTitle":"@policy:9","days":14}'>Your Home Guard policy expired.
+                            Renew now
+                        </div>
+                        <div class="nt-when" data-date="2026-09-12">September 12, 2026</div>
+                    </div>
+                    <form method="post" action="dashboard.html" class="nt-read-form">
+                        <button type="submit" class="nt-read-btn" data-i18n="notifications.markRead">Mark as read
+                        </button>
+                    </form>
+                </div>
+                <!-- A read row: no "Mark as read" control, and both the dot and the message fade
+                         (.nt-row.is-read in base.css). -->
+                <div class="nt-row is-read">
+                    <span class="nt-dot"></span>
+                    <div class="nt-body">
+                        <div class="nt-msg" data-i18n="notification.claim.reviewing"
+                             data-i18n-params='{"policyTitle":"@policy:5","days":3}'>Claim #CLM-0038 is under review.
+                        </div>
+                        <div class="nt-when" data-date="2026-09-06">September 6, 2026</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Recent Claims: same 6-column shape as /claims (claim #, status, policy, incident
+                 date, submitted, estimated amount) — Task 10 matches this table to that one
+                 exactly, top 10, rather than the page's own narrower 5-column table it used to
+                 have. "View older claims" only appears past 10. -->
+        <div class="card claims-card">
+            <div class="dash-card-head">
+                <h2 class="card-title dash-h" data-i18n="dashboard.recentClaims.title">Recent Claims</h2>
+                <a class="dash-view-all" href="claims-list.html" data-i18n="dashboard.recentClaims.viewOlder">View older
+                    claims →</a>
+            </div>
+            <div class="table-scroll">
+                <table class="claims-table">
+                    <thead>
+                    <tr>
+                        <th data-i18n="claims.columns.claimNumber">Claim #</th>
+                        <th data-i18n="checkout.status">Status</th>
+                        <th data-i18n="claims.columns.policy">Policy</th>
+                        <th data-i18n="claims.columns.incidentDate">Incident Date</th>
+                        <th data-i18n="status.submitted">Submitted</th>
+                        <th data-i18n="claims.columns.estimatedAmount">Estimated Amount</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><a href="claim-detail.html">CLM-2026-00042</a></td>
+                        <td class="st-approved" data-i18n="status.approved">Approved</td>
+                        <td class="strong" data-policy="2">Comprehensive Auto Shield</td>
+                        <td data-date="2026-01-10">January 10, 2026</td>
+                        <td data-date="2026-01-12">January 12, 2026</td>
+                        <td data-amd="120000">120,000 ֏</td>
+                    </tr>
+                    <tr>
+                        <td><a href="claim-detail.html">CLM-2025-00039</a></td>
+                        <td class="st-reviewing" data-i18n="status.reviewing">Reviewing</td>
+                        <td class="strong" data-policy="5">Essential Health Plan</td>
+                        <td data-date="2025-12-28">December 28, 2025</td>
+                        <td data-date="2025-12-30">December 30, 2025</td>
+                        <td>&mdash;</td>
+                    </tr>
+                    <tr>
+                        <td><a href="claim-detail.html">CLM-2025-00035</a></td>
+                        <td class="st-rejected" data-i18n="status.rejected">Rejected</td>
+                        <td class="strong" data-policy="9">Home Shield Basic</td>
+                        <td data-date="2025-11-15">November 15, 2025</td>
+                        <td data-date="2025-11-17">November 17, 2025</td>
+                        <td>&mdash;</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Payment History preview: same table shape /payments.html uses, top 10, the
+                 policy+reference combined cell (Task 10). "View all" is unconditional, same rule
+                 Recent Claims above already follows — it isn't gated on exceeding the preview size. -->
+        <div class="card claims-card">
+            <div class="dash-card-head">
+                <h2 class="card-title dash-h" data-i18n="dashboard.payments.title">Payment History</h2>
+                <a class="dash-view-all" href="payments.html" data-i18n="dashboard.myPolicies.viewAll">View all →</a>
+            </div>
+            <div class="table-scroll">
+                <table class="claims-table">
+                    <thead>
+                    <tr>
+                        <th data-i18n="claims.columns.policy">Policy</th>
+                        <th data-i18n="checkout.paymentDate">Payment Date</th>
+                        <th data-i18n="myPolicies.amount">Amount</th>
+                        <th data-i18n="checkout.status">Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>
+                            <a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
+                            <div class="pmt-ref">INS-2025-00001</div>
+                        </td>
+                        <td data-date="2026-09-01">September 1, 2026</td>
+                        <td class="strong" data-amd="45000">45,000 ֏</td>
+                        <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="purchased-policy.html" data-policy="5">Essential Health Plan</a>
+                            <div class="pmt-ref">INS-2025-00014</div>
+                        </td>
+                        <td data-date="2026-08-20">August 20, 2026</td>
+                        <td class="strong" data-amd="18500">18,500 ֏</td>
+                        <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <a href="purchased-policy.html" data-policy="9">Home Shield Basic</a>
+                            <div class="pmt-ref">INS-2024-00089</div>
+                        </td>
+                        <td data-date="2026-08-05">August 5, 2026</td>
+                        <td class="strong" data-amd="62000">62,000 ֏</td>
+                        <td><span class="status-pill status-pending" data-i18n="status.pending">Pending</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

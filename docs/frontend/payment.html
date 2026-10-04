@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="checkout.title">InsureNow — Payment</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/pages/payment.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="page">
+    <!-- The form IS the grid wrapper, same as the real app (a single POST /purchase
+             carries the card, billing and quote fields together). action points at
+             confirmation.html for this static demo — the real one redirects to the newly
+             purchased policy's own confirmation once the transaction commits. -->
+    <form class="wrap pay-grid" action="confirmation.html">
+
+        <div class="pay-main">
+
+            <!-- Card only, so there is no method chooser and no network chooser: the network
+                     is read off the number's leading digits and echoed on the label row via
+                     #cardBrand — nothing it displays is submitted or trusted. The number and CVV
+                     are never stored, logged, or re-rendered. -->
+            <div class="card">
+                <h1 class="card-title" data-i18n="checkout.title">Payment</h1>
+                <p class="card-sub" data-i18n="checkout.paymentMethodSub">Enter your card details to complete the
+                    purchase.</p>
+
+                <div class="card-details">
+                    <div class="field">
+                        <label for="chn" data-i18n="checkout.cardholderName">Cardholder Name</label>
+                        <input id="chn" type="text" autocomplete="cc-name" value="Ruben Vardanyan"/>
+                    </div>
+                    <div class="field">
+                        <!-- The detected network sits on the label row, not inside the input: inside,
+                                 it needed a reserved 130px of right padding, and a full 16-digit number
+                                 in a phone-width field ran under it. Empty here, same as the number
+                                 field itself — it only fills in once digits are actually typed. -->
+                        <div class="field-label-row">
+                            <label for="cnum" data-i18n="checkout.cardNumber">Card Number</label>
+                            <span class="card-brand" id="cardBrand" aria-live="polite"></span>
+                        </div>
+                        <!-- No value: the card number is never stored, logged, or re-rendered —
+                                 unlike cardholder name/expiry below, which DO echo back on a failed
+                                 resubmission, this field is always blank on every page load. -->
+                        <input id="cnum" type="text" inputmode="numeric" autocomplete="cc-number"
+                               placeholder="1234 1234 1234 1234" maxlength="23"/>
+                    </div>
+                    <!-- Stays two-up at every width: an expiry and a CVV are short, always paired,
+                             and sit side by side on the physical card. -->
+                    <div class="field-row field-row-tight">
+                        <div class="field">
+                            <label for="exp" data-i18n="checkout.expiry">Expiry</label>
+                            <input id="exp" type="text" autocomplete="cc-exp" value="12 / 27"/>
+                        </div>
+                        <div class="field">
+                            <!-- Never re-rendered, same reasoning as the card number above. -->
+                            <label for="cvv" data-i18n="checkout.cvv">CVV</label>
+                            <input id="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123"
+                                   maxlength="4"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2 class="card-title" data-i18n="checkout.billingInfo">Billing Information</h2>
+
+                <!-- Read-only and not submitted: the name on file IS the billing name. A
+                         separate editable field would be a second name to store and reconcile. -->
+                <div class="field">
+                    <label for="fname" data-i18n="checkout.fullName">Full Name</label>
+                    <input id="fname" type="text" value="Ruben Vardanyan" readonly/>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="country" data-i18n="checkout.country">Country</label>
+                        <input id="country" type="text" value="Armenia" autocomplete="country-name"/>
+                    </div>
+                    <div class="field">
+                        <label for="city" data-i18n="checkout.city">City</label>
+                        <input id="city" type="text" value="Yerevan" autocomplete="address-level2"/>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="addr" data-i18n="checkout.address">Address</label>
+                    <input id="addr" type="text" value="Cascade" autocomplete="street-address"/>
+                </div>
+
+                <div class="field">
+                    <label for="idnum" data-i18n="checkout.idDocument">ID Document Number</label>
+                    <input id="idnum" type="text" value="AN0123456"/>
+                    <p class="field-hint" data-i18n="checkout.idDocumentHint">Passport or national ID — required to
+                        issue the policy.</p>
+                </div>
+            </div>
+
+        </div>
+
+        <aside class="pay-side">
+            <div class="card">
+                <h2 class="card-title" data-i18n="checkout.orderSummary">Order Summary</h2>
+
+                <div class="os-policy">
+                    <div class="logo-tile sm" data-initial="1">🏛</div>
+                    <div>
+                        <div class="os-company" data-company-line="1">Ararat Insurance · ★ 9.2</div>
+                        <div class="os-name" data-policy="2">Comprehensive Auto Shield</div>
+                    </div>
+                </div>
+
+                <div class="kv"><span class="k" data-i18n="checkout.startDate">Start Date</span><span class="v"
+                                                                                                      data-date="2026-03-15">March 15, 2026</span>
+                </div>
+                <div class="kv"><span class="k" data-i18n="checkout.endDate">End Date</span><span class="v"
+                                                                                                  data-date="2026-09-15">September 15, 2026</span>
+                </div>
+                <div class="kv"><span class="k" data-i18n="checkout.duration">Duration</span><span class="v"
+                                                                                                   data-i18n="detail.calc.duration.months6">6 months</span>
+                </div>
+                <div class="kv"><span class="k" data-i18n="checkout.paymentPlan">Payment Plan</span><span class="v"
+                                                                                                          data-i18n="detail.calc.paymentFrequency.monthly">Monthly</span>
+                </div>
+
+                <div class="os-gap"></div>
+
+                <!-- Only rendered when a discount is actually deducted — a "Discount: 0" row is
+                         clutter, not transparency. -->
+                <div class="kv"><span class="k" data-i18n="detail.calc.step.beforeDiscount">Before Discount</span><span
+                        class="v" data-amd="280800">280,800 ֏</span></div>
+                <div class="kv"><span class="k"><span data-i18n="compare.annualDiscount">Annual Plan Discount</span> (9%)</span><span
+                        class="v green" data-amd="-25272">−25,272 ֏</span></div>
+                <div class="kv"><span class="k" data-i18n="checkout.totalForTerm">Total for Term</span><span class="v"
+                                                                                                             data-amd="255528">255,528 ֏</span>
+                </div>
+                <div class="kv">
+                    <span class="k" data-i18n="checkout.monthlyInstalment">Monthly Instalment</span>
+                    <span class="v">42,588 ֏ <small class="os-count">× 6</small></span>
+                </div>
+
+                <!-- What the card is actually charged today: the first instalment, not the
+                         whole term. -->
+                <div class="kv total"><span class="k" data-i18n="checkout.payingToday">Paying Today</span><span
+                        class="v" data-amd="42588">42,588 ֏</span></div>
+                <div class="kv os-next"><span class="k" data-i18n="checkout.nextPayment">Next Payment</span><span
+                        class="v" data-date="2026-04-15">April 15, 2026</span></div>
+
+                <button class="btn btn-primary btn-block btn-lg os-pay" type="submit" data-i18n="myPolicies.payAmount"
+                        data-i18n-params='{"amount":"@amd:42588"}'>Pay 42,588 ֏
+                </button>
+
+                <div class="os-trust">
+                    <span data-i18n="checkout.trustSsl">SSL Secured</span>
+                    <span data-i18n="checkout.trustRefund">14-day refund</span>
+                    <span data-i18n="checkout.trustInstant">Instant policy</span>
+                </div>
+                <p class="os-terms"><span data-i18n="checkout.termsPrefix">By completing payment you agree to our</span>
+                    <a href="terms-of-service.html" data-i18n="footer.terms">Terms of Service</a> <span
+                            data-i18n="checkout.and">and</span> <a href="privacy-policy.html"
+                                                                   data-i18n="footer.privacyPolicy">Privacy Policy</a>.
+                </p>
+            </div>
+        </aside>
+
+    </form>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/main.js"></script>
+<script src="js/card-form.js"></script>
+</body>
+</html>

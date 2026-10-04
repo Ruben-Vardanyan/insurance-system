@@ -1,0 +1,334 @@
+/* PURCHASED POLICY — the catalog detail page's shape (hero, coverage lists, facts) for a
+ policy the customer already owns, minus the calculator and the buy button. */
+.pp-hero {
+    margin-bottom: 18px;
+    padding: 20px;
+}
+
+.pp-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 18px;
+}
+
+.pp-head h1 {
+    font-size: 20px;
+    letter-spacing: -.3px;
+    margin-bottom: 4px;
+}
+
+.pp-head > span.status-pill {
+    margin-left: auto;
+    align-self: flex-start;
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+.pp-ref {
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+/* Scoped down from the shared .info-box's 19px/16-18px values — the same "smaller card"
+ step-down /my-policies' cards use, so the hero isn't dramatically larger than the card
+ the customer just clicked through from. */
+.pp-info {
+    margin-top: 6px;
+}
+
+.pp-info .info-box {
+    padding: 12px 14px;
+}
+
+.pp-info .k {
+    font-size: 11px;
+}
+
+.pp-info .v {
+    font-size: 15px;
+}
+
+.pp-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.pp-actions .btn {
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, .08);
+}
+
+.pp-actions .btn-outline {
+    border-width: 1.5px;
+}
+
+.pp-actions .btn-light {
+    border: 1.5px solid var(--accent);
+}
+
+/* Cancellation doesn't flip status_id — the status pill above still correctly reads
+ "Active" through the courtesy period — this small line is the only place that tells
+ the owner cancellation was requested at all. */
+.cancelled-note {
+    font-size: 13px;
+    color: var(--muted-2);
+    margin-top: -8px;
+    margin-bottom: 18px;
+}
+
+/* Its own card below .pp-grid, not a row in .pp-actions — cancelling is a bigger deal
+ than "view claims"/"new claim", same reasoning profile.html's Change Password gets its
+ own card instead of living in the Basic Information one. */
+.pp-cancel-card {
+    margin-top: 22px;
+}
+
+/* Same recipe as claim-detail.html's own claim-delete-confirm — no window.confirm(). */
+.pp-cancel-confirm {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    background: var(--red-l);
+    color: var(--red);
+    font-size: 14px;
+}
+
+.pp-cancel-confirm-actions {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* The one thing on this page a customer can act on, so it gets its own band rather than a
+ row buried in the money table. Only shown within 14 days of the due date. */
+.pp-due {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    padding: 18px 22px;
+    border-color: var(--accent);
+    background: var(--accent-l);
+}
+
+.pp-due-k {
+    font-size: 12px;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    color: var(--muted-2);
+    margin-bottom: 4px;
+}
+
+.pp-due-v {
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 22px;
+    letter-spacing: -.3px;
+}
+
+.pp-due-sub {
+    font-size: 13px;
+    color: var(--muted-2);
+    margin-top: 4px;
+}
+
+.pp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.pp-grid > .card {
+    min-width: 0;
+}
+
+.pp-desc {
+    font-size: 15px;
+    color: var(--muted-2);
+    line-height: 1.75;
+    margin-bottom: 26px;
+}
+
+.pp-facts {
+    margin-top: 4px;
+}
+
+/* A key/value row pairing an amount with a duration ("270,000 ֏ · 6 months") is long
+ enough to collide with its own key on a narrow card — letting the row wrap as a whole
+ reads cleanly at any width. */
+.pp-facts .kv {
+    flex-wrap: wrap;
+    row-gap: 4px;
+}
+
+.pp-facts .kv .v {
+    min-width: 0;
+}
+
+.pp-payments {
+    grid-column: 1 / -1;
+}
+
+.pp-card {
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+/* Coverage list — the same small set policy-detail.css already defines for its own
+ calculator card, duplicated here rather than shared: the two pages load different CSS
+ files by this set's own one-file-per-page convention, and it's four rules of pure
+ display styling with nothing left to drift. */
+.cov-title {
+    font-size: 21px;
+    font-weight: 500;
+    margin-bottom: 18px;
+}
+
+.cov-title.mt {
+    margin-top: 28px;
+}
+
+.cov-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.cov-list li {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+}
+
+.cov-n {
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.cov-s {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 1px;
+}
+
+.os-count {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+@media (max-width: 1020px) {
+    .pp-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .pp-head {
+        flex-wrap: wrap;
+    }
+
+    .pp-head > span.status-pill {
+        margin-left: 0;
+    }
+}
+
+/* base.css collapses .info-grid to 2 columns at 900px — the moment it does, a lone third
+ box (Max Coverage, nothing beside it) must span both instead of sitting alone. */
+@media (max-width: 900px) {
+    .pp-info .info-box:last-child {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 480px) {
+    .pp-hero {
+        padding: 16px;
+        margin-bottom: 14px;
+    }
+
+    .pp-head {
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .pp-head h1 {
+        font-size: 18px;
+    }
+
+    .pp-ref {
+        font-size: 12px;
+    }
+
+    .pp-info {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .pp-info .info-box {
+        padding: 10px 12px;
+    }
+
+    .pp-info .k {
+        font-size: 10px;
+    }
+
+    .pp-info .v {
+        font-size: 13px;
+    }
+
+    .pp-actions {
+        margin-top: 14px;
+    }
+
+    .pp-actions .btn {
+        flex: 1 1 auto;
+    }
+
+    .pp-due {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px 18px;
+    }
+
+    .pp-due-v {
+        font-size: 19px;
+    }
+
+    .pp-due .btn {
+        width: 100%;
+    }
+
+    .pp-grid {
+        gap: 14px;
+    }
+
+    .pp-desc {
+        font-size: 13px;
+        margin-bottom: 16px;
+    }
+
+    .pp-cancel-confirm {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+
+    .pp-cancel-confirm-actions {
+        justify-content: center;
+    }
+}

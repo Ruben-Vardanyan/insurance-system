@@ -51,7 +51,6 @@ js/cards.js  sample.js      shared card renderers, sample-data localiser
 js/card-form.js             card number formatting + network detection
 js/pages/*.js               scripts for pages that have behaviour (the static ones need none)
 locales/*.js                translations, one file per language (window.I18N.<code>)
-tools/                      one-off page helpers (i18n titles, page wiring)
 ```
 
 ## Translations

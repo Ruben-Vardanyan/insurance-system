@@ -187,43 +187,11 @@
     white-space: nowrap;
 }
 
-/* Coverage list — the same small set policy-detail.css already defines for its own
- calculator card, duplicated here rather than shared: the two pages load different CSS
- files by this set's own one-file-per-page convention, and it's four rules of pure
- display styling with nothing left to drift. */
-.cov-title {
-    font-size: 21px;
-    font-weight: 500;
-    margin-bottom: 18px;
-}
 
-.cov-title.mt {
-    margin-top: 28px;
-}
 
-.cov-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-}
 
-.cov-list li {
-    display: flex;
-    gap: 14px;
-    align-items: center;
-}
 
-.cov-n {
-    font-size: 16px;
-    font-weight: 500;
-}
 
-.cov-s {
-    font-size: 14px;
-    color: var(--muted);
-    margin-top: 1px;
-}
 
 .os-count {
     color: var(--muted);

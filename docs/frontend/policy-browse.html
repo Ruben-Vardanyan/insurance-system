@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="browse.title">InsureNow — Browse Policies</title>
+    <title data-i18n="browse.title">Browse Policies — InsureNow</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"/>
     <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
@@ -30,13 +30,15 @@
         <!-- GET, so no CSRF token: that belongs on state-changing POSTs only. Hidden inputs
                  mirror every aside filter in the live app, so a plain "Search" doesn't drop them. -->
         <form class="search-row" method="get" action="policy-browse.html">
+            <!-- The holder carries `hidden` (display:none) so it is not a flex item: an empty
+                     visible span here takes its own 14px .search-row gap and narrows the search box.
+                     The inputs inside still submit — `hidden` does not affect form data. -->
+            <span id="searchHidden" hidden></span>
             <div class="search-box">
                 <span>🔍</span>
                 <input type="text" name="q" id="searchInput" placeholder="Search by policy name, company, or type..."
                        data-i18n-attr="placeholder:browse.searchPlaceholder"/>
             </div>
-            <span id="searchHidden"></span>
-            <span id="searchHidden"></span>
             <button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
         </form>
         <!-- Chips are links, not buttons: filtering is navigation, so the URL stays
@@ -65,9 +67,9 @@
             </button>
 
             <form class="filters" id="filtersPanel" method="get" action="policy-browse.html">
+                <span id="filtersHidden" hidden></span>
                 <h2 class="f-title" data-i18n="filters.title">Filters</h2>
                 <div class="f-count" id="foundCount">Found: 12</div>
-                <span id="filtersHidden"></span>
 
                 <div class="f-group">
                     <div class="f-head"><span data-i18n="filters.priceRange">Price Range</span><a class="f-clear"
@@ -143,7 +145,7 @@
                          which establishes a scroll container, so it simply sits at the end instead. -->
                 <div class="filters-actions">
                     <button class="btn btn-primary btn-block" type="submit" data-i18n="filters.apply">Filter</button>
-                    <a class="btn btn-outline btn-block f-reset" href="policy-browse.html" data-i18n="filters.clear">Clear</a>
+                    <a class="btn btn-outline btn-block f-reset" href="policy-browse.html" data-i18n="filters.reset">Clear</a>
                 </div>
             </form>
         </div>
@@ -152,7 +154,7 @@
             <!-- Six per page (D12), cheapest first, two per row (D15). Same shared card as home
                      and company-detail — two stats, "from X AMD", no Top Pick badge. -->
             <div class="policy-grid" id="policyGrid"></div>
-            <p class="co-empty" id="emptyNote" hidden data-i18n="browse.empty">No policies match your filters.</p>
+            <div class="card co-empty" id="emptyNote" hidden data-i18n="browse.empty">No policies match your filters.</div>
             <nav class="pager" id="pager" hidden></nav>
         </div>
 

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="companies.title">InsureNow — Insurance Companies</title>
+    <title data-i18n="companies.title">Insurance Companies — InsureNow</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"/>
     <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
@@ -28,12 +28,14 @@
         </div>
         <!-- GET, so no CSRF token: that belongs on state-changing POSTs only -->
         <form class="search-row" method="get" action="company-list.html">
+            <!-- `hidden` keeps the holder out of the flex row: a visible empty span takes its own
+                     14px .search-row gap and narrows the search box. Its inputs still submit. -->
+            <span id="searchHidden" hidden></span>
             <div class="search-box">
                 <span>🔍</span>
                 <input type="text" name="q" id="searchInput" placeholder="Search company"
                        data-i18n-attr="placeholder:companies.searchPlaceholder"/>
             </div>
-            <span id="searchHidden"></span>
             <button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
         </form>
         <!-- Chips are links, not buttons: filtering is navigation, so the URL stays
@@ -45,7 +47,7 @@
 <div class="page">
     <div class="wrap">
         <div class="company-grid" id="companyGrid"></div>
-        <p class="co-empty" id="emptyNote" hidden data-i18n="companies.empty">No companies match your search.</p>
+        <div class="card co-empty" id="emptyNote" hidden data-i18n="companies.empty">No companies match your search.</div>
     </div>
 </div>
 

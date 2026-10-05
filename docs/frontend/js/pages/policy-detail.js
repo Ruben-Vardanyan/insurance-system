@@ -24,77 +24,21 @@
     const termUnit = isTravel ? 'days' : 'months';
     const session = window.Auth.session();
 
-    // ---- per-type calculator config (mirrors utils/calculatorConfig.js) ----
-    const yesNo = (first) => (first === 'yes'
-        ? [{value: 'true', key: 'yes'}, {value: 'false', key: 'no'}]
-        : [{value: 'false', key: 'no'}, {value: 'true', key: 'yes'}]);
-    const boolOptions = (opts) => opts.map((o) => ({value: o.value, label: t('detail.calc.option.bool.' + o.key)}));
-    const opt = (value, key) => ({value, label: t('detail.calc.option.' + key)});
-    const AGE_BANDS = [
-        opt('18-30', 'ageBand.eighteenToThirty'), opt('31-45', 'ageBand.thirtyOneToFortyFive'),
-        opt('46-60', 'ageBand.fortySixToSixty'), opt('60+', 'ageBand.sixtyPlus'),
-    ];
-
-    const CONFIG = {
-        1: {
-            risks: [{
-                key: 'vehicleAgeBand', label: 'detail.calc.field.vehicleAgeBand', def: '0-3', options: [
-                    opt('0-3', 'vehicleAgeBand.zeroToThree'), opt('4-10', 'vehicleAgeBand.fourToTen'), opt('11+', 'vehicleAgeBand.elevenPlus')]
-            }],
-            ladder: [1, 3, 6, 12], defaultDuration: 12, hint: 'detail.calc.hint.auto',
-        },
-        2: {
-            risks: [
-                {key: 'ageBand', label: 'detail.calc.field.ageBandHealth', def: '18-30', options: AGE_BANDS},
-                {key: 'chronic', label: 'detail.calc.field.chronic', def: 'false', options: boolOptions(yesNo('no'))},
-            ],
-            ladder: [3, 6, 12], defaultDuration: 12, hint: 'detail.calc.hint.health',
-        },
-        3: {
-            risks: [
-                {key: 'ageBand', label: 'detail.calc.field.ageBandLife', def: '18-30', options: AGE_BANDS},
-                {key: 'smoker', label: 'detail.calc.field.smoker', def: 'false', options: boolOptions(yesNo('no'))},
-            ],
-            ladder: [12, 60, 120, 240], defaultDuration: 240, hint: 'detail.calc.hint.life',
-        },
-        4: {
-            risks: [
-                {
-                    key: 'buildingAge', label: 'detail.calc.field.buildingAge', def: '<10', options: [
-                        opt('<10', 'buildingAge.under10'), opt('10-30', 'buildingAge.tenToThirty'), opt('30+', 'buildingAge.thirtyPlus')]
-                },
-                {
-                    key: 'securitySystem',
-                    label: 'detail.calc.field.securitySystem',
-                    def: 'true',
-                    options: boolOptions(yesNo('yes'))
-                },
-            ],
-            ladder: [3, 6, 12], defaultDuration: 12, hint: 'detail.calc.hint.property',
-        },
-        5: {
-            risks: [{
-                key: 'travellerAge', label: 'detail.calc.field.travellerAge', def: 'under65', options: [
-                    opt('under65', 'travellerAge.under65'), opt('65+', 'travellerAge.sixtyFivePlus')]
-            }],
-            ladder: [7, 14, 30, 60, 90, 180], defaultDuration: 7, hint: 'detail.calc.hint.travel',
-        },
+    // ---- per-type calculator config (js/calc-config.js, a copy of utils/calculatorConfig.js) ----
+    const config = window.CalcConfig.get(policy.policy_type_id);
+    const cfg = {
+        risks: config.riskInputs.map((r) => ({
+            key: r.key,
+            label: r.labelKey,
+            def: r.defaultValue,
+            options: r.options.map((o) => ({value: o.value, label: t(o.labelKey)})),
+        })),
+        ladder: config.durationLadder,
+        defaultDuration: config.defaultDuration,
+        hint: config.hintKey,
     };
-    const cfg = CONFIG[policy.policy_type_id];
 
-    // Duration labels: "1 year" not "12 months"; form 'of' is the phrase-ready one (Armenian inflects).
-    const NAMED_MONTHS = {1: 'month1', 3: 'months3', 6: 'months6'};
-    const NAMED_YEARS = {1: 'year1', 5: 'years5', 10: 'years10', 20: 'years20'};
-
-    function durationLabel(value, form) {
-        const ns = form === 'of' ? 'detail.calc.durationOf.' : 'detail.calc.duration.';
-        if (isTravel) return t(ns + 'days', {n: value});
-        if (value % 12 === 0) {
-            const years = value / 12;
-            return NAMED_YEARS[years] ? t(ns + NAMED_YEARS[years]) : t(ns + 'yearsN', {n: years});
-        }
-        return NAMED_MONTHS[value] ? t(ns + NAMED_MONTHS[value]) : t(ns + 'monthsN', {n: value});
-    }
+    const durationLabel = (value, form) => window.CalcConfig.durationLabel(value, baseTerm.unit, form);
 
     const range = isTravel
         ? {min: policy.min_duration_days, max: policy.max_duration_days}
@@ -112,32 +56,41 @@
     const covered = coverage.filter((r) => r.covered);
     const excluded = coverage.filter((r) => !r.covered);
 
+    // name="" as on the live form (it submits the selection to /payment); harmless here.
     const riskField = (r) => `
 					<div class="field">
 						<label for="${r.key}">${esc(t(r.label))}</label>
-						<select id="${r.key}" class="risk-input">
+						<select id="${r.key}" name="${r.key}" class="risk-input">
 							${r.options.map((o) => `<option value="${esc(o.value)}"${o.value === r.def ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}
 						</select>
 					</div>`;
 
+    // Full width when the risk inputs fill whole rows (two of them), so it never sits alone
+    // in half a row — views/policy-detail.ejs's `riskInputs.length % 2 === 0 ? ' full'`.
     const durationField = `
-					<div class="field">
+					<div class="field${cfg.risks.length % 2 === 0 ? ' full' : ''}">
 						<label for="duration">${esc(t('detail.calc.field.duration'))}</label>
-						<select id="duration">
+						<select id="duration" name="duration">
 							${ladder.map((v) => `<option value="${v}" data-term-label="${esc(durationLabel(v, 'of'))}"${v === defaultDuration ? ' selected' : ''}>${esc(durationLabel(v))}</option>`).join('')}
 						</select>
 					</div>`;
 
+    // Initial state from the default term, same 12-month line as shared/pricing.js; and the
+    // percent only appears when there is one — Term Life (0%) reads "Annual", not "0% off".
+    const annualByDefault = defaultDuration >= 12;
+    const annualLabel = policy.annual_discount_percent > 0
+        ? t('detail.calc.paymentFrequency.annual', {percent: policy.annual_discount_percent})
+        : t('detail.calc.paymentFrequency.annualPlain');
     const frequencyField = allowsFrequency ? `
 					<div class="field full">
 						<label id="paymentFrequencyLabel">${esc(t('detail.calc.field.paymentFrequency'))}</label>
 						<div class="chip-row freq-toggle" role="radiogroup" aria-labelledby="paymentFrequencyLabel">
 							<input type="radio" name="paymentFrequency" id="freqMonthly" value="monthly" class="freq-radio" checked>
 							<label for="freqMonthly" class="chip">${esc(t('detail.calc.paymentFrequency.monthly'))}</label>
-							<input type="radio" name="paymentFrequency" id="freqAnnual" value="annual" class="freq-radio">
-							<label for="freqAnnual" class="chip" id="freqAnnualLabel">${esc(t('detail.calc.paymentFrequency.annual', {percent: policy.annual_discount_percent}))}</label>
-							<input type="radio" name="paymentFrequency" id="freqOnce" value="once" class="freq-radio" disabled>
-							<label for="freqOnce" class="chip" id="freqOnceLabel" hidden>${esc(t('detail.calc.paymentFrequency.once'))}</label>
+							<input type="radio" name="paymentFrequency" id="freqAnnual" value="annual" class="freq-radio"${annualByDefault ? '' : ' disabled'}>
+							<label for="freqAnnual" class="chip" id="freqAnnualLabel"${annualByDefault ? '' : ' hidden'}>${esc(annualLabel)}</label>
+							<input type="radio" name="paymentFrequency" id="freqOnce" value="once" class="freq-radio"${annualByDefault ? ' disabled' : ''}>
+							<label for="freqOnce" class="chip" id="freqOnceLabel"${annualByDefault ? ' hidden' : ''}>${esc(t('detail.calc.paymentFrequency.once'))}</label>
 						</div>
 					</div>` : '';
 
@@ -145,34 +98,49 @@
         ? `<div class="step-row total"><div class="step-label">${esc(t('detail.calc.step.total'))}</div><div class="step-val" id="calcTotal">—</div></div>`
         : `<div class="step-row total"><div class="step-label" id="calcPeriodLabel">${esc(t('detail.calc.step.periodMonthly'))}</div><div class="step-val" id="calcPeriodTotal">—</div></div>`;
 
-    const sideBreakdown = isTravel
+    // Same rows as the live sidebar: before-discount and discount for every type (hidden by
+    // updateSidebar unless a discount applies), and the discount row carries its percent,
+    // which this compact row has no sub-line to state otherwise.
+    const sideBreakdown = `<div class="kv" id="sSubRow"><span class="k">${esc(t('detail.calc.step.beforeDiscount'))}</span><span class="v" id="sSub">—</span></div>
+					<div class="kv" id="sDiscRow"><span class="k">${esc(t('detail.calc.step.discountWithPercent', {percent: policy.annual_discount_percent}))}</span><span class="v green" id="sDisc">—</span></div>
+					${isTravel
         ? `<div class="kv total"><span class="k">${esc(t('detail.calc.step.total'))}</span><span class="v" id="sTotal">—</span></div>`
-        : `<div class="kv" id="sSubRow"><span class="k">${esc(t('detail.calc.step.beforeDiscount'))}</span><span class="v" id="sSub">—</span></div>
-					<div class="kv" id="sDiscRow"><span class="k">${esc(t('detail.calc.step.discount'))}</span><span class="v green" id="sDisc">—</span></div>
-					<div class="kv" id="sTermRow"><span class="k" id="sTermLabel">—</span><span class="v" id="sTerm">—</span></div>
-					<div class="kv total"><span class="k" id="sPeriodLabel">${esc(t('detail.calc.step.periodMonthly'))}</span><span class="v" id="sPeriod">—</span></div>`;
+        : `<div class="kv" id="sTermRow"><span class="k" id="sTermLabel">—</span><span class="v" id="sTerm">—</span></div>
+					<div class="kv total"><span class="k" id="sPeriodLabel">${esc(t('detail.calc.step.periodMonthly'))}</span><span class="v" id="sPeriod">—</span></div>`}`;
 
-    const buyHref = session ? 'payment.html' : 'login.html?next=payment.html';
+    // Logged in: Buy SUBMITS the page's GET form, so the calculator's selection (term, plan,
+    // risk options — every control carries a name) travels to payment.html in the query
+    // string, as on the live page. There is no price field: checkout re-prices from these.
+    // Guest: the hint first, then a btn-light button that goes to login and comes back here
+    // afterwards — the live page's /login?next= link.
+    const buyBlock = session
+        ? `<input type="hidden" name="slug" value="${esc(policy.slug)}">
+				<button type="submit" class="btn btn-primary btn-block btn-lg side-buy">${esc(t('detail.buyPolicy'))}</button>`
+        : `<div class="side-note">${esc(t('detail.loginToBuyHint'))}</div>
+				<a class="btn btn-light btn-block btn-lg side-buy side-buy-guest" href="login.html?next=${encodeURIComponent(C.policyHref(policy))}">${esc(t('detail.buyPolicy'))}</a>`;
+    const details = localize(policy, 'details');
     const basePriceLabel = isTravel
         ? t('detail.basePricePerDays', {days: baseTerm.perDays})
         : t('detail.basePriceMonthly');
 
-    document.title = `InsureNow — ${localize(policy, 'title')}`;
+    document.title = `${localize(policy, 'title')} — InsureNow`;
 
+    // A plain GET form, not a link with a hardcoded query string: Buy has to carry whatever
+    // the customer selected in the calculator through to checkout (views/policy-detail.ejs).
     root.innerHTML = `
-	<div class="wrap detail-grid">
+	<form class="wrap detail-grid" method="get" action="payment.html">
 		<div class="detail-main">
 
 			<div class="card">
 				<div class="pd-head">
-					<div class="logo-tile">${esc(localize(company, 'name').trim().charAt(0).toUpperCase())}</div>
+					${C.logoTile(company)}
 					<div>
-						<div class="pd-company"><a href="${C.companyHref(company)}">${esc(localize(company, 'name'))}</a> · ★ ${Number(company.rating).toFixed(1)}</div>
+						<div class="pd-company">${esc(localize(company, 'name'))} · ★ ${Number(company.rating).toFixed(1)}</div>
 						<h1 class="pd-name">${esc(localize(policy, 'title'))}</h1>
 					</div>
 				</div>
 				${C.typePill(type)}
-				<p class="pd-desc">${esc(localize(policy, 'details'))}</p>
+				${details ? `<p class="pd-desc">${esc(details)}</p>` : ''}
 				<div class="pd-stats">
 					<div><div class="s-v">${esc(formatCoverage(policy.max_coverage_amount))}</div><div class="s-k">${esc(t('policy.maxCoverage'))}</div></div>
 					<div><div class="s-v">${esc(formatDurationRange(policy.min_duration_days, policy.max_duration_days))}</div><div class="s-k">${esc(t('detail.durationRange'))}</div></div>
@@ -183,9 +151,8 @@
 			<div class="card">
 				<h2 class="cov-title">${esc(t('detail.whatsCovered'))}</h2>
 				<ul class="cov-list">${covered.map(coverageItem).join('')}</ul>
-				${excluded.length ? `
 				<h2 class="cov-title mt">${esc(t('detail.notCovered'))}</h2>
-				<ul class="cov-list">${excluded.map(coverageItem).join('')}</ul>` : ''}
+				<ul class="cov-list">${excluded.map(coverageItem).join('')}</ul>
 			</div>
 
 			<div class="card" id="calcCard">
@@ -216,16 +183,15 @@
 		</div>
 
 		<aside class="detail-side">
-			<div class="card side-card">
+			<div class="card">
 				<div class="side-price serif"><span id="sidePrice">—</span> <small>${esc(t('detail.currency'))}</small></div>
-				<div class="side-note" id="sideNote">${esc(t('detail.sideNote'))}</div>
+				<div class="side-note" id="sideNote">${esc(t(allowsFrequency ? 'detail.sideNoteMonthly' : 'detail.sideNote'))}</div>
 
 				<div class="side-breakdown">
 					${sideBreakdown}
 				</div>
 
-				<a class="btn btn-primary btn-block btn-lg side-buy" href="${buyHref}">${esc(t('detail.buyPolicy'))}</a>
-				${session ? '' : `<p class="side-note" style="text-align:center;margin-top:8px">${esc(t('detail.loginToBuyHint'))}</p>`}
+				${buyBlock}
 				<button type="button" class="btn btn-outline btn-block js-compare-toggle"
 					data-policy-id="${policy.id}" data-policy-type-id="${policy.policy_type_id}"
 					data-add-label="${esc(t('detail.addToCompare'))}">${esc(t('detail.addToCompare'))}</button>
@@ -236,7 +202,7 @@
 				</ul>
 			</div>
 		</aside>
-	</div>`;
+	</form>`;
 
     // ---- calculator (adapted from the real app's public/js/pages/policy-detail.js) ----
     const strings = {
@@ -418,14 +384,15 @@
 
     function updateSidebar(result) {
         document.getElementById('sidePrice').textContent = fmt0.format(result.period ? result.period.amount : result.total);
-        const sTotal = document.getElementById('sTotal');
-        if (sTotal) sTotal.textContent = fmt0.format(result.total);
-        if (!result.period) return;
-
+        // Before-discount and discount rows exist for every type; shown only when a
+        // discount actually comes off (never for Travel, monthly, or paying in full).
         document.getElementById('sSubRow').hidden = !result.discountEligible;
         document.getElementById('sSub').textContent = fmtExact.format(result.subtotal);
         document.getElementById('sDiscRow').hidden = !result.discountEligible;
         if (result.discountEligible) document.getElementById('sDisc').textContent = '−' + fmtExact.format(result.discountAmount);
+        const sTotal = document.getElementById('sTotal');
+        if (sTotal) sTotal.textContent = fmt0.format(result.total);
+        if (!result.period) return;
 
         const termRow = document.getElementById('sTermRow');
         termRow.hidden = result.period.count === 1;

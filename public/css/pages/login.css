@@ -1,10 +1,14 @@
 /* LOGIN */
-/* Vertical padding is fluid (vh-based) rather than a fixed 80px so the card can
-   sit comfortably on a short viewport — e.g. a phone in landscape — without
-   pushing the page into a scroll it doesn't need. */
+/* Top-aligned a fixed 40px under the nav, like every other page's content — not
+   vertically centred. Centred, the card floated in the middle of whatever height
+   .page's flex:1 handed it, so the gap above it grew with the window (129px at
+   900px tall), and the forced clamp(…, 8vh, 80px) padding on top of that pushed the
+   footer below the fold on shorter screens: a scroll that only revealed empty space.
+   The leftover height now sits below the card, where the sticky footer absorbs it. */
 .auth-page {
-  display: flex; align-items: center; justify-content: center;
-  padding: clamp(20px, 8vh, 80px) 16px;
+  display: flex; align-items: flex-start; justify-content: center;
+  /* Same 40/32 as register.css, which needs the smaller bottom value to fit at 900px. */
+  padding: 40px 16px 32px;
 }
 .auth-card {
   background: var(--surface); border: 1px solid var(--border);

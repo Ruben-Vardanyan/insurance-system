@@ -46,13 +46,34 @@ document.addEventListener('DOMContentLoaded', function () {
     // here, not the ISO code for it — see utils/format.js) — same mapping, client-side.
     const LOCALE_TAGS = { am: 'hy-AM', en: 'en-US', ru: 'ru-RU' };
     const locale = document.documentElement.lang;
-    const fmt0 = new Intl.NumberFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, { maximumFractionDigits: 0 });
+    // Chrome ships no Armenian number data, so hy-AM silently falls back to en-US ("25,000")
+    // while the server-rendered figures on the same page (utils/format.js, Node with full ICU)
+    // read "25 000" — the calculator changed format the moment it recalculated. Rebuild
+    // CLDR's Armenian form from en-US output instead: digits grouped with a no-break space,
+    // comma for decimals ("25 000", "34 285,71"), and 4-digit numbers left ungrouped (CLDR
+    // minimumGroupingDigits = 2: "8000", but "12 500").
+    function numberFormatter(maximumFractionDigits) {
+        const tag = LOCALE_TAGS[locale] || LOCALE_TAGS.am;
+        if (tag !== LOCALE_TAGS.am) {
+            return new Intl.NumberFormat(tag, { maximumFractionDigits });
+        }
+        const grouped = new Intl.NumberFormat('en-US', { maximumFractionDigits });
+        const plain = new Intl.NumberFormat('en-US', { maximumFractionDigits, useGrouping: false });
+        return {
+            format: function (n) {
+                return (Math.abs(Number(n)) < 10000 ? plain : grouped).format(n)
+                    .replace(/[,.]/g, function (c) { return c === ',' ? ' ' : ','; });
+            },
+        };
+    }
+
+    const fmt0 = numberFormatter(0);
     // The rows above the total are the EXACT, pre-rounding figures, so they keep their
     // fraction: a 30-day trip really is 34,285.71, and printing 34,286 there made the
     // subtotal look like it disagreed with the lines feeding it. Only rounded to whole
     // drams at the end, where fmt0 takes over. No minimumFractionDigits -- a term that
     // works out whole (540,000) has no fraction to show and shouldn't grow a ".00".
-    const fmtExact = new Intl.NumberFormat(LOCALE_TAGS[locale] || LOCALE_TAGS.am, { maximumFractionDigits: 2 });
+    const fmtExact = numberFormatter(2);
 
     function interpolate(str, params) {
         return str.replace(/\{\{(\w+)\}\}/g, function (match, token) {

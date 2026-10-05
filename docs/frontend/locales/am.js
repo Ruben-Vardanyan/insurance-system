@@ -271,8 +271,7 @@ window.I18N.am = {
 		"termsLink": "ծառայության պայմանները",
 		"and": "և",
 		"privacyLink": "գաղտնիության քաղաքականությունը",
-		"showPassword": "Ցույց տալ գաղտնաբառը",
-		"demoHint": "Դեմո հաշիվներ — ադմին՝ admin@admin.com / root123456 · հաճախորդ՝ user@user.com / root"
+		"showPassword": "Ցույց տալ գաղտնաբառը"
 	},
 	"checkout": {
 		"title": "Վճարում",

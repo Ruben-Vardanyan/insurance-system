@@ -48,6 +48,9 @@
    same way — the amount paid stays the headline. */
 .conf-pay .kv:not(.total) .v { font-weight: 400; }
 .conf-pay { border-top: 1px solid var(--border); padding-top: 6px; }
+/* The "× 6" instalment count. Same rule as payment.css's, which this page does not load —
+   without it the count rendered at full weight and colour beside the amount it qualifies. */
+.os-count { color: var(--muted); font-weight: 400; }
 
 
 /* PHONES.

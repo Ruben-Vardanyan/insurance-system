@@ -22,22 +22,20 @@
     const root = document.getElementById('compareRoot');
     const MAX = window.Compare.MAX;
 
-    document.title = `InsureNow — ${t('compare.title')}`;
+    document.title = `${t('compare.title')} — InsureNow`;
 
-    // The cheapest option of every risk input — what the detail page's calculator opens on.
-    const CHEAPEST = {
-        1: {vehicleAgeBand: '0-3'},
-        2: {ageBand: '18-30', chronic: 'false'},
-        3: {ageBand: '18-30', smoker: 'false'},
-        4: {buildingAge: '<10', securitySystem: 'true'},
-        5: {travellerAge: 'under65'},
-    };
-
+    // A year at the CHEAPEST configuration — each risk input's defaultValue in js/calc-config.js,
+    // the same defaults the detail page's calculator opens on (compareController.js#annualTotalOf).
     function annualTotalOf(policy) {
         if (window.basePriceTerm(policy.policy_type_id).unit === 'days') return null;
         const range = window.monthRangeOf(policy);
         if (12 < range.min || 12 > range.max) return null;
-        const inputs = Object.assign({months: 12, paymentFrequency: 'monthly'}, CHEAPEST[policy.policy_type_id]);
+        const config = window.CalcConfig.get(policy.policy_type_id);
+        if (!config) return null;
+        const inputs = {months: 12, paymentFrequency: 'monthly'};
+        config.riskInputs.forEach((input) => {
+            inputs[input.key] = input.defaultValue;
+        });
         return window.calculatePremium(policy, inputs).total;
     }
 
@@ -82,7 +80,7 @@
         return `<td>
 			<div class="cmp-pick">
 				<div class="cp-head">
-					<div class="logo-tile sm">${esc(C.companyName(company).trim().charAt(0).toUpperCase())}</div>
+					${C.logoTile(company, 'sm')}
 					<div class="cp-company">${esc(C.companyName(company))}<br/>★ ${Number(company.rating).toFixed(1)}</div>
 					<button type="button" class="cmp-remove js-compare-remove" data-policy-id="${policy.id}" aria-label="${esc(t('compare.removeFromComparison', {title}))}">×</button>
 				</div>

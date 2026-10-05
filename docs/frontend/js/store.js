@@ -3,6 +3,7 @@
 //   insurenow.users             accounts created on the Sign-Up page
 //   insurenow.locale            'am' | 'en' | 'ru'
 //   insurenow.compareSelection  [{ id, policyTypeId }]  (max 3, one policy type)
+//   insurenow.purchases / insurenow.billing  — see Purchases below
 (function () {
     const PREFIX = 'insurenow.';
     const memory = {}; // fallback when storage is blocked (private window, file:// quirks)
@@ -81,7 +82,8 @@
             if (!String(firstName || '').trim()) return {error: 'validation.firstNameRequired', field: 'firstName'};
             if (!String(lastName || '').trim()) return {error: 'validation.lastNameRequired', field: 'lastName'};
             if (!EMAIL_RE.test(String(email || '').trim())) return {error: 'validation.invalidEmail', field: 'email'};
-            if (!/^\+?[0-9 ()-]{7,20}$/.test(String(phone || '').trim())) return {
+            // Same pattern as the live server (controllers/authController.js registerValidators).
+            if (!/^[0-9+\-() ]{7,20}$/.test(String(phone || '').trim())) return {
                 error: 'validation.invalidPhone',
                 field: 'phone'
             };
@@ -119,7 +121,9 @@
         // Mirrors middleware/auth.js: requireAuth, requireAdmin, redirectIfAuthenticated.
         requireAuth() {
             if (Auth.isLoggedIn()) return true;
-            window.location.replace('login.html?next=' + encodeURIComponent(page()));
+            // The query string too: checkout's ?slug=&duration=&… IS the order, and losing it
+            // would land the customer back on an empty payment page after logging in.
+            window.location.replace('login.html?next=' + encodeURIComponent(page() + window.location.search));
             return false;
         },
         requireAdmin() {
@@ -182,7 +186,60 @@
         if (e.key === PREFIX + 'compareSelection') emitCompare();
     });
 
+    // ----------------------------------------------------------- purchases
+    // What the live POST /purchase transaction writes, kept in the browser instead:
+    //   insurenow.purchases  [{ id, reference, userEmail, policyId, startDate, endDate,
+    //                           statusName, calculatedPrice, ratingInputs, billingDetails,
+    //                           paymentFrequency, discountPercent, discountAmount,
+    //                           nextPaymentDate, payment: { method, provider, first4,
+    //                           last4, amount, date } }]
+    //   insurenow.billing    { <email>: { country, city, address, idDocumentNumber } }
+    // Dates are 'YYYY-MM-DD' calendar strings, as in the DATE columns. Only the card's first
+    // and last four digits are kept — never the full number, the expiry or the CVV.
+    const SEEDED_PURCHASES = 11; // docs/db/seed_data.sql's purchased_policy rows
+
+    // INS-<year>-<id padded to 5> — utils/references.js#formatPolicyReference.
+    const policyReference = (year, id) => `INS-${year}-${String(id).padStart(5, '0')}`;
+
+    const Purchases = {
+        // The new record, with its id and reference. Ids continue after the seeded rows.
+        add(record) {
+            const list = read('purchases', []);
+            const id = list.reduce((max, p) => Math.max(max, p.id), SEEDED_PURCHASES) + 1;
+            const saved = Object.assign({id, reference: policyReference(Number(record.startDate.slice(0, 4)), id)}, record);
+            write('purchases', list.concat(saved));
+            return saved;
+        },
+        // Owner-scoped, like the live query's `WHERE pp.id = ? AND pp.user_id = ?`: someone
+        // else's purchase id simply finds nothing.
+        getForUser(id, email) {
+            const wanted = String(email || '').toLowerCase();
+            return read('purchases', []).find((p) => p.id === Number(id) && p.userEmail.toLowerCase() === wanted) || null;
+        },
+        // The billing details last used, so the next checkout is pre-filled — the live app
+        // saves them onto the `user` row inside the purchase transaction.
+        billingFor(email) {
+            return read('billing', {})[String(email || '').toLowerCase()] || null;
+        },
+        saveBilling(email, billing) {
+            const all = read('billing', {});
+            all[String(email || '').toLowerCase()] = billing;
+            write('billing', all);
+        },
+    };
+
     window.Store = Store;
     window.Auth = Auth;
     window.Compare = Compare;
+    window.Purchases = Purchases;
+
+    // No-flash first paint. The markup ships English placeholders and an empty header slot;
+    // layout.js, i18n.js and the page scripts fill them in at the end of <body>. Keeping the
+    // body hidden until main.js reveals it means a language switch (a reload) goes straight
+    // from the old page to the finished translated one — like the real app, whose server
+    // sends every page already rendered. Set here, in JS, so the page still shows with JS off;
+    // the timeout reveals it anyway if a script throws before main.js gets the chance.
+    const root = document.documentElement;
+    root.classList.add('i18n-pending');
+    setTimeout(() => root.classList.remove('i18n-pending'), 1500);
 })();

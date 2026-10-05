@@ -15,8 +15,22 @@
     const NBSP = ' ';
     const DRAM = window.InsureData ? window.InsureData.DRAM : '֏';
 
-    const stored = window.Store ? window.Store.read('locale', FALLBACK) : FALLBACK;
-    const locale = LOCALES.includes(stored) ? stored : FALLBACK;
+    // Same order as the real app (middleware/i18n.js resolveLocale): the saved choice, then
+    // the browser's languages (its Accept-Language), then Armenian. Browsers send 'hy' for
+    // Armenian, never the app's internal 'am' code.
+    const BROWSER_MAP = {hy: 'am', en: 'en', ru: 'ru'};
+
+    function browserLocale() {
+        const tags = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+        for (const tag of tags) {
+            const mapped = BROWSER_MAP[String(tag).toLowerCase().split('-')[0]];
+            if (mapped) return mapped;
+        }
+        return null;
+    }
+
+    const stored = window.Store ? window.Store.read('locale', null) : null;
+    const locale = LOCALES.includes(stored) ? stored : (browserLocale() || FALLBACK);
     document.documentElement.lang = LANG_ATTR[locale];
 
     function lookup(dict, key) {
@@ -41,7 +55,23 @@
         return row[`${field}_${locale}`] || row[`${field}_${FALLBACK}`] || '';
     }
 
-    const numberFormat = new Intl.NumberFormat(LOCALE_TAGS[locale], {maximumFractionDigits: 0});
+    // Chrome ships no Armenian number data either, so hy-AM silently falls back to "25,000".
+    // The real app formats on the server (Node, full ICU), which gives CLDR's Armenian form:
+    // digits grouped with a no-break space, comma for decimals ("25 000", "12,5"). Rebuild that
+    // from en-US output so both look the same in every browser. Armenian also leaves 4-digit
+    // numbers ungrouped (CLDR minimumGroupingDigits = 2): "8000", "3650", but "12 500".
+    function numberFormatter(maximumFractionDigits) {
+        const native = new Intl.NumberFormat(LOCALE_TAGS[locale], {maximumFractionDigits});
+        if (locale !== 'am') return native;
+        const grouped = new Intl.NumberFormat('en-US', {maximumFractionDigits});
+        const plain = new Intl.NumberFormat('en-US', {maximumFractionDigits, useGrouping: false});
+        return {
+            format: (n) => (Math.abs(Number(n)) < 10000 ? plain : grouped).format(n)
+                .replace(/[,.]/g, (c) => (c === ',' ? NBSP : ',')),
+        };
+    }
+
+    const numberFormat = numberFormatter(0);
 
     // "45 000 ֏" — a no-break space keeps the symbol next to its number.
     function formatAmd(amount) {
@@ -91,7 +121,7 @@
         const scope = root || document;
         scope.querySelectorAll('[data-i18n]').forEach((el) => {
             const text = t(el.dataset.i18n, parseParams(el));
-            el.textContent = el.tagName === 'TITLE' ? `InsureNow — ${text}` : text;
+            el.textContent = el.tagName === 'TITLE' ? `${text} — InsureNow` : text;
         });
         scope.querySelectorAll('[data-i18n-attr]').forEach((el) => {
             const params = parseParams(el);
@@ -122,7 +152,7 @@
         formatDurationRange,
         formatDate,
         numberFormat,
-        exactFormat: new Intl.NumberFormat(LOCALE_TAGS[locale], {maximumFractionDigits: 2}),
+        exactFormat: numberFormatter(2),
     };
     window.t = t;
     window.esc = escapeHtml;

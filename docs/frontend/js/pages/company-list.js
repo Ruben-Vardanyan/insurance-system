@@ -7,7 +7,9 @@
 
     const query = new URLSearchParams(window.location.search);
     const q = (query.get('q') || '').trim();
-    const typeId = Number(query.get('type')) || null;
+    // parseInt, as the controller does: "?type=2abc" still means 2 there.
+    const typeRaw = Number.parseInt(query.get('type'), 10);
+    const typeId = Number.isInteger(typeRaw) && typeRaw > 0 ? typeRaw : null;
 
     const href = (type) => {
         const out = new URLSearchParams();
@@ -23,7 +25,8 @@
         return true;
     };
 
-    const results = D.companies.filter(matches).sort((a, b) => b.rating - a.rating || a.id - b.id);
+    // ORDER BY c.rating DESC, c.name_am
+    const results = D.companies.filter(matches).sort((a, b) => b.rating - a.rating || a.name_am.localeCompare(b.name_am));
 
     document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('searchInput').value = q;

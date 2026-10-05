@@ -1,10 +1,12 @@
 /* REGISTER */
-/* Fluid vertical padding — the register form is taller than login, so fixed
-   60px top/bottom padding was the difference between fitting a phone screen
-   and forcing a scroll. */
+/* Top-aligned 40px under the nav, same as login.css — see the note there. Centred,
+   the gap above the card grew with the window, and the clamp(…, 5vh, 60px) padding
+   made the page scroll at 900px tall just to show empty space under the card. */
 .auth-page {
-  display: flex; align-items: center; justify-content: center;
-  padding: clamp(20px, 5vh, 60px) 16px;
+  display: flex; align-items: flex-start; justify-content: center;
+  /* 32px, not 40, below: the register card at 900px tall fitted with 8px to spare
+     short of the footer, so the page scrolled for padding alone. */
+  padding: 40px 16px 32px;
 }
 .auth-card {
   background: var(--surface); border: 1px solid var(--border);

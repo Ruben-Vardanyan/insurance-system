@@ -8,36 +8,36 @@
     const SAFE_NEXT = /^[\w-]+(\/[\w-]+)*\.html(\?[\w=&%.-]*)?(#[\w-]*)?$/;
     const next = new URLSearchParams(window.location.search).get('next');
 
-    const showError = (field, message) => {
-        const el = form.querySelector(`[data-error-for="${field}"]`);
-        el.textContent = message;
-        el.hidden = false;
+    // One message above the form, as on the live login (public/js/pages/login.js): the
+    // first problem only, and it clears the moment either field is edited.
+    const showError = (message) => {
+        formError.textContent = message;
+        formError.hidden = false;
     };
+    const clearError = () => {
+        formError.hidden = true;
+    };
+    form.email.addEventListener('input', clearError);
+    form.password.addEventListener('input', clearError);
 
     form.addEventListener('submit', (e) => {
         e.preventDefault();
-        form.querySelectorAll('.field-error').forEach((el) => {
-            el.hidden = true;
-        });
-        formError.hidden = true;
+        clearError();
 
         const email = form.email.value.trim();
         const password = form.password.value;
-        let ok = true;
         if (!window.Auth.EMAIL_RE.test(email)) {
-            showError('email', t('validation.invalidEmail'));
-            ok = false;
+            showError(t('validation.invalidEmail'));
+            return;
         }
         if (!password) {
-            showError('password', t('validation.passwordRequired'));
-            ok = false;
+            showError(t('validation.passwordRequired'));
+            return;
         }
-        if (!ok) return;
 
         const user = window.Auth.login(email, password);
         if (!user) {
-            formError.textContent = t('validation.invalidLogin');
-            formError.hidden = false;
+            showError(t('validation.invalidLogin'));
             return;
         }
         const session = window.Auth.session();

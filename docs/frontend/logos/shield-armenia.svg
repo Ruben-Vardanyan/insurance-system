@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="Shield Armenia">
+	<!-- A shield in the Armenian tricolour: red, blue, apricot. -->
+	<defs>
+		<clipPath id="shield">
+			<path d="M60 12 L98 25 V58 C98 82 82 98 60 108 C38 98 22 82 22 58 V25 Z"/>
+		</clipPath>
+	</defs>
+	<g clip-path="url(#shield)">
+		<rect x="0" y="0" width="120" height="44" fill="#D90012"/>
+		<rect x="0" y="44" width="120" height="32" fill="#0033A0"/>
+		<rect x="0" y="76" width="120" height="44" fill="#F2A800"/>
+	</g>
+	<path d="M44 59 L55 70 L77 48" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

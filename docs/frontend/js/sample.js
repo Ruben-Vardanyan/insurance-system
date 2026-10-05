@@ -48,7 +48,7 @@
         el.textContent = `${C.TYPE_ICONS[type.key]} ${C.typeName(type)}`;
     });
     document.querySelectorAll('[data-initial]').forEach((el) => {
-        el.textContent = C.companyName(D.companyById[el.dataset.initial]).trim().charAt(0).toUpperCase();
+        el.innerHTML = C.logoInner(D.companyById[el.dataset.initial]);
     });
     document.querySelectorAll('[data-date]').forEach((el) => {
         el.textContent = localDate(el.dataset.date);

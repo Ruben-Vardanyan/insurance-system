@@ -14,6 +14,13 @@
     const initial = (company) => esc(companyName(company).trim().charAt(0).toUpperCase());
     const rating = (company) => Number(company.rating).toFixed(1);
 
+    // The tile's content: the company logo when it has one, else its initial — the same
+    // branch the real app's partials take on logo_url. alt is the name, as there.
+    const logoInner = (company) => (company.logo
+        ? `<img src="${company.logo}" alt="${esc(companyName(company))}">`
+        : initial(company));
+    const logoTile = (company, size) => `<div class="logo-tile${size ? ` ${size}` : ''}">${logoInner(company)}</div>`;
+
     function priceFrom(policy) {
         const type = D.typeById[policy.policy_type_id];
         const key = type.key === 'travel' ? 'policy.priceFrom' : 'policy.priceFromMonthly';
@@ -30,7 +37,7 @@
         return `
 <div class="policy-card">
 	<div class="pc-head">
-		<div class="logo-tile sm">${initial(company)}</div>
+		${logoTile(company, 'sm')}
 		<div class="pc-titles">
 			<div class="pc-company">${esc(companyName(company))} · ★ ${rating(company)}</div>
 			<div class="pc-name">${esc(policyTitle(policy))}</div>
@@ -58,7 +65,7 @@
         return `
 <a class="company-card" href="${companyHref(company)}">
 	<div class="cc-top">
-		<div class="logo-tile">${initial(company)}</div>
+		${logoTile(company)}
 		<div class="rating-badge">★ ${rating(company)}</div>
 	</div>
 	<div class="cc-name">${esc(companyName(company))}</div>
@@ -74,6 +81,8 @@
         policyTitle,
         policyHref,
         companyHref,
+        logoInner,
+        logoTile,
         priceFrom,
         typePill,
         policyCard,

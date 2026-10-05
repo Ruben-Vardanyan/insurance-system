@@ -955,7 +955,11 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   gap: 12px;
   margin-bottom: 7px;
 }
-.field-label-row label { margin-bottom: 0; }
+/* .field-prefixed so it outranks `.field label`'s 7px below (same specificity, declared
+   later in this file). As a bare `.field-label-row label` it lost, the label kept its 7px
+   on top of the row's own, and the card-number box sat 14px under its label while every
+   other field sits 7px under its. */
+.field .field-label-row label { margin-bottom: 0; }
 .card-brand {
   font-size: 13px;
   font-weight: 600;
@@ -1114,6 +1118,11 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
   padding: 6px;
+  /* Same grid + 4px gap as .lang-menu and .user-menu-panel: a hovered (.focused) row next
+     to the selected (.active) one are both filled, and with no gap they touched and read
+     as a single block. */
+  display: grid;
+  gap: 4px;
 }
 .select-list li {
   padding: 10px 12px;

@@ -22,19 +22,25 @@
     };
 
     const query = new URLSearchParams(window.location.search);
+    // utils/query.js#toFiniteNumber: parseFloat, so "9abc" reads as 9 there too.
     const num = (name) => {
-        const v = query.get(name);
-        return v !== null && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null;
+        const v = Number.parseFloat(query.get(name));
+        return Number.isFinite(v) ? v : null;
+    };
+    // parseInt, as the controller does: "?type=2abc" / "?page=2abc" still mean 2 there.
+    const int = (name) => {
+        const v = Number.parseInt(query.get(name), 10);
+        return Number.isInteger(v) && v > 0 ? v : null;
     };
     const state = {
         q: (query.get('q') || '').trim(),
-        type: num('type'),
+        type: int('type'),
         minPrice: num('minPrice') !== null && num('minPrice') > PRICE_MIN ? num('minPrice') : null,
-        maxPrice: num('maxPrice') !== null && num('maxPrice') < PRICE_MAX ? num('maxPrice') : null,
+        maxPrice: num('maxPrice') !== null && num('maxPrice') >= 0 && num('maxPrice') < PRICE_MAX ? num('maxPrice') : null,
         coverage: query.getAll('coverage').filter((k) => k in COVERAGE),
         minRating: num('minRating'),
         duration: query.getAll('duration').filter((k) => k in DURATION),
-        page: Math.max(1, Math.floor(num('page') || 1)),
+        page: int('page') || 1,
     };
 
     // Query string for a link: current filters with some overrides (null / [] drops the key).
@@ -48,7 +54,7 @@
         next.coverage.forEach((v) => out.append('coverage', v));
         if (next.minRating !== null) out.set('minRating', next.minRating);
         next.duration.forEach((v) => out.append('duration', v));
-        if (next.page && next.page > 1) out.set('page', next.page);
+        if (next.page) out.set('page', next.page); // page=1 included, like the live pager's links
         const text = out.toString();
         return 'policy-browse.html' + (text ? '?' + text : '');
     }
@@ -127,16 +133,13 @@
         form.querySelectorAll('.f-head .f-clear').forEach((a, i) => {
             a.href = qs(clears[i]);
         });
-        form.querySelector('.f-reset').href = qs({
-            minPrice: null,
-            maxPrice: null,
-            coverage: [],
-            minRating: null,
-            duration: []
-        });
+        // Reset keeps the plain href="policy-browse.html" from the markup: like the live
+        // app's href="/policies", it drops everything, search and type chip included.
 
+        // An active rating links to itself (it does not toggle off) — the live app's
+        // buildHref({minRating: r}); the group's own "Clear" is how it is removed.
         document.getElementById('ratingRow').innerHTML = [7, 8, 9].map((r) =>
-            `<a class="rating-btn${state.minRating === r ? ' active' : ''}" href="${qs({minRating: state.minRating === r ? null : r})}">★ ${r}+</a>`).join('');
+            `<a class="rating-btn${state.minRating === r ? ' active' : ''}" href="${qs({minRating: r})}">★ ${r}+</a>`).join('');
 
         // Results.
         document.getElementById('policyGrid').innerHTML = shown.map(C.policyCard).join('');
@@ -144,7 +147,8 @@
         if (pages > 1) {
             const pager = document.getElementById('pager');
             pager.hidden = false;
-            pager.innerHTML = Array.from({length: pages}, (_, i) => i + 1)
+            pager.innerHTML = (page > 1 ? `<a class="pg" href="${qs({page: page - 1})}">←</a>` : '')
+                + Array.from({length: pages}, (_, i) => i + 1)
                     .map((n) => `<a class="pg${n === page ? ' active' : ''}" href="${qs({page: n})}">${n}</a>`).join('')
                 + (page < pages ? `<a class="pg" href="${qs({page: page + 1})}">→</a>` : '');
         }

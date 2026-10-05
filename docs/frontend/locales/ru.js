@@ -271,8 +271,7 @@ window.I18N.ru = {
 		"termsLink": "условия обслуживания",
 		"and": "и",
 		"privacyLink": "политику конфиденциальности",
-		"showPassword": "Показать пароль",
-		"demoHint": "Демо-аккаунты — админ: admin@admin.com / root123456 · клиент: user@user.com / root"
+		"showPassword": "Показать пароль"
 	},
 	"checkout": {
 		"title": "Оплата",

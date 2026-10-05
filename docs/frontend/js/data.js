@@ -7,6 +7,7 @@
         {
             id: 1,
             slug: 'ararat-insurance',
+            logo: 'logos/ararat-insurance.svg',
             name_am: 'Արարատ Ինշուրանս',
             name_en: 'Ararat Insurance',
             name_ru: 'Арарат Иншуранс',
@@ -18,6 +19,7 @@
         {
             id: 2,
             slug: 'cascade-life',
+            logo: 'logos/cascade-life.svg',
             name_am: 'Կասկադ Լայֆ',
             name_en: 'Cascade Life',
             name_ru: 'Каскад Лайф',
@@ -29,6 +31,7 @@
         {
             id: 3,
             slug: 'shield-armenia',
+            logo: 'logos/shield-armenia.svg',
             name_am: 'Շիլդ Արմենիա',
             name_en: 'Shield Armenia',
             name_ru: 'Шилд Армения',
@@ -40,6 +43,7 @@
         {
             id: 4,
             slug: 'vitasecure',
+            logo: 'logos/vitasecure.svg',
             name_am: 'ՎիտաՍեքյուր',
             name_en: 'VitaSecure',
             name_ru: 'ВитаСекьюр',
@@ -51,6 +55,7 @@
         {
             id: 5,
             slug: 'proguard-am',
+            logo: 'logos/proguard-am.svg',
             name_am: 'ՊրոԳարդ ԱՄ',
             name_en: 'ProGuard AM',
             name_ru: 'ПроГард АМ',
@@ -423,12 +428,14 @@
     const policyById = byId(policies);
     const featureById = byId(features);
 
+    // ORDER BY cf.sort_order, as the live queries do — not the order the rows are listed in
+    // above (policy 6 lists Emergency care before Inpatient treatment).
     function getCoverage(policyId) {
         return (coverageRows[policyId] || []).map(([featureId, state]) => ({
             feature: featureById[featureId],
             covered: state !== 0,
             state,
-        }));
+        })).sort((a, b) => a.feature.sort_order - b.feature.sort_order);
     }
 
     function formatCoverageState(state, locale, formatAmd) {

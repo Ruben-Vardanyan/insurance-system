@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="auth.loginTitle">InsureNow — Login</title>
+    <title data-i18n="auth.loginTitle">Login — InsureNow</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"/>
     <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
@@ -26,23 +26,25 @@
         <h1 class="serif" data-i18n="auth.loginTitle">Login</h1>
         <p class="form-error" id="formError" role="alert" hidden></p>
         <form id="loginForm" novalidate>
+            <!-- No per-field errors: like the live login, one message above the form
+                     (#formError) — it never says whether the email or the password was wrong. -->
             <div class="field">
                 <label for="email" data-i18n="auth.email">Email</label>
                 <input id="email" name="email" type="text" autocomplete="email"/>
-                <p class="field-error" data-error-for="email" hidden></p>
             </div>
             <div class="field">
                 <label for="password" data-i18n="auth.password">Password</label>
-                <input id="password" name="password" type="password" autocomplete="current-password"/>
-                <p class="field-error" data-error-for="password" hidden></p>
+                <div class="password-wrap">
+                    <input id="password" name="password" type="password" autocomplete="current-password"/>
+                    <button type="button" class="password-toggle" aria-label="Show password"
+                            data-i18n-attr="aria-label:auth.showPassword"></button>
+                </div>
             </div>
             <label class="check auth-check">
                 <input type="checkbox" name="remember"/> <span data-i18n="auth.rememberMe">Remember me</span>
             </label>
             <button class="btn btn-primary btn-block btn-lg" type="submit" data-i18n="auth.loginButton">Log In</button>
         </form>
-        <p class="field-hint auth-demo" data-i18n="auth.demoHint">Demo accounts — admin: admin@admin.com / root123456 ·
-            customer: user@user.com / root</p>
         <p class="auth-alt"><span data-i18n="auth.noAccount">Don't have an account?</span> <a href="register.html"
                                                                                               data-i18n="auth.signUpLink">Sign
             up →</a></p>

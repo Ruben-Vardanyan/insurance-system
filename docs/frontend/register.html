@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="auth.registerTitle">InsureNow — Register</title>
+    <title data-i18n="auth.registerTitle">Register — InsureNow</title>
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
           rel="stylesheet"/>
     <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
@@ -50,16 +50,24 @@
             </div>
             <div class="field">
                 <label for="pw" data-i18n="auth.password">Password</label>
-                <input id="pw" name="password" type="password" autocomplete="new-password"/>
+                <div class="password-wrap">
+                    <input id="pw" name="password" type="password" autocomplete="new-password"/>
+                    <button type="button" class="password-toggle" aria-label="Show password"
+                            data-i18n-attr="aria-label:auth.showPassword"></button>
+                </div>
                 <p class="field-error" data-error-for="password" hidden></p>
             </div>
-            <label class="check auth-check">
-                <input type="checkbox" name="accepted" id="accepted"/>
-                <span><span data-i18n="auth.acceptPrefix">I accept the</span> <a href="terms-of-service.html"
-                                                                                 data-i18n="auth.termsLink">terms of service</a> <span
-                        data-i18n="auth.and">and</span> <a href="privacy-policy.html" data-i18n="auth.privacyLink">privacy policy</a></span>
-            </label>
-            <p class="field-error" data-error-for="accepted" hidden style="margin:-14px 0 18px"></p>
+            <!-- .check-field, not .field: base.css's `.field label { display:block }` would break
+                     the checkbox row. It holds the terms error, so no margin hack is needed. -->
+            <div class="check-field">
+                <label class="check auth-check">
+                    <input type="checkbox" name="acceptTerms" id="acceptTerms"/>
+                    <span><span data-i18n="auth.acceptPrefix">I accept the</span> <a href="terms-of-service.html"
+                                                                                     data-i18n="auth.termsLink">terms of service</a> <span
+                            data-i18n="auth.and">and</span> <a href="privacy-policy.html" data-i18n="auth.privacyLink">privacy policy</a></span>
+                </label>
+                <p class="field-error" data-error-for="acceptTerms" hidden></p>
+            </div>
             <button class="btn btn-primary btn-block btn-lg" type="submit" data-i18n="auth.registerButton">Sign Up
             </button>
         </form>

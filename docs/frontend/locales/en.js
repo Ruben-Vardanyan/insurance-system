@@ -271,8 +271,7 @@ window.I18N.en = {
 		"termsLink": "terms of service",
 		"and": "and",
 		"privacyLink": "privacy policy",
-		"showPassword": "Show password",
-		"demoHint": "Demo accounts — admin: admin@admin.com / root123456 · customer: user@user.com / root"
+		"showPassword": "Show password"
 	},
 	"checkout": {
 		"title": "Payment",

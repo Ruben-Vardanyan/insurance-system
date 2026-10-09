@@ -50,8 +50,10 @@
             <!-- Edit + Delete — only the claim's own owner sees this, and only while it's
                      still editable (draft/submitted; locked the moment an admin starts
                      reviewing it). No window.confirm(): Delete swaps for the inline "are you
-                     sure" bar instead of a browser-blocking dialog. -->
-            <div class="cd-actions">
+                     sure" bar instead of a browser-blocking dialog. data-show="owner":
+                     js/pages/claim-detail.js hides it for an admin, who is reviewing a
+                     customer's claim, never editing their own. -->
+            <div class="cd-actions" data-show="owner">
                 <a class="btn btn-outline" href="claim-edit.html" data-i18n="claims.detail.edit">Edit</a>
                 <button type="button" class="btn btn-outline btn-danger" data-i18n="claims.detail.delete">Delete
                 </button>
@@ -159,8 +161,10 @@
             </div>
 
             <!-- Admin-only card: spans both columns so it doesn't leave an orphaned
-                     half-empty row next to Related Policy. -->
-            <div class="card cd-admin-review">
+                     half-empty row next to Related Policy. Hidden by default (so a customer
+                     never sees it, even without JS); js/pages/claim-detail.js reveals it
+                     only when the signed-in user is an admin. -->
+            <div class="card cd-admin-review" data-show="admin" hidden>
                 <div class="card-label" data-i18n="claims.detail.adminReview">Admin Review</div>
                 <!-- Who filed this claim — visible to the reviewer only; the admin queue's own
                          list already showed this, but it was lost the moment one claim was opened. -->
@@ -226,5 +230,6 @@
 <script src="js/cards.js"></script>
 <script src="js/sample.js"></script>
 <script src="js/main.js"></script>
+<script src="js/pages/claim-detail.js"></script>
 </body>
 </html>

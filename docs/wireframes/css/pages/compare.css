@@ -271,12 +271,3 @@
     text-overflow: ellipsis;
   }
 }
-
-/* Wireframe-only: labels the two extra reference states below the primary
-   3/3 example so both are visible as real, copyable markup. Not part of the
-   live app. */
-.cmp-ref-label {
-  margin: 40px 0 14px; font-size: 13px; font-weight: 600;
-  text-transform: uppercase; letter-spacing: .06em; color: var(--muted-2);
-}
-.cmp-ref { margin-bottom: 20px; }

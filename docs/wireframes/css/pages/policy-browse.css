@@ -3,13 +3,6 @@
 .browse-body { flex: 1; padding: 28px 0 56px; }
 .browse-grid { display: grid; grid-template-columns: 270px 1fr; gap: 30px; align-items: start; }
 
-/* Type chips are links, not buttons: filtering is navigation, so the URL stays
-   shareable and the back button works — same reasoning as company-list.css's
-   identical rule. <a> is inline (and underlined) by default, which both collapses
-   the chip's vertical padding and draws a stray underline across the pill, most
-   visible on the filled/active chip where it renders white-on-accent. */
-a.chip { display: inline-block; text-decoration: none; }
-
 /* filters */
 .filters { position: sticky; top: 24px; }
 .f-title { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
@@ -142,6 +135,12 @@ a.chip { display: inline-block; text-decoration: none; }
    collapses to one column and the sidebar stacks ABOVE the results instead of beside
    them, so .policy-grid gets the FULL wrap width there — base.css's own <=1020px
    2-column tier is already correctly sized for that and needs no help. */
+/* Left-aligned, overriding base.css's justify-content:center. Centering is invisible
+   while every row is full, but a filtered result set routinely leaves an incomplete last
+   row (3 results in this page's 2-column grid), and its orphan card then floats to the
+   middle instead of sitting under the first column. */
+.browse-grid .policy-grid { justify-content: flex-start; }
+
 @media (min-width: 1021px) {
   .browse-grid .policy-grid > .policy-card { flex-basis: calc((100% - 20px) / 2); }
 }

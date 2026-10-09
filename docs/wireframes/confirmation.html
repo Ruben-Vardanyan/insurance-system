@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Confirmation</title>
+<title>Confirmation — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -106,7 +106,7 @@
       <h1 class="serif">You're covered!</h1>
       <!-- No email claim: nothing in this project sends one, and the reference below is
            how a customer actually keeps hold of the purchase. -->
-      <p>Your policy has been successfully purchased. Keep your reference number for your records.</p>
+      <p>Your policy has been successfully purchased.</p>
       <div class="conf-ref">
         <div class="ref-k">Policy Reference</div>
         <div class="ref-v">INS-2026-00042</div>
@@ -123,62 +123,43 @@
 
     <div class="card">
       <div class="conf-policy">
-        <div class="logo-tile">🏛</div>
+        <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
         <div>
           <div class="cp-company">Ararat Insurance · ★ 9.2</div>
-          <h2 class="cp-title">Comprehensive Auto Shield</h2>
+          <h2 class="cp-title">Auto Standard</h2>
         </div>
       </div>
       <div class="type-pill">🚗 Auto</div>
 
       <div class="info-grid conf-info">
         <div class="info-box"><div class="k">Status</div><div class="v green">● Active</div></div>
-        <div class="info-box"><div class="k">Start Date</div><div class="v">March 15, 2026</div></div>
-        <div class="info-box"><div class="k">End Date</div><div class="v">September 15, 2026</div></div>
-        <div class="info-box"><div class="k">Duration</div><div class="v">6 months</div></div>
-        <div class="info-box"><div class="k">Max Coverage</div><div class="v">10M ֏</div></div>
+        <div class="info-box"><div class="k">Start date</div><div class="v">October 8, 2026</div></div>
+        <div class="info-box"><div class="k">End date</div><div class="v">October 8, 2027</div></div>
+        <div class="info-box"><div class="k">Duration</div><div class="v">1 year</div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v">5M AMD</div></div>
         <!-- A fixed service promise, the same for every policy — not a column, and not
              derived from one. -->
-        <div class="info-box"><div class="k">Claim Response</div><div class="v">Within 48 hours</div></div>
+        <div class="info-box"><div class="k">Claim Response</div><div class="v">24 Hours</div></div>
       </div>
 
       <div class="conf-pay">
-        <div class="kv">
-          <span class="k">Payment Method</span>
-          <span class="v">Card · Visa · •••• 4242</span>
-        </div>
-        <div class="kv"><span class="k">Payment Date</span><span class="v">March 15, 2026</span></div>
+        <div class="kv"><span class="k">Payment Method</span><span class="v">Credit / Debit · Visa · 4242 •••• 4242</span></div>
+        <div class="kv"><span class="k">Payment date</span><span class="v">October 8, 2026</span></div>
 
-        <!-- Only rendered when a discount is actually deducted — a "Discount: 0" row is
-             clutter, not transparency. -->
-        <div class="kv"><span class="k">Before Discount</span><span class="v">280,800 ֏</span></div>
-        <div class="kv"><span class="k">Annual Plan Discount (9%)</span><span class="v green">−25,272 ֏</span></div>
-
-        <div class="kv"><span class="k">Total for Term</span><span class="v">255,528 ֏</span></div>
-        <div class="kv">
-          <span class="k">Monthly Instalment</span>
-          <span class="v">42,588 ֏ <small class="os-count">× 6</small></span>
-        </div>
-
-        <div class="kv"><span class="k">Paid Today</span><span class="v accent">42,588 ֏</span></div>
-        <div class="kv"><span class="k">Next Payment</span><span class="v">April 15, 2026</span></div>
+        <!-- "Price before discount" and "Annual plan discount (N%)" rows are only rendered
+             when a discount was actually deducted (an annual plan) — a "Discount: 0" row is
+             clutter, not transparency. This purchase is monthly, so neither shows. -->
+        <div class="kv"><span class="k">For the whole period</span><span class="v">540,000 AMD</span></div>
+        <div class="kv"><span class="k">Total per month</span><span class="v">45,000 AMD <small class="os-count">× 12</small></span></div>
+        <div class="kv"><span class="k">Paid</span><span class="v accent">45,000 AMD</span></div>
+        <div class="kv"><span class="k">Next payment</span><span class="v">November 8, 2026</span></div>
       </div>
     </div>
 
   </div>
 </div>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="terms-of-service.html">Terms of Service</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-    </div>
-    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
-  </div>
-</footer>
+<!-- No footer: the live confirmation page renders without one (hideFooter). -->
 
 <script src="js/main.js" defer></script>
 <script src="js/pages/confirmation.js" defer></script>

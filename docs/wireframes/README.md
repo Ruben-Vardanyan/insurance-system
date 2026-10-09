@@ -7,12 +7,12 @@ all top-nav, footer and cross-page links are wired.
 
 ```
 index.html            ← Home
-*.html                ← 22 other pages, flat (no subfolder — simpler paths)
+*.html                ← 30 other pages, flat (no subfolder — simpler paths)
 css/base.css          ← Design tokens + every shared component
-css/pages/*.css       ← Page-specific layout only
-js/main.js            ← Chip / tab / toggle interactions shared across pages
+css/pages/*.css       ← Page-specific layout only (none for pages built purely from base.css)
+js/main.js            ← Menus, chips, toggles, password show/hide, custom selects
 js/pages/*.js         ← One stub per page with TODOs for the real logic
-db/                   ← Schema + seed data (unchanged)
+logos/                ← One SVG logo per company (the same files docs/frontend uses)
 ```
 
 Shared components (nav, footer, buttons, cards, badges, forms, key-value rows, info
@@ -66,18 +66,19 @@ still calculating and displaying a 2,500 AMD fee, because nothing connected them
 engine. They are deleted; `policy-detail.html` is the single reference, and everything that
 linked to a type-specific page now points at it.
 
-It no longer carries a formula at all. It loads the app's own `shared/pricing.js` and
-mirrors `js/pages/policy-detail.js`, the same way `js/pages/policy-browse.js` already
-mirrored the app's file — so its numbers are produced by the code the site actually runs
-and cannot disagree with it. Verified row-for-row against `/policies/1`; the only
-difference is the currency label, which stays `AMD` here by this set's own convention.
+It no longer carries a formula at all, and is now **fully static**: the calculator and sidebar
+show the figures `shared/pricing.js` produces for the default selection (0–3 years, 1 year,
+Monthly), written straight into the markup. No pricing script is loaded, so changing a
+control does not re-price; `js/pages/policy-detail.js` was deleted. The same applies to
+`policy-detail-logged-in.html`.
 
 The remaining divergences from the live page are deliberate: this page shows Auto Standard
 only (the live one renders whichever policy was requested), and it keeps `AMD` rather than
 `֏`. Deleted along the way: `css/pages/calculator.css`, whose rules live in
 `css/pages/policy-detail.css` now, matching the live stylesheet.
 
-`policy-detail-preview.html` is left alone — it explores a detail-page note for the "not
+*(Deleted in Task 14, along with `coverage-preview.css` — see below.)*
+`policy-detail-preview.html` was left alone — it explored a detail-page note for the "not
 stated" coverage case, over `css/pages/coverage-preview.css`, and is a different artefact,
 not a sixth copy of this page. It used to pair with `compare-preview.html`; that file is
 gone as of Task 7 (see below) and `coverage-preview.css` was trimmed to just the one rule
@@ -180,3 +181,42 @@ had the pre-D40 single-page radio list instead of the two-step picker → form f
 | `dashboard.html`, `profile.html` **(nav only)** | Same sync as everywhere else — see below. `dashboard.html`'s own claims table also gained `.table-scroll` and lost its now-duplicate copy of `.claims-table`/`.st-*` (promoted to `base.css`, see below). |
 | **Navigation, every account page** | The dropdown/drawer gained **My Policies** and **My Claims** — they live in the avatar menu rather than the top bar itself, since the bar already carries Dashboard/Policies/Companies plus Compare, New Claim and the avatar, and collapses to a burger at 1024px. "New Claim" now points at `claim-select-policy.html` (step 1), not straight at the form. |
 | `css/base.css` | New shared components, all now used by 2+ pages so they live here rather than per-page: the **owned-policy card** (`.mp-head`/`.mp-body`/`.mp-grid`/`.mp-card*`) backing My Policies, the claim picker and the claim form's Related Policy card; `.claims-table`/`.table-scroll`/`.st-*` (My Claims, Admin Claims, the payment history table, the dashboard); `.claims-card`; the shared card-form cluster `.field-label-row`/`.card-brand`/`.card-details`/`.field-row-tight` (checkout, instalment payment); `.file-name-base`/`.file-name-ext` (a long filename shrinks from the base, never the extension); `.btn-danger` and `.claim-delete-confirm*` (the one destructive action in the app, confirmed inline rather than via `window.confirm()` — the same reasoning `.compare-toast` already documents for its own no-`alert()` choice); status pills `submitted`/`reviewing`/`approved`/`draft` plus the payment statuses; `--purple`/`--purple-l` (claim "reviewing" is now purple, not the same amber as "submitted" — two different not-yet-final stages); `.menu-divider` (fences the nav's new account-scoped links off from Profile/Log Out). |
+
+### Task 14 — synced to `docs/frontend`
+
+`docs/frontend/` (the standalone am/en/ru build) is the approved design, so every page here
+was compared against it and brought into line. The comparison was mechanical rather than by
+eye: both folders were served locally, each frontend page was rendered in English with the
+matching session (guest / customer / admin, plus a compare selection and a saved purchase
+where a page needs one), and the two DOMs and the two sets of CSS were diffed. What remains
+different is listed at the end — on purpose.
+
+| Area | Change |
+|---|---|
+| **Company logos** | `logos/` added (the frontend's 5 SVGs). Every `.logo-tile` — company cards, policy cards, heroes, owned-policy cards, compare picks, order summary, admin table and edit form — now holds the company's `<img>` instead of an initial or emoji, in the same order the frontend renders them. |
+| **CSS** | `base.css`: styled `<select>` chevrons (hover/focus/open states) and `.field .select-trigger` sharing the input box; `background` → `background-color` on fields; `.select-list` grid + gap; `.kv .v` right-aligned; `.field .field-label-row label`; the coverage list (`.cov-*`) promoted here from `policy-detail.css`/`purchased-policy.css`; the 480px one-step-down tier for cards, info boxes, kv rows, tables, coverage lists and owned-policy cards. Page sheets: `confirmation.css`, `payment.css`, `login.css`, `register.css` replaced by the frontend's versions (no sticky summary, billing first when stacked, phone type scales, top-aligned auth cards with `clamp()` sizing, `.check-field`); `a.chip` overrides dropped from the browse/company-list sheets; browse grid left-aligned. A normalised diff against `docs/frontend/css` now differs only in the two rules noted below. |
+| **`js/main.js`** | Ported from the frontend (minus i18n/storage): password show/hide toggle, the custom listbox for the calculator and admin claim-status selects, the detail pages highlighting their parent nav link, and the frequency toggle excluded from the generic chip handler. |
+| **Titles** | Every `<title>` now reads `Page — InsureNow`, with the frontend's own wording (e.g. "Create account", "Admin — Claims", "Submit a Claim" on the policy picker). `company-detail.html` said "Ararat Insurance" while showing Cascade Life. |
+| **Sample data** | Owned policies are the frontend's: Auto Premium, Individual Plus, Home Premium, Traveler Global (was Comprehensive Auto Shield, Essential Health Plan, Home Shield Basic, Comprehensive Travel; Yerevan Medical Insurance and SecureHome don't exist). Checkout and confirmation show Auto Standard, 1 year, monthly: 540,000 for the period, 45,000 × 12. |
+| **Copy** | Sentence-case labels as in the frontend (Start date, End date, Next payment, Payment plan, Paid so far, Pay now, Change policy, Documents to include, …), "For the whole period", "Total per month", "Summary", "Passport or ID number", "Expiry Date", "Choose", "View all →", dashboard notifications in the frontend's wording. |
+| `index.html`, `company-*.html`, `policy-browse.html` | Hero heading text in a `<span>`; Compare buttons `type="button"`; company-list chips ordered All · Auto · Health · Life · Property · Travel; hidden empty states added on company-list and browse; company website opens in a new tab; Life Shield duration 365–7,305 days. |
+| `policy-detail.html` | Auto Standard's real coverage (5M / 2M / 3M / 5M; roadside assistance under Not Covered). The grid is the GET `<form>` the frontend uses. Guest buy block (this page's nav is logged out): "Log in to buy this policy" + a light button to login. Discount row shows its percent. **No footer.** |
+| `compare.html` | Coverage rows rebuilt from the frontend (correct ✓/✕ and amounts, `title="not covered"`); "Replacement Vehicle" dropped; prices read "from 45,000 AMD/mo"; "30–365 days". |
+| `login.html`, `register.html` | `.form-error` alert, password field with the eye toggle, per-field `.field-error` slots, `.check-field` wrapper, copy "I accept the terms of service and privacy policy". |
+| `payment.html`, `confirmation.html` | Rebuilt summary in the frontend's order and labels; billing card `.pay-billing`; empty billing/card fields as on first checkout. **No footer** on either, as in the frontend. |
+| `purchased-policy.html`, `my-policies.html`, `dashboard.html`, claim pages | Coverage lists and description from the policy itself; "Credit / Debit" method; New Claim on a policy card goes straight to `submit-claim.html`; hard-coded "active" drawer links removed. |
+| `policy-detail-logged-in.html` **(new)** | The same Auto Standard page as a logged-in customer sees it: account nav (Dashboard · Policies · Companies, New Claim, bell, avatar), the **Calculation details** panel expanded (`<details open>`), and the logged-in buy block — a hidden `slug` plus a primary `type="submit"` Buy that sends the calculator's selection (both selects now carry `name`s) to `payment.html`. `policy-detail.html` stays the guest view. |
+| `compare-three.html`, `compare-two.html`, `compare-empty.html` **(new)** | The compare page in each real state, one file per state, matched to the frontend (layout-diffed at 1280px and 375px). Three: 3 of 3, no add slot. Two: Auto Standard + Auto Basic with one "Add a policy" tile, and Features listing only the rows either policy covers. Empty: the `.co-empty` card. The nav badge reads 3/3, 2/3 or 0/3 to match. `compare.html` is the same 3/3 page (its notice banner and reference-state demo blocks were removed once these existed). |
+| `claim-detail.html` / `claim-detail-admin.html` **(split)** | Claim Details per role, matching the frontend (which now shows the Admin Review card only to an admin and Edit/Delete only to the claim's owner — `docs/frontend/js/pages/claim-detail.js`). `claim-detail.html` is the customer view: Edit/Delete, no Admin Review, and no "Administration" link in the menu. `claim-detail-admin.html` is the admin view: admin nav, the Admin Review card (submitter details + status/note form), no Edit/Delete. `admin-claims.html` rows open the admin view. Layout-diffed against the frontend at 1280px and 375px with 0 mismatches. |
+| `submit-claim.html` / `submit-claim-filled.html` **(steps)** | The claim form before and after filling: `submit-claim.html` is the empty starting state (no values, empty "Selected Files" list, no drag-over highlight); `submit-claim-filled.html` has every field filled in and two attached files with Remove. Submit opens `claim-detail.html`, Save as Draft opens `claim-detail-draft.html`. |
+| `claim-detail-draft.html`, `claim-detail-approved.html` **(new)** | Claim Details by status, owner's view. Draft: "#28" (no CLM- reference until submitted), Draft pill, the "finish and submit it" notice above Edit/Delete, blank incident date/amount, no files. Approved: CLM-2026-00025, locked — no Edit/Delete — with the Administrator's Notes shown. My Claims links its draft and approved rows to these; `claim-detail.html` stays the submitted, still-editable claim. |
+| `menu-guest.html`, `menu-user.html`, `menu-admin.html` **(new)** | The navigation alone, one page per audience: guest (Policies · Companies, Log In / Sign Up), customer (Dashboard, New Claim, bell, avatar menu without Administration) and admin (the same plus Administration). On desktop the signed-in pages show the avatar menu open; at burger width (≤1024px) the drawer is already open, and `js/pages/menu.js` reopens it whenever the window is resized down (and closes it above 1024px so the body scroll lock never sticks). Verified by resizing real Chrome over CDP. |
+| `style-guide.html` **(new)** + `css/pages/style-guide.css` | The design reference, laid out the way a designer hands one over: the colour palette (brand, neutrals, status — each swatch with hex, token and where it is used; hex values are copied from `:root` in `base.css`), the two typefaces and their weights, the type scale (11 roles, each with font, size, line-height, tracking and the class that sets it, shown with the real class), corner radii, shadows, layout metrics, breakpoints, motion, and every shared component (buttons, pills, status pills, chips, icon dots, logo tiles, form fields, info boxes, kv rows, alerts). `style-guide.css` only lays the samples out. |
+| **Deleted** | `policy-detail-preview.html`, `css/pages/coverage-preview.css`, and the comment-only `css/pages/admin-companies.css`, `notifications.css`, `payments.css` (the frontend pages don't load them). |
+
+**Deliberate differences from `docs/frontend`:**
+
+- **Currency is `AMD`** (this set's convention), where the frontend shows `֏`. Every `֏` was normalised to `AMD`.
+- **Demo states are kept:** the "Compare 2/3" badge, one "✓ Added" card on browse, the "Administration" link in customer R's menu, avatar "R" on the admin pages, — compare's notice banner and "Reference — other states" blocks were later removed (their states now live in `compare-two.html` / `compare-empty.html`), along with the wireframe-only `.cmp-ref-label`/`.cmp-ref` rules.
+- **No i18n** (no `html.i18n-pending` rule, English only); file names stay `company-detail.html` / `policy-detail.html`.
+- Static-demo affordances: login/register/checkout forms keep an `action` so the click-through works. `policy-detail.html` is fully static (no calculator script, no `#calcStrings` block).

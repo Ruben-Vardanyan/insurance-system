@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="Ararat Insurance">
+	<!-- Masis and Sis, the two peaks of Ararat, under an apricot sun. -->
+	<circle cx="91" cy="33" r="9" fill="#F59E0B"/>
+	<path d="M12 94 L38 58 L50 72 L70 34 L108 94 Z" fill="#1E3A8A"/>
+	<path d="M70 34 L80.1 50 L74 46.5 L69 52 L64.5 46.5 L61.6 50 Z" fill="#FFFFFF"/>
+	<path d="M38 58 L44.9 66 L41 63.8 L38 67 L35 63.8 L32.2 66 Z" fill="#FFFFFF"/>
+	<path d="M14 103 Q37 97 60 103 T106 103" fill="none" stroke="#1E3A8A" stroke-width="4" stroke-linecap="round" opacity=".35"/>
+</svg>

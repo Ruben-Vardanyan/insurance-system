@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Insurance Companies</title>
+<title>Insurance Companies — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -88,9 +88,9 @@
       <a class="chip active" href="company-list.html">All Types</a>
       <a class="chip" href="company-list.html">🚗 Auto</a>
       <a class="chip" href="company-list.html">🏥 Health</a>
+      <a class="chip" href="company-list.html">💼 Life</a>
       <a class="chip" href="company-list.html">🏠 Property</a>
       <a class="chip" href="company-list.html">✈️ Travel</a>
-      <a class="chip" href="company-list.html">💼 Life</a>
     </div>
   </div>
 </section>
@@ -100,7 +100,7 @@
     <div class="company-grid">
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">A</div>
+          <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div class="rating-badge">★ 9.2</div>
         </div>
         <div class="cc-name">Ararat Insurance</div>
@@ -109,7 +109,7 @@
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">C</div>
+          <div class="logo-tile"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
           <div class="rating-badge">★ 8.8</div>
         </div>
         <div class="cc-name">Cascade Life</div>
@@ -118,7 +118,7 @@
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">S</div>
+          <div class="logo-tile"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
           <div class="rating-badge">★ 8.5</div>
         </div>
         <div class="cc-name">Shield Armenia</div>
@@ -127,7 +127,7 @@
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">V</div>
+          <div class="logo-tile"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
           <div class="rating-badge">★ 8.1</div>
         </div>
         <div class="cc-name">VitaSecure</div>
@@ -136,7 +136,7 @@
       </a>
       <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">P</div>
+          <div class="logo-tile"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
           <div class="rating-badge">★ 7.9</div>
         </div>
         <div class="cc-name">ProGuard AM</div>
@@ -144,6 +144,8 @@
         <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
       </a>
     </div>
+    <!-- Empty state, shown in place of the grid when the search matches nothing. -->
+    <div class="card co-empty" hidden>No companies match your search.</div>
   </div>
 </div>
 

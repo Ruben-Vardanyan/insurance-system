@@ -57,16 +57,6 @@
   .pd-name { font-size: 20px; }
 }
 
-.cov-title { font-size: 21px; font-weight: 500; margin-bottom: 18px; }
-.cov-title.mt { margin-top: 28px; }
-.cov-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
-/* center, not flex-start: an item with a sub-label ("Up to 10,000,000 ֏") is two lines
-   tall, and a top-aligned badge then sits ~11px above the block's optical centre. Rows
-   without a sub-label are a single line, where the two are identical anyway. */
-.cov-list li { display: flex; gap: 14px; align-items: center; }
-.cov-n { font-size: 16px; font-weight: 500; }
-.cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
-
 /* sidebar */
 /* The offset has to equal the card's own resting position exactly, or it snaps by the
    difference on the first scroll -- 1px is enough to see. That position is:

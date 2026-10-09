@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Login</title>
+<title>Login — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -71,23 +71,30 @@
 <div class="page auth-page">
   <div class="auth-card">
     <h1 class="serif">Login</h1>
+    <!-- One message above the form, never per field: it never says whether the email or
+         the password was wrong. Hidden until a failed attempt. -->
+    <p class="form-error" role="alert" hidden></p>
     <!-- action makes this a real click-through for the static demo, matching what a
          successful POST /login actually does. -->
-    <form action="dashboard.html">
+    <form action="dashboard.html" novalidate>
       <div class="field">
         <label for="email">Email</label>
-        <input id="email" type="email"/>
+        <input id="email" name="email" type="text" autocomplete="email"/>
       </div>
       <div class="field">
         <label for="password">Password</label>
-        <input id="password" type="password"/>
+        <!-- The eye icon is injected by js/main.js, so without JS no dead button shows. -->
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" autocomplete="current-password"/>
+          <button type="button" class="password-toggle" aria-label="Show password"></button>
+        </div>
       </div>
       <label class="check auth-check">
-        <input type="checkbox"/> Remember me
+        <input type="checkbox" name="remember"/> <span>Remember me</span>
       </label>
       <button class="btn btn-primary btn-block btn-lg" type="submit">Log In</button>
     </form>
-    <p class="auth-alt">Don't have an account? <a href="register.html">Sign up →</a></p>
+    <p class="auth-alt"><span>Don't have an account?</span> <a href="register.html">Sign up →</a></p>
   </div>
 </div>
 

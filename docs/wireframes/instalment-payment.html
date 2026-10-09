@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Pay Instalment</title>
+<title>Pay Instalment — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -67,7 +67,7 @@
   <aside class="nav-drawer" id="nav-drawer">
     <a class="drawer-link" href="dashboard.html">Dashboard</a>
     <a class="drawer-link" href="profile.html">Profile</a>
-    <a class="drawer-link active" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
     <a class="drawer-link" href="claims-list.html">My Claims</a>
     <a class="drawer-link" href="payments.html">My Payments</a>
     <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
@@ -106,28 +106,28 @@
         <p class="card-sub">Pay the next instalment on this policy.</p>
 
         <div class="ip-policy">
-          <div class="logo-tile sm">🏛</div>
+          <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div>
             <div class="rp-company">Ararat Insurance · ★ 9.2</div>
-            <div class="ip-name">Comprehensive Auto Shield</div>
+            <div class="ip-name">Auto Premium</div>
             <div class="ip-ref">INS-2025-00001</div>
           </div>
         </div>
 
         <div class="ip-summary">
           <div class="kv"><span class="k">Instalment</span><span class="v">6 / 12</span></div>
-          <div class="kv"><span class="k">Next Payment</span><span class="v">September 20, 2026</span></div>
-          <div class="kv"><span class="k">Total for Term</span><span class="v">540,000 ֏</span></div>
+          <div class="kv"><span class="k">Next payment</span><span class="v">September 20, 2026</span></div>
+          <div class="kv"><span class="k">For the whole period</span><span class="v">540,000 AMD</span></div>
           <!-- Display-only — there is no amount field on this form, since the server
                derives what to charge from stored columns, exactly as checkout has no
                price field a customer could tamper with. -->
-          <div class="kv total"><span class="k">Paying Today</span><span class="v">45,000 ֏</span></div>
+          <div class="kv total"><span class="k">Paying today</span><span class="v">45,000 AMD</span></div>
         </div>
       </div>
 
       <div class="card">
         <h2 class="card-title">Payment Method</h2>
-        <p class="card-sub">Enter your card details to complete this payment.</p>
+        <p class="card-sub">Pay securely by credit or debit card.</p>
 
         <div class="card-details">
           <div class="field">
@@ -147,7 +147,7 @@
           </div>
           <div class="field-row field-row-tight">
             <div class="field">
-              <label for="exp">Expiry</label>
+              <label for="exp">Expiry Date</label>
               <input id="exp" type="text" autocomplete="cc-exp" value="12 / 27"/>
             </div>
             <div class="field">
@@ -159,7 +159,7 @@
         </div>
 
         <div class="ip-actions">
-          <button class="btn btn-primary btn-lg" type="submit">Pay 45,000 ֏</button>
+          <button class="btn btn-primary btn-lg" type="submit">Pay 45,000 AMD</button>
           <a class="btn btn-outline btn-lg" href="purchased-policy.html">Cancel</a>
         </div>
       </div>

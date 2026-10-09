@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — My Claims</title>
+<title>My Claims — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -117,11 +117,11 @@
          .st-* text in the table below already uses. -->
     <div class="chip-row">
       <a class="chip active" href="claims-list.html">All</a>
-      <a class="chip" href="claims-list.html?status=draft"><span class="chip-dot chip-dot-draft"></span>Draft</a>
-      <a class="chip" href="claims-list.html?status=submitted"><span class="chip-dot chip-dot-submitted"></span>Submitted</a>
-      <a class="chip" href="claims-list.html?status=reviewing"><span class="chip-dot chip-dot-reviewing"></span>Reviewing</a>
-      <a class="chip" href="claims-list.html?status=approved"><span class="chip-dot chip-dot-approved"></span>Approved</a>
-      <a class="chip" href="claims-list.html?status=rejected"><span class="chip-dot chip-dot-rejected"></span>Rejected</a>
+      <a class="chip" href="claims-list.html?status=draft"><span class="chip-dot chip-dot-draft"></span><span>Draft</span></a>
+      <a class="chip" href="claims-list.html?status=submitted"><span class="chip-dot chip-dot-submitted"></span><span>Submitted</span></a>
+      <a class="chip" href="claims-list.html?status=reviewing"><span class="chip-dot chip-dot-reviewing"></span><span>Reviewing</span></a>
+      <a class="chip" href="claims-list.html?status=approved"><span class="chip-dot chip-dot-approved"></span><span>Approved</span></a>
+      <a class="chip" href="claims-list.html?status=rejected"><span class="chip-dot chip-dot-rejected"></span><span>Rejected</span></a>
     </div>
   </div>
 </section>
@@ -148,7 +148,7 @@
                cell falls back to the same em dash Estimated Amount already uses when
                empty, rather than a formatted "Invalid Date". -->
           <tr>
-            <td><a href="claim-detail.html">#28</a></td>
+            <td><a href="claim-detail-draft.html">#28</a></td>
             <td class="st-draft">Draft</td>
             <td class="strong">Auto Standard</td>
             <td>&mdash;</td>
@@ -161,15 +161,15 @@
             <td class="strong">Term Life</td>
             <td>September 3, 2026</td>
             <td>September 12, 2026</td>
-            <td>150,000 ֏</td>
+            <td>150,000 AMD</td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">CLM-2026-00025</a></td>
+            <td><a href="claim-detail-approved.html">CLM-2026-00025</a></td>
             <td class="st-approved">Approved</td>
             <td class="strong">Auto Standard</td>
             <td>September 10, 2026</td>
             <td>September 12, 2026</td>
-            <td>15,000 ֏</td>
+            <td>15,000 AMD</td>
           </tr>
           <tr>
             <td><a href="claim-detail.html">CLM-2026-00024</a></td>
@@ -177,7 +177,7 @@
             <td class="strong">Auto Standard</td>
             <td>September 10, 2026</td>
             <td>September 12, 2026</td>
-            <td>15,000 ֏</td>
+            <td>15,000 AMD</td>
           </tr>
           <tr>
             <td><a href="claim-detail.html">CLM-2026-00023</a></td>
@@ -185,23 +185,23 @@
             <td class="strong">Auto Standard</td>
             <td>September 11, 2026</td>
             <td>September 12, 2026</td>
-            <td>2,000,000 ֏</td>
+            <td>2,000,000 AMD</td>
           </tr>
           <tr>
             <td><a href="claim-detail.html">CLM-2025-00013</a></td>
             <td class="st-rejected">Rejected</td>
-            <td class="strong">Home Shield Basic</td>
+            <td class="strong">Home Premium</td>
             <td>September 5, 2025</td>
             <td>September 6, 2025</td>
             <td>&mdash;</td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">CLM-2025-00007</a></td>
+            <td><a href="claim-detail-approved.html">CLM-2025-00007</a></td>
             <td class="st-approved">Approved</td>
-            <td class="strong">Comprehensive Auto Shield</td>
+            <td class="strong">Auto Premium</td>
             <td>June 10, 2025</td>
             <td>June 11, 2025</td>
-            <td>120,000 ֏</td>
+            <td>120,000 AMD</td>
           </tr>
         </tbody>
       </table>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="Cascade Life">
+	<!-- A drop of water with a cascade of waves inside it. -->
+	<path d="M60 12 C60 12 26 52 26 74 C26 93 41 106 60 106 C79 106 94 93 94 74 C94 52 60 12 60 12 Z" fill="#0D9488"/>
+	<path d="M38 70 q5.5 -6 11 0 t11 0 t11 0 t11 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+	<path d="M44 85 q4 -5 8 0 t8 0 t8 0 t8 0" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>
+</svg>

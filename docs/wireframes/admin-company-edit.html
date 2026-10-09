@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Admin: Edit Company</title>
+<title>Edit Company — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -155,14 +155,14 @@
         </div>
 
         <!-- The tile falls back to the initial letter when no logo is set; the Remove
-             checkbox below only renders in that case (see live admin-company-edit.ejs)
-             — shown here for reference even though this mock has no saved logo. -->
+             checkbox below only renders when a logo IS set (see live
+             admin-company-edit.ejs), as it is for this mock's company. -->
         <div class="admin-logo-current">
-          <div class="logo-tile sm">A</div>
+          <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <span class="field-hint">Current logo</span>
           <label class="check admin-logo-remove">
             <input type="checkbox" name="removeLogo" value="true"/>
-            Remove current logo
+            <span>Remove current logo</span>
           </label>
         </div>
         <div class="field">

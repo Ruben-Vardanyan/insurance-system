@@ -613,8 +613,9 @@ body.nav-open { overflow: hidden; }
   flex-shrink: 0;
 }
 .logo-tile.sm { width: 52px; height: 52px; font-size: 22px; }
-/* insurance_company.logo_url is NULL for every seeded row, so the tile normally
-   holds an initial. This keeps a real logo inside the tile once one is set. */
+/* insurance_company.logo_url is NULL for every seeded row, so the live tile falls back
+   to an initial. These pages show each company's real logo (logos/*.svg, the same files
+   docs/frontend uses); this rule keeps it inside the tile. */
 .logo-tile img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 
 /* ── SHARED CATALOG CARDS ─────────────────────────────
@@ -755,7 +756,9 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 }
 .kv:last-child { border-bottom: none; }
 .kv .k { color: var(--muted-2); }
-.kv .v { font-weight: 500; }
+/* text-align: right: on a narrow screen a long value ("Credit / Debit · ArCa · 9860 •••• 7715")
+   wraps, and its second line must stay under the first instead of falling back to the left edge. */
+.kv .v { font-weight: 500; text-align: right; }
 .kv .v.green  { color: var(--green); }
 .kv .v.accent { color: var(--accent); }
 .kv.total { border-top: 1px solid var(--border); border-bottom: none; padding-top: 18px; }
@@ -774,6 +777,7 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 .field input,
 .field select,
 .field textarea,
+.field .select-trigger,
 .input {
   width: 100%;
   padding: 12px 16px;
@@ -782,15 +786,75 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   font-family: inherit;
   font-size: 15px;
   color: var(--text);
-  background: #FAFBFE;
+  /* background-COLOR, not the shorthand: .field select paints a chevron into
+     background-image below, and `background: #fff` here would silently drop it. */
+  background-color: #FAFBFE;
   outline: none;
   transition: border-color .18s, background .18s;
 }
 .field input:focus,
 .field select:focus,
 .field textarea:focus,
-.input:focus { border-color: var(--accent); background: #fff; }
+.input:focus { border-color: var(--accent); background-color: #fff; }
 .field textarea { resize: vertical; min-height: 150px; }
+
+/* The arrow is drawn here rather than left to the platform: the native one sits hard
+   against the border and is a different shape from every other chevron on the site
+   (.lang-chevron, .calc-caret, .filters-toggle-chevron). Inlined as a data URI so it
+   costs no request and cannot go missing; the stroke is --muted, matching .lang-chevron.
+   padding-right clears it, so a long option label can never run underneath. */
+.field select,
+.field .select-trigger {
+  /* Three chevrons rather than one recoloured: a background image cannot be tinted or
+     rotated by CSS, so the hover/open states swap the whole asset. Held in custom
+     properties so each state below is a one-line swap and the data URIs appear once. */
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%238A90A3' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron-active: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' stroke='%231F26E8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --chevron-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 6.5 6 1.5 11 6.5' stroke='%231F26E8' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  appearance: none;
+  padding-right: 42px;
+  background-image: var(--chevron);
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  cursor: pointer;
+  /* Tints the popup's selected-row highlight where the platform draws it, and pins the
+     list to the light palette regardless of the OS theme. */
+  accent-color: var(--accent);
+  color-scheme: light;
+}
+
+/* Same interactive language as .lang-trigger and .rating-btn: an accent border and
+   accent-tinted content on hover. Gated on a real hovering pointer: on touch, :hover
+   latches after a tap, so the control would sit lit long after its list had closed. */
+@media (hover: hover) {
+  .field select:hover,
+  .field .select-trigger:hover {
+    border-color: var(--accent);
+    background-color: #fff;
+    background-image: var(--chevron-active);
+  }
+}
+/* Keyboard focus keeps the accent treatment; focus from a tap or a click does not — a
+   select holds focus after its picker dismisses, which would read as "stuck open". */
+.field select:focus-visible,
+.field .select-trigger:focus-visible {
+  border-color: var(--accent);
+  background-color: #fff;
+  background-image: var(--chevron-active);
+}
+.field select:focus:not(:focus-visible),
+.field .select-trigger:focus:not(:focus-visible) {
+  border-color: var(--border);
+  background-color: #FAFBFE;
+}
+/* Pressed: a brief accent wash, the same --accent-l used for a lit row in .lang-menu. */
+.field select:active { background-color: var(--accent-l); }
+/* While the list is showing the chevron flips to point at it. Last so it wins over :hover. */
+.field select:open {
+  border-color: var(--accent);
+  background-color: #fff;
+  background-image: var(--chevron-open);
+}
 
 /* Calculator selects: a custom listbox in place of the native option popup, which the OS
    draws outside the page and therefore over the sticky topbar regardless of z-index (the
@@ -824,6 +888,10 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   border-radius: var(--radius-sm);
   box-shadow: 0 12px 28px rgba(14, 20, 32, .12);
   padding: 6px;
+  /* Same grid + 4px gap as .lang-menu and .user-menu-panel: a hovered (.focused) row next
+     to the selected (.active) one are both filled, and with no gap they read as one block. */
+  display: grid;
+  gap: 4px;
 }
 .select-list li {
   padding: 10px 12px;
@@ -853,7 +921,8 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
   gap: 12px;
   margin-bottom: 7px;
 }
-.field-label-row label { margin-bottom: 0; }
+/* .field-prefixed so it outranks `.field label`'s 7px wherever the two land in the file. */
+.field .field-label-row label { margin-bottom: 0; }
 .card-brand { font-size: 13px; font-weight: 600; color: var(--accent); white-space: nowrap; }
 .field-hint { font-size: 13px; color: var(--muted); margin-top: 6px; }
 .field-error {
@@ -1279,6 +1348,22 @@ footer.site-footer {
 .pg:hover { border-color: var(--accent); color: var(--accent); }
 .pg.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
 .pg.active:hover { opacity: .88; }
+/* ── COVERAGE LISTS ───────────────────────────────────── */
+/* Moved out of css/pages/policy-detail.css in Task 9.1: the purchased-policy page shows
+   the same what's-covered / not-covered lists for a policy the customer already owns.
+   .icon-dot was already shared; its list wrapper was not. */
+.cov-title { font-size: 21px; font-weight: 500; margin-bottom: 18px; }
+.cov-title.mt { margin-top: 28px; }
+.cov-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+/* center, not flex-start: an item with a sub-label ("Up to 10,000,000 AMD") is two lines
+   tall, and a top-aligned badge then sits ~11px above the block's optical centre. */
+.cov-list li { display: flex; gap: 14px; align-items: center; }
+/* A flex item's default min-width is auto, not 0: a long coverage label would otherwise
+   force this row, the card and the whole page wider than the viewport instead of wrapping. */
+.cov-list li > div { min-width: 0; }
+.cov-n { font-size: 16px; font-weight: 500; }
+.cov-s { font-size: 14px; color: var(--muted); margin-top: 1px; }
+
 .pg.dots { border: none; background: none; }
 
 /* ── CLAIM DELETE (shared partial) ────────────────────── */
@@ -1302,7 +1387,36 @@ footer.site-footer {
 }
 .claim-delete-confirm-actions { display: flex; gap: 10px; flex-shrink: 0; }
 
+/* One step-down for every shared component, rather than each page re-deciding what
+   "smaller on a phone" means. A page that genuinely needs to go smaller still overrides
+   from its own stylesheet, which loads after this one. */
 @media (max-width: 480px) {
+  .card { padding: 18px; }
+  .card-title { font-size: 19px; }
+  .card-sub { font-size: 13px; margin-bottom: 16px; }
+
+  .info-box { padding: 10px 12px; }
+  .info-box .k { font-size: 10px; margin-bottom: 3px; }
+  .info-box .v { font-size: 15px; }
+
+  .kv { font-size: 13px; padding: 10px 0; }
+  .kv.total { padding-top: 14px; }
+  .kv.total .k,
+  .kv.total .v { font-size: 15px; }
+
+  .claims-table th,
+  .claims-table td { padding: 10px 8px; font-size: 13px; }
+
+  .cov-title { font-size: 16px; margin-bottom: 12px; }
+  .cov-title.mt { margin-top: 18px; }
+  .cov-list { gap: 12px; }
+  .cov-list li { gap: 10px; }
+  .cov-n { font-size: 14px; }
+  .cov-s { font-size: 12px; }
+
+  .rp-company { font-size: 13px; }
+  .rp-name { font-size: 16px; }
+
   .mp-grid { gap: 14px; }
   .mp-card { gap: 10px; }
   .mp-card-head { flex-wrap: wrap; gap: 10px; }
@@ -1310,6 +1424,8 @@ footer.site-footer {
   .mp-card .type-pill,
   .mp-card .tag { font-size: 11px; padding: 3px 9px; }
   .mp-ref { font-size: 11px; }
+  .mp-card .btn-sm { padding: 7px 12px; font-size: 13px; }
+
   .claim-delete-confirm { flex-direction: column; align-items: stretch; text-align: center; }
   .claim-delete-confirm-actions { justify-content: center; }
 }

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — My Policies</title>
+<title>My Policies — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -99,14 +99,14 @@
   <div class="wrap">
     <div class="page-head">
       <h1>My Policies</h1>
-      <p>4 policies</p>
+      <p>5 policies</p>
     </div>
 
     <!-- GET, so no CSRF token — this is a search/filter, not a state change. -->
     <form class="search-row" method="get" action="my-policies.html">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" placeholder="Search by number, name, or company"/>
+        <input type="text" placeholder="Search by policy number, name or company"/>
       </div>
       <button class="btn-search" type="submit">Search</button>
     </form>
@@ -116,9 +116,9 @@
          already use. -->
     <div class="chip-row">
       <a class="chip active" href="my-policies.html">All</a>
-      <a class="chip" href="my-policies.html?status=active"><span class="chip-dot chip-dot-active"></span>Active</a>
-      <a class="chip" href="my-policies.html?status=expired"><span class="chip-dot chip-dot-expired"></span>Expired</a>
-      <a class="chip" href="my-policies.html?status=cancelled"><span class="chip-dot chip-dot-cancelled"></span>Cancelled</a>
+      <a class="chip" href="my-policies.html?status=active"><span class="chip-dot chip-dot-active"></span><span>Active</span></a>
+      <a class="chip" href="my-policies.html?status=expired"><span class="chip-dot chip-dot-expired"></span><span>Expired</span></a>
+      <a class="chip" href="my-policies.html?status=cancelled"><span class="chip-dot chip-dot-cancelled"></span><span>Cancelled</span></a>
     </div>
   </div>
 </section>
@@ -132,10 +132,10 @@
            accent-tinted so it reads as actionable, not just another fact. -->
       <div class="card mp-card">
         <div class="mp-card-head">
-          <div class="logo-tile sm">🏛</div>
+          <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div class="mp-titles">
             <div class="mp-ref">INS-2025-00001</div>
-            <div class="rp-name">Comprehensive Auto Shield</div>
+            <div class="rp-name">Auto Premium</div>
           </div>
           <span class="status-pill status-active mp-status-badge">Active</span>
         </div>
@@ -145,17 +145,17 @@
         </div>
         <div class="info-grid mp-fact-grid">
           <div class="info-box">
-            <div class="k">End Date</div>
+            <div class="k">End date</div>
             <div class="v">March 1, 2027</div>
           </div>
           <div class="info-box info-box-available">
-            <div class="k">Next Payment</div>
-            <div class="v">Available Now <small class="mp-fact-sub">until September 20, 2026</small></div>
+            <div class="k">Next payment</div>
+            <div class="v"><span>Available</span> <small class="mp-fact-sub">until September 20, 2026</small></div>
           </div>
         </div>
         <div class="pc-actions">
           <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
-          <a class="btn btn-primary btn-sm" href="claim-select-policy.html">New Claim</a>
+          <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
         </div>
       </div>
 
@@ -163,7 +163,7 @@
            tile, since it is outside the 14-day window (isDueSoon). -->
       <div class="card mp-card">
         <div class="mp-card-head">
-          <div class="logo-tile sm">🏠</div>
+          <div class="logo-tile sm"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
           <div class="mp-titles">
             <div class="mp-ref">INS-2025-00022</div>
             <div class="rp-name">Apartment Standard</div>
@@ -176,17 +176,17 @@
         </div>
         <div class="info-grid mp-fact-grid">
           <div class="info-box">
-            <div class="k">End Date</div>
+            <div class="k">End date</div>
             <div class="v">June 12, 2027</div>
           </div>
           <div class="info-box">
-            <div class="k">Next Payment</div>
+            <div class="k">Next payment</div>
             <div class="v">November 12, 2026</div>
           </div>
         </div>
         <div class="pc-actions">
           <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
-          <a class="btn btn-primary btn-sm" href="claim-select-policy.html">New Claim</a>
+          <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
         </div>
       </div>
 
@@ -197,20 +197,20 @@
            construction, not just by this markup. -->
       <div class="card mp-card">
         <div class="mp-card-head">
-          <div class="logo-tile sm">🏥</div>
+          <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
           <div class="mp-titles">
             <div class="mp-ref">INS-2025-00014</div>
-            <div class="rp-name">Essential Health Plan</div>
+            <div class="rp-name">Individual Plus</div>
           </div>
           <span class="status-pill status-active mp-status-badge">Active</span>
         </div>
         <div class="mp-pills">
           <span class="type-pill">🏥 Health</span>
-          <span class="tag">Yerevan Medical Insurance · ★ 8.7</span>
+          <span class="tag">Cascade Life · ★ 8.8</span>
         </div>
         <div class="info-grid mp-fact-grid">
           <div class="info-box">
-            <div class="k">End Date</div>
+            <div class="k">End date</div>
             <div class="v">October 15, 2026</div>
           </div>
           <div class="info-box info-box-cancelling">
@@ -219,7 +219,7 @@
         </div>
         <div class="pc-actions">
           <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
-          <a class="btn btn-primary btn-sm" href="claim-select-policy.html">New Claim</a>
+          <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
         </div>
       </div>
 
@@ -227,7 +227,7 @@
            collected) — hasNextPayment is false, so there's a single info box, not two. -->
       <div class="card mp-card">
         <div class="mp-card-head">
-          <div class="logo-tile sm">V</div>
+          <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
           <div class="mp-titles">
             <div class="mp-ref">INS-2026-00041</div>
             <div class="rp-name">Traveler Europe</div>
@@ -240,13 +240,13 @@
         </div>
         <div class="info-grid mp-fact-grid">
           <div class="info-box">
-            <div class="k">End Date</div>
+            <div class="k">End date</div>
             <div class="v">September 15, 2026</div>
           </div>
         </div>
         <div class="pc-actions">
           <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
-          <a class="btn btn-primary btn-sm" href="claim-select-policy.html">New Claim</a>
+          <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
         </div>
       </div>
 
@@ -255,16 +255,16 @@
            be claimed against (D40/D41). -->
       <div class="card mp-card">
         <div class="mp-card-head">
-          <div class="logo-tile sm">🏠</div>
+          <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div class="mp-titles">
             <div class="mp-ref">INS-2024-00089</div>
-            <div class="rp-name">Home Shield Basic</div>
+            <div class="rp-name">Home Premium</div>
           </div>
           <span class="status-pill status-expired mp-status-badge">Expired</span>
         </div>
         <div class="mp-pills">
           <span class="type-pill">🏠 Property</span>
-          <span class="tag">SecureHome · ★ 7.9</span>
+          <span class="tag">Ararat Insurance · ★ 9.2</span>
         </div>
         <div class="info-grid mp-fact-grid">
           <div class="info-box">

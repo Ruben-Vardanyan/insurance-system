@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Policy Detail</title>
+<title>Auto Standard — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -69,16 +69,18 @@
 </nav>
 
 <div class="page">
-  <div class="wrap detail-grid">
+  <!-- A plain GET form, not a link with a hardcoded query string: Buy (when logged in) has
+       to carry whatever the customer selected in the calculator through to checkout. -->
+  <form class="wrap detail-grid" method="get" action="payment.html">
 
     <div class="detail-main">
 
       <div class="card">
         <div class="pd-head">
-          <div class="logo-tile">🏛</div>
+          <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div>
             <div class="pd-company">Ararat Insurance · ★ 9.2</div>
-            <h1 class="pd-name">Comprehensive Auto Shield</h1>
+            <h1 class="pd-name">Auto Standard</h1>
           </div>
         </div>
         <div class="type-pill">🚗 Auto</div>
@@ -94,41 +96,32 @@
       <div class="card">
         <h2 class="cov-title">What's Covered</h2>
         <ul class="cov-list">
-          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Collision damage</div><div class="cov-s">Up to 10,000,000 AMD</div></div></li>
-          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Third-party liability</div><div class="cov-s">Up to 5,000,000 AMD</div></div></li>
-          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Theft &amp; vandalism</div><div class="cov-s">Up to 8,000,000 AMD</div></div></li>
-          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Natural disasters (flood, hail, fire)</div><div class="cov-s">Up to 10,000,000 AMD</div></div></li>
-          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">24/7 roadside assistance</div><div class="cov-s">Included</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Collision damage</div><div class="cov-s">Up to 5,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Third-party liability</div><div class="cov-s">Up to 2,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Theft &amp; vandalism</div><div class="cov-s">Up to 3,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Natural disasters</div><div class="cov-s">Up to 5,000,000 AMD</div></div></li>
         </ul>
 
         <h2 class="cov-title mt">Not Covered</h2>
         <ul class="cov-list">
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">24/7 roadside assistance</div></div></li>
           <li><span class="icon-dot no">✕</span><div><div class="cov-n">Driving under influence</div></div></li>
           <li><span class="icon-dot no">✕</span><div><div class="cov-n">Intentional damage</div></div></li>
           <li><span class="icon-dot no">✕</span><div><div class="cov-n">Racing or off-road events</div></div></li>
         </ul>
       </div>
 
-      <!-- Mirrors views/policy-detail.ejs. The figures are NOT hardcoded here: this page
-           loads the app's own shared/pricing.js and js/pages/policy-detail.js, so the
-           breakdown is produced by the same engine the site runs on. An earlier version of
-           this wireframe carried its own copy of the formula and drifted — it was still
-           charging a 2,500 processing fee months after the fee was removed. -->
-      <div class="card" id="calcCard"
-        data-policy-type-id="1"
-        data-base-price="45000"
-        data-min-duration-days="30"
-        data-max-duration-days="365"
-        data-annual-discount-percent="9"
-        data-allows-payment-frequency="true"
-        data-term-unit="months">
+      <!-- Mirrors views/policy-detail.ejs, frozen at its default selection (0–3 years,
+           1 year, Monthly). Fully static: the figures below were produced once by
+           shared/pricing.js and written in; changing a control does not re-price. -->
+      <div class="card" id="calcCard">
         <h2 class="card-title">Premium Calculator</h2>
         <p class="card-sub">Every step is shown, so the total is never a black box.</p>
 
         <div class="calc-inputs">
           <div class="field">
             <label for="vehicleAgeBand">Vehicle age</label>
-            <select id="vehicleAgeBand" class="risk-input">
+            <select id="vehicleAgeBand" name="vehicleAgeBand" class="risk-input">
               <option value="0-3" selected>0–3 years</option>
               <option value="4-10">4–10 years</option>
               <option value="11+">11+ years</option>
@@ -136,7 +129,7 @@
           </div>
           <div class="field">
             <label for="duration">Duration</label>
-            <select id="duration">
+            <select id="duration" name="duration">
               <option value="1" data-term-label="1 month">1 month</option>
               <option value="3" data-term-label="3 months">3 months</option>
               <option value="6" data-term-label="6 months">6 months</option>
@@ -144,7 +137,7 @@
             </select>
           </div>
           <!-- Annual only appears on terms of a year or more; below that the alternative
-               is paying the whole short term in one go. Kept in sync by the calculator. -->
+               is paying the whole short term in one go. Shown here for the 1-year term. -->
           <div class="field full">
             <label id="paymentFrequencyLabel">Payment plan</label>
             <div class="chip-row freq-toggle" role="radiogroup" aria-labelledby="paymentFrequencyLabel">
@@ -165,57 +158,46 @@
               <span>Calculation details</span>
               <span class="calc-steps-meta">AMD <i class="calc-caret"></i></span>
             </summary>
-            <div id="steps"></div>
+            <div id="steps">
+              <div class="step-row"><div class="step-n">1</div><div class="step-label">Base price<small>per month</small></div><div class="step-op"></div><div class="step-val">45,000</div></div>
+              <div class="step-row"><div class="step-n">2</div><div class="step-label">Duration<small>1 year of cover</small></div><div class="step-op"></div><div class="step-val">540,000</div></div>
+              <div class="step-row"><div class="step-n">3</div><div class="step-label">Vehicle age<small>0–3 years (1.0)</small></div><div class="step-op">+</div><div class="step-val">0</div></div>
+              <div class="step-row subtotal"><div class="step-n">4</div><div class="step-label">Total for 1 year<small>12 × 45,000 AMD</small></div><div class="step-op"></div><div class="step-val">540,000</div></div>
+              <div class="step-row subtotal"><div class="step-n">5</div><div class="step-label">Total per month<small>12× over the full term</small></div><div class="step-op"></div><div class="step-val">45,000</div></div>
+            </div>
           </details>
 
           <div class="step-row total">
             <div class="step-label" id="calcPeriodLabel">Total per month</div>
-            <div class="step-val" id="calcPeriodTotal">—</div>
+            <div class="step-val" id="calcPeriodTotal">45,000</div>
           </div>
         </div>
 
         <p class="calc-formula">Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest 10 AMD.</p>
-
-        <!-- Strings the calculator would normally get from the server's t() helper. -->
-        <div id="calcStrings" hidden
-          data-base="Base price"
-          data-base-term-monthly="per month"
-          data-base-term-per-days="per {{days}} days"
-          data-duration="Duration"
-          data-duration-term="{{term}} of cover"
-          data-duration-per-day="{{days}} days at the {{baseDays}}-day rate"
-          data-before-discount="Price before discount"
-          data-discount="Annual payment discount"
-          data-discount-eligible-sub="{{percent}}% off the price above"
-          data-total-for-term="Total for {{term}}"
-          data-total-for-term-sub="{{count}} × {{amount}} AMD"
-          data-period-monthly="Total per month"
-          data-period-annual="Total per year"
-          data-period-once="Total (paid in full)"
-          data-period-count-sub="{{count}}× over the full term"
-          data-side-note-monthly="per month"
-          data-side-note-annual="per year"
-          data-side-note-once="paid in full"
-        ></div>
       </div>
 
     </div>
 
     <aside class="detail-side">
-      <div class="card side-card">
-        <div class="side-price serif"><span id="sidePrice">—</span> <small>AMD</small></div>
+      <div class="card">
+        <div class="side-price serif"><span id="sidePrice">45,000</span> <small>AMD</small></div>
         <div class="side-note" id="sideNote">per month</div>
 
-        <!-- No processing fee: it was removed from the formula outright. The two rows that
-             only mean something when a discount applies are hidden until it does. -->
+        <!-- No processing fee: it was removed from the formula outright. The two discount
+             rows only apply to an Annual plan, so they are hidden in this Monthly state. -->
         <div class="side-breakdown">
-          <div class="kv" id="sSubRow"><span class="k">Price before discount</span><span class="v" id="sSub">—</span></div>
-          <div class="kv" id="sDiscRow"><span class="k">Annual payment discount</span><span class="v green" id="sDisc">—</span></div>
-          <div class="kv" id="sTermRow"><span class="k" id="sTermLabel">—</span><span class="v" id="sTerm">—</span></div>
-          <div class="kv total"><span class="k" id="sPeriodLabel">Total per month</span><span class="v" id="sPeriod">—</span></div>
+          <div class="kv" id="sSubRow" hidden><span class="k">Price before discount</span><span class="v" id="sSub">540,000</span></div>
+          <div class="kv" id="sDiscRow" hidden><span class="k">Annual payment discount (9%)</span><span class="v green" id="sDisc">−48,600</span></div>
+          <div class="kv" id="sTermRow"><span class="k" id="sTermLabel">Total for 1 year</span><span class="v" id="sTerm">540,000</span></div>
+          <div class="kv total"><span class="k" id="sPeriodLabel">Total per month</span><span class="v" id="sPeriod">45,000</span></div>
         </div>
 
-        <a class="btn btn-primary btn-block btn-lg side-buy" href="payment.html">Buy Policy</a>
+        <!-- Guest view (this page's nav is logged out): the hint first, then a btn-light
+             button that goes to login and comes back here afterwards (/login?next=).
+             Logged in, this is instead <button type="submit" class="btn btn-primary
+             btn-block btn-lg side-buy">, which submits the form above to checkout. -->
+        <div class="side-note">Log in to buy this policy</div>
+        <a class="btn btn-light btn-block btn-lg side-buy side-buy-guest" href="login.html">Buy Policy</a>
         <!-- Wired by js/compareSelection.js, the same handler the policy cards use.
              data-add-label keeps this page's longer wording instead of the card's
              terse "Compare +" — there is room for it here. This page shows Auto
@@ -232,26 +214,11 @@
       </div>
     </aside>
 
-  </div>
+  </form>
 </div>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="terms-of-service.html">Terms of Service</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-    </div>
-    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
-  </div>
-</footer>
+<!-- No footer: the live policy page renders without one (hideFooter). -->
 
 <script src="js/main.js" defer></script>
-<!-- The app's own pricing engine, loaded rather than reimplemented: the numbers this page
-     shows are produced by exactly the code the site runs. js/pages/policy-detail.js is a
-     mirror of the app's file, same as js/pages/policy-browse.js. -->
-<script src="../../shared/pricing.js" defer></script>
-<script src="js/pages/policy-detail.js" defer></script>
 </body>
 </html>

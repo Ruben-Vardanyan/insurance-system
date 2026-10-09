@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Payment</title>
+<title>Payment — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -105,14 +105,14 @@
            is read off the number's leading digits and echoed on the label row via
            #cardBrand — nothing it displays is submitted or trusted. The number and CVV
            are never stored, logged, or re-rendered. -->
-      <div class="card">
+      <div class="card pay-method">
         <h1 class="card-title">Payment</h1>
-        <p class="card-sub">Enter your card details to complete the purchase.</p>
+        <p class="card-sub">Pay securely by credit or debit card.</p>
 
         <div class="card-details">
           <div class="field">
             <label for="chn">Cardholder Name</label>
-            <input id="chn" type="text" autocomplete="cc-name" value="Ruben Vardanyan"/>
+            <input id="chn" type="text" autocomplete="cc-name"/>
           </div>
           <div class="field">
             <!-- The detected network sits on the label row, not inside the input: inside,
@@ -124,7 +124,7 @@
               <span class="card-brand"></span>
             </div>
             <!-- No value: the card number is never stored, logged, or re-rendered —
-                 unlike cardholder name/expiry below, which DO echo back on a failed
+                 unlike cardholder name/expiry, which DO echo back on a failed
                  resubmission, this field is always blank on every page load. -->
             <input id="cnum" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23"/>
           </div>
@@ -132,8 +132,8 @@
                and sit side by side on the physical card. -->
           <div class="field-row field-row-tight">
             <div class="field">
-              <label for="exp">Expiry</label>
-              <input id="exp" type="text" autocomplete="cc-exp" value="12 / 27"/>
+              <label for="exp">Expiry Date</label>
+              <input id="exp" type="text" autocomplete="cc-exp" placeholder="12 / 27"/>
             </div>
             <div class="field">
               <!-- Never re-rendered, same reasoning as the card number above. -->
@@ -144,7 +144,8 @@
         </div>
       </div>
 
-      <div class="card">
+      <!-- .pay-billing: moved above the card form once the grid stacks (payment.css). -->
+      <div class="card pay-billing">
         <h2 class="card-title">Billing Information</h2>
 
         <!-- Read-only and not submitted: the name on file IS the billing name. A
@@ -157,23 +158,23 @@
         <div class="field-row">
           <div class="field">
             <label for="country">Country</label>
-            <input id="country" type="text" value="Armenia" autocomplete="country-name"/>
+            <input id="country" type="text" autocomplete="country-name"/>
           </div>
           <div class="field">
             <label for="city">City</label>
-            <input id="city" type="text" value="Yerevan" autocomplete="address-level2"/>
+            <input id="city" type="text" autocomplete="address-level2"/>
           </div>
         </div>
 
         <div class="field">
           <label for="addr">Address</label>
-          <input id="addr" type="text" value="Cascade" autocomplete="street-address"/>
+          <input id="addr" type="text" autocomplete="street-address"/>
         </div>
 
         <div class="field">
-          <label for="idnum">ID Document Number</label>
-          <input id="idnum" type="text" value="AN0123456"/>
-          <p class="field-hint">Passport or national ID — required to issue the policy.</p>
+          <label for="idnum">Passport or ID number</label>
+          <input id="idnum" type="text"/>
+          <p class="field-hint">Passport or national ID number of the policyholder.</p>
         </div>
       </div>
 
@@ -181,39 +182,35 @@
 
     <aside class="pay-side">
       <div class="card">
-        <h2 class="card-title">Order Summary</h2>
+        <h2 class="card-title">Summary</h2>
 
         <div class="os-policy">
-          <div class="logo-tile sm">🏛</div>
+          <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div>
             <div class="os-company">Ararat Insurance · ★ 9.2</div>
-            <div class="os-name">Comprehensive Auto Shield</div>
+            <div class="os-name">Auto Standard</div>
           </div>
         </div>
 
-        <div class="kv"><span class="k">Start Date</span><span class="v">March 15, 2026</span></div>
-        <div class="kv"><span class="k">End Date</span><span class="v">September 15, 2026</span></div>
-        <div class="kv"><span class="k">Duration</span><span class="v">6 months</span></div>
-        <div class="kv"><span class="k">Payment Plan</span><span class="v">Monthly</span></div>
+        <div class="kv"><span class="k">Start date</span><span class="v">October 8, 2026</span></div>
+        <div class="kv"><span class="k">End date</span><span class="v">October 8, 2027</span></div>
+        <div class="kv"><span class="k">Duration</span><span class="v">1 year</span></div>
+        <div class="kv"><span class="k">Payment plan</span><span class="v">Monthly</span></div>
 
         <div class="os-gap"></div>
 
-        <!-- Only rendered when a discount is actually deducted — a "Discount: 0" row is
-             clutter, not transparency. -->
-        <div class="kv"><span class="k">Before Discount</span><span class="v">280,800 ֏</span></div>
-        <div class="kv"><span class="k">Annual Plan Discount (9%)</span><span class="v green">−25,272 ֏</span></div>
-        <div class="kv"><span class="k">Total for Term</span><span class="v">255,528 ֏</span></div>
-        <div class="kv">
-          <span class="k">Monthly Instalment</span>
-          <span class="v">42,588 ֏ <small class="os-count">× 6</small></span>
-        </div>
+        <!-- "Price before discount" and "Annual plan discount (N%)" rows are only rendered
+             when a discount is actually deducted (an annual plan) — a "Discount: 0" row is
+             clutter, not transparency. This quote is monthly, so neither shows. -->
+        <div class="kv"><span class="k">For the whole period</span><span class="v">540,000 AMD</span></div>
+        <div class="kv"><span class="k">Total per month</span><span class="v">45,000 AMD <small class="os-count">× 12</small></span></div>
 
         <!-- What the card is actually charged today: the first instalment, not the
              whole term. -->
-        <div class="kv total"><span class="k">Paying Today</span><span class="v">42,588 ֏</span></div>
-        <div class="kv os-next"><span class="k">Next Payment</span><span class="v">April 15, 2026</span></div>
+        <div class="kv total"><span class="k">Paying today</span><span class="v">45,000 AMD</span></div>
+        <div class="kv os-next"><span class="k">Next payment</span><span class="v">November 8, 2026</span></div>
 
-        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit">Pay 42,588 ֏</button>
+        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit">Pay</button>
 
         <div class="os-trust">
           <span>SSL Secured</span>
@@ -227,17 +224,7 @@
   </form>
 </div>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="terms-of-service.html">Terms of Service</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-    </div>
-    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
-  </div>
-</footer>
+<!-- No footer: the live checkout renders without one (hideFooter). -->
 
 <script src="js/main.js" defer></script>
 <script src="js/pages/payment.js" defer></script>

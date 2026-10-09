@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Browse Policies</title>
+<title>Browse Policies — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -141,9 +141,9 @@
 
         <div class="f-group">
           <div class="f-head"><span>Coverage</span><a class="f-clear" href="policy-browse.html">Clear</a></div>
-          <label class="check f-check"><input type="checkbox" name="coverage" value="upto1m"/> Up to 1M</label>
-          <label class="check f-check"><input type="checkbox" name="coverage" value="1m10m"/> 1M – 10M</label>
-          <label class="check f-check"><input type="checkbox" name="coverage" value="10mplus"/> 10M+</label>
+          <label class="check f-check"><input type="checkbox" name="coverage" value="upto1m"/><span>Up to 1M</span></label>
+          <label class="check f-check"><input type="checkbox" name="coverage" value="1m10m"/><span>1M – 10M</span></label>
+          <label class="check f-check"><input type="checkbox" name="coverage" value="10mplus"/><span>10M+</span></label>
         </div>
 
         <div class="f-group">
@@ -161,9 +161,9 @@
 
         <div class="f-group">
           <div class="f-head"><span>Duration</span><a class="f-clear" href="policy-browse.html">Clear</a></div>
-          <label class="check f-check"><input type="checkbox" name="duration" value="short"/> Short-term (≤ 90 days)</label>
-          <label class="check f-check"><input type="checkbox" name="duration" value="annual"/> Annual (1 year)</label>
-          <label class="check f-check"><input type="checkbox" name="duration" value="multi"/> Multi-year</label>
+          <label class="check f-check"><input type="checkbox" name="duration" value="short"/><span>Short-term (≤ 90 days)</span></label>
+          <label class="check f-check"><input type="checkbox" name="duration" value="annual"/><span>Annual (1 year)</span></label>
+          <label class="check f-check"><input type="checkbox" name="duration" value="multi"/><span>Multi-year</span></label>
         </div>
 
         <!-- Sticky to the viewport bottom above 1020px so Filter/Clear stay reachable on a
@@ -182,7 +182,7 @@
       <div class="policy-grid">
         <div class="policy-card">
           <div class="pc-head">
-            <div class="logo-tile sm">V</div>
+            <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
             <div class="pc-titles">
               <div class="pc-company">VitaSecure · ★ 8.1</div>
               <div class="pc-name">Traveler Europe</div>
@@ -208,7 +208,7 @@
         </div>
         <div class="policy-card">
           <div class="pc-head">
-            <div class="logo-tile sm">P</div>
+            <div class="logo-tile sm"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
             <div class="pc-titles">
               <div class="pc-company">ProGuard AM · ★ 7.9</div>
               <div class="pc-name">Traveler Global</div>
@@ -231,7 +231,7 @@
         </div>
         <div class="policy-card">
           <div class="pc-head">
-            <div class="logo-tile sm">S</div>
+            <div class="logo-tile sm"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
             <div class="pc-titles">
               <div class="pc-company">Shield Armenia · ★ 8.5</div>
               <div class="pc-name">Auto Basic</div>
@@ -245,14 +245,14 @@
           <div class="pc-foot">
             <div class="price">from 25,000 AMD/mo</div>
             <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
               <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
             </div>
           </div>
         </div>
         <div class="policy-card">
           <div class="pc-head">
-            <div class="logo-tile sm">V</div>
+            <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
             <div class="pc-titles">
               <div class="pc-company">VitaSecure · ★ 8.1</div>
               <div class="pc-name">Medical Basic</div>
@@ -266,14 +266,14 @@
           <div class="pc-foot">
             <div class="price">from 30,000 AMD/mo</div>
             <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
               <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
             </div>
           </div>
         </div>
         <div class="policy-card">
           <div class="pc-head">
-            <div class="logo-tile sm">P</div>
+            <div class="logo-tile sm"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
             <div class="pc-titles">
               <div class="pc-company">ProGuard AM · ★ 7.9</div>
               <div class="pc-name">Term Life</div>
@@ -287,14 +287,14 @@
           <div class="pc-foot">
             <div class="price">from 40,000 AMD/mo</div>
             <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
               <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
             </div>
           </div>
         </div>
         <div class="policy-card">
           <div class="pc-head">
-            <div class="logo-tile sm">A</div>
+            <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
             <div class="pc-titles">
               <div class="pc-company">Ararat Insurance · ★ 9.2</div>
               <div class="pc-name">Auto Standard</div>
@@ -308,12 +308,15 @@
           <div class="pc-foot">
             <div class="price">from 45,000 AMD/mo</div>
             <div class="pc-actions">
-              <button class="btn btn-outline btn-sm">Compare +</button>
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
               <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Empty state, shown in place of the grid when no policy matches the filters. -->
+      <div class="card co-empty" hidden>No policies match your filters.</div>
 
       <!-- Real pages, no "…" truncation: 12 policies at 6 per page is two pages, so a
            sliding window has no case to exercise (D18). Hidden entirely at one page. -->

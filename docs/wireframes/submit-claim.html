@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Submit a Claim</title>
+<title>Submit a Claim — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -95,6 +95,8 @@
 <div class="page">
   <div class="wrap">
 
+    <!-- Step 2, nothing entered yet. The same form filled in and with files attached:
+         submit-claim-filled.html. -->
     <div class="card claim-hero">
       <h1 class="serif">Submit a Claim</h1>
       <p>Fill in the details below. Our team will review and respond within 48 hours.</p>
@@ -120,15 +122,15 @@
           <div class="card">
             <div class="rp-head-row">
               <div class="card-label">Related Policy</div>
-              <a class="rp-change" href="claim-select-policy.html">Change Policy</a>
+              <a class="rp-change" href="claim-select-policy.html">Change policy</a>
             </div>
 
             <div class="mp-card rp-selected">
               <div class="mp-card-head">
-                <div class="logo-tile sm">🏛</div>
+                <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
                 <div class="mp-titles">
                   <div class="mp-ref">INS-2025-00001</div>
-                  <div class="rp-name">Comprehensive Auto Shield</div>
+                  <div class="rp-name">Auto Premium</div>
                 </div>
                 <span class="status-pill status-active mp-status-badge">Active</span>
               </div>
@@ -140,7 +142,7 @@
           </div>
 
           <div class="card">
-            <div class="card-label">Documents to Include</div>
+            <div class="card-label">Documents to include</div>
             <div class="doc-row">
               <span class="icon-dot yes">✓</span>
               <span class="doc-l">Police or incident report</span>
@@ -177,7 +179,7 @@
                 <input id="idate" type="date" max="2026-09-12" required/>
               </div>
               <div class="field">
-                <label for="iamt">Estimated Amount (֏)</label>
+                <label for="iamt"><span>Estimated Amount</span> (AMD)</label>
                 <input id="iamt" type="number" min="0" step="1"/>
               </div>
             </div>
@@ -196,37 +198,16 @@
 
             <!-- The box itself is the file input's <label>, so every pixel of it opens
                  the file picker with no script at all — clicking only the text used to
-                 be the sole way in. .is-dragover (shown here as a static example) is
-                 toggled while a file is held over it. -->
-            <label class="dropzone is-dragover" for="files">
+                 be the sole way in. .is-dragover is toggled while a file is held over it. -->
+            <label class="dropzone" for="files">
               <input id="files" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm" multiple hidden/>
               <span class="dropzone-hint">Upload files here, or click to choose</span>
               <span class="dropzone-formats">Images, Documents, Audio, or Video</span>
             </label>
 
             <h3 class="up-label">Selected Files</h3>
-            <div id="fileList">
-              <div class="file-row">
-                <div class="file-thumb">🖼️</div>
-                <div class="file-meta">
-                  <div class="file-name"><span class="file-name-base">front_bumper_damage_photo</span><span class="file-name-ext">.jpg</span></div>
-                  <div class="file-sub">Image · 1.98MB</div>
-                </div>
-                <div class="file-actions">
-                  <button type="button" class="link-btn file-remove">Remove</button>
-                </div>
-              </div>
-              <div class="file-row">
-                <div class="file-thumb">📝</div>
-                <div class="file-meta">
-                  <div class="file-name"><span class="file-name-base">police_report</span><span class="file-name-ext">.docx</span></div>
-                  <div class="file-sub">Word Document · 340.2KB</div>
-                </div>
-                <div class="file-actions">
-                  <button type="button" class="link-btn file-remove">Remove</button>
-                </div>
-              </div>
-            </div>
+            <!-- Empty until files are picked; the heading stays, as on the live page. -->
+            <div id="fileList"></div>
           </div>
 
           <!-- Inside .claim-main, not a full-width sibling of the grid, so the button
@@ -236,7 +217,7 @@
                above via formnovalidate — no script needed. -->
           <div class="claim-actions">
             <a class="btn btn-outline btn-lg" href="claims-list.html">Cancel</a>
-            <button class="btn btn-outline btn-lg" type="submit" formnovalidate>Save as Draft</button>
+            <button class="btn btn-outline btn-lg" type="submit" formnovalidate formaction="claim-detail-draft.html">Save as Draft</button>
             <button class="btn btn-primary btn-lg" type="submit">Submit Claim</button>
           </div>
 

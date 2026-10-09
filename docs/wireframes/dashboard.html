@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Dashboard</title>
+<title>Dashboard — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
 <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
@@ -107,8 +107,8 @@
     </div>
 
     <div class="dash-stats">
-      <a class="ds-card" href="my-policies.html"><div class="ds-ico">🛡️</div><div class="ds-v">2</div><div class="ds-k">Active Policies</div></a>
-      <a class="ds-card" href="payments.html"><div class="ds-ico">💰</div><div class="ds-v">162,000 ֏</div><div class="ds-k">Total Paid</div></a>
+      <a class="ds-card" href="my-policies.html"><div class="ds-ico">🛡️</div><div class="ds-v">4</div><div class="ds-k">Active Policies</div></a>
+      <a class="ds-card" href="payments.html"><div class="ds-ico">💰</div><div class="ds-v">162,000 AMD</div><div class="ds-k">Total Paid</div></a>
       <a class="ds-card" href="claims-list.html"><div class="ds-ico">‼️</div><div class="ds-v">2</div><div class="ds-k">Approved Claims</div></a>
     </div>
 
@@ -126,10 +126,10 @@
 
         <div class="card mp-card">
           <div class="mp-card-head">
-            <div class="logo-tile sm">🏛</div>
+            <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
             <div class="mp-titles">
               <div class="mp-ref">INS-2025-00001</div>
-              <div class="rp-name">Comprehensive Auto Shield</div>
+              <div class="rp-name">Auto Premium</div>
             </div>
             <span class="status-pill status-active mp-status-badge">Active</span>
           </div>
@@ -139,41 +139,41 @@
           </div>
           <div class="pc-actions">
             <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
-            <a class="btn btn-primary btn-sm" href="claim-select-policy.html">New Claim</a>
+            <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
           </div>
         </div>
 
         <div class="card mp-card">
           <div class="mp-card-head">
-            <div class="logo-tile sm">🏥</div>
+            <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
             <div class="mp-titles">
               <div class="mp-ref">INS-2025-00014</div>
-              <div class="rp-name">Essential Health Plan</div>
+              <div class="rp-name">Individual Plus</div>
             </div>
             <span class="status-pill status-active mp-status-badge">Active</span>
           </div>
           <div class="mp-pills">
             <span class="type-pill">🏥 Health</span>
-            <span class="tag">Yerevan Medical Insurance · ★ 8.7</span>
+            <span class="tag">Cascade Life · ★ 8.8</span>
           </div>
           <div class="pc-actions">
             <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
-            <a class="btn btn-primary btn-sm" href="claim-select-policy.html">New Claim</a>
+            <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
           </div>
         </div>
 
         <div class="card mp-card">
           <div class="mp-card-head">
-            <div class="logo-tile sm">🏠</div>
+            <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
             <div class="mp-titles">
               <div class="mp-ref">INS-2024-00089</div>
-              <div class="rp-name">Home Shield Basic</div>
+              <div class="rp-name">Home Premium</div>
             </div>
             <span class="status-pill status-expired mp-status-badge">Expired</span>
           </div>
           <div class="mp-pills">
             <span class="type-pill">🏠 Property</span>
-            <span class="tag">SecureHome · ★ 7.9</span>
+            <span class="tag">Ararat Insurance · ★ 9.2</span>
           </div>
           <div class="pc-actions">
             <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
@@ -193,7 +193,7 @@
         <div class="nt-row">
           <span class="nt-dot"></span>
           <div class="nt-body">
-            <div class="nt-msg">Your claim #CLM-0042 has been approved.</div>
+            <div class="nt-msg">Your "Auto Premium" claim has been approved. Reimbursement will be processed within 5 business days.</div>
             <div class="nt-when">September 16, 2026</div>
           </div>
           <form method="post" action="dashboard.html" class="nt-read-form">
@@ -203,7 +203,7 @@
         <div class="nt-row">
           <span class="nt-dot"></span>
           <div class="nt-body">
-            <div class="nt-msg">Payment of 162,100 ֏ confirmed for Auto Shield policy.</div>
+            <div class="nt-msg">Your annual payment for "Auto Premium" has been received. Thank you.</div>
             <div class="nt-when">September 15, 2026</div>
           </div>
           <form method="post" action="dashboard.html" class="nt-read-form">
@@ -213,7 +213,7 @@
         <div class="nt-row">
           <span class="nt-dot"></span>
           <div class="nt-body">
-            <div class="nt-msg">Your Home Guard policy expired. Renew now</div>
+            <div class="nt-msg">Your "Home Premium" policy expires in 14 days. Please renew.</div>
             <div class="nt-when">September 12, 2026</div>
           </div>
           <form method="post" action="dashboard.html" class="nt-read-form">
@@ -225,7 +225,7 @@
         <div class="nt-row is-read">
           <span class="nt-dot"></span>
           <div class="nt-body">
-            <div class="nt-msg">Claim #CLM-0038 is under review.</div>
+            <div class="nt-msg">Your "Individual Plus" claim is under review. We'll be in touch within 3 business days.</div>
             <div class="nt-when">September 6, 2026</div>
           </div>
         </div>
@@ -236,11 +236,11 @@
     <!-- Recent Claims: same 6-column shape as /claims (claim #, status, policy, incident
          date, submitted, estimated amount) — Task 10 matches this table to that one
          exactly, top 10, rather than the page's own narrower 5-column table it used to
-         have. "View older claims" only appears past 10. -->
+         have. "View all" only appears past 10. -->
     <div class="card claims-card">
       <div class="dash-card-head">
         <h2 class="card-title dash-h">Recent Claims</h2>
-        <a class="dash-view-all" href="claims-list.html">View older claims →</a>
+        <a class="dash-view-all" href="claims-list.html">View all →</a>
       </div>
       <div class="table-scroll">
       <table class="claims-table">
@@ -253,21 +253,21 @@
           <tr>
             <td><a href="claim-detail.html">CLM-2026-00042</a></td>
             <td class="st-approved">Approved</td>
-            <td class="strong">Comprehensive Auto Shield</td>
+            <td class="strong">Auto Premium</td>
             <td>January 10, 2026</td><td>January 12, 2026</td>
-            <td>120,000 ֏</td>
+            <td>120,000 AMD</td>
           </tr>
           <tr>
             <td><a href="claim-detail.html">CLM-2025-00039</a></td>
             <td class="st-reviewing">Reviewing</td>
-            <td class="strong">Essential Health Plan</td>
+            <td class="strong">Individual Plus</td>
             <td>December 28, 2025</td><td>December 30, 2025</td>
             <td>&mdash;</td>
           </tr>
           <tr>
             <td><a href="claim-detail.html">CLM-2025-00035</a></td>
             <td class="st-rejected">Rejected</td>
-            <td class="strong">Home Shield Basic</td>
+            <td class="strong">Home Premium</td>
             <td>November 15, 2025</td><td>November 17, 2025</td>
             <td>&mdash;</td>
           </tr>
@@ -288,35 +288,35 @@
       <table class="claims-table">
         <thead>
           <tr>
-            <th>Policy</th><th>Payment Date</th><th>Amount</th><th>Status</th>
+            <th>Policy</th><th>Payment date</th><th>Amount</th><th>Status</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td>
-              <a href="purchased-policy.html">Comprehensive Auto Shield</a>
+              <a href="purchased-policy.html">Auto Premium</a>
               <div class="pmt-ref">INS-2025-00001</div>
             </td>
             <td>September 1, 2026</td>
-            <td class="strong">45,000 ֏</td>
+            <td class="strong">45,000 AMD</td>
             <td><span class="status-pill status-completed">Completed</span></td>
           </tr>
           <tr>
             <td>
-              <a href="purchased-policy.html">Essential Health Plan</a>
+              <a href="purchased-policy.html">Individual Plus</a>
               <div class="pmt-ref">INS-2025-00014</div>
             </td>
             <td>August 20, 2026</td>
-            <td class="strong">18,500 ֏</td>
+            <td class="strong">18,500 AMD</td>
             <td><span class="status-pill status-completed">Completed</span></td>
           </tr>
           <tr>
             <td>
-              <a href="purchased-policy.html">Home Shield Basic</a>
+              <a href="purchased-policy.html">Home Premium</a>
               <div class="pmt-ref">INS-2024-00089</div>
             </td>
             <td>August 5, 2026</td>
-            <td class="strong">62,000 ֏</td>
+            <td class="strong">62,000 AMD</td>
             <td><span class="status-pill status-pending">Pending</span></td>
           </tr>
         </tbody>

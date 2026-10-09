@@ -1,7 +1,0 @@
-/* PAYMENTS */
-/* Everything here — .mp-head/.mp-body, .card, .claims-table, .pmt-ref, .status-pill,
-   .co-empty — is already shared in base.css. Same reference-free situation as
-   /notifications (Task 10): no wireframe existed for this page until now, so it reuses the
-   same building blocks /claims already establishes rather than inventing new ones. Nothing
-   page-specific to add yet.
-*/

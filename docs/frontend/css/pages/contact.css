@@ -1,0 +1,51 @@
+/* CONTACT */
+.pp-wrap {
+	max-width: 1000px;
+}
+
+.pp-hero {
+	text-align: center;
+	padding: 34px;
+	margin-bottom: 22px;
+}
+
+.pp-hero h1 {
+	font-size: 36px;
+	letter-spacing: -.3px;
+	margin-bottom: 12px;
+}
+
+.pp-hero p {
+	font-size: 16px;
+	color: var(--muted-2);
+	max-width: 540px;
+	margin: 0 auto 10px;
+}
+
+.pp-body {
+	padding: 34px 40px 40px;
+}
+
+.contact-kv-group .kv:last-child {
+	border-bottom: none;
+}
+
+.contact-note {
+	font-size: 15px;
+	color: var(--muted);
+	margin-top: 22px;
+}
+
+@media (max-width: 700px) {
+	.pp-hero {
+		padding: 26px 20px;
+	}
+
+	.pp-hero h1 {
+		font-size: 28px;
+	}
+
+	.pp-body {
+		padding: 26px 22px 32px;
+	}
+}

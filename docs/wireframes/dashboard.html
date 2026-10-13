@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Dashboard</title>
+<title>Dashboard — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
 <link rel="stylesheet" href="css/base.css"/>
 <link rel="stylesheet" href="css/pages/dashboard.css"/>
 </head>
@@ -13,16 +18,84 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="index.html">InsureNow</a>
+
     <div class="nav-links">
       <a href="dashboard.html" class="active">Dashboard</a>
       <a href="policy-browse.html">Policies</a>
-      <a href="profile.html">Profile</a>
-      <a href="#">Language (EN)</a>
+      <a href="company-list.html">Companies</a>
     </div>
+
     <div class="nav-actions">
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <!-- Bell icon, not a text link (Task 10) — a 4th word alongside
+           Dashboard/Policies/Companies would crowd the row that already collapses to a
+           burger at 1024px. The badge shows the unread count; empty/hidden at zero. -->
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <!-- My Policies / My Claims live in this dropdown rather than the top bar (Task
+             9.1): the bar already carries Dashboard/Policies/Companies plus Compare, New
+             Claim, the bell and the avatar, and it collapses to a burger at 1024px. -->
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
     </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link active" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
+    <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
 </nav>
 
 <div class="page">
@@ -30,120 +103,225 @@
 
     <div class="page-head">
       <h1>Dashboard</h1>
-      <p>Here's an overview of your insurance account.</p>
+      <p>Here's an overview of your insurance account</p>
     </div>
 
     <div class="dash-stats">
-      <div class="ds-card"><div class="ds-ico">🛡</div><div class="ds-v">3</div><div class="ds-k">Active Policies</div></div>
-      <div class="ds-card"><div class="ds-ico">💰</div><div class="ds-v">162,000 AMD</div><div class="ds-k">Total Paid</div></div>
-      <div class="ds-card"><div class="ds-ico">‼️</div><div class="ds-v">2</div><div class="ds-k">Active Claims</div></div>
+      <a class="ds-card" href="my-policies.html"><div class="ds-ico">🛡️</div><div class="ds-v">4</div><div class="ds-k">Active Policies</div></a>
+      <a class="ds-card" href="payments.html"><div class="ds-ico">💰</div><div class="ds-v">162,000 AMD</div><div class="ds-k">Total Paid</div></a>
+      <a class="ds-card" href="claims-list.html"><div class="ds-ico">‼️</div><div class="ds-v">2</div><div class="ds-k">Approved Claims</div></a>
     </div>
 
     <div class="dash-grid">
 
+      <!-- "My Policies" preview: the same .mp-card /my-policies.html uses, just without
+           its End Date/Next Payment fact-grid (Task 10) — this is a summary, the full
+           facts are one click away on /my-policies. Top 3, newest/active first; "View
+           all" only appears when there are more than 3 to see. -->
       <div class="card">
-        <h2 class="card-title dash-h">My Policies</h2>
-        <div class="dp-row">
-          <div class="dp-top">
-            <div class="logo-tile sm">🏛</div>
-            <div class="dp-titles">
-              <div class="dp-company">Ararat Insurance · ★ 9.2</div>
-              <div class="dp-name">Comprehensive Auto Shield</div>
-            </div>
-            <span class="status-pill status-active">Active</span>
-          </div>
-          <div class="type-pill">🚗 Auto</div>
-          <div class="price dp-price">28,000 AMD/mo.</div>
+        <div class="dash-card-head">
+          <h2 class="card-title dash-h">My Policies</h2>
+          <a class="dash-view-all" href="my-policies.html">View all →</a>
         </div>
-        <div class="dp-row">
-          <div class="dp-top">
-            <div class="logo-tile sm">🏛</div>
-            <div class="dp-titles">
-              <div class="dp-company">Ararat Insurance · ★ 9.2</div>
-              <div class="dp-name">Comprehensive Auto Shield</div>
+
+        <div class="card mp-card">
+          <div class="mp-card-head">
+            <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+            <div class="mp-titles">
+              <div class="mp-ref">INS-2025-00001</div>
+              <div class="rp-name">Auto Premium</div>
             </div>
-            <span class="status-pill status-active">Active</span>
+            <span class="status-pill status-active mp-status-badge">Active</span>
           </div>
-          <div class="type-pill">🚗 Auto</div>
-          <div class="price dp-price">28,000 AMD/mo.</div>
+          <div class="mp-pills">
+            <span class="type-pill">🚗 Auto</span>
+            <span class="tag">Ararat Insurance · ★ 9.2</span>
+          </div>
+          <div class="pc-actions">
+            <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
+            <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
+          </div>
         </div>
-        <div class="dp-row">
-          <div class="dp-top">
-            <div class="logo-tile sm">🏛</div>
-            <div class="dp-titles">
-              <div class="dp-company">Ararat Insurance · ★ 9.2</div>
-              <div class="dp-name">Comprehensive Auto Shield</div>
+
+        <div class="card mp-card">
+          <div class="mp-card-head">
+            <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+            <div class="mp-titles">
+              <div class="mp-ref">INS-2025-00014</div>
+              <div class="rp-name">Individual Plus</div>
             </div>
-            <span class="status-pill status-active">Active</span>
+            <span class="status-pill status-active mp-status-badge">Active</span>
           </div>
-          <div class="type-pill">🚗 Auto</div>
-          <div class="price dp-price">28,000 AMD/mo.</div>
+          <div class="mp-pills">
+            <span class="type-pill">🏥 Health</span>
+            <span class="tag">Cascade Life · ★ 8.8</span>
+          </div>
+          <div class="pc-actions">
+            <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
+            <a class="btn btn-primary btn-sm" href="submit-claim.html">New Claim</a>
+          </div>
+        </div>
+
+        <div class="card mp-card">
+          <div class="mp-card-head">
+            <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+            <div class="mp-titles">
+              <div class="mp-ref">INS-2024-00089</div>
+              <div class="rp-name">Home Premium</div>
+            </div>
+            <span class="status-pill status-expired mp-status-badge">Expired</span>
+          </div>
+          <div class="mp-pills">
+            <span class="type-pill">🏠 Property</span>
+            <span class="tag">Ararat Insurance · ★ 9.2</span>
+          </div>
+          <div class="pc-actions">
+            <a class="btn btn-outline btn-sm" href="purchased-policy.html">Details</a>
+            <button type="button" class="btn btn-primary btn-sm" disabled>New Claim</button>
+          </div>
         </div>
       </div>
 
+      <!-- Notifications preview: top 7 newest, unread/read distinguished by the dot
+           (.nt-row.is-read fades both, Task 10) — same "Mark as read" control /notifications
+           itself has, on every unread row here too. -->
       <div class="card">
-        <h2 class="card-title dash-h">Notifications</h2>
-        <div class="nt-row">
-          <span class="nt-dot"></span>
-          <div>
-            <div class="nt-msg">Your claim #CLM-0042 has been approved.</div>
-            <div class="nt-when">2 hours ago</div>
-          </div>
+        <div class="dash-card-head">
+          <h2 class="card-title dash-h">Notifications</h2>
+          <a class="dash-view-all" href="notifications.html">View all →</a>
         </div>
         <div class="nt-row">
           <span class="nt-dot"></span>
-          <div>
-            <div class="nt-msg">Payment of 162,100 AMD confirmed for Auto Shield policy.</div>
-            <div class="nt-when">Yesterday</div>
+          <div class="nt-body">
+            <div class="nt-msg">Your "Auto Premium" claim has been approved. Reimbursement will be processed within 5 business days.</div>
+            <div class="nt-when">September 16, 2026</div>
           </div>
+          <form method="post" action="dashboard.html" class="nt-read-form">
+            <button type="submit" class="nt-read-btn">Mark as read</button>
+          </form>
         </div>
         <div class="nt-row">
           <span class="nt-dot"></span>
-          <div>
-            <div class="nt-msg">Your Home Guard policy expired. Renew now</div>
-            <div class="nt-when">3 days ago</div>
+          <div class="nt-body">
+            <div class="nt-msg">Your annual payment for "Auto Premium" has been received. Thank you.</div>
+            <div class="nt-when">September 15, 2026</div>
           </div>
+          <form method="post" action="dashboard.html" class="nt-read-form">
+            <button type="submit" class="nt-read-btn">Mark as read</button>
+          </form>
         </div>
         <div class="nt-row">
           <span class="nt-dot"></span>
-          <div>
-            <div class="nt-msg">Claim #CLM-0038 is under review.</div>
-            <div class="nt-when">1 week ago</div>
+          <div class="nt-body">
+            <div class="nt-msg">Your "Home Premium" policy expires in 14 days. Please renew.</div>
+            <div class="nt-when">September 12, 2026</div>
+          </div>
+          <form method="post" action="dashboard.html" class="nt-read-form">
+            <button type="submit" class="nt-read-btn">Mark as read</button>
+          </form>
+        </div>
+        <!-- A read row: no "Mark as read" control, and both the dot and the message fade
+             (.nt-row.is-read in base.css). -->
+        <div class="nt-row is-read">
+          <span class="nt-dot"></span>
+          <div class="nt-body">
+            <div class="nt-msg">Your "Individual Plus" claim is under review. We'll be in touch within 3 business days.</div>
+            <div class="nt-when">September 6, 2026</div>
           </div>
         </div>
       </div>
 
     </div>
 
+    <!-- Recent Claims: same 6-column shape as /claims (claim #, status, policy, incident
+         date, submitted, estimated amount) — Task 10 matches this table to that one
+         exactly, top 10, rather than the page's own narrower 5-column table it used to
+         have. "View all" only appears past 10. -->
     <div class="card claims-card">
-      <h2 class="card-title dash-h">Recent Claims</h2>
+      <div class="dash-card-head">
+        <h2 class="card-title dash-h">Recent Claims</h2>
+        <a class="dash-view-all" href="claims-list.html">View all →</a>
+      </div>
+      <div class="table-scroll">
       <table class="claims-table">
         <thead>
           <tr>
-            <th>Claim ID</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th>
+            <th>Claim #</th><th>Status</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Estimated Amount</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td><a href="claim-detail.html">#CLM-0042</a></td>
-            <td class="strong">Comprehensive Auto Shield</td>
-            <td>Jan 10, 2025</td><td>Jan 12, 2025</td>
+            <td><a href="claim-detail.html">CLM-2026-00042</a></td>
             <td class="st-approved">Approved</td>
+            <td class="strong">Auto Premium</td>
+            <td>January 10, 2026</td><td>January 12, 2026</td>
+            <td>120,000 AMD</td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">#CLM-0039</a></td>
-            <td class="strong">Essential Health Plan</td>
-            <td>Dec 28, 2024</td><td>Dec 30, 2024</td>
+            <td><a href="claim-detail.html">CLM-2025-00039</a></td>
             <td class="st-reviewing">Reviewing</td>
+            <td class="strong">Individual Plus</td>
+            <td>December 28, 2025</td><td>December 30, 2025</td>
+            <td>&mdash;</td>
           </tr>
           <tr>
-            <td><a href="claim-detail.html">#CLM-0035</a></td>
-            <td class="strong">Home Guard Premium</td>
-            <td>Nov 15, 2024</td><td>Nov 17, 2024</td>
+            <td><a href="claim-detail.html">CLM-2025-00035</a></td>
             <td class="st-rejected">Rejected</td>
+            <td class="strong">Home Premium</td>
+            <td>November 15, 2025</td><td>November 17, 2025</td>
+            <td>&mdash;</td>
           </tr>
         </tbody>
       </table>
+      </div>
+    </div>
+
+    <!-- Payment History preview: same table shape /payments.html uses, top 10, the
+         policy+reference combined cell (Task 10). "View all" is unconditional, same rule
+         Recent Claims above already follows — it isn't gated on exceeding the preview size. -->
+    <div class="card claims-card">
+      <div class="dash-card-head">
+        <h2 class="card-title dash-h">Payment History</h2>
+        <a class="dash-view-all" href="payments.html">View all →</a>
+      </div>
+      <div class="table-scroll">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Policy</th><th>Payment date</th><th>Amount</th><th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <a href="purchased-policy.html">Auto Premium</a>
+              <div class="pmt-ref">INS-2025-00001</div>
+            </td>
+            <td>September 1, 2026</td>
+            <td class="strong">45,000 AMD</td>
+            <td><span class="status-pill status-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <a href="purchased-policy.html">Individual Plus</a>
+              <div class="pmt-ref">INS-2025-00014</div>
+            </td>
+            <td>August 20, 2026</td>
+            <td class="strong">18,500 AMD</td>
+            <td><span class="status-pill status-completed">Completed</span></td>
+          </tr>
+          <tr>
+            <td>
+              <a href="purchased-policy.html">Home Premium</a>
+              <div class="pmt-ref">INS-2024-00089</div>
+            </td>
+            <td>August 5, 2026</td>
+            <td class="strong">62,000 AMD</td>
+            <td><span class="status-pill status-pending">Pending</span></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
     </div>
 
   </div>
@@ -153,9 +331,9 @@
   <div class="footer-inner">
     <div class="footer-links">
       <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="privacy-policy.html">Terms of Service</a>
-      <a href="privacy-policy.html">About</a>
-      <a href="privacy-policy.html">Contact</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
     <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
   </div>

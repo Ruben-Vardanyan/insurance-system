@@ -1,0 +1,86 @@
+/* CONFIRMATION */
+/* The two cards are separated by the wrapper's own gap. They used to be held apart only
+	 by the margin on the actions row between them, so removing that row (its second button
+	 was a dead "Download PDF") left them touching. 22px matches the checkout's card rhythm. */
+.conf-wrap {
+	max-width: 1000px;
+	display: flex;
+	flex-direction: column;
+	gap: 22px;
+}
+
+.conf-hero { text-align: center; border-color: var(--green-b); padding: 40px 32px; }
+.conf-check {
+	width: 78px; height: 78px; border-radius: 50%;
+	background: var(--green-l); border: 2px solid var(--green);
+	color: var(--green); font-size: 34px;
+	display: flex; align-items: center; justify-content: center;
+	margin: 0 auto 20px;
+}
+.conf-hero h1 { font-size: 38px; margin-bottom: 12px; letter-spacing: -.4px; }
+.conf-hero p { color: var(--muted-2); font-size: 16px; max-width: 520px; margin: 0 auto 24px; }
+.conf-ref {
+	display: inline-block; border: 1px solid var(--green);
+	border-radius: 10px; padding: 12px 28px;
+}
+.ref-k { font-size: 13px; color: var(--green); margin-bottom: 2px; }
+.ref-v { font-size: 20px; font-weight: 700; color: var(--green); letter-spacing: .5px; }
+
+/* The single next step, centred inside the hero under the reference. Sized to its text
+	 rather than stretched: a full-width primary button on a wide card reads as a banner. */
+.conf-cta { margin-top: 24px; }
+.conf-cta .btn { min-width: 220px; }
+
+.conf-policy { display: flex; align-items: center; gap: 18px; margin-bottom: 14px; }
+.cp-company { font-size: 15px; color: var(--muted-2); margin-bottom: 3px; }
+.cp-title { font-size: 27px; font-weight: 600; letter-spacing: -.3px; }
+.conf-info { margin: 24px 0 26px; }
+/* Same call as the checkout summary's value column: base.css sets .info-box .v to
+	 weight 500 for both pages that use these boxes, and six of them in a row reads as six
+	 competing emphases. Their 19px size already separates value from label, so the weight
+	 is doing nothing the size isn't. Scoped to .conf-info — claim-detail uses the same
+	 boxes and did not ask for this. */
+.conf-info .info-box .v { font-weight: 400; }
+
+/* The payment breakdown under those boxes is the same construct as the checkout
+	 summary's rows (and shows the same figures), so it follows the same rule rather than
+	 leaving this page medium-weight below and regular above. .kv.total is excluded the
+	 same way — the amount paid stays the headline. */
+.conf-pay .kv:not(.total) .v { font-weight: 400; }
+.conf-pay { border-top: 1px solid var(--border); padding-top: 6px; }
+/* The "× 6" instalment count. Same rule as payment.css's, which this page does not load —
+	 without it the count rendered at full weight and colour beside the amount it qualifies. */
+.os-count { color: var(--muted); font-weight: 400; }
+
+
+/* PHONES.
+	 The hero was fixed at 38px and the info boxes kept base.css's desktop sizing all the
+	 way down, so at 360px six boxes sat in two ~145px columns holding 19px dates and
+	 uppercase labels wide enough to wrap — tall, cramped, and pushing the rest of the page
+	 far below the fold.
+	 Two columns are KEPT rather than collapsed to one: stacking six boxes would halve the
+	 width pressure but double the height, which is the scrolling being complained about.
+	 The type comes down instead, which relieves both at once. */
+@media (max-width: 560px) {
+	.conf-hero { padding: 26px 18px; }
+	.conf-check { width: 58px; height: 58px; font-size: 26px; margin-bottom: 14px; }
+	.conf-hero h1 { font-size: 24px; letter-spacing: -.2px; }
+	.conf-hero p { font-size: 14px; margin-bottom: 18px; }
+	.conf-ref { padding: 9px 18px; }
+	.ref-k { font-size: 12px; }
+	.ref-v { font-size: 17px; letter-spacing: .3px; }
+
+	/* Full width on a phone, where a 220px pill floating in a narrow card looks stranded. */
+	.conf-cta { margin-top: 18px; }
+	.conf-cta .btn { display: block; width: 100%; }
+
+	.conf-policy { gap: 12px; }
+	.cp-title { font-size: 21px; }
+
+	.info-grid.conf-info { gap: 10px; margin: 18px 0 20px; }
+	.conf-info .info-box { padding: 11px 12px; }
+	/* The label is the widest thing in the box — uppercase with letter-spacing — so it is
+		 what forces the second line. Tightening it is what actually shortens the box. */
+	.conf-info .info-box .k { font-size: 10px; letter-spacing: .3px; margin-bottom: 3px; }
+	.conf-info .info-box .v { font-size: 15px; }
+}

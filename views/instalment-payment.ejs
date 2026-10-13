@@ -1,0 +1,88 @@
+<div class="page-narrow">
+  <div class="wrap ip-wrap">
+
+    <%# A single narrow column, not checkout's two-column .pay-grid: there is no billing
+        block to collect (it was snapshotted at purchase — decision D27) and the summary is
+        four rows, so a sidebar would be an empty column. Not multipart, so a plain hidden
+        _csrf field is all csurf needs here. %>
+    <form method="post" action="/my-policies/<%= policy.id %>/pay" data-card-form>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <%# The instalment this form is for, as a version token. The server refuses the POST
+          unless the policy's next_payment_date still matches it, which is what stops a
+          double-click charging twice — see submitInstalment. %>
+      <input type="hidden" name="dueDate" value="<%= instalment.dueIso %>">
+
+      <div class="card">
+        <h1 class="card-title"><%= t('myPolicies.payTitle') %></h1>
+        <p class="card-sub"><%= t('myPolicies.paySubtitle') %></p>
+
+        <div class="ip-policy">
+          <div class="logo-tile sm">
+            <% if (policy.company.logoUrl) { %>
+              <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+            <% } else { %>
+              <%= policy.company.initial %>
+            <% } %>
+          </div>
+          <div>
+            <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+            <div class="ip-name"><%= policy.name %></div>
+            <div class="ip-ref"><%= policy.reference %></div>
+          </div>
+        </div>
+
+        <div class="ip-summary">
+          <div class="kv"><span class="k"><%= t('myPolicies.instalment') %></span><span class="v"><%= t('myPolicies.ofInstalments', { paid: instalment.number, count: instalment.count }) %></span></div>
+          <div class="kv"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= instalment.dueLabel %></span></div>
+          <div class="kv"><span class="k"><%= t('checkout.totalForTerm') %></span><span class="v"><%= instalment.totalLabel %></span></div>
+          <%# The amount is display-only. There is no amount field on this form — the server
+              derives what to charge from the stored columns, so there is nothing here to
+              tamper with, exactly as checkout has no price field. %>
+          <div class="kv total"><span class="k"><%= t('checkout.payingToday') %></span><span class="v"><%= instalment.amountLabel %></span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><%= t('checkout.paymentMethod') %></h2>
+        <p class="card-sub"><%= t('checkout.paymentMethodSub') %></p>
+
+        <div class="card-details">
+          <div class="field">
+            <label for="chn"><%= t('checkout.cardholderName') %></label>
+            <input id="chn" name="cardholderName" type="text" autocomplete="cc-name" value="<%= card.cardholderName %>">
+            <% if (errors.cardholderName) { %><p class="field-error"><%= errors.cardholderName %></p><% } %>
+          </div>
+          <div class="field">
+            <div class="field-label-row">
+              <label for="cnum"><%= t('checkout.cardNumber') %></label>
+              <span class="card-brand" id="cardBrand" aria-live="polite"></span>
+            </div>
+            <input id="cnum" name="cardNumber" type="text" inputmode="numeric"
+              autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23">
+            <% if (errors.cardNumber) { %><p class="field-error"><%= errors.cardNumber %></p><% } %>
+          </div>
+          <div class="field-row field-row-tight">
+            <div class="field">
+              <label for="exp"><%= t('checkout.expiry') %></label>
+              <input id="exp" name="expiry" type="text" autocomplete="cc-exp" placeholder="12 / 27" value="<%= card.expiry %>">
+              <% if (errors.expiry) { %><p class="field-error"><%= errors.expiry %></p><% } %>
+            </div>
+            <div class="field">
+              <label for="cvv"><%= t('checkout.cvv') %></label>
+              <input id="cvv" name="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4">
+              <% if (errors.cvv) { %><p class="field-error"><%= errors.cvv %></p><% } %>
+            </div>
+          </div>
+        </div>
+
+        <div class="ip-actions">
+          <button class="btn btn-primary btn-lg" type="submit" data-pay-button
+            data-processing="<%= t('checkout.processing') %>"><%= t('myPolicies.payAmount', { amount: instalment.amountLabel }) %></button>
+          <a class="btn btn-outline btn-lg" href="/my-policies/<%= policy.id %>"><%= t('myPolicies.cancel') %></a>
+        </div>
+      </div>
+
+    </form>
+
+  </div>
+</div>

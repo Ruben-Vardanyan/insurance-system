@@ -1,0 +1,49 @@
+/* NOT FOUND */
+/* Fills everything under the nav and centres the block in it. The page renders with
+   hideFooter (middleware/errorHandlers.js), so "everything under the nav" is the rest of
+   the viewport: --topbar-h plus the nav's own 1px border-bottom, which sits on
+   nav.topbar outside .topbar-inner and so is not counted by the variable.
+   .page's 32px/56px padding is cancelled -- with it the block centres inside a box
+   taller than the space available and drifts downward.
+   min-height as well as flex:1 (inherited from .page) so the page is exactly one screen
+   with nothing to scroll, whatever the viewport. 100svh for mobile browsers, where the
+   address bar makes 100vh taller than what is actually visible. */
+.nf-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* Biased above centre rather than dead centre. The padding is only on the bottom, and
+     box-sizing: border-box (base.css) keeps it inside min-height -- so the page is still
+     exactly one screen with nothing to scroll, while the flex content box it centres
+     within is shorter and sits higher. A negative margin or a translate would move the
+     block without shortening that box, and could push it off the top on a short window. */
+  padding: 0 0 14vh;
+  min-height: calc(100vh - var(--topbar-h) - 1px);
+  min-height: calc(100svh - var(--topbar-h) - 1px);
+}
+.nf-wrap {
+  text-align: center;
+  max-width: 560px;
+  padding: 64px 24px;
+}
+
+/* The display serif at a size nothing else on the site uses -- this page has one job and
+   the number is the whole of it. clamp() rather than a media-query ladder: the figure is
+   three digits at every width, so it can scale continuously without ever rewrapping. */
+.nf-code {
+  font-size: clamp(96px, 22vw, 180px);
+  line-height: 1;
+  color: var(--accent);
+  letter-spacing: -4px;
+}
+
+.nf-title {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(26px, 6vw, 34px);
+  letter-spacing: -.4px;
+  margin-top: 10px;
+}
+@media (max-width: 480px) {
+  .nf-wrap { padding: 48px 20px; }
+}

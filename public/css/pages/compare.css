@@ -1,0 +1,274 @@
+/* COMPARE */
+.cmp-head { background: var(--surface); border-bottom: 1px solid var(--border); }
+.cmp-card { padding: 22px; }
+
+/* Informational notices (too many ids given, a selected policy no longer exists, a
+   mixed-type selection narrowed to one type) — neutral tone, not the red .form-error
+   look, since none of these is a failure the user needs to fix. */
+.cmp-notices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+.cmp-notice {
+  margin: 0; padding: 12px 16px;
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--muted-2); line-height: 1.5;
+}
+
+/* The policy cards, the comparison rows and the Buy/View buttons are all rows of
+   ONE table, deliberately.
+   They used to be three separate blocks: a flexbox card row, a <table>, then a
+   flexbox button row. That could not stay aligned — the table reserves a ~26% row-label
+   column that the flex rows knew nothing about, so every data column sat shifted right
+   of the card it belonged to, and the further right you looked the worse it got. Two
+   different layout engines cannot be kept in step by hand. Inside one table the browser
+   sizes each column once, from every row at once, so a card is always directly above its
+   own values and its own buttons. */
+/* Drag-to-pan is wired up in js/pages/compare.js. Touch already pans natively, so
+   that script only handles the mouse — on a desktop there is otherwise no way to pan
+   at all short of shift+wheel, which nobody discovers. The grab cursor is applied only
+   when there is actually something to pan to, so it never promises a drag that would
+   do nothing. */
+/* padding-bottom, not a margin: the scrollbar is drawn at the bottom of this
+   element's padding box, so the padding is what puts a gap between it and the
+   Buy/View buttons in the last row — they were touching. Kept rather than hiding the
+   scrollbar outright: it is the only standing hint that there is more table to the
+   right. */
+.table-scroll { overflow-x: auto; padding-bottom: 14px; }
+.table-scroll.is-pannable { cursor: grab; }
+.table-scroll.is-grabbing { cursor: grabbing; user-select: none; }
+/* table-layout:fixed, not the default auto: with auto the browser sizes each column
+   to its CONTENT, so the column holding a policy card came out visibly wider than a
+   near-empty "add a policy" slot next to it, and the widths changed again as soon as a
+   different policy was compared. Fixed layout takes every column width from the FIRST
+   row instead — declared on .cmp-picks below — so the three policy columns are always
+   exactly equal and identical from one comparison to the next. */
+/* min-width trades off two failures. Too small (680px) and the columns are crushed —
+   a 150px label, 177px policy columns, everything wrapping three lines deep. Too large
+   (1000px) and a phone spends the whole time panning. 820px sits between: a ~180px
+   label and ~213px policy columns, readable without turning the page into a marathon.
+   Percentages cannot fix this on their own — a percentage of a too-small table is
+   still too small. */
+.cmp-table { width: 100%; min-width: 820px; border-collapse: collapse; table-layout: fixed; }
+.cmp-table th, .cmp-table td {
+  padding: 16px 18px; text-align: center; font-size: 16px; font-weight: 400;
+  border-bottom: 1px solid var(--border);
+}
+/* 500, not the 400 shared with the values: the label column is the question and the
+   cells are the answers, and at 16px in the same weight the eye had nothing to tell
+   them apart with once the row rules are the only structure. 500 is the same step the
+   rest of the app uses for emphasis (.best, the added Compare button, the filled nav
+   badge) and is a weight the loaded DM Sans actually ships, so it renders rather than
+   being synthesised. It stays lighter than .btn-dark's 600, so a label never competes
+   with an action. */
+.cmp-table th { text-align: right; color: var(--text); font-weight: 500; }
+
+.cmp-table tr.sec td {
+  text-align: center; font-size: 14px; color: var(--muted-2);
+  background: none; border-bottom: none; padding: 22px 0 10px;
+}
+/* The only highlight rule in this table: a computed winner (lowest starting
+   price, highest max coverage). There is no separate "column A" treatment —
+   a tie between two policies now correctly looks like a tie instead of one
+   looking like a winner purely by column position. */
+.cmp-table td.best {
+  color: var(--green); font-weight: 500;
+  border-left: 2px solid var(--accent); border-right: 2px solid var(--accent);
+  /* Closed at the bottom too, per the design. Under border-collapse the wider
+     border wins, so this 2px accent edge replaces the row's own 1px grey rule
+     across the highlighted cell rather than sitting alongside it. */
+  border-bottom: 2px solid var(--accent);
+}
+/* A covered feature's optional sub-label (e.g. "Up to 5,000,000 ֏") — reuses
+   the same .cov-s token the policy-detail "What's Covered" list already
+   uses, so a value reads identically in both places. */
+.cmp-table .cov-s { display: block; margin-top: 4px; }
+
+/* Reading a comparison means tracking one row across to one policy's column, and at
+   this table's width (820px minimum, wider than a phone on purpose) the eye loses the
+   line somewhere in the middle. CLICKING a value lights that policy's column of values
+   and the row it sits in; where the two cross, a stronger tint marks the chosen cell,
+   so "which policy, which row" needs no counting.
+
+   Click rather than hover, after trying hover: a highlight that follows the pointer
+   repaints on the way to wherever the reader was heading, so the table flickers
+   through columns nobody asked about and never holds still on the one being read. A
+   click holds. See js/pages/compare.js.
+
+   The lane covers the values only -- that file also explains why it stops short of the
+   pick cards and the Buy/View buttons.
+
+   The column half has to be applied from JS, not CSS: there is no selector for "the
+   nth cell of every OTHER row". The row half could be pure CSS, but it is driven from
+   the same place so the two can never disagree about which cells are lit.
+
+   Tinting only the background leaves .best's accent borders and green text intact, so
+   a highlighted winner still reads as the winner while selected. */
+.cmp-table tr.is-row-active > th,
+.cmp-table tr.is-row-active > td,
+.cmp-table td.is-col-active { background: var(--bg); }
+.cmp-table tr.is-row-active > td.is-col-active { background: var(--accent-l); }
+
+/* The card at the head of the chosen column. It sits above where the lane starts, so
+   without this the column being read had no marker at its own top -- and the card is
+   the only thing there that names the policy.
+
+   The lift is the WHOLE signal: the border keeps its resting colour. Two colours were
+   tried on it first, accent blue and then the dark of .btn-dark, and both were louder
+   than the thing they were marking -- a hard edge redrawn around the card reads as a
+   state change in the card itself (selected, chosen, bought) rather than as "you are
+   reading this column". A shadow says the same thing without recolouring anything, and
+   it is the same shadow the buttons at the foot of the column take, so the two ends
+   match. */
+.cmp-picks td.is-card-active .cmp-pick { box-shadow: var(--shadow-pop); }
+.cmp-pick { transition: box-shadow var(--dur); }
+
+/* Both buttons at the foot of the chosen column, lifted on the same shadow, so the
+   card and the buttons bracket the lane rather than it trailing off at the bottom.
+   The shadow goes on each button, not on their .cmp-btns wrapper: the wrapper's box
+   includes the gap between the two, so one shadow there would outline a rectangle of
+   empty space instead of the buttons themselves. No colour change -- these already
+   carry one (accent for the most advantages, dark for the rest, decision D21) and
+   repainting them would overwrite that. */
+.cmp-actions td.is-actions-active .btn { box-shadow: var(--shadow-pop); }
+.cmp-btns .btn { transition: box-shadow var(--dur); }
+
+/* Pointer only while a cell is being PRESSED (:active), never on hover. A pointer
+   that appears under the cursor as it crosses the table is the same restlessness the
+   hover highlight had -- it reacts all the way to wherever the reader was actually
+   heading. On :active it confirms the press instead of advertising it.
+
+   Scoped to the cells that actually do something: a value or a card cell selects its
+   column, a row label selects its row. The first cell of the picks and actions rows
+   is empty and a section heading is ignored outright, so pressing those promises
+   nothing.
+
+   Still suppressed while the table is pannable: there a press starts a pan, and
+   .is-grabbing's cursor is the truthful one for that gesture. */
+.table-scroll:not(.is-pannable) .cmp-table tr:not(.sec) > th:active,
+.table-scroll:not(.is-pannable) .cmp-table tr:not(.sec) > td:not(:first-child):active {
+  cursor: pointer;
+}
+
+/* first and last rows: the cards and the buttons. No cell borders — they frame the
+   comparison rather than being part of it. */
+.cmp-picks td, .cmp-actions td { border-bottom: none; vertical-align: top; }
+/* height:1px is not a real height — it is the standard way to give a table cell a
+   DEFINITE height so a percentage height on its child resolves at all. Against the
+   default auto height, .cmp-pick/.cmp-add's height:100% is simply ignored and the
+   "add a policy" tile renders short next to a taller policy card. The cell still
+   grows to its content and to the row, so nothing is actually 1px. */
+.cmp-picks td { padding: 0 8px 24px; height: 1px; width: 26%; }
+/* The label column is the one that is not a policy, so it is not one of the equal
+   three. Declared here because fixed layout reads widths from this row only. */
+.cmp-picks td.cmp-slots { width: 22%; }
+.cmp-picks .cmp-pick, .cmp-picks .cmp-add { height: 100%; }
+.cmp-actions td { padding: 24px 8px 0; }
+.cmp-picks td.cmp-slots {
+  vertical-align: middle; text-align: center;
+  font-size: 14px; color: var(--muted); padding-bottom: 24px;
+}
+
+.cmp-pick {
+  background: #FAFBFE; border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; text-align: left;
+}
+.cp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+/* flex:1 so the name takes whatever width the logo tile and the remove button leave,
+   and min-width:0 so it will actually wrap inside it -- a flex item defaults to
+   min-width:auto, which refuses to shrink below its longest word and would push the
+   button out of the card instead. */
+.cp-company { flex: 1; min-width: 0; font-size: 14px; color: var(--muted-2); line-height: 1.35; }
+.cp-name { font-size: 16px; font-weight: 500; margin: 12px 0 10px; }
+/* 20px, not the 24px a policy card uses elsewhere: this one sits in a ~260px
+   column, and "Ամսական 25 000 ֏-ից" wraps onto three lines at 24px there. */
+.cp-price { font-size: 20px; color: var(--accent); }
+
+/* Removing a policy has to be possible from this page. The "Compare +" button on a
+   policy card is the only other way to un-pick one, and once the compare list is full
+   that card may well be on another page of browse results — so without this, a full
+   list could not be emptied from the page that shows it.
+
+   In the flow as the last item of .cp-head, NOT absolutely positioned over the card's
+   top-right corner. As an overlay it sat on top of the company name -- and a company
+   name is exactly the kind of text that runs the full width of the card, so it was
+   covered rather than merely crowded. Reserving room for it with padding would have
+   meant a different magic number per breakpoint, since .cmp-pick's own padding changes
+   at 1024px; as a flex item it takes its width out of the row at every card width,
+   every locale and every padding, and the name wraps around it on its own. */
+.cmp-remove {
+  flex: none; align-self: flex-start;
+  width: 26px; height: 26px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--border-2); border-radius: 50%;
+  background: var(--surface); color: var(--muted);
+  font-size: 15px; line-height: 1; cursor: pointer;
+  transition: color var(--dur), border-color var(--dur), background var(--dur);
+}
+.cmp-remove:hover { color: var(--red); border-color: var(--red-l2); background: var(--red-l); }
+.cmp-remove:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+.cmp-add {
+  border: 2px dashed var(--border-2); border-radius: var(--radius);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12px; padding: 18px;
+  text-decoration: none; color: var(--muted-2); font-size: 17px;
+}
+.cmp-add:hover { border-color: var(--accent); color: var(--accent); }
+.add-icon {
+  width: 34px; height: 34px; border: 1px solid var(--border-2); border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+
+.cov-legend {
+  display: flex; gap: 22px; flex-wrap: wrap; align-items: center;
+  margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--border);
+  font-size: 13px; color: var(--muted-2);
+}
+.cov-legend span { display: inline-flex; align-items: center; gap: 8px; }
+.cov-legend .icon-dot { width: 20px; height: 20px; font-size: 11px; }
+
+.cmp-btns { display: flex; flex-direction: column; gap: 10px; }
+
+/* 0-selected state — reuses .co-empty (base.css) rather than a page-specific
+   empty-state look. */
+.cmp-empty.co-empty p { margin: 0 0 6px; }
+.cmp-empty .btn { margin-top: 14px; }
+
+/* Full bleed below 1024px — the same tier at which the nav collapses into the burger,
+   so the page changes shape in one place rather than at two unrelated widths. The
+   comparison table pans horizontally at these widths anyway, so .wrap's 24px of side
+   padding plus the card's own 22px is ~94px spent on chrome the table then has to
+   scroll past. The negative margins cancel .wrap's padding exactly, so the card runs
+   edge to edge; its side border and rounded corners go too, since a full-bleed card
+   has no visible side to round.
+   Only the table gets the extra width — the blocks that are not the table keep an
+   inset, so no text ends up flush against the screen edge. */
+@media (max-width: 1024px) {
+  .cmp-card {
+    margin-left: -24px;
+    margin-right: -24px;
+    /* 12px rather than 0: full bleed was letting the table and its text sit right
+       against the screen edge. Small enough that the table still gains ~24px over
+       the 24px+22px it used to lose on each side. */
+    padding: 18px 12px;
+    border-left: none;
+    border-right: none;
+    border-radius: 0;
+  }
+
+  /* The price has to hold one line here. In a ~213px column the default 20px needs
+     roughly 209px for "Ամսական 120 000 ֏-ից" against ~159px of content box, so it
+     wrapped. Width is taken back from padding first — the table stays at its 820px
+     min-width rather than growing again — and 15px then fits the longest amount the
+     catalog can produce with room to spare.
+     nowrap makes the single line a guarantee rather than an estimate; the ellipsis is
+     a safety valve so an unexpectedly long value truncates instead of spilling out of
+     the card. With real data it never fires. */
+  .cmp-picks td { padding: 0 6px 24px; }
+  .cmp-pick { padding: 12px; }
+  .cp-price {
+    font-size: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+

@@ -1,0 +1,105 @@
+/* SUBMIT CLAIM — step 2 of filing a claim (step 1, the policy picker, is
+   claim-select-policy.css). */
+.claim-hero { margin-bottom: 22px; padding: 30px; }
+.claim-hero h1 { font-size: 34px; letter-spacing: -.3px; margin-bottom: 10px; }
+.claim-hero p { font-size: 15px; color: var(--muted-2); }
+
+/* The aside is FIRST in the markup (see the view: that is the reading order the owner
+   wants once the grid collapses) but sits in the RIGHT column on a wide screen. Explicit
+   grid placement does the swap; the 1020px block below drops it and lets source order
+   stand. */
+.claim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.claim-main { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+
+/* Not sticky — the owner's call: the aside scrolls with the page at every width. (A
+   pinned version like /policies/:id's buy card was tried and dropped.) */
+.claim-side {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  min-width: 0;
+}
+
+/* related policy — the shared owned-policy card (.mp-card, base.css) minus the
+   /my-policies date tiles and buttons, shown inside this card with a "change" link. */
+.rp-head-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.rp-change { font-size: 14px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.rp-change:hover { text-decoration: underline; }
+.rp-selected { padding: 16px; margin-top: 12px; background: var(--bg); border-radius: var(--radius-sm); }
+
+/* dropzone — the whole box is the file input's <label>, so every pixel of it is a click
+   target; it used to be a <div> with the label as a small inline child, and clicks in the
+   padding did nothing. .is-dragover is toggled by submit-claim.js while a file is held
+   over it. */
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 2px dashed var(--border-2);
+  border-radius: 12px;
+  padding: 46px 20px;
+  text-align: center;
+  margin-bottom: 24px;
+  cursor: pointer;
+  transition: border-color .18s, background .18s;
+}
+.dropzone:hover,
+.dropzone.is-dragover { border-color: var(--accent); }
+.dropzone.is-dragover { background: var(--accent-l); }
+.dropzone-hint { color: var(--muted); font-size: 17px; }
+.dropzone-formats { color: var(--muted); font-size: 13px; }
+.up-label { font-size: 17px; font-weight: 400; color: var(--muted-2); margin-bottom: 6px; }
+/* Per-file "Remove" reuses the .file-actions/.link-btn pair claim-detail's document rows
+   already use for View/Download, so a selected file and a saved file look like the same
+   kind of row. A <button> needs the cursor and font the <a> version gets for free. */
+.file-remove { cursor: pointer; font-family: inherit; }
+.file-remove:hover { background: var(--accent-l2); }
+
+/* Edit mode's "already uploaded" rows (.file-row, shared) — a plain checkbox rather than
+   JS-driven removal like the not-yet-uploaded list above: these files are real rows in the
+   database, so honestly reflecting "checked = will be removed on submit" needs no script
+   at all, and matches the project's own bias for the simplest thing that works. */
+.file-remove-check { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted-2); cursor: pointer; white-space: nowrap; }
+
+/* Delete lives outside the edit <form> (see the view's own comment on why) but reads as
+   the form's last row, not a new page section — no card, no border, just enough space to
+   separate it from Cancel/Submit above. */
+.claim-danger-zone { margin-top: 18px; }
+
+/* documents checklist */
+.doc-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border);
+}
+.doc-row:last-child { border-bottom: none; }
+.doc-l { font-size: 16px; text-align: right; flex: 1; }
+
+/* Cancel + (optionally) Save as Draft + Submit, same shape as the instalment page's
+   .ip-actions. Save as Draft is back (Task 9.1's own scope, D38) — wrap rather than squeeze
+   three buttons across a phone width; each still grows equally when there's room. */
+/* No margin-top: it's a flex child of .claim-main now (the view), which already gives
+   every card in that column the same 22px gap — a margin here would double it. */
+.claim-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.claim-actions .btn { flex: 1 1 160px; }
+
+@media (max-width: 1020px) {
+  /* Single column. Drop the explicit placement so source order stands: policy, checklist,
+     incident details, files, buttons. */
+  .claim-grid { grid-template-columns: 1fr; }
+  .claim-main, .claim-side { grid-column: auto; grid-row: auto; }
+}
+
+@media (max-width: 480px) {
+  .claim-hero { padding: 20px; }
+  .claim-hero h1 { font-size: 24px; }
+  .claim-hero p { font-size: 14px; }
+  .claim-grid, .claim-main, .claim-side { gap: 14px; }
+  .rp-selected { padding: 12px; }
+  .dropzone { padding: 28px 16px; }
+  .dropzone-hint { font-size: 15px; }
+  .doc-l { font-size: 14px; }
+  .doc-row { padding: 11px 0; }
+}

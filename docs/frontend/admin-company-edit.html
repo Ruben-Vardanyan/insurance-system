@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="admin.companies.editTitle">Admin: Edit Company — InsureNow</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/pages/admin-company-edit.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="admin"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="page">
+    <div class="wrap">
+
+        <div class="page-head">
+            <h1 data-i18n="admin.companies.editTitle">Edit Company</h1>
+            <p data-i18n="admin.companies.editSubtitle">Update this company's details. The Armenian name is required;
+                English and Russian fall back to it until they're filled in.</p>
+        </div>
+
+        <div class="admin-nav">
+            <a href="admin-dashboard.html" data-i18n="admin.tabs.dashboard">Dashboard</a>
+            <a href="admin-users.html" data-i18n="admin.tabs.users">Users</a>
+            <a class="active" href="admin-companies.html" data-i18n="admin.tabs.companies">Companies</a>
+            <a href="admin-claims.html" data-i18n="admin.tabs.claims">Claims</a>
+        </div>
+
+        <div class="card">
+            <form method="post" action="admin-companies.html">
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="nameAm" data-i18n="admin.companies.fields.nameAm">Name (Armenian)</label>
+                        <input id="nameAm" type="text" value="Արարատ Ինշուրանս" required/>
+                    </div>
+                    <div class="field">
+                        <label for="nameEn" data-i18n="admin.companies.fields.nameEn">Name (English)</label>
+                        <input id="nameEn" type="text" value="Ararat Insurance"/>
+                    </div>
+                </div>
+
+                <!-- .field-row with a single child still renders it at exactly one grid column's
+                         width (base.css: grid-template-columns: 1fr 1fr) — same size as nameAm/nameEn
+                         above, without pairing it against an unrelated field just to fill the row. -->
+                <div class="field-row">
+                    <div class="field">
+                        <label for="nameRu" data-i18n="admin.companies.fields.nameRu">Name (Russian)</label>
+                        <input id="nameRu" type="text" value="Арарат Иншуранс"/>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="rating" data-i18n="admin.companies.fields.rating">Rating (0–10)</label>
+                        <input id="rating" type="number" min="0" max="10" step="0.1" value="9.2"/>
+                    </div>
+                    <div class="field">
+                        <label for="siteUrl" data-i18n="admin.companies.fields.siteUrl">Website</label>
+                        <input id="siteUrl" type="text" value="https://ararat-insurance.am"/>
+                    </div>
+                </div>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="email" data-i18n="admin.users.columns.email">Email</label>
+                        <input id="email" type="email" value="info@ararat-insurance.am"/>
+                    </div>
+                    <div class="field">
+                        <label for="phone" data-i18n="admin.companies.fields.phone">Phone</label>
+                        <input id="phone" type="tel" value="+374 10 511 100"/>
+                    </div>
+                </div>
+
+                <!-- The tile falls back to the initial letter when no logo is set; the Remove
+                         checkbox below only renders when a logo IS set (see live
+                         admin-company-edit.ejs), as it is for this mock's company. -->
+                <div class="admin-logo-current">
+                    <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+                    <span class="field-hint" data-i18n="admin.companies.currentLogo">Current logo</span>
+                    <label class="check admin-logo-remove">
+                        <input type="checkbox" name="removeLogo" value="true"/>
+                        <span data-i18n="admin.companies.removeLogo">Remove current logo</span>
+                    </label>
+                </div>
+                <div class="field">
+                    <label for="logo" data-i18n="admin.companies.columns.logo">Logo</label>
+                    <input id="logo" type="file"/>
+                    <p class="field-hint" data-i18n="admin.companies.logoHint">JPG, PNG, GIF, WEBP, or BMP — up to
+                        2MB.</p>
+                </div>
+
+                <div class="admin-form-actions">
+                    <a class="btn btn-outline" href="admin-companies.html" data-i18n="admin.companies.back">Back to
+                        Companies</a>
+                    <button class="btn btn-primary" type="submit" data-i18n="admin.companies.save">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/main.js"></script>
+<script src="js/pages/admin-company-edit.js"></script>
+</body>
+</html>

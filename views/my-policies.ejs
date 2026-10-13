@@ -1,0 +1,62 @@
+<%# Status filter chips, same pattern as claims-list.ejs (Task 10): buildHref keeps q and
+    status riding together across every chip, and the search form carries a hidden status
+    input so typing a new search never silently drops an active filter. %>
+<%
+  const buildHref = (overrides = {}) => {
+    const state = { q: search, status: statusFilter, ...overrides };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.status) params.set('status', state.status);
+    const qs = params.toString();
+    return '/my-policies' + (qs ? '?' + qs : '');
+  };
+%>
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1><%= t('myPolicies.title') %></h1>
+      <p><%= t('myPolicies.subtitle', { count: totalCount }) %></p>
+    </div>
+
+    <%# GET, so no CSRF token — same reasoning as company-list.ejs's search form. %>
+    <form class="search-row" method="get" action="/my-policies">
+      <% if (statusFilter) { %><input type="hidden" name="status" value="<%= statusFilter %>"><% } %>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('myPolicies.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+
+    <div class="chip-row">
+      <a class="chip <%= statusFilter ? '' : 'active' %>" href="<%= buildHref({ status: null }) %>"><%= t('claims.filters.all') %></a>
+      <% statusOptions.forEach(option => { %>
+        <a class="chip <%= statusFilter === option.name ? 'active' : '' %>" href="<%= buildHref({ status: option.name }) %>"><span class="chip-dot chip-dot-<%= option.name %>"></span><%= option.label %></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <% if (policies.length === 0) { %>
+      <div class="card co-empty">
+        <%# Two empty states, not one: telling someone with twelve policies that they have
+            none is the classic bug of collapsing "no results" into "nothing exists". %>
+        <% if (search || statusFilter) { %>
+          <%= t('myPolicies.emptyFiltered') %> <a href="/my-policies"><%= t('claims.clearFilters') %></a>
+        <% } else { %>
+          <%= t('myPolicies.empty') %> <a href="/policies"><%= t('myPolicies.browse') %></a>
+        <% } %>
+      </div>
+    <% } else { %>
+      <div class="mp-grid">
+        <% policies.forEach(policy => { %>
+          <%- include('partials/my-policy-card', { policy, compact: false }) %>
+        <% }) %>
+      </div>
+    <% } %>
+
+  </div>
+</div>

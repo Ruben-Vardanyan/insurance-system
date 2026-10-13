@@ -1,0 +1,179 @@
+<% const langLabels = { am: 'Հայ', en: 'Eng', ru: 'Рус' }; %>
+<% const langNames = { am: 'Հայերեն', en: 'English', ru: 'Русский' }; %>
+<%
+  // One source for both the desktop link row and the drawer, so the two can
+  // never drift apart. `key` is matched against the per-route `activeNav` local.
+  const navLinks = loggedIn
+    ? [
+        { href: '/dashboard', key: 'Dashboard', label: t('nav.dashboard') },
+        { href: '/policies',  key: 'Policies',  label: t('nav.policies')  },
+        { href: '/companies', key: 'Companies', label: t('nav.companies') },
+        // Admin claim review moved into the avatar dropdown (Task 10) — with it here,
+        // an admin's own nav-links row (with the extra Admin entry on top of
+        // Dashboard/Policies/Companies) already overflowed .topbar-inner's single line
+        // above the burger-collapse breakpoint, before the burger even had a chance to
+        // take over. See .user-menu-panel below.
+      ]
+    : [
+        { href: '/policies',  key: 'Policies',  label: t('nav.policies')  },
+        { href: '/companies', key: 'Companies', label: t('nav.companies') },
+      ];
+%>
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="/">InsureNow</a>
+
+    <div class="nav-links">
+      <% navLinks.forEach(link => { %>
+        <a href="<%= link.href %>" class="<%= activeNav === link.key ? 'active' : '' %>"><%= link.label %></a>
+      <% }) %>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span><%= langLabels[locale] %></span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <% Object.keys(langNames).forEach(code => { %>
+            <li role="option" data-code="<%= code %>" class="<%= locale === code ? 'active' : '' %>"><%= langNames[code] %></li>
+          <% }) %>
+        </ul>
+        <form method="post" action="/lang" class="lang-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+          <input type="hidden" name="code" class="lang-code-input">
+        </form>
+      </div>
+
+      <a class="btn btn-compare js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+
+      <% if (loggedIn) { %>
+        <a class="btn btn-light" href="/claims/new"><%= t('nav.newClaim') %></a>
+        <%# A bell icon, not a text link (Task 10) — a 4th word alongside
+            Dashboard/Policies/Companies would crowd the row that already collapses to a
+            burger below the nav's own breakpoint (base.css); an icon-only control fits the
+            same "account-scoped, always reachable" role the avatar next to it already has.
+            js-notification-badge is read/updated by public/js/notificationBadge.js's 30s
+            poll. %>
+        <a class="nav-bell" href="/notifications" aria-label="<%= t('nav.notificationsAria', { count: unreadNotificationCount }) %>">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span class="nav-badge js-notification-badge" <%= unreadNotificationCount > 0 ? '' : 'hidden' %>><%= unreadNotificationCount > 99 ? '99+' : unreadNotificationCount %></span>
+        </a>
+        <div class="user-menu">
+          <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.profile') %>"><%= (currentUser.firstName || currentUser.email).charAt(0).toUpperCase() %></button>
+          <%# My Policies and My Claims live here rather than in the top bar (Task 9.1):
+              the bar already carries Dashboard/Policies/Companies plus Compare, New Claim
+              and the avatar, and adding more links here risked overflowing the row before
+              the burger breakpoint could take over (exactly what happened with Admin —
+              see the comment on navLinks above). These are account-scoped pages, which is
+              exactly what this menu is for. %>
+          <div class="user-menu-panel" role="menu" hidden>
+            <a role="menuitem" href="/profile"><%= t('nav.profile') %></a>
+            <a role="menuitem" href="/my-policies"><%= t('myPolicies.title') %></a>
+            <a role="menuitem" href="/claims"><%= t('claims.title') %></a>
+            <a role="menuitem" href="/payments"><%= t('nav.payments') %></a>
+            <%# Never trust client input for this: role comes from req.session.user, set
+                server-side at login only (middleware/auth.js). Moved here from the top
+                bar's own nav-links row (Task 10) — see the comment on navLinks above. %>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+              <a role="menuitem" href="/admin"><%= t('nav.admin') %></a>
+            <% } %>
+            <div class="menu-divider"></div>
+            <form method="post" action="/logout">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button role="menuitem" class="user-menu-danger" type="submit"><%= t('nav.logOut') %></button>
+            </form>
+          </div>
+        </div>
+      <% } else { %>
+        <a class="btn btn-light" href="/login"><%= t('nav.logIn') %></a>
+        <a class="btn btn-primary" href="/register"><%= t('nav.signUp') %></a>
+      <% } %>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="<%= t('nav.menu') %>" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <%# Drawer + backdrop carry no `hidden` attribute: that is display:none, which
+      would kill the slide transition. They are hidden via visibility in CSS,
+      which still keeps them out of the tab order and the a11y tree. %>
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <%# Navigation links first, then actions, then the language row and the
+        session action — the same rhythm in both auth states. %>
+    <% if (loggedIn) { %>
+      <%# Grouped rather than a flat list, for the same reason the user-menu groups them:
+          Dashboard/Profile/My Policies/My Claims/My Payments/Notifications are "your
+          account", Policies/Companies/Admin are the catalog you browse — two different
+          intents, fenced apart by .menu-divider instead of reading as one undifferentiated
+          stack. Profile sits right under Dashboard (not at the end) so the two most-visited
+          account pages are the first things this menu offers. %>
+      <a class="drawer-link <%= activeNav === 'Dashboard' ? 'active' : '' %>" href="/dashboard"><%= t('nav.dashboard') %></a>
+      <a class="drawer-link <%= activeNav === 'Profile' ? 'active' : '' %>" href="/profile"><%= t('nav.profile') %></a>
+      <a class="drawer-link <%= activeNav === 'MyPolicies' ? 'active' : '' %>" href="/my-policies"><%= t('myPolicies.title') %></a>
+      <a class="drawer-link <%= activeNav === 'MyClaims' ? 'active' : '' %>" href="/claims"><%= t('claims.title') %></a>
+      <a class="drawer-link <%= activeNav === 'MyPayments' ? 'active' : '' %>" href="/payments"><%= t('nav.payments') %></a>
+      <a class="drawer-link drawer-link-notif <%= activeNav === 'Notifications' ? 'active' : '' %>" href="/notifications"><%= t('nav.notifications') %><span class="nav-badge js-notification-badge" <%= unreadNotificationCount > 0 ? '' : 'hidden' %>><%= unreadNotificationCount > 99 ? '99+' : unreadNotificationCount %></span></a>
+
+      <div class="menu-divider"></div>
+
+      <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
+      <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
+      <% if (currentUser && currentUser.role === 'admin') { %>
+        <a class="drawer-link <%= activeNav === 'Admin' ? 'active' : '' %>" href="/admin"><%= t('nav.admin') %></a>
+      <% } %>
+
+      <div class="menu-divider"></div>
+
+      <a class="btn btn-compare drawer-btn js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+      <a class="btn btn-light drawer-btn" href="/claims/new"><%= t('nav.newClaim') %></a>
+    <% } else { %>
+      <%# Logged out, the logo is the only route home on desktop — the drawer
+          hides it behind the burger, so it needs its own row. %>
+      <a class="drawer-link <%= activeNav === 'Home' ? 'active' : '' %>" href="/"><%= t('nav.home') %></a>
+      <a class="drawer-link <%= activeNav === 'Policies' ? 'active' : '' %>" href="/policies"><%= t('nav.policies') %></a>
+      <a class="drawer-link <%= activeNav === 'Companies' ? 'active' : '' %>" href="/companies"><%= t('nav.companies') %></a>
+      <a class="btn btn-compare drawer-btn js-compare-badge" href="/compare"><%= t('nav.compare', { count: compareCount }) %></a>
+    <% } %>
+
+    <%# Plain submit buttons carrying the value — no JS needed, so the drawer can
+        still switch language if main.js fails to load. %>
+    <form method="post" action="/lang" class="drawer-lang">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+      <% ['en', 'ru', 'am'].forEach(code => { %>
+        <button type="submit" name="code" value="<%= code %>" class="<%= locale === code ? 'active' : '' %>"><%= langLabels[code] %></button>
+      <% }) %>
+    </form>
+
+    <% if (loggedIn) { %>
+      <form method="post" action="/logout">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="drawer-btn drawer-logout" type="submit"><%= t('nav.logOut') %></button>
+      </form>
+    <% } else { %>
+      <a class="btn btn-light drawer-btn" href="/login"><%= t('nav.logIn') %></a>
+      <a class="btn btn-primary drawer-btn" href="/register"><%= t('nav.signUp') %></a>
+    <% } %>
+  </aside>
+
+  <%# Strings public/js/compareSelection.js needs but cannot call t() for itself —
+      same pattern policy-detail.ejs's #calcStrings uses. compareSelection.js runs on
+      every page (browse/home/company-detail cards, plus the nav badge here), so this
+      lives in nav.ejs rather than a single page's view. The badge label is passed a
+      literal placeholder token, not a real count -- t()'s own {{count}} interpolation
+      produces "Compare __N__/3" (whatever word order each locale uses), which the
+      script then substitutes the real, client-known count into -- so the three
+      languages' word order never has to be assumed here. %>
+  <div id="compareStrings" hidden
+    data-badge-template="<%= t('nav.compare', { count: '__N__' }) %>"
+    data-add-label="<%= t('policy.compare') %>"
+    data-added-label="<%= t('policy.compareAdded') %>"
+    data-full-message="<%= t('policy.compareFull') %>"
+    data-different-type-message="<%= t('policy.compareDifferentType') %>"
+  ></div>
+</nav>

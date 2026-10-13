@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Home</title>
+<title>Home — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
 <link rel="stylesheet" href="css/base.css"/>
 <link rel="stylesheet" href="css/pages/home.css"/>
 </head>
@@ -13,28 +18,70 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="index.html">InsureNow</a>
+
     <div class="nav-links">
       <a href="policy-browse.html">Policies</a>
       <a href="company-list.html">Companies</a>
-      <a href="#">Language (EN)</a>
     </div>
+
     <div class="nav-actions">
-      <a class="btn btn-light" href="login.html">Log In</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
     </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
 </nav>
 
+<div class="hero-block">
 <section class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="hero-tag"><span></span>ARMENIA'S INSURANCE MARKETPLACE</div>
-      <h1 class="serif">Find the right<br/>coverage, <em>fast.</em></h1>
-      <p>Compare insurance policies from top companies, calculate your premium, and get covered — all in one place.</p>
+      <div class="hero-tag"><span></span>ARMENIA&#39;S INSURANCE MARKETPLACE</div>
+      
+      <h1 class="serif"><span>Find your insurance</span> <em>simply and fast</em></h1>
+      <p>Compare insurance policies from top companies, calculate your premium, and get covered — all in one place</p>
       <div class="hero-btns">
         <a class="btn btn-primary btn-lg" href="policy-browse.html">Browse Policies</a>
         <a class="btn btn-outline btn-lg" href="compare.html">Compare</a>
       </div>
     </div>
+    
     <div class="hero-stats">
       <div class="stat-card filled">
         <div class="stat-num serif">50+</div>
@@ -60,15 +107,38 @@
 <section class="band">
   <div class="wrap">
     <div class="band-label">Browse by type</div>
+    
     <div class="type-grid">
-      <a class="type-tile" href="policy-browse.html"><div class="ti">🚗</div><div class="tl">Auto</div></a>
-      <a class="type-tile" href="policy-browse.html"><div class="ti">🏥</div><div class="tl">Health</div></a>
-      <a class="type-tile" href="policy-browse.html"><div class="ti">🏠</div><div class="tl">Property</div></a>
-      <a class="type-tile" href="policy-browse.html"><div class="ti">✈️</div><div class="tl">Travel</div></a>
-      <a class="type-tile" href="policy-browse.html"><div class="ti">💼</div><div class="tl">Life</div></a>
+      
+        <a class="type-tile" href="policy-browse.html">
+          <div class="ti">🚗</div>
+          <div class="tl">Auto</div>
+        </a>
+      
+        <a class="type-tile" href="policy-browse.html">
+          <div class="ti">🏥</div>
+          <div class="tl">Health</div>
+        </a>
+      
+        <a class="type-tile" href="policy-browse.html">
+          <div class="ti">💼</div>
+          <div class="tl">Life</div>
+        </a>
+      
+        <a class="type-tile" href="policy-browse.html">
+          <div class="ti">🏠</div>
+          <div class="tl">Property</div>
+        </a>
+      
+        <a class="type-tile" href="policy-browse.html">
+          <div class="ti">✈️</div>
+          <div class="tl">Travel</div>
+        </a>
+      
     </div>
   </div>
 </section>
+</div>
 
 <section class="band">
   <div class="wrap">
@@ -77,33 +147,43 @@
       <a class="sec-link" href="company-list.html">View All Companies →</a>
     </div>
     <div class="company-grid">
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🏛</div>
-          <div class="rating-badge">★ 9.2</div>
-        </div>
-        <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
-        <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
-        <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
-      </div>
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🟢</div>
-          <div class="rating-badge">★ 8.8</div>
-        </div>
-        <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
-      </div>
+      
+        
+<a class="company-card" href="company-detail.html">
+  <div class="cc-top">
+    <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+    <div class="rating-badge">★ 9.2</div>
+  </div>
+  <div class="cc-name">Ararat Insurance</div>
+  <div class="cc-meta">Active policies: 3</div>
+  <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
+</a>
+
+      
+        
+<a class="company-card" href="company-detail.html">
+  <div class="cc-top">
+    <div class="logo-tile"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+    <div class="rating-badge">★ 8.8</div>
+  </div>
+  <div class="cc-name">Cascade Life</div>
+  <div class="cc-meta">Active policies: 3</div>
+  <div class="cc-tags"><span class="tag">Health</span><span class="tag">Life</span></div>
+</a>
+
+      
+        
+<a class="company-card" href="company-detail.html">
+  <div class="cc-top">
+    <div class="logo-tile"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
+    <div class="rating-badge">★ 8.5</div>
+  </div>
+  <div class="cc-name">Shield Armenia</div>
+  <div class="cc-meta">Active policies: 2</div>
+  <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
+</a>
+
+      
     </div>
   </div>
 </section>
@@ -114,99 +194,180 @@
       <h2 class="serif">Top Policies</h2>
       <a class="sec-link" href="policy-browse.html">Browse More Policies →</a>
     </div>
+    
     <div class="policy-grid">
-      <div class="policy-card">
-        <div class="pc-head">
-          <div class="logo-tile sm">🏛</div>
-          <div class="pc-titles">
-            <div class="pc-company">Ararat Insurance · ★ 9.2</div>
-            <div class="pc-name">Comprehensive Auto Shield</div>
-          </div>
-          <div class="top-pick">⭐ Top Pick</div>
-        </div>
-        <div class="type-pill">🚗 Auto</div>
-        <div class="pc-stats">
-          <div><div class="s-v">10M AMD</div><div class="s-k">Max Coverage</div></div>
-          <div><div class="s-v">365 Day</div><div class="s-k">Duration</div></div>
-          <div><div class="s-v">24 Hours</div><div class="s-k">Claim Response</div></div>
-        </div>
-        <div class="pc-foot">
-          <div class="price">28,000 AMD/mo.</div>
-          <div class="pc-actions">
-            <button class="btn btn-outline btn-sm">Compare +</button>
-            <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
-          </div>
-        </div>
-      </div>
-      <div class="policy-card">
-        <div class="pc-head">
-          <div class="logo-tile sm">🔵</div>
-          <div class="pc-titles">
-            <div class="pc-company">Cascade Life · ★ 9.4</div>
-            <div class="pc-name">Essential Health Plan</div>
-          </div>
-          <div class="top-pick">⭐ Top Pick</div>
-        </div>
-        <div class="type-pill">💼 Life</div>
-        <div class="pc-stats">
-          <div><div class="s-v">5M AMD</div><div class="s-k">Max Coverage</div></div>
-          <div><div class="s-v">365 Day</div><div class="s-k">Duration</div></div>
-          <div><div class="s-v">48 Hours</div><div class="s-k">Claim Response</div></div>
-        </div>
-        <div class="pc-foot">
-          <div class="price">19,900 AMD/mo.</div>
-          <div class="pc-actions">
-            <button class="btn btn-outline btn-sm">Compare +</button>
-            <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
-          </div>
-        </div>
-      </div>
-      <div class="policy-card">
-        <div class="pc-head">
-          <div class="logo-tile sm">🏛</div>
-          <div class="pc-titles">
-            <div class="pc-company">VitaSecure · ★ 8.1</div>
-            <div class="pc-name">Travel Easy 90</div>
-          </div>
-          <div class="top-pick">⭐ Top Pick</div>
-        </div>
-        <div class="type-pill">✈️ Travel</div>
-        <div class="pc-stats">
-          <div><div class="s-v">2M AMD</div><div class="s-k">Max Coverage</div></div>
-          <div><div class="s-v">365 Day</div><div class="s-k">Duration</div></div>
-          <div><div class="s-v">24 Hours</div><div class="s-k">Claim Response</div></div>
-        </div>
-        <div class="pc-foot">
-          <div class="price">7,890 AMD/mo.</div>
-          <div class="pc-actions">
-            <button class="btn btn-outline btn-sm">Compare +</button>
-            <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
-          </div>
-        </div>
-      </div>
-      <div class="policy-card">
-        <div class="pc-head">
-          <div class="logo-tile sm">🟢</div>
-          <div class="pc-titles">
-            <div class="pc-company">Ararat Insurance · ★ 9.2</div>
-            <div class="pc-name">Home Guard Premium</div>
-          </div>
-          <div class="top-pick">⭐ Top Pick</div>
-        </div>
-        <div class="type-pill">🏠 Property</div>
-        <div class="pc-stats">
-          <div><div class="s-v">10M AMD</div><div class="s-k">Max Coverage</div></div>
-          <div><div class="s-v">365 Day</div><div class="s-k">Duration</div></div>
-          <div><div class="s-v">72 Hours</div><div class="s-k">Claim Response</div></div>
-        </div>
-        <div class="pc-foot">
-          <div class="price">9,990 AMD/mo.</div>
-          <div class="pc-actions">
-            <button class="btn btn-outline btn-sm">Compare +</button>
-            <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
-          </div>
-        </div>
-      </div>
+      
+        
+
+<div class="policy-card">
+  <div class="pc-head">
+    
+      <div class="logo-tile sm"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
+    
+    <div class="pc-titles">
+      
+        <div class="pc-company">Shield Armenia · ★ 8.5</div>
+      
+      <div class="pc-name">Auto Basic</div>
+    </div>
+  </div>
+  <div class="type-pill">🚗 Auto</div>
+  <div class="pc-stats">
+    <div><div class="s-v">2M AMD</div><div class="s-k">Max Coverage</div></div>
+    <div><div class="s-v">30–365 days</div><div class="s-k">Duration</div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price">from 25,000 AMD/mo</div>
+    <div class="pc-actions">
+      <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+      <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+    </div>
+  </div>
+</div>
+
+      
+        
+
+<div class="policy-card">
+  <div class="pc-head">
+    
+      <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
+    
+    <div class="pc-titles">
+      
+        <div class="pc-company">VitaSecure · ★ 8.1</div>
+      
+      <div class="pc-name">Medical Basic</div>
+    </div>
+  </div>
+  <div class="type-pill">🏥 Health</div>
+  <div class="pc-stats">
+    <div><div class="s-v">800,000 AMD</div><div class="s-k">Max Coverage</div></div>
+    <div><div class="s-v">30–365 days</div><div class="s-k">Duration</div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price">from 30,000 AMD/mo</div>
+    <div class="pc-actions">
+      <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+      <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+    </div>
+  </div>
+</div>
+
+      
+        
+
+<div class="policy-card">
+  <div class="pc-head">
+    
+      <div class="logo-tile sm"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
+    
+    <div class="pc-titles">
+      
+        <div class="pc-company">ProGuard AM · ★ 7.9</div>
+      
+      <div class="pc-name">Term Life</div>
+    </div>
+  </div>
+  <div class="type-pill">💼 Life</div>
+  <div class="pc-stats">
+    <div><div class="s-v">20M AMD</div><div class="s-k">Max Coverage</div></div>
+    <div><div class="s-v">365–3,650 days</div><div class="s-k">Duration</div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price">from 40,000 AMD/mo</div>
+    <div class="pc-actions">
+      <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+      <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+    </div>
+  </div>
+</div>
+
+      
+        
+
+<div class="policy-card">
+  <div class="pc-head">
+    
+      <div class="logo-tile sm"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
+    
+    <div class="pc-titles">
+      
+        <div class="pc-company">Shield Armenia · ★ 8.5</div>
+      
+      <div class="pc-name">Apartment Standard</div>
+    </div>
+  </div>
+  <div class="type-pill">🏠 Property</div>
+  <div class="pc-stats">
+    <div><div class="s-v">30M AMD</div><div class="s-k">Max Coverage</div></div>
+    <div><div class="s-v">90–365 days</div><div class="s-k">Duration</div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price">from 50,000 AMD/mo</div>
+    <div class="pc-actions">
+      <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+      <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+    </div>
+  </div>
+</div>
+
+      
+        
+
+<div class="policy-card">
+  <div class="pc-head">
+    
+      <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
+    
+    <div class="pc-titles">
+      
+        <div class="pc-company">VitaSecure · ★ 8.1</div>
+      
+      <div class="pc-name">Traveler Europe</div>
+    </div>
+  </div>
+  <div class="type-pill">✈️ Travel</div>
+  <div class="pc-stats">
+    <div><div class="s-v">10M AMD</div><div class="s-k">Max Coverage</div></div>
+    <div><div class="s-v">7–90 days</div><div class="s-k">Duration</div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price">from 8,000 AMD</div>
+    <div class="pc-actions">
+      <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+      <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+    </div>
+  </div>
+</div>
+
+<div class="policy-card">
+  <div class="pc-head">
+
+      <div class="logo-tile sm"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
+
+    <div class="pc-titles">
+
+        <div class="pc-company">ProGuard AM · ★ 7.9</div>
+
+      <div class="pc-name">Traveler Global</div>
+    </div>
+  </div>
+  <div class="type-pill">✈️ Travel</div>
+  <div class="pc-stats">
+    <div><div class="s-v">20M AMD</div><div class="s-k">Max Coverage</div></div>
+    <div><div class="s-v">7–180 days</div><div class="s-k">Duration</div></div>
+  </div>
+  <div class="pc-foot">
+    <div class="price">from 15,000 AMD</div>
+    <div class="pc-actions">
+      <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+      <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+    </div>
+  </div>
+</div>
+
+
     </div>
   </div>
 </section>
@@ -215,9 +376,9 @@
   <div class="footer-inner">
     <div class="footer-links">
       <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="privacy-policy.html">Terms of Service</a>
-      <a href="privacy-policy.html">About</a>
-      <a href="privacy-policy.html">Contact</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
     <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
   </div>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Edit Claim — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<!-- Same stylesheet as submit-claim.html: this is the same template in edit mode, not a
+     second design — see that file's own comment on why. -->
+<link rel="stylesheet" href="css/pages/submit-claim.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
+    <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<!-- A claim can be edited or deleted only while it's still 'submitted' (or a customer's
+     own 'draft') — locked the moment an admin starts reviewing it, since a later edit
+     would invalidate the record the decision was judged against. -->
+<div class="page">
+  <div class="wrap">
+
+    <div class="card claim-hero">
+      <h1 class="serif">Edit Claim</h1>
+      <p>Update the details below. Changes are only allowed before an admin starts reviewing your claim.</p>
+    </div>
+
+    <!-- action points at claim-detail.html for this static demo — the real app redirects
+         back to the claim's own page (POST /claims/:id/edit -> /claims/:id) once the
+         update commits. -->
+    <form action="claim-detail.html">
+
+      <div class="claim-grid">
+
+        <aside class="claim-side">
+
+          <!-- The policy can't be changed at all in edit mode — the owner's own call —
+               so there is no "Change policy" link here, unlike the create-mode form. -->
+          <div class="card">
+            <div class="rp-head-row">
+              <div class="card-label">Related Policy</div>
+            </div>
+
+            <div class="mp-card rp-selected">
+              <div class="mp-card-head">
+                <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+                <div class="mp-titles">
+                  <div class="mp-ref">INS-2025-00001</div>
+                  <div class="rp-name">Auto Premium</div>
+                </div>
+                <span class="status-pill status-active mp-status-badge">Active</span>
+              </div>
+              <div class="mp-pills">
+                <span class="type-pill">🚗 Auto</span>
+                <span class="tag">Ararat Insurance · ★ 9.2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Documents to include</div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Police or incident report</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Photos of damage</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Repair or medical invoice</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Driver's license / ID copy</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Witness statements (if any)</span>
+            </div>
+          </div>
+
+        </aside>
+
+        <div class="claim-main">
+
+          <div class="card">
+            <h2 class="card-title">Incident Details</h2>
+            <p class="card-sub">Provide accurate information about the incident.</p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="idate">Incident Date</label>
+                <input id="idate" type="date" max="2026-09-12" value="2026-09-10" required/>
+              </div>
+              <div class="field">
+                <label for="iamt"><span>Estimated Amount</span> (AMD)</label>
+                <input id="iamt" type="number" min="0" step="1" value="15000"/>
+              </div>
+            </div>
+            <div class="field">
+              <label for="iloc">Incident Location</label>
+              <input id="iloc" type="text" value="Yerevan, parking lot"/>
+            </div>
+            <div class="field">
+              <label for="idesc">Incident Description</label>
+              <textarea id="idesc" required>An unknown vehicle scratched the right side while parked. Repaint needed on the rear door.</textarea>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="card-title">Uploaded Files</h2>
+
+            <!-- Already-uploaded rows get a plain click-to-remove, same one-click feel
+                 as a not-yet-uploaded file below — no checkbox to tick. -->
+            <h3 class="up-label">Currently Uploaded</h3>
+            <div class="file-row">
+              <div class="file-thumb">🖼️</div>
+              <div class="file-meta">
+                <div class="file-name"><span class="file-name-base">scratch_damage_photo</span><span class="file-name-ext">.jpg</span></div>
+                <div class="file-sub"><span>Image</span> · 1.4MB</div>
+              </div>
+              <div class="file-actions">
+                <button type="button" class="link-btn file-remove">Remove</button>
+              </div>
+            </div>
+
+            <label class="dropzone" for="files">
+              <input id="files" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm" multiple hidden/>
+              <span class="dropzone-hint">Upload files here, or click to choose</span>
+              <span class="dropzone-formats">Images, Documents, Audio, or Video</span>
+            </label>
+            <h3 class="up-label">Selected Files</h3>
+            <div id="fileList"></div>
+          </div>
+
+          <div class="claim-actions">
+            <a class="btn btn-outline btn-lg" href="claim-detail.html">Cancel</a>
+            <button class="btn btn-primary btn-lg" type="submit">Update Claim</button>
+          </div>
+
+          <!-- Removing an already-uploaded file is permanent (unlike a not-yet-uploaded
+               pick, which can just be re-added), so submitting with one marked for
+               removal is gated behind one more inline confirmation — shown here as a
+               static example of that state:
+          <div class="claim-delete-confirm">
+            <span>Once made, the changes cannot be undone. Update?</span>
+            <div class="claim-delete-confirm-actions">
+              <button type="button" class="btn btn-outline btn-sm">Cancel</button>
+              <button type="button" class="btn btn-danger btn-sm">Yes, update</button>
+            </div>
+          </div>
+          -->
+
+        </div>
+
+      </div>
+
+    </form>
+
+    <!-- Delete belongs to the claim that already exists, not the form being filled in
+         above — a separate, quieter row below the primary Cancel/Update actions rather
+         than a third button competing with them. No window.confirm(): clicking Delete
+         swaps the button for the inline "are you sure" bar in place. -->
+    <div class="claim-danger-zone">
+      <button type="button" class="btn btn-outline btn-danger">Delete</button>
+      <!-- The confirm state, shown here as a static example rather than toggled live:
+      <div class="claim-delete-confirm">
+        <span>Delete this claim? This can't be undone.</span>
+        <div class="claim-delete-confirm-actions">
+          <button type="button" class="btn btn-outline btn-sm">Cancel</button>
+          <button type="button" class="btn btn-danger btn-sm">Yes, delete</button>
+        </div>
+      </div>
+      -->
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/submit-claim.js" defer></script>
+</body>
+</html>

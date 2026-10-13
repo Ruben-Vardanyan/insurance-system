@@ -2,15 +2,49 @@
 .prof-hero { margin-bottom: 22px; padding: 28px 30px; }
 .prof-hero h1 { font-size: 32px; letter-spacing: -.3px; margin-bottom: 6px; }
 .prof-hero p { font-size: 15px; color: var(--muted-2); }
+.prof-member-since { margin-top: 4px; font-size: 13px; color: var(--muted); }
 
 .prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+/* Grid items default to min-width: auto (their content's own width) — a .card's
+   .btn-block Save button has white-space: nowrap (see .btn in base.css), so its long
+   Armenian label refused to shrink and forced the card, .prof-grid and .wrap all wider
+   than the viewport on a narrow screen. Same fix claim-detail.css already applies for the
+   identical reason: .cd-grid > .card { min-width: 0; }. */
+.prof-grid > .card { min-width: 0; }
+/* The password card is a third card in a 2-column grid — spanning both columns keeps it
+   from sitting alone next to an empty cell. */
+.prof-password-card { grid-column: 1 / -1; }
+/* Matches the width a field naturally has in the Basic Information card right next to it
+   (one half of .prof-grid's own two columns) above 1020px, rather than stretching across
+   the password card's own full two-column span. Current/New/Confirm are three plain
+   sibling .field elements (no .field-row — never meant to sit side by side) all capped
+   alike. Below 1020px, .prof-grid collapses to one column and Basic Information's fields
+   go full width too, so this reverts to match. */
+/* No <form> wrapper in this static wireframe (unlike the live view's real form) — targets
+   the card's own direct-child .field elements instead. */
+.prof-password-card > .field { max-width: calc((100% - 22px) / 2); }
+@media (max-width: 1020px) {
+  .prof-password-card > .field { max-width: none; }
+}
+/* Full-width .btn-block submits have no layout reason to keep a long label on one line. */
+.prof-grid .btn-block { white-space: normal; }
 
 .pref-row {
   display: flex; align-items: center; justify-content: space-between; gap: 20px;
   padding: 20px 0; border-bottom: 1px solid var(--border);
 }
 .pref-row:last-child { border-bottom: none; }
+/* Without this, the text block refuses to shrink below its content's own width and forces
+   .pref-row (and everything above it, up to .wrap) to overflow horizontally on a narrow
+   screen instead of wrapping — same fix already applied everywhere else a flex row pairs a
+   text block with a fixed-width control in base.css (.pc-titles, .nt-body, etc.). */
+.pref-text { flex: 1; min-width: 0; }
 .pref-t { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
 .pref-d { font-size: 15px; color: var(--muted-2); }
 
 @media (max-width: 1020px) { .prof-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 480px) {
+  .pref-t { font-size: 15px; }
+  .pref-d { font-size: 13px; }
+}

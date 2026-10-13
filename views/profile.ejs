@@ -1,0 +1,126 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="card prof-hero">
+      <h1 class="serif"><%= user.firstName %> <%= user.lastName %></h1>
+      <p><%= user.email %> · <%= user.phone %></p>
+      <p class="prof-member-since"><%= t('profile.memberSince', { date: user.memberSinceLabel }) %></p>
+    </div>
+
+    <div class="prof-grid">
+
+      <div class="card">
+        <h2 class="card-title"><%= t('profile.basicInfo.title') %></h2>
+        <p class="card-sub"><%= t('profile.basicInfo.subtitle') %></p>
+
+        <form method="post" action="/profile">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field-row">
+            <div class="field">
+              <label for="pfn"><%= t('auth.firstName') %></label>
+              <input id="pfn" name="firstName" type="text" value="<%= user.firstName %>"/>
+              <% if (errors.firstName) { %><p class="field-error"><%= errors.firstName %></p><% } %>
+            </div>
+            <div class="field">
+              <label for="pln"><%= t('auth.lastName') %></label>
+              <input id="pln" name="lastName" type="text" value="<%= user.lastName %>"/>
+              <% if (errors.lastName) { %><p class="field-error"><%= errors.lastName %></p><% } %>
+            </div>
+          </div>
+          <div class="field">
+            <label for="pem"><%= t('auth.email') %></label>
+            <input id="pem" name="email" type="email" value="<%= user.email %>"/>
+            <% if (errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="pph"><%= t('auth.phone') %></label>
+            <input id="pph" name="phone" type="tel" value="<%= user.phone %>"/>
+            <% if (errors.phone) { %><p class="field-error"><%= errors.phone %></p><% } %>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="pcountry"><%= t('checkout.country') %></label>
+              <input id="pcountry" name="country" type="text" value="<%= user.country %>" autocomplete="country-name"/>
+              <% if (errors.country) { %><p class="field-error"><%= errors.country %></p><% } %>
+            </div>
+            <div class="field">
+              <label for="pcity"><%= t('checkout.city') %></label>
+              <input id="pcity" name="city" type="text" value="<%= user.city %>" autocomplete="address-level2"/>
+              <% if (errors.city) { %><p class="field-error"><%= errors.city %></p><% } %>
+            </div>
+          </div>
+          <div class="field">
+            <label for="padr"><%= t('checkout.address') %></label>
+            <input id="padr" name="address" type="text" value="<%= user.address %>" autocomplete="street-address"/>
+            <% if (errors.address) { %><p class="field-error"><%= errors.address %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="pid"><%= t('checkout.idDocument') %></label>
+            <input id="pid" name="idDocumentNumber" type="text" value="<%= user.idDocumentNumber %>"/>
+            <p class="field-hint"><%= t('checkout.idDocumentHint') %></p>
+            <% if (errors.idDocumentNumber) { %><p class="field-error"><%= errors.idDocumentNumber %></p><% } %>
+          </div>
+
+          <button class="btn btn-outline btn-block" type="submit"><%= t('profile.saveChanges') %></button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><%= t('profile.preferences.title') %></h2>
+        <p class="card-sub"><%= t('profile.preferences.subtitle') %></p>
+
+        <form method="post" action="/profile/notifications">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% preferences.forEach(pref => { %>
+            <div class="pref-row">
+              <div class="pref-text">
+                <div class="pref-t"><%= t('profile.preferences.' + pref.key + '.title') %></div>
+                <div class="pref-d"><%= t('profile.preferences.' + pref.key + '.description') %></div>
+              </div>
+              <button type="button" class="toggle <%= pref.on ? 'on' : 'off' %>" data-pref-input="pref-<%= pref.key %>" aria-label="<%= t('profile.preferences.' + pref.key + '.title') %>"></button>
+              <input type="checkbox" id="pref-<%= pref.key %>" name="<%= pref.key %>" <%= pref.on ? 'checked' : '' %> hidden>
+            </div>
+          <% }) %>
+          <button class="btn btn-outline btn-block" type="submit"><%= t('profile.preferences.save') %></button>
+        </form>
+      </div>
+
+      <div class="card prof-password-card">
+        <h2 class="card-title"><%= t('profile.password.title') %></h2>
+        <p class="card-sub"><%= t('profile.password.subtitle') %></p>
+
+        <form method="post" action="/profile/password">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field">
+            <label for="curpw"><%= t('profile.password.current') %></label>
+            <div class="password-wrap">
+              <input id="curpw" name="currentPassword" type="password" autocomplete="current-password"/>
+              <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
+            </div>
+            <% if (passwordErrors.currentPassword) { %><p class="field-error"><%= passwordErrors.currentPassword %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="newpw"><%= t('profile.password.new') %></label>
+            <div class="password-wrap">
+              <input id="newpw" name="newPassword" type="password" autocomplete="new-password"/>
+              <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
+            </div>
+            <% if (passwordErrors.newPassword) { %><p class="field-error"><%= passwordErrors.newPassword %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="confirmpw"><%= t('profile.password.confirm') %></label>
+            <div class="password-wrap">
+              <input id="confirmpw" name="confirmPassword" type="password" autocomplete="new-password"/>
+              <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
+            </div>
+            <% if (passwordErrors.confirmPassword) { %><p class="field-error"><%= passwordErrors.confirmPassword %></p><% } %>
+          </div>
+
+          <button class="btn btn-outline" type="submit"><%= t('profile.password.save') %></button>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+</div>

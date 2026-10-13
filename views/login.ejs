@@ -1,0 +1,36 @@
+<div class="page auth-page">
+  <div class="auth-card">
+    <h1 class="serif"><%= t('auth.loginTitle') %></h1>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <p class="form-error"><%= error %></p>
+    <% } %>
+    <%
+      // login.js can't call t() itself — it's a static file, no EJS. Its
+      // client-side pre-check messages are handed over here instead of being
+      // hardcoded there, so they stay in the viewer's locale.
+      const validationMessages = {
+        invalidEmail: t('validation.invalidEmail'),
+        passwordRequired: t('validation.passwordRequired'),
+      };
+    %>
+    <form method="post" action="/login" novalidate data-messages="<%= JSON.stringify(validationMessages) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="email"><%= t('auth.email') %></label>
+        <input id="email" name="email" type="text" autocomplete="email" value="<%= typeof formData !== 'undefined' ? formData.email : '' %>"/>
+      </div>
+      <div class="field">
+        <label for="password"><%= t('auth.password') %></label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password"/>
+          <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
+        </div>
+      </div>
+      <label class="check auth-check">
+        <input type="checkbox" name="remember"/> <%= t('auth.rememberMe') %>
+      </label>
+      <button class="btn btn-primary btn-block btn-lg" type="submit"><%= t('auth.loginButton') %></button>
+    </form>
+    <p class="auth-alt"><%= t('auth.noAccount') %> <a href="/register"><%= t('auth.signUpLink') %></a></p>
+  </div>
+</div>

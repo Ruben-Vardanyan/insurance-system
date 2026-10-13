@@ -1,0 +1,24 @@
+/* ADMIN — CLAIMS — layout is entirely shared components (.page-head, .admin-nav,
+   .chip-row, .claims-card, .claims-table from base.css). */
+
+/* Status and "Is Deleted" are two separate columns, each ever holding one inline element
+   alone — no more mixed .st-* / .status-pill baseline mismatch to fix here (that only
+   happened when both sat in the same cell, before they were split apart). */
+
+/* Deleted claims only ever appear on the dedicated "Deleted" filter now (every other
+   view, "All" included, excludes them outright) — every row's Is Deleted column fades
+   the REST of the row rather than that one, since it's the one cell that's never empty
+   there. Opacity on a td composites its whole subtree as one semi-transparent layer, so
+   a child can't "opt out" by resetting its own opacity — excluding that cell from the
+   rule entirely is what keeps it fully vivid while the rest of the row recedes. */
+.claims-table tr.is-deleted td:not(:last-child) { opacity: .55; }
+
+/* Its own color, not .status-cancelled's neutral gray — that class is shared with an
+   actually-cancelled POLICY elsewhere in the app, a calmer state than a deleted record.
+   Red reads as "this claim no longer exists", matching the weight of what happened. */
+.status-pill.status-deleted { background: var(--red-l); color: var(--red); }
+
+/* The filter chip row's dot for the "Deleted" chip — base.css defines one per real claim
+   status (.chip-dot-submitted etc.) but "deleted" isn't one (D39: it's orthogonal to
+   status), so it has no shared token to reuse. Same red as .status-deleted above. */
+.chip-dot-deleted { background: var(--red); }

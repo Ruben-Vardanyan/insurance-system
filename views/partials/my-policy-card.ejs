@@ -1,0 +1,76 @@
+<%# One purchased-policy card, shared by /my-policies and the dashboard's "My Policies"
+    preview (Task 10) — extracted once a second page needed the exact same markup, same
+    precedent as D10 (docs/BUILD_PLAN.md). Locals:
+      policy   — a toPurchasedPolicyView() result (utils/purchasedPolicy.js)
+      compact  — when true, skips the End Date / Next Payment fact-grid. The dashboard
+                 preview passes true (that detail belongs to the full page, not a summary
+                 row); /my-policies itself passes false/omits it. %>
+<div class="card mp-card">
+  <div class="mp-card-head">
+    <div class="logo-tile sm">
+      <% if (policy.company.logoUrl) { %>
+        <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+      <% } else { %>
+        <%= policy.company.initial %>
+      <% } %>
+    </div>
+    <div class="mp-titles">
+      <div class="mp-ref"><%= policy.reference %></div>
+      <div class="rp-name"><%= policy.name %></div>
+    </div>
+    <span class="status-pill status-<%= policy.statusName %> mp-status-badge"><%= policy.statusLabel %></span>
+  </div>
+
+  <div class="mp-pills">
+    <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
+    <span class="tag"><%= policy.company.name %> · ★ <%= policy.company.rating %></span>
+  </div>
+
+  <% if (!compact) { %>
+    <div class="info-grid mp-fact-grid">
+      <% if (policy.isActive) { %>
+        <div class="info-box">
+          <div class="k"><%= t('checkout.endDate') %></div>
+          <div class="v"><%= policy.endDateLabel %></div>
+        </div>
+        <%# Cancellation doesn't flip status_id (Task 10) — the pill above still correctly
+            reads "Active" through the courtesy period, so this box is the only place a
+            list card shows that cancellation was requested at all. Takes the Next Payment
+            slot rather than sitting as a note elsewhere: once cancelled, next_payment_date
+            is already NULL (nothing left to pay), so the two are mutually exclusive by
+            construction, not just by this else. %>
+        <% if (policy.isCancelling) { %>
+          <%# No date here — End Date right next to it already covers "until when", and
+              a second date under a different label read as unclear rather than useful.
+              Just the fact, shown prominently rather than as a small label + value pair. %>
+          <div class="info-box info-box-cancelling">
+            <div class="v"><%= t('status.cancelled') %></div>
+          </div>
+        <% } else if (policy.hasNextPayment) { %>
+          <div class="info-box <%= policy.paymentAvailable ? 'info-box-available' : '' %>">
+            <div class="k"><%= t('checkout.nextPayment') %></div>
+            <% if (policy.paymentAvailable) { %>
+              <div class="v"><%= t('myPolicies.availableNow') %> <small class="mp-fact-sub"><%= t('myPolicies.availableUntil', { date: policy.nextPaymentDateLabel }) %></small></div>
+            <% } else { %>
+              <div class="v"><%= policy.nextPaymentDateLabel %></div>
+            <% } %>
+          </div>
+        <% } %>
+      <% } else { %>
+        <div class="info-box">
+          <div class="k"><%= policy.statusLabel %></div>
+          <div class="v"><%= policy.endDateLabel %></div>
+        </div>
+      <% } %>
+    </div>
+  <% } %>
+
+  <div class="pc-actions">
+    <a class="btn btn-outline btn-sm" href="/my-policies/<%= policy.id %>"><%= t('myPolicies.details') %></a>
+    <% if (policy.isActive) { %>
+      <a class="btn btn-primary btn-sm" href="/claims/new/<%= policy.id %>"><%= t('nav.newClaim') %></a>
+    <% } else { %>
+      <button type="button" class="btn btn-primary btn-sm" disabled><%= t('nav.newClaim') %></button>
+    <% } %>
+  </div>
+</div>

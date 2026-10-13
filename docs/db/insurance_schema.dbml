@@ -1,0 +1,377 @@
+Enum "user_role_enum" {
+  "customer"
+  "admin"
+}
+
+Enum "payment_payment_method_enum" {
+  "card"
+  "bank_transfer"
+  "cash"
+  "online_wallet"
+}
+
+Enum "purchased_policy_payment_frequency_enum" {
+  "monthly"
+  "annual"
+  "once"
+}
+
+Table "status_type" {
+  "id" "TINYINT UNSIGNED" [pk, increment]
+  "name" VARCHAR(50) [unique, not null]
+
+  Note: '''
+  The three status families.
+
+  Seed rows (name), from docs/db/insurance_db.sql:
+  'purchase'
+  'payment'
+  'claim'
+  '''
+}
+
+Table "status" {
+  "id" "SMALLINT UNSIGNED" [pk, increment]
+  "status_type_id" "TINYINT UNSIGNED" [not null]
+  "name" VARCHAR(50) [not null]
+  "description" VARCHAR(255)
+
+  Note: '''
+  i18n (Task 4.6): deliberately UNCHANGED. Small fixed vocabulary (11 rows,
+  never added to at runtime) — translated via locales/*.json keyed by
+  status.name, not by adding name_am/en/ru columns here.
+
+  Seed rows (status_type_id, name, description), from docs/db/insurance_db.sql:
+  1, 'active', 'Policy is currently active'
+  1, 'expired', 'Policy period has ended'
+  1, 'cancelled', 'Policy was cancelled by customer or system'
+  2, 'pending', 'Payment initiated but not confirmed'
+  2, 'completed', 'Payment successfully processed'
+  2, 'failed', 'Payment attempt failed'
+  2, 'refunded', 'Payment was refunded'
+  3, 'submitted', 'Claim submitted, awaiting review'
+  3, 'reviewing', 'Claim is under review'
+  3, 'approved', 'Claim approved for payout'
+  3, 'rejected', 'Claim was rejected'
+  '''
+
+  Indexes {
+    (status_type_id, name) [unique, name: "uq_status_type_name"]
+  }
+}
+
+Table "policy_type" {
+  "id" "TINYINT UNSIGNED" [pk, increment]
+  "name_am" VARCHAR(100) [not null, note: "source of truth"]
+  "name_en" VARCHAR(100) [note: "nullable, falls back to name_am"]
+  "name_ru" VARCHAR(100) [note: "nullable, falls back to name_am"]
+  "description_am" TEXT
+  "description_en" TEXT
+  "description_ru" TEXT
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: name -> name_am/en/ru, description -> description_am/en/ru.
+
+  Seed rows (name_am, name_en, name_ru, description_am, description_en, description_ru), from docs/db/insurance_db.sql:
+  'Մեքենա', 'Auto', 'Авто', 'Ավտոմեքենայի ապահովագրություն՝ բախում, պատասխանատվություն, համալիր ծածկույթ', 'Vehicle insurance — collision, liability, comprehensive', 'Автострахование: столкновения, ответственность, комплексное покрытие'
+  'Առողջություն', 'Health', 'Здоровье', 'Բժշկական և ատամնաբուժական ծածկույթ', 'Medical and dental coverage', 'Медицинское и стоматологическое покрытие'
+  'Կյանք', 'Life', 'Жизнь', 'Ժամկետային և ցմահ կյանքի ապահովագրություն', 'Term and whole-life insurance', 'Срочное и пожизненное страхование жизни'
+  'Գույք', 'Property', 'Имущество', 'Բնակարանի և անշարժ գույքի ապահովագրություն', 'Home and real-estate coverage', 'Страхование дома и недвижимости'
+  'Ճամփորդություն', 'Travel', 'Путешествие', 'Կարճաժամկետ ճամփորդական և պատահարների ապահովագրություն', 'Short-term travel and accident coverage', 'Краткосрочное страхование путешествий и несчастных случаев'
+  '''
+
+  Indexes {
+    name_am [unique, name: "uq_policy_type_name_am"]
+  }
+}
+
+Table "insurance_company" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "name_am" VARCHAR(150) [not null, note: "source of truth"]
+  "name_en" VARCHAR(150) [note: "nullable, falls back to name_am"]
+  "name_ru" VARCHAR(150) [note: "nullable, falls back to name_am"]
+  "rating" DECIMAL(3,1) [note: "CHECK (rating BETWEEN 0 AND 10)"]
+  "site_url" VARCHAR(255)
+  "email" VARCHAR(150)
+  "phone" VARCHAR(30)
+  "logo_url" VARCHAR(255)
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: name -> name_am/en/ru. Closer to transliteration
+  than translation (e.g. "Կասկադ Լայֆ" -> "Cascade Life") — same company,
+  readable in each script.
+  '''
+
+  Indexes {
+    name_am [name: "idx_company_name_am"]
+  }
+}
+
+Table "policy" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "company_id" "INT UNSIGNED" [not null]
+  "policy_type_id" "TINYINT UNSIGNED" [not null]
+  "title_am" VARCHAR(200) [not null, note: "source of truth"]
+  "title_en" VARCHAR(200) [note: "nullable, falls back to title_am"]
+  "title_ru" VARCHAR(200) [note: "nullable, falls back to title_am"]
+  "details_am" TEXT
+  "details_en" TEXT
+  "details_ru" TEXT
+  "max_coverage_amount" DECIMAL(15,2) [not null]
+  "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30]
+  "max_duration_days" "SMALLINT UNSIGNED" [not null, default: 365]
+  "base_price" DECIMAL(10,2) [not null, note: "MONTHLY list premium at the fixed coverage level; not a user-selectable input (Task 6 D5). Travel is the exception: there it buys 7 days of cover, not a month"]
+  "annual_discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "% taken off the subtotal when the customer pays annually rather than monthly. 0 for Travel, which has no monthly/annual choice"]
+  "is_active" BOOLEAN [not null, default: TRUE]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: title -> title_am/en/ru, details -> details_am/en/ru.
+
+  Task 6 amendment CHANGED: base_price is a MONTHLY figure, not an annual one, and
+  annual_discount_percent was added. Read as annual, a 20-year Life term priced as a
+  single ~1.5M-dram lump sum. Terms are now bought in whole months (days only for
+  Travel, which is sold per day off its 7-day base price), so min/max_duration_days
+  is read as a month range for every type except Travel — see shared/pricing.js.
+  '''
+
+  Indexes {
+    is_active [name: "idx_policy_active"]
+    policy_type_id [name: "idx_policy_type"]
+    company_id [name: "idx_policy_company"]
+  }
+}
+
+Table "coverage_feature" {
+  "id" "SMALLINT UNSIGNED" [pk, increment]
+  "policy_type_id" "TINYINT UNSIGNED" [not null]
+  "label_am" VARCHAR(120) [not null, note: "source of truth"]
+  "label_en" VARCHAR(120) [note: "nullable, falls back to label_am"]
+  "label_ru" VARCHAR(120) [note: "nullable, falls back to label_am"]
+  "sort_order" "SMALLINT UNSIGNED" [not null, default: 0]
+
+  Note: '''
+  Task 6.1: shared per-policy_type coverage vocabulary. A per-policy free-text label
+  ("Theft & vandalism" vs "Theft and vandalism") can't be aligned across policies, which
+  is the whole point of comparing them (Task 7) — this fixed vocabulary is the fix.
+  '''
+
+  Indexes {
+    (policy_type_id, label_am) [unique, name: "uq_cf_type_label"]
+    (policy_type_id, sort_order) [name: "idx_cf_type"]
+  }
+}
+
+Table "policy_coverage" {
+  "policy_id" "INT UNSIGNED" [not null]
+  "feature_id" "SMALLINT UNSIGNED" [not null]
+  "is_covered" BOOLEAN [not null]
+  "value_am" VARCHAR(120)
+  "value_en" VARCHAR(120)
+  "value_ru" VARCHAR(120)
+
+  Note: '''
+  Task 6.1: junction row per policy per feature it states something about. Composite PK
+  makes "one statement per policy per feature" a DB guarantee. Three states, not
+  interchangeable:
+    is_covered = TRUE   -> covered, value_* is the sub-label (e.g. "Up to 5,000,000 AMD")
+    is_covered = FALSE  -> explicitly excluded
+    no row at all       -> not stated for this policy (renders as "—" in compare)
+  '''
+
+  Indexes {
+    (policy_id, feature_id) [pk]
+    feature_id [name: "idx_pc_feature"]
+  }
+}
+
+Table "user" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "email" VARCHAR(150) [unique, not null]
+  "phone" VARCHAR(30)
+  "password" VARCHAR(255) [not null]
+  "first_name" VARCHAR(80) [not null]
+  "last_name" VARCHAR(80) [not null]
+  "role" user_role_enum [not null, default: 'customer']
+  "is_active" BOOLEAN [not null, default: TRUE]
+  "country" VARCHAR(100) [note: "billing field (Task 8), nullable — predates this feature"]
+  "city" VARCHAR(100) [note: "billing field (Task 8), nullable"]
+  "address" VARCHAR(255) [note: "billing field (Task 8), nullable"]
+  "id_document_number" VARCHAR(50) [note: "passport or national/social ID, plain text (Task 8), nullable"]
+  "notification_preferences" JSON [note: "which notification categories this customer wants (Task 10), nullable; enforced for claimStatus and paymentConfirmation only (see insurance_db.sql), the rest gate nothing yet"]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
+
+  Indexes {
+    email [name: "idx_user_email"]
+    role [name: "idx_user_role"]
+  }
+}
+
+Table "purchased_policy" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "reference" VARCHAR(20) [unique, note: "'INS-2026-00030'. Embeds the row's own id, so it's filled in by a second UPDATE in the same transaction as the INSERT — never NULL on a committed row"]
+  "user_id" "INT UNSIGNED" [not null]
+  "policy_id" "INT UNSIGNED" [not null]
+  "start_date" DATE [not null]
+  "end_date" DATE [not null]
+  "status_id" "SMALLINT UNSIGNED" [not null]
+  "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
+  "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
+  "billing_details" JSON [note: "who the policy was sold to, snapshotted at sale: name/country/city/address/ID. `user` holds only the CURRENT details and is overwritten by the next purchase (Task 8)"]
+  "payment_frequency" purchased_policy_payment_frequency_enum [not null, note: "'monthly'/'annual'/'once' — the plan chosen at checkout (Task 8)"]
+  "discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "rate actually applied, snapshotted at sale — not read back from policy.annual_discount_percent, which admins can change"]
+  "discount_amount" DECIMAL(10,2) [not null, default: 0.00, note: "dram value deducted at sale"]
+  "next_payment_date" DATE [note: "when the next instalment falls due; NULL for Travel, single-instalment terms and cancelled policies. Written once at purchase — nothing advances it (no billing job)"]
+  "cancelled_at" TIMESTAMP [note: "set the moment a customer cancels (Task 10); status_id stays 'active' through the courtesy period, the lapse-sync job flips to 'cancelled' (instead of 'expired') once end_date passes. One-way, never cleared."]
+  "purchased_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: '''
+  CHECK constraint chk_pp_dates: end_date > start_date.
+  (DBML has no table-level check syntax; the constraint lives in
+  docs/db/insurance_db.sql section 9.)
+  '''
+
+  Indexes {
+    user_id [name: "idx_pp_user"]
+    policy_id [name: "idx_pp_policy"]
+    status_id [name: "idx_pp_status"]
+  }
+}
+
+Table "payment" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "purchased_policy_id" "INT UNSIGNED" [not null]
+  "payment_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "status_id" "SMALLINT UNSIGNED" [not null]
+  "payment_method" payment_payment_method_enum [not null]
+  "provider" VARCHAR(50) [note: "card network, derived server-side from the number's IIN prefix (Task 8)"]
+  "card_first4" CHAR(4) [note: "truncated PAN for the receipt — only these 4 digits, never the middle ones, expiry or CVV"]
+  "card_last4" CHAR(4) [note: "truncated PAN for the receipt; renders as '4111 •••• 1111'"]
+  "amount" DECIMAL(10,2) [not null, note: "what THIS payment charged — the first instalment for a live purchase, not always calculated_price (Task 8)"]
+
+  Indexes {
+    purchased_policy_id [name: "idx_payment_pp"]
+    status_id [name: "idx_payment_status"]
+    payment_date [name: "idx_payment_date"]
+  }
+}
+
+Table "claim" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "reference" VARCHAR(20) [unique, note: "'CLM-2026-00042'. NULL while a draft — assigned on submit"]
+  "purchased_policy_id" "INT UNSIGNED" [not null]
+  "incident_location" VARCHAR(255)
+  "estimated_amount" "DECIMAL(12,2)"
+  "description" TEXT [note: "nullable since Task 9.1 — drafts may be partial"]
+  "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial"]
+  "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "status_id" "SMALLINT UNSIGNED" [not null]
+  "note" TEXT [note: "admin-authored, e.g. 'approved for 60% coverage'"]
+  "is_deleted" BOOLEAN [not null, default: false]
+  "deleted_at" TIMESTAMP [note: "NULL exactly when is_deleted is FALSE"]
+
+  Note: '''
+  i18n (Task 4.6): deliberately UNCHANGED. description and note are each one
+  person's own words about their own incident/decision — not authored
+  content, never translated. Same reasoning for both (D34, D35).
+
+  Task 9.1: description/incident_date became nullable so a customer can save a
+  DRAFT claim and finish it later; chk_claim_complete keeps them mandatory for
+  anything that is not a draft. is_deleted is a soft delete (D39) — the row is
+  never removed, admins keep seeing withdrawn claims, the owner does not, and
+  the documents of a withdrawn claim are unreachable for everyone.
+  '''
+
+  Indexes {
+    purchased_policy_id [name: "idx_claim_pp"]
+    status_id [name: "idx_claim_status"]
+    claim_date [name: "idx_claim_date"]
+  }
+}
+
+Table "claim_document" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "claim_id" "INT UNSIGNED" [not null]
+  "file_path" VARCHAR(500) [not null]
+  "file_name" VARCHAR(255)
+  "mime_type" VARCHAR(100)
+  "uploaded_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Indexes {
+    claim_id [name: "idx_doc_claim"]
+  }
+}
+
+Table "notification" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "user_id" "INT UNSIGNED" [not null]
+  "template_key" VARCHAR(100) [not null, note: "e.g. 'claim.approved', 'purchase.confirmed'"]
+  "params" JSON [note: "e.g. {purchasedPolicyId: 6, days: 3}"]
+  "is_read" BOOLEAN [not null, default: FALSE]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: '''
+  i18n (Task 4.6) CHANGED: message -> template_key + params (JSON). A
+  notification is generated by server code and must read correctly in
+  whatever locale the VIEWER currently has active — not the locale that was
+  active when the row was written. Rendered via t(template_key, params) at
+  read time, never a pre-built sentence.
+  '''
+
+  Indexes {
+    user_id [name: "idx_notif_user"]
+    is_read [name: "idx_notif_read"]
+  }
+}
+
+Table "sessions" {
+  "session_id" VARCHAR(128) [pk, not null, note: "COLLATE utf8mb4_bin"]
+  "expires" "INT UNSIGNED" [not null, note: "unix timestamp"]
+  "data" MEDIUMTEXT [note: "COLLATE utf8mb4_bin; the session user + the CSRF secret"]
+
+  Note: '''
+  Server-side session storage. Written and read by express-mysql-session only,
+  never by application SQL — column names and types are fixed by that driver.
+  Sessions live in the database rather than in the Node process's memory so a
+  login (and the CSRF secret stored alongside it) survives a server restart.
+  See docs/AUTH.md section 7.
+
+  No foreign key to `user` — deliberate, not an omission. The driver has no such
+  column; the user is inside the serialised `data` blob.
+
+  Table options in insurance_db.sql that DBML cannot express:
+  CREATE TABLE IF NOT EXISTS / ENGINE=InnoDB / DEFAULT CHARSET=utf8mb4 /
+  COLLATE=utf8mb4_bin.
+  '''
+}
+
+Ref "fk_status_type":"status_type"."id" < "status"."status_type_id" [update: cascade]
+
+Ref "fk_policy_company":"insurance_company"."id" < "policy"."company_id" [update: cascade, delete: cascade]
+
+Ref "fk_policy_type":"policy_type"."id" < "policy"."policy_type_id" [update: cascade]
+
+Ref "fk_cf_policy_type":"policy_type"."id" < "coverage_feature"."policy_type_id" [update: cascade, delete: cascade]
+
+Ref "fk_pc_policy":"policy"."id" < "policy_coverage"."policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_pc_feature":"coverage_feature"."id" < "policy_coverage"."feature_id" [update: cascade, delete: cascade]
+
+Ref "fk_pp_user":"user"."id" < "purchased_policy"."user_id" [update: cascade, delete: cascade]
+
+Ref "fk_pp_policy":"policy"."id" < "purchased_policy"."policy_id" [update: cascade]
+
+Ref "fk_pp_status":"status"."id" < "purchased_policy"."status_id" [update: cascade]
+
+Ref "fk_payment_pp":"purchased_policy"."id" < "payment"."purchased_policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_payment_status":"status"."id" < "payment"."status_id" [update: cascade]
+
+Ref "fk_claim_pp":"purchased_policy"."id" < "claim"."purchased_policy_id" [update: cascade, delete: cascade]
+
+Ref "fk_claim_status":"status"."id" < "claim"."status_id" [update: cascade]
+
+Ref "fk_doc_claim":"claim"."id" < "claim_document"."claim_id" [update: cascade, delete: cascade]
+
+Ref "fk_notif_user":"user"."id" < "notification"."user_id" [update: cascade, delete: cascade]

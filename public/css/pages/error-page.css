@@ -1,0 +1,44 @@
+/* ERROR PAGE — the generic fallback middleware/errorHandlers.js's errorHandler renders
+   for anything that isn't the CSRF-recoverable path (login/register re-render) — a
+   validation error, a 500, anything with no more specific page of its own. Same skeleton
+   as not-found.ejs/not-found.css, since both are "the app couldn't do what was asked, here
+   is why" rather than a page with its own content. */
+.ep-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 14vh;
+  min-height: calc(100vh - var(--topbar-h) - 1px);
+  min-height: calc(100svh - var(--topbar-h) - 1px);
+}
+.ep-wrap {
+  text-align: center;
+  max-width: 560px;
+  padding: 64px 24px;
+}
+
+.ep-code {
+  font-size: clamp(72px, 16vw, 140px);
+  line-height: 1;
+  color: var(--red);
+  letter-spacing: -4px;
+}
+
+.ep-title {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(24px, 5vw, 30px);
+  letter-spacing: -.4px;
+  margin-top: 10px;
+}
+
+.ep-message {
+  margin-top: 14px;
+  font-size: 15px;
+  color: var(--muted-2);
+  line-height: 1.6;
+}
+
+@media (max-width: 480px) {
+  .ep-wrap { padding: 48px 20px; }
+}

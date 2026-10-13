@@ -1,0 +1,10 @@
+/* ADMIN — USERS — layout is entirely shared components (.page-head, .admin-nav,
+   .chip-row, .claims-card, .claims-table, .field-hint from base.css). The role/status
+   <select>s just need a sane minimum width inside a table cell so they don't squeeze
+   unreadably narrow next to the Save button. */
+.claims-table select { min-width: 110px; }
+
+/* The whole Actions column, header included — not just the self-row's note, or the Save
+   button in every other row stays left-aligned and the two read as misaligned within the
+   same column. */
+.claims-table th:last-child, .claims-table td:last-child { text-align: center; }

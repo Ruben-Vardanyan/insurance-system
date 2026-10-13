@@ -1,0 +1,174 @@
+<div class="page">
+  <form class="wrap pay-grid" method="post" action="/purchase" data-card-form>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <%# The calculator's selection (policy, term, plan, risk options) rides through as
+        hidden fields, rebuilt server-side from the VALIDATED quote rather than echoed
+        from the request. POST /purchase re-prices from these — it never receives, and
+        never would accept, a price. %>
+    <% quoteFields.forEach(function (field) { %>
+      <input type="hidden" name="<%= field.name %>" value="<%= field.value %>">
+    <% }) %>
+
+    <div class="pay-main">
+
+      <div class="card pay-method">
+        <%# checkout.title, not checkout.paymentMethod: with card as the only method there
+            is no method to choose, so this card is simply "Payment". The
+            checkout.paymentMethod key stays in use on the confirmation page, where it
+            labels the row naming the card that was actually charged. Reusing the page's
+            own title key for its heading follows login.ejs/register.ejs. %>
+        <h1 class="card-title"><%= t('checkout.title') %></h1>
+        <p class="card-sub"><%= t('checkout.paymentMethodSub') %></p>
+
+        <%# Card only, so there is no method chooser and no network chooser: the network
+            (Visa/MasterCard/Amex/ArCa) is read off the number's leading digits, server-side,
+            and stored on payment.provider. #cardBrand below is a live echo of that same
+            rule for the customer's benefit -- nothing it displays is submitted or trusted.
+            The number and CVV are never stored, logged, or re-rendered. %>
+        <div class="card-details">
+          <div class="field">
+            <label for="chn"><%= t('checkout.cardholderName') %></label>
+            <input id="chn" name="cardholderName" type="text" autocomplete="cc-name" value="<%= card.cardholderName %>">
+            <% if (errors.cardholderName) { %><p class="field-error"><%= errors.cardholderName %></p><% } %>
+          </div>
+          <div class="field">
+            <%# The detected network sits on the label row, not inside the input. Inside,
+                it needed a reserved 130px of right padding, and a full 16-digit number in
+                a phone-width field simply ran under it — the number scrolled out of view
+                behind the word "MasterCard". Out here it costs the input nothing. %>
+            <div class="field-label-row">
+              <label for="cnum"><%= t('checkout.cardNumber') %></label>
+              <span class="card-brand" id="cardBrand" aria-live="polite"></span>
+            </div>
+            <input id="cnum" name="cardNumber" type="text" inputmode="numeric"
+              autocomplete="cc-number" placeholder="1234 1234 1234 1234" maxlength="23">
+            <% if (errors.cardNumber) { %><p class="field-error"><%= errors.cardNumber %></p><% } %>
+          </div>
+          <%# Stays two-up at every width — see .field-row.field-row-tight in payment.css.
+              An expiry and a CVV are short, always paired, and are laid out side by side
+              on the physical card; stacking them wastes a full row on four characters. %>
+          <div class="field-row field-row-tight">
+            <div class="field">
+              <label for="exp"><%= t('checkout.expiry') %></label>
+              <input id="exp" name="expiry" type="text" autocomplete="cc-exp" placeholder="12 / 27" value="<%= card.expiry %>">
+              <% if (errors.expiry) { %><p class="field-error"><%= errors.expiry %></p><% } %>
+            </div>
+            <div class="field">
+              <label for="cvv"><%= t('checkout.cvv') %></label>
+              <input id="cvv" name="cvv" type="text" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4">
+              <% if (errors.cvv) { %><p class="field-error"><%= errors.cvv %></p><% } %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card pay-billing">
+        <h2 class="card-title"><%= t('checkout.billingInfo') %></h2>
+
+        <%# Read-only and not submitted: the name on file IS the billing name. A separate
+            editable field would be a second name to store and reconcile, which neither
+            the schema nor the task asks for. %>
+        <div class="field">
+          <label for="fname"><%= t('checkout.fullName') %></label>
+          <input id="fname" type="text" value="<%= fullName %>" readonly>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="country"><%= t('checkout.country') %></label>
+            <input id="country" name="country" type="text" value="<%= billing.country %>" autocomplete="country-name">
+            <% if (errors.country) { %><p class="field-error"><%= errors.country %></p><% } %>
+          </div>
+          <div class="field">
+            <label for="city"><%= t('checkout.city') %></label>
+            <input id="city" name="city" type="text" value="<%= billing.city %>" autocomplete="address-level2">
+            <% if (errors.city) { %><p class="field-error"><%= errors.city %></p><% } %>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="addr"><%= t('checkout.address') %></label>
+          <input id="addr" name="address" type="text" value="<%= billing.address %>" autocomplete="street-address">
+          <% if (errors.address) { %><p class="field-error"><%= errors.address %></p><% } %>
+        </div>
+
+        <div class="field">
+          <label for="idnum"><%= t('checkout.idDocument') %></label>
+          <input id="idnum" name="idDocumentNumber" type="text" value="<%= billing.idDocumentNumber %>">
+          <p class="field-hint"><%= t('checkout.idDocumentHint') %></p>
+          <% if (errors.idDocumentNumber) { %><p class="field-error"><%= errors.idDocumentNumber %></p><% } %>
+        </div>
+      </div>
+
+    </div>
+
+    <aside class="pay-side">
+      <div class="card">
+        <h2 class="card-title"><%= t('checkout.orderSummary') %></h2>
+
+        <div class="os-policy">
+          <div class="logo-tile sm">
+            <% if (policy.company.logoUrl) { %>
+              <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+            <% } else { %>
+              <%= policy.company.initial %>
+            <% } %>
+          </div>
+          <div>
+            <div class="os-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+            <div class="os-name"><%= policy.title %></div>
+          </div>
+        </div>
+
+        <div class="kv"><span class="k"><%= t('checkout.startDate') %></span><span class="v"><%= order.startDateLabel %></span></div>
+        <div class="kv"><span class="k"><%= t('checkout.endDate') %></span><span class="v"><%= order.endDateLabel %></span></div>
+        <div class="kv"><span class="k"><%= t('checkout.duration') %></span><span class="v"><%= order.durationLabel %></span></div>
+        <% if (order.planLabel) { %>
+          <%# The plan's NAME ("Monthly"), not the recurring total's label ("Total per
+              month") — that one belongs on the amount row further down. %>
+          <div class="kv"><span class="k"><%= t('checkout.paymentPlan') %></span><span class="v"><%= order.planLabel %></span></div>
+        <% } %>
+
+        <div class="os-gap"></div>
+
+        <%# Only rendered when a discount is actually deducted — a "Discount: 0" row is
+            clutter, not transparency (the same rule the calculator follows). %>
+        <% if (order.showDiscount) { %>
+          <div class="kv"><span class="k"><%= t('detail.calc.step.beforeDiscount') %></span><span class="v"><%= order.subtotalLabel %></span></div>
+          <div class="kv"><span class="k"><%= t('detail.calc.step.discountWithPercent', { percent: order.discountPercent }) %></span><span class="v green"><%= order.discountLabel %></span></div>
+        <% } %>
+
+        <div class="kv"><span class="k"><%= t('checkout.totalForTerm') %></span><span class="v"><%= order.totalLabel %></span></div>
+
+        <% if (order.periodAmountLabel) { %>
+          <div class="kv">
+            <span class="k"><%= order.periodLabel %></span>
+            <span class="v"><%= order.periodAmountLabel %> <small class="os-count">× <%= order.periodCount %></small></span>
+          </div>
+        <% } %>
+
+        <%# What the card is actually charged today: the first instalment, not the whole
+            term. Spelled out because those differ for any multi-period plan. %>
+        <div class="kv total"><span class="k"><%= t('checkout.payingToday') %></span><span class="v"><%= order.chargedNowLabel %></span></div>
+
+        <% if (order.nextPaymentDateLabel) { %>
+          <div class="kv os-next"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= order.nextPaymentDateLabel %></span></div>
+        <% } %>
+
+        <%# data-processing is the label payment.js swaps in while the (simulated) gateway
+            authorisation is in flight, so the wait reads as work rather than a dead page. %>
+        <button class="btn btn-primary btn-block btn-lg os-pay" type="submit" data-pay-button
+          data-processing="<%= t('checkout.processing') %>"><%= t('checkout.pay') %></button>
+
+        <div class="os-trust">
+          <span><%= t('checkout.trustSsl') %></span>
+          <span><%= t('checkout.trustRefund') %></span>
+          <span><%= t('checkout.trustInstant') %></span>
+        </div>
+        <p class="os-terms"><%= t('checkout.termsPrefix') %> <a href="/terms-of-service"><%= t('footer.terms') %></a> <%= t('checkout.and') %> <a href="/privacy-policy"><%= t('footer.privacyPolicy') %></a>.</p>
+      </div>
+    </aside>
+
+  </form>
+</div>

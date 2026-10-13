@@ -1,0 +1,107 @@
+/* PAYMENT */
+.pay-grid { display: grid; grid-template-columns: 1fr 420px; gap: 26px; align-items: start; }
+.pay-main { display: flex; flex-direction: column; gap: 22px; }
+
+/* The card-form cluster (.card-details, .field-label-row, .card-brand, .field-hint,
+   .field-row-tight) moved to public/css/base.css (Task 9.1): the instalment payment page
+   is a second card form and the two must look identical. */
+
+/* base.css collapses every .field-row to one column below 900px, which is right for the
+   billing pair (Country/City hold long Armenian place names). Expiry and CVV are four and
+   three characters, always quoted together, and printed side by side on the card itself —
+   stacking them spends two full rows on almost nothing. Kept two-up at every width, with
+   the specificity to outrank base.css's media query rather than relying on load order. */
+
+/* order summary */
+/* Deliberately NOT sticky: it scrolls with the rest of the page like every other block
+   here. A pinned summary sat outside the page's rhythm -- the same call made for the
+   policy detail sidebar below 1020px (docs/BUILD_PLAN.md, Task 6.3 amendment 5). */
+.os-policy { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+.os-company { font-size: 14px; color: var(--muted-2); margin-bottom: 2px; }
+.os-name { font-size: 19px; font-weight: 600; letter-spacing: -.2px; }
+.os-gap { height: 10px; }
+/* base.css sets .kv .v to 500 for the whole app. In this summary the values stack six
+   deep in a narrow column, where a medium weight on every one of them reads as six
+   competing emphases rather than as data. Regular weight here; :not(.total) leaves the
+   "paying today" row its size and weight, which is the one figure that IS the headline. */
+.pay-side .kv:not(.total) .v { font-weight: 400; }
+
+/* "× 12" after an instalment amount -- the count is secondary to the figure itself. */
+.os-count { color: var(--muted); font-weight: 400; }
+.os-next .v { color: var(--muted-2); }
+.os-pay { margin-top: 22px; }
+/* Wraps, deliberately. As a single no-wrap row these three phrases had a min-content
+   width of 296px in Armenian ("SSL պաշտպանություն · 14-օրյա վերադարձ · Ակնթարթային
+   պոլիս") against a 295px card interior at 360px — so the summary card could not shrink
+   to fit the phone and pushed the whole page 13px sideways. English fits, which is why
+   this only showed up in Armenian.
+   Wrapping drops the min-content to the longest single phrase; centred rather than
+   space-between so a row holding one or two items stays balanced instead of flinging
+   them to the edges. */
+.os-trust {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 6px 14px;
+  margin-top: 16px; font-size: 13px; color: var(--muted);
+}
+.os-terms { font-size: 13px; color: var(--muted); text-align: center; margin-top: 16px; }
+.os-terms a { color: var(--accent); }
+
+/* STACKED (one column).
+   Two fixes, both only visible once the columns collapse:
+
+   1. EVEN SPACING. Side by side, .pay-main's 22px gap separates the two left-hand cards
+      and .pay-grid's 26px separates the two COLUMNS — different axes, so the mismatch
+      never shows. Stacked, both become vertical gaps in the same run of cards and the
+      seam before the summary was 4px wider than the one above it. They are unified here
+      rather than by changing either default, so the desktop layout is untouched.
+
+   2. ORDER. Source order is Payment, Billing, Summary because that is the desktop
+      reading order (two cards in the left column, summary alongside). Stacked, filling
+      in who you are before how you pay reads better, and the summary belongs last —
+      right above the Pay button it belongs to. Done with `order` rather than by moving
+      the markup: the DOM keeps the order the desktop layout needs, and the tab order
+      still follows the page as it is drawn, since flex `order` reorders both. */
+@media (max-width: 1020px) {
+  .pay-grid { grid-template-columns: 1fr; gap: 22px; }
+  .pay-main { gap: 22px; }
+  .pay-billing { order: -1; }
+}
+
+/* PHONES — type scale.
+   The card sizes are tuned for a desktop column and stay at their full size all the way
+   down, which on a handset leaves the summary shouting: 24px serif headings, 15px rows
+   and a 19px total, against Armenian labels long enough to wrap onto two lines
+   ("Ընդամենը ամբողջ ժամկետի համար", "Հաջորդ վճարումը"). Wrapped labels then push their
+   value onto a second line too, so the date reads as "7 հոկտեմբերի, 2026 / թ.".
+   Everything comes down one step. The layout is untouched — this is size only. */
+@media (max-width: 560px) {
+  .card-title { font-size: 20px; }
+  .card-sub { font-size: 13px; margin-bottom: 18px; }
+
+  .os-policy { gap: 12px; margin-bottom: 16px; }
+  .os-name { font-size: 17px; }
+  .os-company { font-size: 13px; }
+
+  /* Tighter rows AND a smaller gutter: at 15px the label column was wide enough to
+     force the wraps described above. */
+  .pay-side .kv { font-size: 14px; padding: 11px 0; gap: 10px; }
+  .pay-side .kv.total { padding-top: 15px; }
+  .pay-side .kv.total .k,
+  .pay-side .kv.total .v { font-size: 16px; }
+
+  .os-trust { font-size: 12px; }
+  .os-terms { font-size: 12px; }
+}
+
+/* One more step for the narrowest common handsets. Armenian labels are long enough that
+   at 360px "Ամբողջ ժամկետի համար" and "Հաջորդ վճարումը" still wrapped beside their
+   values at 14px; 13px with a tighter gutter fits every row on one line. */
+@media (max-width: 380px) {
+  .pay-side .kv { font-size: 13px; gap: 8px; }
+  .pay-side .kv.total .k,
+  .pay-side .kv.total .v { font-size: 15px; }
+}
+
+/* While the simulated gateway authorisation is in flight. The button is disabled at the
+   same moment, so this only has to signal that the wait is deliberate. */
+.os-pay.is-processing { opacity: .75; cursor: progress; }

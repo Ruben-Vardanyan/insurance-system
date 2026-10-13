@@ -1,0 +1,251 @@
+<%# A plain GET form, not a link with a hardcoded query string: the Buy button has to
+    carry whatever the customer selected in the calculator (term, plan, risk options)
+    through to checkout, and a native submit does that with no JS at all -- the same
+    selection still travels with scripting disabled. The <select>s below carry `name`
+    attributes for exactly this reason; policy-detail.js keys off their ids and is
+    unaffected. Guests get a link to /login instead, so nothing is ever submitted. %>
+<div class="page">
+  <form class="wrap detail-grid" method="GET" action="/payment">
+
+    <div class="detail-main">
+
+      <div class="card">
+        <div class="pd-head">
+          <div class="logo-tile">
+            <% if (company.logoUrl) { %>
+              <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
+            <% } else { %>
+              <%= company.initial %>
+            <% } %>
+          </div>
+          <div>
+            <div class="pd-company"><%= company.name %> · ★ <%= company.rating %></div>
+            <h1 class="pd-name"><%= policy.title %></h1>
+          </div>
+        </div>
+        <div class="type-pill"><%= policy.typeIcon %> <%= policy.typeName %></div>
+        <% if (policy.details) { %>
+          <p class="pd-desc"><%= policy.details %></p>
+        <% } %>
+        <div class="pd-stats">
+          <div><div class="s-v"><%= policy.maxCoverage %></div><div class="s-k"><%= t('policy.maxCoverage') %></div></div>
+          <div><div class="s-v"><%= policy.durationRange %></div><div class="s-k"><%= t('detail.durationRange') %></div></div>
+          <div><div class="s-v"><%= policy.basePriceDisplay %></div><div class="s-k"><%= policy.basePriceLabel %></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="cov-title"><%= t('detail.whatsCovered') %></h2>
+        <ul class="cov-list">
+          <% covered.forEach(function (item) { %>
+            <li>
+              <span class="icon-dot yes">✓</span>
+              <div>
+                <div class="cov-n"><%= item.name %></div>
+                <% if (item.sub) { %><div class="cov-s"><%= item.sub %></div><% } %>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+
+        <h2 class="cov-title mt"><%= t('detail.notCovered') %></h2>
+        <ul class="cov-list">
+          <% notCovered.forEach(function (item) { %>
+            <li><span class="icon-dot no">✕</span><div><div class="cov-n"><%= item.name %></div></div></li>
+          <% }) %>
+        </ul>
+      </div>
+
+      <div class="card" id="calcCard"
+        data-policy-type-id="<%= policy.policyTypeId %>"
+        data-base-price="<%= policy.basePrice %>"
+        data-min-duration-days="<%= policy.minDurationDays %>"
+        data-max-duration-days="<%= policy.maxDurationDays %>"
+        data-annual-discount-percent="<%= policy.annualDiscountPercent %>"
+        data-allows-payment-frequency="<%= allowsPaymentFrequency %>"
+        data-term-unit="<%= termUnit %>">
+        <h2 class="card-title"><%= t('detail.premiumCalculator') %></h2>
+        <p class="card-sub"><%= t('detail.calculatorSubtitle') %></p>
+
+        <div class="calc-inputs">
+          <% riskInputs.forEach(function (input) { %>
+            <div class="field">
+              <label for="<%= input.key %>"><%= t(input.labelKey) %></label>
+              <select id="<%= input.key %>" name="<%= input.key %>" class="risk-input">
+                <% input.options.forEach(function (opt) { %>
+                  <option value="<%= opt.value %>" <%= opt.value === input.defaultValue ? 'selected' : '' %>><%= t(opt.labelKey) %></option>
+                <% }) %>
+              </select>
+            </div>
+          <% }) %>
+          <div class="field<%= riskInputs.length % 2 === 0 ? ' full' : '' %>">
+            <label for="duration"><%= t('detail.calc.field.duration') %></label>
+            <select id="duration" name="duration">
+              <% durationOptions.forEach(function (opt) { %>
+                <option value="<%= opt.value %>" data-term-label="<%= opt.termLabel %>" <%= opt.value === defaultDuration ? 'selected' : '' %>><%= opt.label %></option>
+              <% }) %>
+            </select>
+          </div>
+          <%# No wireframe reference for this control -- docs/wireframes/policy-detail-*.html
+              and payment.html predate the monthly/annual concept. A segmented toggle reads
+              better here than a closed dropdown (both options are a live choice, not a list
+              to open), built from real radio inputs plus the .chip pill already used for the
+              browse page's rating filter (base.css) rather than new visual language -- see
+              docs/BUILD_PLAN.md's Task 6 amendment note. Travel has no plan choice (it's
+              always paid in full, once), so the field is omitted for it entirely.
+
+              Annual only makes sense once the chosen term is a year or longer; below that
+              the choice is Monthly or paying the whole (short) term in one go instead --
+              never Annual, and never both alternatives at once. The ineligible option's
+              input is `disabled`, not just its label hidden, so it can't be reached by
+              keyboard either; public/js/pages/policy-detail.js keeps this in sync whenever
+              the duration selection changes. The initial state here uses the same 12-month
+              threshold as shared/pricing.js's own eligibility rule, so the two can never
+              disagree. %>
+          <% if (allowsPaymentFrequency) { %>
+            <% var annualEligibleByDefault = defaultDuration >= 12; %>
+            <div class="field full">
+              <label id="paymentFrequencyLabel"><%= t('detail.calc.field.paymentFrequency') %></label>
+              <div class="chip-row freq-toggle" role="radiogroup" aria-labelledby="paymentFrequencyLabel">
+                <input type="radio" name="paymentFrequency" id="freqMonthly" value="monthly" class="freq-radio" checked>
+                <label for="freqMonthly" class="chip"><%= t('detail.calc.paymentFrequency.monthly') %></label>
+                <input type="radio" name="paymentFrequency" id="freqAnnual" value="annual" class="freq-radio" <%= annualEligibleByDefault ? '' : 'disabled' %>>
+                <%# The percent only earns a place in the label when there IS one. A policy
+                  with no annual discount (Ժամկետային Կյանք) read "Annual (0% off)",
+                  which advertises a saving and then states it is nothing. %>
+              <label for="freqAnnual" class="chip" id="freqAnnualLabel" <%= annualEligibleByDefault ? '' : 'hidden' %>><%= policy.annualDiscountPercent > 0 ? t('detail.calc.paymentFrequency.annual', { percent: policy.annualDiscountPercent }) : t('detail.calc.paymentFrequency.annualPlain') %></label>
+                <input type="radio" name="paymentFrequency" id="freqOnce" value="once" class="freq-radio" <%= annualEligibleByDefault ? 'disabled' : '' %>>
+                <label for="freqOnce" class="chip" id="freqOnceLabel" <%= annualEligibleByDefault ? 'hidden' : '' %>><%= t('detail.calc.paymentFrequency.once') %></label>
+              </div>
+            </div>
+          <% } %>
+        </div>
+        <p class="calc-hint"><%= t(hintKey) %></p>
+
+        <%# .calc-panel is the single bordered field; the collapsible breakdown and the total
+            are two parts of it, so they read as one control rather than two stacked boxes. %>
+        <div class="calc-panel">
+          <details class="calc-steps">
+            <summary class="calc-steps-head">
+              <span><%= t('detail.calculationDetails') %></span>
+              <span class="calc-steps-meta"><%= t('detail.currency') %> <i class="calc-caret"></i></span>
+            </summary>
+            <div id="steps"></div>
+          </details>
+
+          <%# Sibling of the <details>, not inside it: the breakdown starts collapsed and the
+              total is the one line that must stay readable without expanding anything. Same
+              .step-row markup as the rows in the panel above, so it lines up with them. %>
+          <%# Two cells, not the four a stepped row carries: this row has no step number and
+              no operator, and rendering them as empty divs only pushed the label inwards
+              past the panel's own left edge. .calc-panel > .step-row.total narrows the
+              track list to match. %>
+          <%# For non-Travel there is deliberately only ONE fixed row here -- the recurring
+              per-month/per-year payment, which is what a customer is actually deciding
+              between. The whole-period total still exists (it's real information) but lives
+              as a plain numbered row inside the collapsible panel, labelled with the actual
+              term ("Total for 1 year") rather than repeated up here a second time under a
+              generic "whole period" label. Travel has no recurring payment at all, so its
+              single "Total" stays exactly where it was. %>
+          <% if (allowsPaymentFrequency) { %>
+            <div class="step-row total">
+              <div class="step-label" id="calcPeriodLabel"><%= t('detail.calc.step.periodMonthly') %></div>
+              <div class="step-val" id="calcPeriodTotal">—</div>
+            </div>
+          <% } else { %>
+            <div class="step-row total">
+              <div class="step-label"><%= t('detail.calc.step.total') %></div>
+              <div class="step-val" id="calcTotal">—</div>
+            </div>
+          <% } %>
+        </div>
+
+        <p class="calc-formula"><%= t('detail.calc.formulaNote') %></p>
+
+        <%# Strings the client-side calculator (public/js/pages/policy-detail.js) needs but
+            cannot call t() for itself. Passed as data-* attributes, escaped as an HTML
+            attribute and read back through the DOM API, rather than embedded in a script
+            block, which would need a different, easy-to-get-wrong escaping rule. %>
+        <div id="calcStrings" hidden
+          data-base="<%= t('detail.calc.step.base') %>"
+          data-base-term-monthly="<%= t('detail.calc.step.baseTermMonthly') %>"
+          data-base-term-per-days="<%= t('detail.calc.step.baseTermPerDays') %>"
+          data-duration="<%= t('detail.calc.step.duration') %>"
+          data-duration-term="<%= t('detail.calc.step.durationTerm') %>"
+          data-duration-per-day="<%= t('detail.calc.step.durationPerDay') %>"
+          data-before-discount="<%= t('detail.calc.step.beforeDiscount') %>"
+          data-discount="<%= t('detail.calc.step.discount') %>"
+          data-discount-eligible-sub="<%= t('detail.calc.step.discountEligibleSub') %>"
+          data-total-for-term="<%= t('detail.calc.step.totalForTerm') %>"
+          data-total-for-term-sub="<%= t('detail.calc.step.totalForTermSub') %>"
+          data-period-monthly="<%= t('detail.calc.step.periodMonthly') %>"
+          data-period-annual="<%= t('detail.calc.step.periodAnnual') %>"
+          data-period-once="<%= t('detail.calc.step.periodOnce') %>"
+          data-period-count-sub="<%= t('detail.calc.step.periodCountSub') %>"
+          data-side-note-monthly="<%= t('detail.sideNoteMonthly') %>"
+          data-side-note-annual="<%= t('detail.sideNoteAnnual') %>"
+          data-side-note-once="<%= t('detail.sideNoteOnce') %>"
+        ></div>
+      </div>
+
+    </div>
+
+    <aside class="detail-side">
+      <div class="card">
+        <div class="side-price serif"><span id="sidePrice">—</span> <small><%= t('detail.currency') %></small></div>
+        <div class="side-note" id="sideNote"><%= allowsPaymentFrequency ? t('detail.sideNoteMonthly') : t('detail.sideNote') %></div>
+
+        <div class="side-breakdown">
+          <%# Shown only when a discount is coming off it -- see policy-detail.js. %>
+          <div class="kv" id="sSubRow"><span class="k"><%= t('detail.calc.step.beforeDiscount') %></span><span class="v" id="sSub">—</span></div>
+          <%# Hidden by policy-detail.js whenever the discount isn't actually applied
+              (monthly, paying in full, or Travel) -- a "Discount: 0" row told a customer
+              nothing they could act on. %>
+          <%# Carries the percent, unlike the same label in the calculation panel: there
+              the rate is spelled out in the step's own sub-line ("9% off the price
+              above"), but this compact row has no sub-line, so "-27,000" arrived with
+              nothing saying what rate produced it. %>
+          <div class="kv" id="sDiscRow"><span class="k"><%= t('detail.calc.step.discountWithPercent', { percent: policy.annualDiscountPercent }) %></span><span class="v green" id="sDisc">—</span></div>
+          <% if (allowsPaymentFrequency) { %>
+            <%# The whole-term figure, labelled with the term itself ("Total for 1 year").
+                Filled in by policy-detail.js, and hidden when the term is a single payment
+                -- it would just restate the row below it. %>
+            <div class="kv" id="sTermRow"><span class="k" id="sTermLabel">—</span><span class="v" id="sTerm">—</span></div>
+            <%# The recurring payment is the number a customer is actually deciding between,
+                so it carries the bold "total" treatment here. %>
+            <div class="kv total"><span class="k" id="sPeriodLabel"><%= t('detail.calc.step.periodMonthly') %></span><span class="v" id="sPeriod">—</span></div>
+          <% } else { %>
+            <div class="kv total"><span class="k"><%= t('detail.calc.step.total') %></span><span class="v" id="sTotal">—</span></div>
+          <% } %>
+        </div>
+
+        <% if (loggedIn) { %>
+          <input type="hidden" name="policyId" value="<%= policy.id %>">
+          <%# Submits the enclosing GET form, so the term/plan/risk selections above
+              travel to /payment as query params and the server re-prices from them.
+              The price itself is never submitted -- there is no price field. %>
+          <button type="submit" class="btn btn-primary btn-block btn-lg side-buy"><%= t('detail.buyPolicy') %></button>
+        <% } else { %>
+          <div class="side-note"><%= t('detail.loginToBuyHint') %></div>
+          <%# btn-light, not btn-primary -- the same style nav.ejs's own "Log In" button
+              uses, so the color itself signals this button leads to login, not straight
+              to purchase. %>
+          <a class="btn btn-light btn-block btn-lg side-buy side-buy-guest" href="/login?next=<%= encodeURIComponent('/policies/' + policy.id) %>"><%= t('detail.buyPolicy') %></a>
+        <% } %>
+        <%# Wired by public/js/compareSelection.js, the same handler the policy cards
+            use. data-add-label keeps this page's longer wording ("Add to Compare")
+            instead of the card's terse "Compare +" — there is room for it here. %>
+        <button type="button" class="btn btn-outline btn-block js-compare-toggle"
+          data-policy-id="<%= policy.id %>"
+          data-policy-type-id="<%= policy.policyTypeId %>"
+          data-add-label="<%= t('detail.addToCompare') %>"><%= t('detail.addToCompare') %></button>
+
+        <ul class="side-perks">
+          <li><%= t('detail.perks.recalculated') %></li>
+          <li><%= t('detail.perks.cancellation') %></li>
+        </ul>
+      </div>
+    </aside>
+
+  </form>
+</div>

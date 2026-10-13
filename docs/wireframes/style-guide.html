@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Style Guide — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/style-guide.css"/>
+</head>
+<body>
+
+<!-- Design reference: the palette, type, shape and components of the InsureNow UI. -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap sg-body">
+
+    <div class="page-head">
+      <h1>Style Guide</h1>
+      <p>The InsureNow design system: colours, typography, shape and the shared components. Every value
+         here is read from <code>css/base.css</code>, and every sample is the real component.</p>
+    </div>
+
+    <!-- ── COLOUR ──────────────────────────────────────────── -->
+    <div class="card">
+      <h2 class="card-title">Colour Palette</h2>
+      <p class="card-sub">One accent, a cool neutral ramp, and four status hues — each with a light tint for fills.</p>
+        <div class="sg-group">
+          <div class="sg-group-title">Brand</div>
+          <div class="sg-swatches">
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--accent)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Accent</div>
+              <div class="sg-swatch-hex">#1F26E8 · <code>--accent</code></div>
+              <div class="sg-swatch-use">Primary buttons, active chips, links, focus rings, prices</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--accent-br)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Accent bright</div>
+              <div class="sg-swatch-hex">#3B3BFF · <code>--accent-br</code></div>
+              <div class="sg-swatch-use">The InsureNow wordmark only</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--accent-l)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Accent light</div>
+              <div class="sg-swatch-hex">#EDEFFF · <code>--accent-l</code></div>
+              <div class="sg-swatch-use">Light buttons, type pills, rating badges, selected rows</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--accent-l2)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Accent light 2</div>
+              <div class="sg-swatch-hex">#DFE3FF · <code>--accent-l2</code></div>
+              <div class="sg-swatch-use">Hover fill for accent-light surfaces</div>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="sg-group">
+          <div class="sg-group-title">Neutrals</div>
+          <div class="sg-swatches">
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--text)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Text</div>
+              <div class="sg-swatch-hex">#0E1420 · <code>--text</code></div>
+              <div class="sg-swatch-use">Body text, headings; also the dark button fill</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--muted-2)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Muted 2</div>
+              <div class="sg-swatch-hex">#6B7286 · <code>--muted-2</code></div>
+              <div class="sg-swatch-use">Secondary text, labels, card labels</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--muted)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Muted</div>
+              <div class="sg-swatch-hex">#8A90A3 · <code>--muted</code></div>
+              <div class="sg-swatch-use">Hints, captions, sub-labels, placeholders</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--border-2)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Border 2</div>
+              <div class="sg-swatch-hex">#DDE1EC · <code>--border-2</code></div>
+              <div class="sg-swatch-use">Outline buttons, chips, the dashed compare pill</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--border)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Border</div>
+              <div class="sg-swatch-hex">#E7EAF3 · <code>--border</code></div>
+              <div class="sg-swatch-use">Card borders, dividers, input borders</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--bg)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Background</div>
+              <div class="sg-swatch-hex">#F5F7FB · <code>--bg</code></div>
+              <div class="sg-swatch-use">Page background, info boxes</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--surface)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Surface</div>
+              <div class="sg-swatch-hex">#FFFFFF · <code>--surface</code></div>
+              <div class="sg-swatch-use">Cards, top bar, inputs on focus</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:#F1F5F9"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Neutral pill</div>
+              <div class="sg-swatch-hex">#F1F5F9</div>
+              <div class="sg-swatch-use">Expired / cancelled / draft status pills</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:#FAFBFE"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Input fill</div>
+              <div class="sg-swatch-hex">#FAFBFE</div>
+              <div class="sg-swatch-use">Resting background of form fields</div>
+            </div>
+          </div>
+          </div>
+        </div>
+        <div class="sg-group">
+          <div class="sg-group-title">Status</div>
+          <div class="sg-swatches">
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--green)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Green</div>
+              <div class="sg-swatch-hex">#16A34A · <code>--green</code></div>
+              <div class="sg-swatch-use">Active, approved, completed; "best" values in compare</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--green-l)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Green light</div>
+              <div class="sg-swatch-hex">#DCFCE7 · <code>--green-l</code></div>
+              <div class="sg-swatch-use">Success pill and ✓ dot fill</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--green-b)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Green border</div>
+              <div class="sg-swatch-hex">#86EFAC · <code>--green-b</code></div>
+              <div class="sg-swatch-use">Compare pill with a selection; confirmation hero</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--red)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Red</div>
+              <div class="sg-swatch-hex">#EF4444 · <code>--red</code></div>
+              <div class="sg-swatch-use">Rejected, failed, errors, Delete, Log Out</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--red-l)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Red light</div>
+              <div class="sg-swatch-hex">#FEE2E2 · <code>--red-l</code></div>
+              <div class="sg-swatch-use">Error alert, ✕ dot fill, danger hover</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--red-l2)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Red light 2</div>
+              <div class="sg-swatch-hex">#FECACA · <code>--red-l2</code></div>
+              <div class="sg-swatch-use">Danger outline border</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--amber)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Amber</div>
+              <div class="sg-swatch-hex">#D97706 · <code>--amber</code></div>
+              <div class="sg-swatch-use">Submitted claim, pending payment</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--amber-l)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Amber light</div>
+              <div class="sg-swatch-hex">#FEF3C7 · <code>--amber-l</code></div>
+              <div class="sg-swatch-use">Submitted / pending pill fill</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--purple)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Purple</div>
+              <div class="sg-swatch-hex">#7C3AED · <code>--purple</code></div>
+              <div class="sg-swatch-use">Claim under review</div>
+            </div>
+          </div>
+          <div class="sg-swatch">
+            <div class="sg-chip" style="background:var(--purple-l)"></div>
+            <div class="sg-swatch-meta">
+              <div class="sg-swatch-name">Purple light</div>
+              <div class="sg-swatch-hex">#EDE9FE · <code>--purple-l</code></div>
+              <div class="sg-swatch-use">Reviewing pill fill</div>
+            </div>
+          </div>
+          </div>
+        </div>
+    </div>
+
+    <!-- ── TYPOGRAPHY ──────────────────────────────────────── -->
+    <div class="card">
+      <h2 class="card-title">Typography</h2>
+      <p class="card-sub">Two Google Fonts: a display serif for headings and prices, a geometric sans for everything else.</p>
+
+      <div class="sg-fonts">
+        <div class="sg-font">
+          <div class="sg-font-sample serif">DM Serif Display</div>
+          <div class="sg-font-glyphs serif">Aa Bb Cc Dd Ee Ff Gg 0123456789</div>
+          <div class="sg-font-meta">Regular 400 only · page titles, card titles, the wordmark, prices<br/>Fallback: Georgia, serif</div>
+        </div>
+        <div class="sg-font">
+          <div class="sg-font-sample sans">DM Sans</div>
+          <div class="sg-font-glyphs">Aa Bb Cc Dd Ee Ff Gg 0123456789</div>
+          <div class="sg-font-meta">Body, UI, labels, numbers · Fallback: -apple-system, system-ui, sans-serif</div>
+          <div class="sg-weights">
+            <span style="font-weight:400">Regular 400</span>
+            <span style="font-weight:500">Medium 500</span>
+            <span style="font-weight:600">Semibold 600</span>
+            <span style="font-weight:700">Bold 700</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Type scale</div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Page title</strong>DM Serif Display · 40px / 1.15 · −0.5px<br/>32px below 900px · <code>.page-head h1</code></div>
+          <div class="sg-type-sample"><div class="page-head" style="padding:0"><h1>Compare Policies</h1></div></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Card title</strong>DM Serif Display · 24px · −0.2px<br/><code>.card-title</code></div>
+          <div class="sg-type-sample"><h2 class="card-title">Premium Calculator</h2></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Wordmark</strong>DM Serif Display · 24px · Accent bright<br/><code>.logo</code></div>
+          <div class="sg-type-sample"><span class="serif" style="font-size:24px;color:var(--accent-br)">InsureNow</span></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Price</strong>DM Serif Display · 22px · Accent<br/><code>.pc-foot .price</code></div>
+          <div class="sg-type-sample"><span class="serif" style="font-size:22px;color:var(--accent)">from 45,000 AMD/mo</span></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Item name</strong>DM Sans 600 · 20px · −0.2px<br/><code>.pc-name</code></div>
+          <div class="sg-type-sample"><div class="pc-name">Auto Standard</div></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Key figure</strong>DM Sans 500 · 19px<br/><code>.info-box .v</code>, <code>.kv.total</code> (600)</div>
+          <div class="sg-type-sample"><div style="font-size:19px;font-weight:500">September 10, 2026</div></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Card label</strong>DM Sans 400 · 16px · Muted 2<br/><code>.card-label</code></div>
+          <div class="sg-type-sample"><div class="card-label" style="margin:0">Related Policy</div></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Body</strong>DM Sans 400 · 15px / 1.6 · Text<br/><code>body</code>, buttons, inputs</div>
+          <div class="sg-type-sample"><p>Compare insurance policies from top companies and calculate your premium.</p></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Secondary</strong>DM Sans 400 · 14px · Muted<br/><code>.card-sub</code>, chips, small buttons</div>
+          <div class="sg-type-sample"><p class="card-sub" style="margin:0">Every step is shown, so the total is never a black box.</p></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Caption</strong>DM Sans 400–500 · 13px · Muted<br/><code>.field-hint</code>, <code>.type-pill</code>, <code>.tag</code></div>
+          <div class="sg-type-sample"><p class="field-hint" style="margin:0">Passport or national ID number of the policyholder.</p></div>
+        </div>
+        <div class="sg-type-row">
+          <div class="sg-type-spec"><strong>Overline</strong>DM Sans 400 · 12px · uppercase · +0.7px<br/><code>.info-box .k</code></div>
+          <div class="sg-type-sample"><div class="info-box" style="padding:0;background:none"><div class="k" style="margin:0">Incident Date</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SHAPE, ELEVATION, LAYOUT ────────────────────────── -->
+    <div class="card">
+      <h2 class="card-title">Shape, Elevation &amp; Layout</h2>
+      <p class="card-sub">Soft, rounded and flat: borders do the separating, shadows stay barely there.</p>
+
+      <div class="sg-cols">
+        <div>
+          <div class="sg-group-title">Corner radius</div>
+          <div class="table-scroll">
+            <table class="sg-table">
+              <tr><th>Token</th><th>Value</th><th>Used on</th><th></th></tr>
+              <tr><td><code>--radius</code></td><td>14px</td><td>Cards</td><td><div class="sg-radius-demo" style="border-radius:var(--radius)"></div></td></tr>
+              <tr><td><code>--radius-sm</code></td><td>10px</td><td>Buttons, inputs, info boxes</td><td><div class="sg-radius-demo" style="border-radius:var(--radius-sm)"></div></td></tr>
+              <tr><td>—</td><td>12px / 8px</td><td>Logo tiles / pills &amp; tags</td><td><div class="sg-radius-demo" style="border-radius:8px"></div></td></tr>
+              <tr><td>—</td><td>100px</td><td>Chips, status pills, language switcher</td><td><div class="sg-radius-demo" style="border-radius:100px"></div></td></tr>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="sg-group-title">Elevation</div>
+          <div class="table-scroll">
+            <table class="sg-table">
+              <tr><th>Token</th><th>Value</th><th></th></tr>
+              <tr><td><code>--shadow</code><br/><span class="sg-swatch-use">Cards</span></td><td>0 1px 2px rgba(15, 23, 42, .04)</td><td><div class="sg-shadow-demo" style="box-shadow:var(--shadow)"></div></td></tr>
+              <tr><td><code>--shadow-pop</code><br/><span class="sg-swatch-use">Menus, dropdowns, toasts</span></td><td>0 8px 24px rgba(15, 23, 42, .12)</td><td><div class="sg-shadow-demo" style="box-shadow:var(--shadow-pop)"></div></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-cols sg-group">
+        <div>
+          <div class="sg-group-title">Layout</div>
+          <div class="kv"><span class="k">Content max width</span><span class="v">1200px + 24px gutters</span></div>
+          <div class="kv"><span class="k">Top bar height</span><span class="v">76px (sticky)</span></div>
+          <div class="kv"><span class="k">Card padding</span><span class="v">26px · 18px below 480px</span></div>
+          <div class="kv"><span class="k">Gap between cards</span><span class="v">22px</span></div>
+          <div class="kv"><span class="k">Page padding</span><span class="v">32px top · 56px bottom</span></div>
+        </div>
+        <div>
+          <div class="sg-group-title">Breakpoints</div>
+          <div class="kv"><span class="k">1024px</span><span class="v">Nav → burger + drawer; footer stacks</span></div>
+          <div class="kv"><span class="k">1020px</span><span class="v">Two-column pages stack</span></div>
+          <div class="kv"><span class="k">900px</span><span class="v">Info grid → 2 columns; field rows stack</span></div>
+          <div class="kv"><span class="k">700px / 500px</span><span class="v">Card grids → 1 column; compact search</span></div>
+          <div class="kv"><span class="k">480px</span><span class="v">Phone type and spacing step-down</span></div>
+        </div>
+      </div>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Motion</div>
+        <div class="kv"><span class="k">Hover, focus, colour changes</span><span class="v">.18s ease</span></div>
+        <div class="kv"><span class="k">Mobile drawer slide</span><span class="v">.22s (disabled for prefers-reduced-motion)</span></div>
+      </div>
+    </div>
+
+    <!-- ── COMPONENTS ──────────────────────────────────────── -->
+    <div class="card">
+      <h2 class="card-title">Components</h2>
+      <p class="card-sub">The shared building blocks every page is assembled from.</p>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Buttons · 15px, 12×22px padding, radius 10px</div>
+        <div class="sg-row">
+          <button type="button" class="btn btn-primary">Primary</button>
+          <button type="button" class="btn btn-light">Light</button>
+          <button type="button" class="btn btn-outline">Outline</button>
+          <button type="button" class="btn btn-dark">Dark</button>
+          <button type="button" class="btn btn-outline btn-danger">Delete</button>
+          <button type="button" class="btn btn-danger">Yes, delete</button>
+          <button type="button" class="btn btn-primary" disabled>Disabled</button>
+        </div>
+        <div class="sg-row">
+          <button type="button" class="btn btn-primary btn-sm">Small</button>
+          <button type="button" class="btn btn-primary btn-lg">Large</button>
+          <button type="button" class="btn btn-outline btn-sm is-added js-compare-toggle">✓ Added</button>
+          <a class="btn btn-compare" href="compare.html">Compare 0/3</a>
+          <a class="btn btn-compare has-items" href="compare.html">Compare 2/3</a>
+        </div>
+        <p class="sg-note">Hover fades solid buttons to 88% opacity; outline buttons take an accent border instead.</p>
+      </div>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Pills, tags &amp; chips</div>
+        <div class="sg-row">
+          <span class="type-pill">🚗 Auto</span>
+          <span class="tag">Ararat Insurance · ★ 9.2</span>
+          <span class="rating-badge">★ 9.2</span>
+          <a class="chip active" href="#">All Types</a>
+          <a class="chip" href="#">🏥 Health</a>
+        </div>
+        <div class="sg-row">
+          <span class="status-pill status-active">Active</span>
+          <span class="status-pill status-approved">Approved</span>
+          <span class="status-pill status-submitted">Submitted</span>
+          <span class="status-pill status-reviewing">Reviewing</span>
+          <span class="status-pill status-rejected">Rejected</span>
+          <span class="status-pill status-draft">Draft</span>
+          <span class="status-pill status-expired">Expired</span>
+        </div>
+        <div class="sg-row">
+          <span class="icon-dot yes">✓</span><span>covered</span>
+          <span class="icon-dot no">✕</span><span>not covered</span>
+          <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+          <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+        </div>
+      </div>
+
+      <div class="sg-cols sg-group">
+        <div>
+          <div class="sg-group-title">Form fields</div>
+          <div class="field">
+            <label for="sgName">Text input</label>
+            <input id="sgName" type="text" placeholder="Placeholder in Muted"/>
+          </div>
+          <div class="field">
+            <label for="sgSelect">Select</label>
+            <select id="sgSelect"><option>1 year</option><option>6 months</option></select>
+          </div>
+          <div class="field">
+            <label for="sgErr">With an error</label>
+            <input id="sgErr" type="text" value="not-an-email" aria-invalid="true"/>
+            <p class="field-error">Enter a valid email address.</p>
+          </div>
+          <label class="check"><input type="checkbox" checked/> <span>Checkbox, accent-tinted</span></label>
+        </div>
+        <div>
+          <div class="sg-group-title">Data display</div>
+          <div class="info-grid" style="grid-template-columns:1fr 1fr">
+            <div class="info-box"><div class="k">Incident Date</div><div class="v">Sep 10, 2026</div></div>
+            <div class="info-box"><div class="k">Status</div><div class="v green">● Active</div></div>
+          </div>
+          <div class="sg-group">
+            <div class="kv"><span class="k">For the whole period</span><span class="v">540,000 AMD</span></div>
+            <div class="kv"><span class="k">Annual plan discount (9%)</span><span class="v green">−48,600 AMD</span></div>
+            <div class="kv total"><span class="k">Paying today</span><span class="v">45,000 AMD</span></div>
+          </div>
+          <p class="form-error" role="alert" style="margin-top:18px">Form-level error message.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>

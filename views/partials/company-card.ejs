@@ -1,0 +1,27 @@
+<%#
+  Shared company card. Rendered by the companies list and by the home page's
+  "Top Insurance Companies" band — one markup source so the two cannot drift.
+
+  Locals:
+    company  { id, name, rating, logoUrl, initial, activePolicyCount, tags[] }
+             built by controllers/companyController.js#toCompanyTile
+
+  The whole card is the link, so the click target is the card rather than the name
+  alone. No founding year: the schema has no founded_year column and the meta line
+  is the active-policy count on its own (decision D3).
+%>
+<a class="company-card" href="/companies/<%= company.id %>">
+  <div class="cc-top">
+    <div class="logo-tile">
+      <% if (company.logoUrl) { %>
+        <img src="<%= company.logoUrl %>" alt="<%= company.name %>">
+      <% } else { %>
+        <%= company.initial %>
+      <% } %>
+    </div>
+    <div class="rating-badge">★ <%= company.rating %></div>
+  </div>
+  <div class="cc-name"><%= company.name %></div>
+  <div class="cc-meta"><%= t('companies.activePolicies', { count: company.activePolicyCount }) %></div>
+  <div class="cc-tags"><% company.tags.forEach(tag => { %><span class="tag"><%= tag %></span><% }) %></div>
+</a>

@@ -1,0 +1,178 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="card pp-hero">
+      <div class="pp-head">
+        <div class="logo-tile">
+          <% if (policy.company.logoUrl) { %>
+            <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+          <% } else { %>
+            <%= policy.company.initial %>
+          <% } %>
+        </div>
+        <div>
+          <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+          <h1 class="rp-name"><%= policy.name %></h1>
+          <div class="pp-ref"><%= policy.reference %></div>
+        </div>
+        <span class="status-pill status-<%= policy.statusName %>"><%= policy.statusLabel %></span>
+      </div>
+
+      <%# Cancellation doesn't flip status_id — the status pill above still (correctly)
+          reads "Active" for the rest of the courtesy period, so this is the only place
+          that tells the owner cancellation was requested at all. %>
+      <% if (policy.isCancelling) { %>
+        <p class="cancelled-note"><%= policy.cancellingNote %></p>
+      <% } %>
+
+      <div class="info-grid pp-info">
+        <div class="info-box"><div class="k"><%= t('checkout.startDate') %></div><div class="v"><%= policy.startDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('checkout.endDate') %></div><div class="v"><%= policy.endDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('policy.maxCoverage') %></div><div class="v"><%= policy.maxCoverage %></div></div>
+      </div>
+
+      <div class="pp-actions">
+        <a class="btn btn-outline" href="/claims?policy=<%= policy.id %>"><%= t('myPolicies.claimsForPolicy', { count: claimCount }) %></a>
+        <% if (policy.isActive) { %>
+          <a class="btn btn-light" href="/claims/new/<%= policy.id %>"><%= t('nav.newClaim') %></a>
+        <% } %>
+      </div>
+    </div>
+
+    <%# The next instalment gets its own callout rather than a row in the money table: it
+        is the only thing on this page a customer can ACT on, and burying a button in a
+        list of figures hides it. Rendered only when something is due AND due soon (within
+        14 days) — see isPayable()/isDueSoon() in the controller. Paying earlier than that
+        is still allowed via a direct link to /my-policies/:id/pay; this callout just isn't
+        the way to find it that early. %>
+    <% if (canPay) { %>
+      <div class="card pp-due">
+        <div>
+          <div class="pp-due-k"><%= t('myPolicies.nextInstalment') %></div>
+          <div class="pp-due-v"><%= money.amountDueLabel %></div>
+          <div class="pp-due-sub"><%= t('myPolicies.payBy', { date: policy.nextPaymentDateLabel }) %></div>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/my-policies/<%= policy.id %>/pay"><%= t('myPolicies.payNow') %></a>
+      </div>
+    <% } %>
+
+    <div class="pp-grid">
+
+      <div class="card">
+        <h2 class="card-title"><%= t('myPolicies.coverage') %></h2>
+        <% if (policy.details) { %>
+          <p class="pp-desc"><%= policy.details %></p>
+        <% } %>
+
+        <h3 class="cov-title"><%= t('detail.whatsCovered') %></h3>
+        <ul class="cov-list">
+          <% covered.forEach(item => { %>
+            <li>
+              <span class="icon-dot yes">✓</span>
+              <div>
+                <div class="cov-n"><%= item.name %></div>
+                <% if (item.sub) { %><div class="cov-s"><%= item.sub %></div><% } %>
+              </div>
+            </li>
+          <% }) %>
+        </ul>
+
+        <% if (notCovered.length) { %>
+          <h3 class="cov-title mt"><%= t('detail.notCovered') %></h3>
+          <ul class="cov-list">
+            <% notCovered.forEach(item => { %>
+              <li><span class="icon-dot no">✕</span><div><div class="cov-n"><%= item.name %></div></div></li>
+            <% }) %>
+          </ul>
+        <% } %>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title"><%= t('myPolicies.contract') %></h2>
+        <div class="pp-facts">
+          <div class="kv"><span class="k"><%= t('checkout.policyReference') %></span><span class="v"><%= policy.reference %></span></div>
+          <div class="kv"><span class="k"><%= t('myPolicies.purchasedOn') %></span><span class="v"><%= money.purchasedAtLabel %></span></div>
+          <div class="kv"><span class="k"><%= t('checkout.paymentPlan') %></span><span class="v"><%= t('detail.calc.paymentFrequency.' + (policy.paymentFrequency === 'annual' ? 'annualPlain' : policy.paymentFrequency === 'once' ? 'once' : 'monthly')) %></span></div>
+          <% if (money.showDiscount) { %>
+            <div class="kv"><span class="k"><%= t('detail.calc.step.beforeDiscount') %></span><span class="v"><%= money.subtotalLabel %></span></div>
+            <div class="kv"><span class="k"><%= t('detail.calc.step.discountWithPercent', { percent: money.discountPercent }) %></span><span class="v green"><%= money.discountLabel %></span></div>
+          <% } %>
+          <div class="kv"><span class="k"><%= t('checkout.totalForTerm') %></span><span class="v"><%= money.totalLabel %></span></div>
+          <% if (money.instalmentCount > 1) { %>
+            <div class="kv"><span class="k"><%= money.periodLabel %></span><span class="v"><%= money.instalmentLabel %></span></div>
+            <div class="kv"><span class="k"><%= t('myPolicies.paidSoFar') %></span><span class="v"><%= money.paidAmountLabel %></span></div>
+            <% if (money.isPaidInFull) { %>
+              <div class="kv total"><span class="k"><%= t('myPolicies.paidInFull') %></span><span class="v green"><%= money.totalLabel %></span></div>
+            <% } else { %>
+              <div class="kv">
+                <span class="k"><%= t('myPolicies.remaining') %></span>
+                <span class="v"><%= money.remainingAmountLabel %> <small class="os-count">· <%= money.remainingDurationLabel %></small></span>
+              </div>
+              <%# A policy can have instalments outstanding and still carry no next date —
+                  a cancelled one keeps its unpaid balance but nothing further is collected.
+                  Without the fallback that row renders an empty value. %>
+              <div class="kv total"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= policy.nextPaymentDateLabel || t('myPolicies.nothingDue') %></span></div>
+            <% } %>
+          <% } else { %>
+            <div class="kv total"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= t('myPolicies.nothingDue') %></span></div>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card pp-payments">
+        <h2 class="card-title"><%= t('myPolicies.paymentHistory') %></h2>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th><%= t('checkout.paymentDate') %></th>
+              <th><%= t('checkout.paymentMethod') %></th>
+              <th><%= t('myPolicies.amount') %></th>
+              <th><%= t('checkout.status') %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% payments.forEach(payment => { %>
+              <tr>
+                <td><%= payment.dateLabel %></td>
+                <td>
+                  <%= payment.methodLabel %>
+                  <% if (payment.cardMask) { %><span class="pp-card">· <%= payment.provider %> · <%= payment.cardMask %></span><% } %>
+                </td>
+                <td class="strong"><%= payment.amountLabel %></td>
+                <td><span class="status-pill status-<%= payment.statusName %>"><%= payment.statusLabel %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+
+    <%# Its own block, separate from the hero's action row above — cancelling is a bigger
+        deal than "view claims"/"new claim", and only offered when there's a future
+        payment to escape (utils/purchasedPolicy.js's own canCancel): a fully-paid policy
+        has nothing for cancelling to change. No window.confirm(): matches
+        claim-delete.ejs's own inline "are you sure" pattern, toggled by
+        public/js/pages/purchased-policy.js. %>
+    <% if (policy.canCancel) { %>
+      <div class="card pp-cancel-card">
+        <h2 class="card-title"><%= t('myPolicies.cancelPolicy') %></h2>
+        <p class="card-sub"><%= t('myPolicies.cancelPolicySubtitle') %></p>
+        <button type="button" class="btn btn-outline btn-danger" id="policyCancelToggle"><%= t('myPolicies.cancelPolicy') %></button>
+        <div class="pp-cancel-confirm" id="policyCancelConfirm" hidden>
+          <span><%= t('myPolicies.cancelPolicyConfirm', { date: policy.nextPaymentDateLabel }) %></span>
+          <div class="pp-cancel-confirm-actions">
+            <button type="button" class="btn btn-outline btn-sm" id="policyCancelDismiss"><%= t('myPolicies.keepPolicy') %></button>
+            <form method="post" action="/my-policies/<%= policy.id %>/cancel">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-danger btn-sm" type="submit"><%= t('myPolicies.cancelPolicyConfirmBtn') %></button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% } %>
+
+  </div>
+</div>

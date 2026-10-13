@@ -1,0 +1,64 @@
+/* MY POLICIES — a grid of owned-policy cards.
+
+   The head band, grid and card itself (.mp-head/.mp-body/.mp-grid/.mp-card…) are shared
+   components in base.css since Task 9.3 — the new-claim policy picker and the claim form
+   render the same card. Only what this page adds below the card's pills lives here: the
+   end-date / next-payment tiles. */
+
+/* End date / next payment (or, for a non-active policy, its status + when that
+   happened), reusing the app's existing .info-grid/.info-box tiles (the same
+   component claim-detail's status boxes use) instead of plain text, for a card
+   that otherwise leaned entirely on pills and small print. auto-fit rather than a
+   fixed column count: a lone box (expired, or an active policy paid in full with
+   no next instalment) fills the row instead of leaving an awkward empty half. */
+.mp-fact-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+/* .info-box's default .v (19px/500) is sized for a hero stat, not a small card fact —
+   scoped down here rather than changed globally, since claim-detail's status boxes
+   still want the larger size. */
+.mp-fact-grid .info-box { padding: 12px 14px; }
+.mp-fact-grid .v { font-size: 14px; font-weight: 500; }
+
+/* "Available" — the next instalment can be paid right now (within 14 days of its due
+   date, utils/purchaseDates.js's isDueSoon). Accent-tinted so it reads as actionable
+   rather than just another fact, the same accent language the detail page's .pp-due
+   callout uses for the same state. */
+.mp-fact-grid .info-box-available { background: var(--accent-l); }
+.mp-fact-grid .info-box-available .k { color: var(--accent); }
+.mp-fact-grid .info-box-available .v { color: var(--accent); font-weight: 600; }
+/* The actual due date, kept as a quieter second line next to "Available" — the word alone
+   answers "can I act now?" but drops the date the word replaced, which is still worth
+   keeping in view. */
+.mp-fact-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted-2); }
+
+/* Cancelled (Task 10) takes the Next Payment slot once there's nothing left to pay. The
+   muted gray .status-cancelled uses for its own pill turned out to sit too close to
+   .info-box's own default background (var(--bg)) to read as a distinct state at a glance —
+   red instead, the same danger language the Cancel Policy button/confirm bar already use
+   on the detail page, so this box reads unmistakably as "something changed here". No .k
+   label line: just the single word, centered, standing in for the label+value pair the
+   other boxes show. */
+/* CSS Grid stretches both boxes in the row to the taller one's height (End Date's own
+   two lines, k + v) — a single centered line just top-aligned inside that, reading as
+   mostly empty space. flex centers it in whatever height the row actually ends up. */
+.mp-fact-grid .info-box-cancelling {
+  background: var(--red-l);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mp-fact-grid .info-box-cancelling .v { color: var(--red); font-weight: 600; }
+
+/* Phone width: auto-fit's 150px minimum no longer fits two boxes side by side inside
+   a card this narrow, so it was collapsing to one-per-row. Force two columns instead
+   and shrink one step further than base.css's phone .info-box — these tiles sit inside
+   a card that is itself one of two per row — so a lone box (:only-child, e.g. an expired
+   policy with nothing else to show) still spans the full row rather than sitting at
+   half width with empty space beside it. */
+@media (max-width: 480px) {
+  .mp-fact-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mp-fact-grid .info-box:only-child { grid-column: 1 / -1; }
+  .mp-fact-grid .info-box { padding: 8px 10px; }
+  .mp-fact-grid .v { font-size: 12px; }
+  .mp-fact-sub { font-size: 10px; }
+}

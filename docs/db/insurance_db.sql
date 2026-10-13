@@ -19,6 +19,10 @@ CREATE TABLE status_type (
 
 -- ============================================================
 -- 2. STATUS  (reusable across claims / purchases / payments)
+--    Deliberately NOT translated at the DB level. This is a small, fixed vocabulary
+--    (11 rows total, never added to at runtime) — not authored content. It is
+--    translated the same way as any other UI label: locales/*.json, keyed by
+--    status.name ('active', 'approved', ...). Do not add name_am/en/ru here.
 -- ============================================================
 CREATE TABLE status (
   id             SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -32,40 +36,69 @@ CREATE TABLE status (
 
 -- ============================================================
 -- 3. POLICY TYPE
+--    Translated content: name/description exist once per locale (am/en/ru).
+--    _am columns are the source of truth and are NOT NULL; _en/_ru are nullable —
+--    the application falls back to _am when a translation is missing.
 -- ============================================================
 CREATE TABLE policy_type (
-  id          TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name        VARCHAR(100) NOT NULL UNIQUE,  -- 'Auto', 'Health', 'Life', 'Property' …
-  description TEXT
+  id             TINYINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name_am        VARCHAR(100) NOT NULL,   -- 'Ավտո', 'Առողջություն', 'Կյանք' …
+  name_en        VARCHAR(100),            -- 'Auto', 'Health', 'Life' …
+  name_ru        VARCHAR(100),            -- 'Авто', 'Здоровье', 'Жизнь' …
+  description_am TEXT,
+  description_en TEXT,
+  description_ru TEXT,
+  UNIQUE KEY uq_policy_type_name_am (name_am)
 );
 
 -- ============================================================
 -- 4. INSURANCE COMPANY
+--    name is per-locale. For these companies this is closer to transliteration than
+--    translation (e.g. "Կասկադ Լայֆ" -> "Cascade Life") — the site still needs a
+--    readable name in each script. name_am is the source of truth and NOT NULL;
+--    name_en/name_ru are nullable, with fallback to name_am in the application.
 -- ============================================================
 CREATE TABLE insurance_company (
   id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name     VARCHAR(150) NOT NULL,
+  name_am  VARCHAR(150) NOT NULL,
+  name_en  VARCHAR(150),
+  name_ru  VARCHAR(150),
   rating   DECIMAL(3,1)  CHECK (rating BETWEEN 0 AND 10),
   site_url VARCHAR(255),
   email    VARCHAR(150),
   phone    VARCHAR(30),
   logo_url VARCHAR(255),
-  INDEX idx_company_name (name)
+  INDEX idx_company_name_am (name_am)
 );
 
 -- ============================================================
 -- 5. POLICY
+--    Translated content: title/details exist once per locale, same _am-source-of-truth
+--    pattern as policy_type and insurance_company above.
 -- ============================================================
 CREATE TABLE policy (
   id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   company_id          INT UNSIGNED     NOT NULL,
   policy_type_id      TINYINT UNSIGNED NOT NULL,
-  title               VARCHAR(200)     NOT NULL,
-  details             TEXT,
+  title_am            VARCHAR(200)     NOT NULL,   -- source of truth
+  title_en            VARCHAR(200),                -- nullable, falls back to title_am
+  title_ru            VARCHAR(200),                -- nullable, falls back to title_am
+  details_am          TEXT,
+  details_en          TEXT,
+  details_ru          TEXT,
   max_coverage_amount DECIMAL(15,2)    NOT NULL,
   min_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 30,
   max_duration_days   SMALLINT UNSIGNED NOT NULL DEFAULT 365,
+  -- MONTHLY list premium at this product's fixed coverage level (Task 6 amendment — was
+  -- annual; that priced a 20-year Life term as one ~1.5M-dram lump sum). Coverage is not a
+  -- user-selectable input — there is no base-vs-max coverage to scale between (see
+  -- coverage_feature/policy_coverage below and docs/BUILD_PLAN.md Task 6 D5). Travel is the
+  -- one exception: base_price there is the price of the shortest trip band, not a month.
   base_price          DECIMAL(10,2)    NOT NULL,
+  -- % discount applied to the subtotal when the customer pays annually instead of monthly
+  -- (shared/pricing.js). 0 for policy types with no monthly/annual choice, i.e. Travel,
+  -- which is always paid in full once.
+  annual_discount_percent DECIMAL(5,2) NOT NULL DEFAULT 0.00,
   is_active           BOOLEAN          NOT NULL DEFAULT TRUE,
   created_at          TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_policy_company    FOREIGN KEY (company_id)     REFERENCES insurance_company(id) ON DELETE CASCADE  ON UPDATE CASCADE,
@@ -76,7 +109,49 @@ CREATE TABLE policy (
 );
 
 -- ============================================================
--- 6. USER  (customer or admin — distinguished by `role`)
+-- 6. COVERAGE FEATURE  (per policy_type vocabulary)
+--    A shared vocabulary so coverage can be compared across policies (Task 7) — a
+--    per-policy free-text label like "Theft & vandalism" vs "Theft and vandalism"
+--    can't be aligned across rows. Fixed per policy_type_id, translated am/en/ru.
+-- ============================================================
+CREATE TABLE coverage_feature (
+  id             SMALLINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  policy_type_id TINYINT UNSIGNED NOT NULL,
+  label_am       VARCHAR(120) NOT NULL,
+  label_en       VARCHAR(120),
+  label_ru       VARCHAR(120),
+  sort_order     SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT fk_cf_policy_type FOREIGN KEY (policy_type_id)
+    REFERENCES policy_type(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  UNIQUE KEY uq_cf_type_label (policy_type_id, label_am),
+  INDEX idx_cf_type (policy_type_id, sort_order)
+);
+
+-- ============================================================
+-- 7. POLICY COVERAGE  (per-policy statement against coverage_feature)
+--    Composite PK makes "one statement per policy per feature" a DB guarantee, not
+--    an application rule to remember. Three states, not interchangeable:
+--      is_covered = TRUE   -> covered, value_* is the sub-label (e.g. "Up to 5,000,000 ֏")
+--      is_covered = FALSE  -> explicitly excluded
+--      no row at all       -> not stated for this policy (renders as "—" in compare)
+-- ============================================================
+CREATE TABLE policy_coverage (
+  policy_id   INT UNSIGNED      NOT NULL,
+  feature_id  SMALLINT UNSIGNED NOT NULL,
+  is_covered  BOOLEAN           NOT NULL,
+  value_am    VARCHAR(120),
+  value_en    VARCHAR(120),
+  value_ru    VARCHAR(120),
+  PRIMARY KEY (policy_id, feature_id),
+  CONSTRAINT fk_pc_policy  FOREIGN KEY (policy_id)  REFERENCES policy(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_pc_feature FOREIGN KEY (feature_id) REFERENCES coverage_feature(id)
+    ON DELETE CASCADE ON UPDATE CASCADE,
+  INDEX idx_pc_feature (feature_id)
+);
+
+-- ============================================================
+-- 8. USER  (customer or admin — distinguished by `role`)
 -- ============================================================
 CREATE TABLE `user` (
   id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -87,6 +162,29 @@ CREATE TABLE `user` (
   last_name    VARCHAR(80)  NOT NULL,
   role         ENUM('customer','admin') NOT NULL DEFAULT 'customer',
   is_active    BOOLEAN      NOT NULL DEFAULT TRUE,
+  -- Billing fields (Task 8). Nullable — seeded/registered users predate them — but the
+  -- checkout form (routes/purchase.js) requires all four before a purchase can complete.
+  -- Written back to this row on every purchase, so the next checkout autofills them.
+  country            VARCHAR(100),
+  city               VARCHAR(100),
+  address            VARCHAR(255),
+  -- Passport OR national/social ID number — one free-text field, no type discriminator
+  -- (see docs/BUILD_PLAN.md Task 8 notes). Never treated as a secret (unlike password):
+  -- stored and displayed in plain text, same as any other profile field.
+  id_document_number VARCHAR(50),
+  -- Which notification categories this customer wants (Task 10), e.g.
+  -- {"policyRenewal":true,"claimStatus":true,"paymentConfirmation":true,
+  --  "newPolicyRecommendations":false,"promotionalOffers":false}. NULL for any row that
+  -- predates this column or has never opened the toggle — the app falls back to the same
+  -- defaults the profile page always showed (renewal/claim/payment on, the rest off).
+  -- Enforced for the two categories that actually correspond to a real notification type —
+  -- claimStatus gates admin.claim_status_changed, paymentConfirmation gates
+  -- payment.instalment_received (utils/notifications.js's isNotificationEnabled). purchase-
+  -- .confirmed and claim.submitted are receipts for the customer's own action and always
+  -- send, ungated. policyRenewal and the two marketing categories gate nothing today: no
+  -- code path in this app writes a renewal reminder or a promotional notification — same
+  -- kind of documented limitation as "no billing scheduler" elsewhere in this file.
+  notification_preferences JSON NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_user_email (email),
@@ -94,28 +192,89 @@ CREATE TABLE `user` (
 );
 
 -- ============================================================
--- 7. PURCHASED POLICY
+-- 9. PURCHASED POLICY
 -- ============================================================
 CREATE TABLE purchased_policy (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  -- The customer-facing policy number, e.g. 'INS-2026-00030' — the one thing a customer
+  -- quotes back on the phone, so it is stored and UNIQUE rather than rebuilt for display.
+  -- Format is INS-<year of purchase>-<id, padded to 5>.
+  -- Nullable only because it CANNOT be known before the row exists: it embeds the
+  -- AUTO_INCREMENT id, so the purchase flow inserts and then immediately fills it in
+  -- WITHIN THE SAME TRANSACTION (a generated column is not an option — MySQL/MariaDB
+  -- forbid generated expressions over an AUTO_INCREMENT column). No committed row ever
+  -- has a NULL here.
+  reference        VARCHAR(20)   NULL,
   user_id          INT UNSIGNED  NOT NULL,
   policy_id        INT UNSIGNED  NOT NULL,
   start_date       DATE          NOT NULL,
   end_date         DATE          NOT NULL,
   status_id        SMALLINT UNSIGNED NOT NULL,   -- active / expired / cancelled
+  -- Always computed server-side via shared/pricing.js (Task 6.2) and never accepted
+  -- from the client — see docs/BUILD_PLAN.md Task 8. This is the WHOLE-TERM total
+  -- (calculatePremium()'s `total`), not necessarily what the first payment charged —
+  -- see payment.amount and payment_frequency below.
   calculated_price DECIMAL(10,2) NOT NULL,
+  -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
+  -- Without this nothing records WHY a price was what it was.
+  rating_inputs    JSON          NULL,
+  -- WHO the policy was sold to, as stated at the moment of sale: name, country, city,
+  -- address and ID document number. Snapshotted for the same reason rating_inputs and
+  -- discount_percent are — `user` holds only the CURRENT billing details and is
+  -- overwritten by the customer's next purchase, so reading the address back from there
+  -- would silently restate an old policy as having been sold to a newer address.
+  -- A JSON column rather than five more columns: it is a record kept whole for audit,
+  -- never filtered or joined on — the same call rating_inputs makes.
+  billing_details  JSON          NULL,
+  -- The plan the customer chose at checkout (shared/pricing.js's paymentFrequency).
+  -- Nothing else records this, and it's needed to reconstruct the order summary and
+  -- the next-instalment date later. Travel purchases always store 'monthly' by
+  -- convention — the engine ignores the value for Travel (no period/discount), and the
+  -- UI never offers Travel a choice.
+  payment_frequency ENUM('monthly','annual','once') NOT NULL,
+  -- The discount ACTUALLY APPLIED to this purchase, snapshotted at the moment of sale.
+  -- Deliberately not read from policy.annual_discount_percent at display time: that
+  -- column is admin-editable (Task 11), so a later rate change would silently rewrite
+  -- what an existing customer was told they paid. 0.00 when no discount applied
+  -- (monthly plans, 'once' plans, and Travel, which is never eligible).
+  discount_percent  DECIMAL(5,2)  NOT NULL DEFAULT 0.00,
+  discount_amount   DECIMAL(10,2) NOT NULL DEFAULT 0.00,
+  -- When the NEXT instalment falls due. NULL where there is no next payment: Travel,
+  -- a term that works out to a single instalment, a fully-paid term, or a cancelled policy.
+  -- Task 9.1: this IS advanced now, but only by an explicit customer-initiated payment
+  -- (POST /my-policies/:id/pay), which moves it on one period per instalment collected and
+  -- sets it NULL once the last one is in. There is still NO billing scheduler — nothing
+  -- collects an instalment automatically; the customer has to come and pay it. The value
+  -- is always re-derived from start_date rather than incremented in place, so it cannot
+  -- drift on month-end starts. See docs/TRANSACTIONS.md and utils/purchaseDates.js
+  -- (computeNextPaymentDate at purchase, nextPaymentDateAfter thereafter).
+  next_payment_date DATE          NULL,
+  -- Set the moment a customer cancels (POST /my-policies/:id/cancel, Task 10), NULL
+  -- otherwise. status_id stays 'active' through the courtesy period — cancelling does NOT
+  -- flip it immediately, so every existing "is this policy usable" check (claim eligibility
+  -- in claimController.js's newClaimForm/submitClaim, the claim picker's own query, dashboard
+  -- active-policy counts) keeps working unchanged. What actually happens on cancel: end_date
+  -- is pulled in to whatever's already been paid for (the old next_payment_date, for an
+  -- instalment plan with a balance left; unchanged if already paid in full or 'once'), and
+  -- next_payment_date is cleared so nothing further is ever collected. The existing
+  -- lapse-sync job (utils/purchasedPolicy.js's syncLapsedPurchasedPolicies, which already
+  -- auto-flips active -> expired once end_date passes) is what actually retires the row —
+  -- it now checks this column to flip to 'cancelled' instead of 'expired' for one. One-way:
+  -- no code path ever clears this back to NULL.
+  cancelled_at      TIMESTAMP     NULL,
   purchased_at     TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_pp_user     FOREIGN KEY (user_id)     REFERENCES `user`(id)      ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
   CONSTRAINT fk_pp_status   FOREIGN KEY (status_id)   REFERENCES status(id)    ON UPDATE CASCADE,
   CONSTRAINT chk_pp_dates   CHECK (end_date > start_date),
+  UNIQUE KEY uq_pp_reference (reference),
   INDEX idx_pp_user     (user_id),
   INDEX idx_pp_policy   (policy_id),
   INDEX idx_pp_status   (status_id)
 );
 
 -- ============================================================
--- 8. PAYMENT
+-- 10. PAYMENT
 -- ============================================================
 CREATE TABLE payment (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -123,6 +282,25 @@ CREATE TABLE payment (
   payment_date         TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   status_id            SMALLINT UNSIGNED NOT NULL,   -- pending/completed/failed/refunded
   payment_method       ENUM('card','bank_transfer','cash','online_wallet') NOT NULL,
+  -- The card network, DERIVED server-side from the card number's IIN prefix at checkout
+  -- (utils/cardBrand.js) — 'Visa', 'MasterCard', 'American Express', 'ArCa'. Never a card
+  -- number, expiry or CVV: those are validated, used to derive this, and discarded. This
+  -- is a simulated payment, not a real gateway (docs/PRODUCTION-GAPS.md).
+  -- NULL where there is no card behind the row: the seeded 'bank_transfer'/'cash'
+  -- purchases, which predate checkout being card-only.
+  provider             VARCHAR(50),
+  -- A TRUNCATED record of the card used, for the receipt: "4111 •••• 1111". Only these
+  -- eight digits are ever kept — never the middle digits, never the expiry, never the
+  -- CVV. Storing a truncated PAN this way is what PCI DSS permits; storing the full
+  -- number is what it forbids, and this app is not built to hold one (see
+  -- docs/PRODUCTION-GAPS.md — a real deployment hands the card to a processor and keeps
+  -- only their reference). NULL for the seeded bank_transfer/cash/wallet rows.
+  card_first4          CHAR(4),
+  card_last4           CHAR(4),
+  -- The amount THIS payment charged. For a purchase made through the live checkout
+  -- flow this is the FIRST instalment only (calculatePremium()'s period.amount, or the
+  -- whole `total` for Travel/'once' plans, which have no period) — see
+  -- docs/TRANSACTIONS.md. It is not always equal to purchased_policy.calculated_price.
   amount               DECIMAL(10,2) NOT NULL,
   CONSTRAINT fk_payment_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_payment_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
@@ -132,24 +310,75 @@ CREATE TABLE payment (
 );
 
 -- ============================================================
--- 9. CLAIM
+-- 11. CLAIM
 -- ============================================================
+-- incident_location / estimated_amount (Task 9): the submit-claim form always had these
+-- two fields, but nothing on this table backed them until now — decision D34. Both are
+-- customer-reported, not authoritative (nothing recalculates estimated_amount server-side
+-- the way a purchase price is recalculated; it is the customer's own account of their
+-- claim, same trust level as `description`), so both stay NULL-able rather than forcing a
+-- number out of an old flow.
+--
+-- note (Task 9, pulled forward from Task 11 — decision D35): admin-authored, e.g. "approved
+-- for 60% coverage — missing repair invoice for the rest." Free text, not translated, same
+-- reasoning as `description` (Task 4.6): it is one person's own words, not authored site
+-- content. Visible to the claim's owner as well as any admin, not admin-only, since a
+-- customer needs to know WHY a status changed, not just that it did.
+--
+-- reference (Task 9.1, decision D37): the customer-facing claim number, e.g.
+-- 'CLM-2026-00042' — what a customer quotes back when they call, so it is stored and
+-- UNIQUE rather than rebuilt for display. Same shape and same reasoning as
+-- purchased_policy.reference, including why it is nullable: it embeds the AUTO_INCREMENT
+-- id, so it cannot be known before the row exists and is filled in by an UPDATE inside
+-- the same transaction (MySQL/MariaDB forbid a generated expression over AUTO_INCREMENT).
+-- It is assigned when a claim is SUBMITTED, not when a draft is created — otherwise
+-- abandoned drafts burn numbers out of a sequence customers read aloud. So a draft has
+-- NULL here legitimately; every submitted claim has one. UNIQUE permits many NULLs.
+--
+-- description / incident_date are NULLABLE as of Task 9.1 (decision D38), which reverses
+-- what Task 9 assumed. Drafts exist precisely so a customer can save a half-filled claim
+-- and come back to it. chk_claim_complete below keeps the old guarantee where it still
+-- matters: anything that is NOT a draft must have both.
+--
+-- is_deleted / deleted_at (D39): a customer may withdraw a claim while it is still theirs
+-- to withdraw. The row is NEVER removed — admins keep seeing withdrawn claims, because an
+-- audit trail with holes in it is worse than none, while the owner does not: their list
+-- hides it and the detail page 404s. Deliberately NOT a status row: 'deleted' is
+-- orthogonal to the workflow (a withdrawn claim still has to remember which state it WAS
+-- in), whereas 'draft' genuinely is one of the states, which is why that one IS a status.
 CREATE TABLE claim (
   id                   INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  reference            VARCHAR(20)   NULL,
   purchased_policy_id  INT UNSIGNED  NOT NULL,
-  description          TEXT          NOT NULL,
-  incident_date        DATE          NOT NULL,
+  incident_location    VARCHAR(255)  NULL,
+  estimated_amount     DECIMAL(12,2) NULL,
+  description          TEXT          NULL,
+  incident_date        DATE          NULL,
   claim_date           TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  status_id            SMALLINT UNSIGNED NOT NULL,  -- submitted/reviewing/approved/rejected
+  status_id            SMALLINT UNSIGNED NOT NULL,  -- draft/submitted/reviewing/approved/rejected
+  note                 TEXT          NULL,
+  is_deleted           BOOLEAN       NOT NULL DEFAULT FALSE,
+  -- `TIMESTAMP NULL DEFAULT NULL`, both words load-bearing: under
+  -- explicit_defaults_for_timestamp = OFF (the MariaDB/XAMPP default) a bare nullable
+  -- TIMESTAMP silently acquires NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
+  -- CURRENT_TIMESTAMP, which would stamp every claim as deleted-now on any UPDATE.
+  deleted_at           TIMESTAMP     NULL DEFAULT NULL,
   CONSTRAINT fk_claim_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_claim_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
+  -- A CHECK cannot contain a subquery, so this compares against the literal id of the
+  -- 'draft' status seeded below (12). Kept in step with utils/statusIds.js's
+  -- getStatusId('claim', 'draft') — if the seed order ever changes, this number must too.
+  CONSTRAINT chk_claim_complete CHECK (
+    status_id = 12 OR (description IS NOT NULL AND incident_date IS NOT NULL)
+  ),
+  UNIQUE KEY uq_claim_reference (reference),
   INDEX idx_claim_pp     (purchased_policy_id),
   INDEX idx_claim_status (status_id),
   INDEX idx_claim_date   (claim_date)
 );
 
 -- ============================================================
--- 10. CLAIM DOCUMENT
+-- 12. CLAIM DOCUMENT
 -- ============================================================
 CREATE TABLE claim_document (
   id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -163,18 +392,39 @@ CREATE TABLE claim_document (
 );
 
 -- ============================================================
--- 11. NOTIFICATION
+-- 13. NOTIFICATION
+--    NOT a fixed message string. A notification is generated by server code (purchase,
+--    claim, admin status change) and must be readable in whatever locale the VIEWER has
+--    active whenever they happen to read it — which may differ from whoever/whatever
+--    locale was active when the row was written. So we store a template key + the
+--    variable values, and render the actual sentence at read time via t(template_key,
+--    params), same mechanism as any other UI string. See docs/BUILD_PLAN.md Task 4.6.
 -- ============================================================
 CREATE TABLE notification (
-  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  user_id     INT UNSIGNED  NOT NULL,
-  message     TEXT          NOT NULL,
-  is_read     BOOLEAN       NOT NULL DEFAULT FALSE,
-  created_at  TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  id           INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id      INT UNSIGNED  NOT NULL,
+  template_key VARCHAR(100)  NOT NULL,   -- e.g. 'claim.approved', 'purchase.confirmed'
+  params       JSON,                      -- e.g. {"purchasedPolicyId": 6, "days": 3}
+  is_read      BOOLEAN       NOT NULL DEFAULT FALSE,
+  created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES `user`(id) ON DELETE CASCADE ON UPDATE CASCADE,
   INDEX idx_notif_user (user_id),
   INDEX idx_notif_read (is_read)
 );
+
+-- ============================================================
+-- 14. SESSION  (server-side session storage)
+--     Written/read by express-mysql-session, not by application SQL.
+--     Sessions live in the database rather than in the Node process's memory so
+--     that a login (and the CSRF secret stored alongside it) survives a server
+--     restart. Column names/types are fixed by the express-mysql-session driver.
+-- ============================================================
+CREATE TABLE IF NOT EXISTS sessions (
+  session_id  VARCHAR(128) COLLATE utf8mb4_bin NOT NULL,
+  expires     INT UNSIGNED NOT NULL,
+  data        MEDIUMTEXT   COLLATE utf8mb4_bin,
+  PRIMARY KEY (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- ============================================================
 -- SEED  — status types & statuses
@@ -195,14 +445,23 @@ INSERT INTO status (status_type_id, name, description) VALUES
   (3, 'submitted', 'Claim submitted, awaiting review'),
   (3, 'reviewing', 'Claim is under review'),
   (3, 'approved',  'Claim approved for payout'),
-  (3, 'rejected',  'Claim was rejected');
+  (3, 'rejected',  'Claim was rejected'),
+  -- Appended rather than inserted in workflow order ON PURPOSE (Task 9.1, D38): every
+  -- seeded claim/purchase/payment row references a status by its literal id, so slotting
+  -- 'draft' in at position 8 would silently repoint all of them. It gets id 12, which is
+  -- also the number chk_claim_complete above hardcodes. Display order is a view concern
+  -- (CLAIM_STATUS_NAMES lists it first); storage order is not.
+  (3, 'draft',     'Claim saved by the customer but not yet submitted');
 
 -- ============================================================
 -- SEED  — policy types
+-- Note: the original seed had these in English only, inconsistent with the rest of
+-- the (Armenian-first) data. name_am/description_am are now the source of truth,
+-- matching every other seeded table; the original English strings become name_en.
 -- ============================================================
-INSERT INTO policy_type (name, description) VALUES
-  ('Auto',     'Vehicle insurance — collision, liability, comprehensive'),
-  ('Health',   'Medical and dental coverage'),
-  ('Life',     'Term and whole-life insurance'),
-  ('Property', 'Home and real-estate coverage'),
-  ('Travel',   'Short-term travel and accident coverage');
+INSERT INTO policy_type (name_am, name_en, name_ru, description_am, description_en, description_ru) VALUES
+  ('Մեքենա',            'Auto',     'Авто',        'Ավտոմեքենայի ապահովագրություն՝ բախում, պատասխանատվություն, համալիր ծածկույթ', 'Vehicle insurance — collision, liability, comprehensive',       'Автострахование: столкновения, ответственность, комплексное покрытие'),
+  ('Առողջություն',    'Health',   'Здоровье',    'Բժշկական և ատամնաբուժական ծածկույթ',                                          'Medical and dental coverage',                                    'Медицинское и стоматологическое покрытие'),
+  ('Կյանք',           'Life',     'Жизнь',       'Ժամկետային և ցմահ կյանքի ապահովագրություն',                                   'Term and whole-life insurance',                                  'Срочное и пожизненное страхование жизни'),
+  ('Գույք',           'Property', 'Имущество',   'Բնակարանի և անշարժ գույքի ապահովագրություն',                                  'Home and real-estate coverage',                                  'Страхование дома и недвижимости'),
+  ('Ճամփորդություն',  'Travel',   'Путешествие', 'Կարճաժամկետ ճամփորդական և պատահարների ապահովագրություն',                      'Short-term travel and accident coverage',                        'Краткосрочное страхование путешествий и несчастных случаев');

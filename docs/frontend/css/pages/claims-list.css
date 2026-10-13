@@ -1,0 +1,22 @@
+/* MY CLAIMS — layout is entirely shared components: .mp-head/.mp-body (base.css, the
+ same head band My Policies uses), .search-row/.search-box/.btn-search (base.css),
+ .claims-card/.claims-table/.table-scroll/.st-* (base.css), .chip-row/.chip-dot
+ (base.css). */
+
+/* "Showing claims for X" (Task 10) — reached via a "Policy's Claims" button elsewhere. */
+.claims-policy-filter {
+    margin-top: 14px;
+    font-size: 14px;
+    color: var(--muted-2);
+}
+
+.claims-policy-filter a {
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+    margin-left: 6px;
+}
+
+.claims-policy-filter a:hover {
+    text-decoration: underline;
+}

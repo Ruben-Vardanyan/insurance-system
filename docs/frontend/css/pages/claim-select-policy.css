@@ -1,0 +1,25 @@
+/* NEW CLAIM, STEP 1 — pick the policy. The head band, grid and card are the shared
+ owned-policy components in base.css; only what makes a card a LINK lives here. */
+.cp-card {
+    text-decoration: none;
+    color: inherit;
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+}
+
+.cp-card:hover,
+.cp-card:focus-visible {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-pop);
+    transform: translateY(-2px);
+    outline: none;
+}
+
+/* Sits where the status pill sits on every other card rendering this component
+ (/my-policies, the claim form) — this list is active-only, so a pill that would
+ always read "Active" is dropped in favour of the one thing actually useful here: the
+ call to act. */
+.cp-arrow {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+}

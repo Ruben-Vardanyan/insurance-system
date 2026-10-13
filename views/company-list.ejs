@@ -1,0 +1,50 @@
+<%
+  // Chip links preserve the current search term, and the search form carries the
+  // active type in a hidden input, so the two filters compose instead of clearing
+  // each other. Filtering is navigation: the URL stays shareable and the back
+  // button works, which a JS-driven chip row would break.
+  const chipHref = (typeId) => {
+    const params = new URLSearchParams();
+    if (search) params.set('q', search);
+    if (typeId) params.set('type', typeId);
+    const query = params.toString();
+    return query ? `/companies?${query}` : '/companies';
+  };
+%>
+<section class="co-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1><%= t('companies.title') %></h1>
+      <p><%= t('companies.subtitle') %></p>
+    </div>
+    <%# GET, so no CSRF token: that belongs on state-changing POSTs only %>
+    <form class="search-row" method="get" action="/companies">
+      <% if (activeTypeId) { %><input type="hidden" name="type" value="<%= activeTypeId %>"><% } %>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('companies.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+    <div class="chip-row">
+      <a class="chip <%= activeTypeId ? '' : 'active' %>" href="<%= chipHref(null) %>"><%= t('companies.allTypes') %></a>
+      <% policyTypes.forEach(type => { %>
+        <a class="chip <%= activeTypeId === type.id ? 'active' : '' %>" href="<%= chipHref(type.id) %>"><%= type.icon %> <%= type.name %></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="page">
+  <div class="wrap">
+    <% if (companies.length === 0) { %>
+      <div class="card co-empty"><%= t('companies.empty') %></div>
+    <% } else { %>
+      <div class="company-grid">
+        <% companies.forEach(company => { %>
+          <%- include('partials/company-card', { company }) %>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</div>

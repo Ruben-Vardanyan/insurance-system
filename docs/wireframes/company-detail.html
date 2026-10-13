@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Cascade Life — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/company-detail.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html" class="active">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap">
+
+    <div class="card co-hero">
+      <div class="co-head">
+        <div class="logo-tile lg"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+        <div class="co-titles">
+          <h1 class="serif">Cascade Life</h1>
+          <div class="co-meta">Active policies: 3</div>
+          <div class="co-tags">
+            <span class="tag">Health</span>
+            <span class="tag">Life</span>
+          </div>
+        </div>
+        <div class="rating-badge lg">★ 8.8</div>
+      </div>
+
+      <div class="co-contact">
+        <a class="co-c-item" href="https://cascadelife.am" rel="noopener noreferrer" target="_blank">🌐 cascadelife.am</a>
+        <a class="co-c-item" href="mailto:support@cascadelife.am">✉️ support@cascadelife.am</a>
+        <a class="co-c-item" href="tel:+37410522200">📞 +374 10 522 200</a>
+      </div>
+    </div>
+
+    <!-- The "At a glance" sidebar was dropped: all three of its rows (active
+         policies, rating, coverage types) restated the hero card directly above.
+         The policy grid takes the full width instead. -->
+    <div class="co-body">
+
+      <div class="co-main">
+        <h2 class="co-sec-title">Policies</h2>
+        <div class="policy-grid">
+          <div class="policy-card">
+            <div class="pc-head">
+              <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+              <div class="pc-titles">
+                <div class="pc-company">Cascade Life · ★ 8.8</div>
+                <div class="pc-name">Individual Plus</div>
+              </div>
+            </div>
+            <div class="type-pill">🏥 Health</div>
+            <div class="pc-stats">
+              <div><div class="s-v">2M AMD</div><div class="s-k">Max Coverage</div></div>
+              <div><div class="s-v">30–365 days</div><div class="s-k">Duration</div></div>
+            </div>
+            <div class="pc-foot">
+              <div class="price">from 55,000 AMD/mo</div>
+              <div class="pc-actions">
+                <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+                <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+              </div>
+            </div>
+          </div>
+          <div class="policy-card">
+            <div class="pc-head">
+              <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+              <div class="pc-titles">
+                <div class="pc-company">Cascade Life · ★ 8.8</div>
+                <div class="pc-name">Family Health</div>
+              </div>
+            </div>
+            <div class="type-pill">🏥 Health</div>
+            <div class="pc-stats">
+              <div><div class="s-v">3M AMD</div><div class="s-k">Max Coverage</div></div>
+              <div><div class="s-v">90–365 days</div><div class="s-k">Duration</div></div>
+            </div>
+            <div class="pc-foot">
+              <div class="price">from 85,000 AMD/mo</div>
+              <div class="pc-actions">
+                <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+                <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+              </div>
+            </div>
+          </div>
+          <div class="policy-card">
+            <div class="pc-head">
+              <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
+              <div class="pc-titles">
+                <div class="pc-company">Cascade Life · ★ 8.8</div>
+                <div class="pc-name">Life Shield</div>
+              </div>
+            </div>
+            <div class="type-pill">💼 Life</div>
+            <div class="pc-stats">
+              <div><div class="s-v">50M AMD</div><div class="s-k">Max Coverage</div></div>
+              <div><div class="s-v">365–7,305 days</div><div class="s-k">Duration</div></div>
+            </div>
+            <div class="pc-foot">
+              <div class="price">from 75,000 AMD/mo</div>
+              <div class="pc-actions">
+                <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+                <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/company-detail.js" defer></script>
+</body>
+</html>

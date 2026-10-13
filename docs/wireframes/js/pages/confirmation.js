@@ -1,5 +1,5 @@
 // confirmation.js
-// TODO: read the purchased_policy id from the query string and GET /api/purchases/:id
-// TODO: fill reference number, dates, coverage and the payment breakdown from the DB —
-//       these must reflect what was actually committed, not what the form posted
-// TODO: "Download PDF" -> GET /api/purchases/:id/document
+// Static content — the real page is server-rendered from what was actually committed by
+// the purchase transaction, not from the form that was posted. No PDF/email: neither is
+// generated anywhere in this project; the reference number is how a customer keeps hold
+// of the purchase.

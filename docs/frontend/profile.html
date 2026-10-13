@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="profile.title">Profile — InsureNow</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <link rel="stylesheet" href="css/pages/profile.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<div class="page">
+    <div class="wrap">
+
+        <div class="card prof-hero">
+            <h1 class="serif">Ruben Vardanyan</h1>
+            <p>rubenvardanyan@example.com · +374 91 123 456</p>
+            <p class="prof-member-since" data-i18n="profile.memberSince" data-i18n-params='{"date":"@date:2025-01-15"}'>
+                Member since January 15, 2025</p>
+        </div>
+
+        <div class="prof-grid">
+
+            <!-- Basic Information: real `user` columns only (Task 10) — Date of Birth/Gender
+                     are dropped here, there is no backing column for either (same "drop it, don't
+                     fake it" call as D6/D25/D34 in docs/BUILD_PLAN.md). Country/City/Address/ID
+                     document are the checkout billing fields, reused rather than re-asked. -->
+            <div class="card">
+                <h2 class="card-title" data-i18n="profile.basicInfo.title">Basic Information</h2>
+                <p class="card-sub" data-i18n="profile.basicInfo.subtitle">Keep your personal details up to date.</p>
+
+                <div class="field-row">
+                    <div class="field">
+                        <label for="pfn" data-i18n="auth.firstName">First Name</label>
+                        <input id="pfn" type="text" value="Ruben"/>
+                    </div>
+                    <div class="field">
+                        <label for="pln" data-i18n="auth.lastName">Last Name</label>
+                        <input id="pln" type="text" value="Vardanyan"/>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="pem" data-i18n="auth.email">Email</label>
+                    <input id="pem" type="email" value="rubenvardanyan@example.com"/>
+                </div>
+                <div class="field">
+                    <label for="pph" data-i18n="auth.phone">Phone Number</label>
+                    <input id="pph" type="tel" value="+374 91 123 456"/>
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="pcountry" data-i18n="checkout.country">Country</label>
+                        <input id="pcountry" type="text" value="Armenia"/>
+                    </div>
+                    <div class="field">
+                        <label for="pcity" data-i18n="checkout.city">City</label>
+                        <input id="pcity" type="text" value="Yerevan"/>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="padr" data-i18n="checkout.address">Address</label>
+                    <input id="padr" type="text" value="Komitas Ave 14, apt. 22"/>
+                </div>
+                <div class="field">
+                    <label for="pid" data-i18n="checkout.idDocument">Passport or ID number</label>
+                    <input id="pid" type="text" value="AN0123456"/>
+                    <p class="field-hint" data-i18n="checkout.idDocumentHint">Passport or national ID number of the
+                        policyholder.</p>
+                </div>
+
+                <button class="btn btn-outline btn-block" data-i18n="profile.saveChanges">Save Changes</button>
+            </div>
+
+            <!-- Notification Preferences: each toggle sits next to a real (hidden) checkbox
+                     (Task 10) — js/main.js keeps the two in sync so the "Save Preferences" button
+                     actually persists something, rather than being purely decorative. -->
+            <div class="card">
+                <h2 class="card-title" data-i18n="profile.preferences.title">Notification Preferences</h2>
+                <p class="card-sub" data-i18n="profile.preferences.subtitle">Choose what updates you'd like to
+                    receive.</p>
+                <div class="pref-row">
+                    <div class="pref-text">
+                        <div class="pref-t" data-i18n="profile.preferences.policyRenewal.title">Policy renewal
+                            reminders
+                        </div>
+                        <div class="pref-d" data-i18n="profile.preferences.policyRenewal.description">Get notified 30,
+                            14, and 7 days before expiry.
+                        </div>
+                    </div>
+                    <button type="button" class="toggle on" data-pref-input="pref-policyRenewal"
+                            aria-label="Policy renewal reminders"
+                            data-i18n-attr="aria-label:profile.preferences.policyRenewal.title"></button>
+                    <input type="checkbox" id="pref-policyRenewal" checked hidden>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-text">
+                        <div class="pref-t" data-i18n="profile.preferences.claimStatus.title">Claim status updates</div>
+                        <div class="pref-d" data-i18n="profile.preferences.claimStatus.description">Be notified when
+                            your claim status changes.
+                        </div>
+                    </div>
+                    <button type="button" class="toggle on" data-pref-input="pref-claimStatus"
+                            aria-label="Claim status updates"
+                            data-i18n-attr="aria-label:profile.preferences.claimStatus.title"></button>
+                    <input type="checkbox" id="pref-claimStatus" checked hidden>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-text">
+                        <div class="pref-t" data-i18n="profile.preferences.paymentConfirmation.title">Payment
+                            confirmations
+                        </div>
+                        <div class="pref-d" data-i18n="profile.preferences.paymentConfirmation.description">Receive a
+                            confirmation after each successful payment.
+                        </div>
+                    </div>
+                    <button type="button" class="toggle on" data-pref-input="pref-paymentConfirmation"
+                            aria-label="Payment confirmations"
+                            data-i18n-attr="aria-label:profile.preferences.paymentConfirmation.title"></button>
+                    <input type="checkbox" id="pref-paymentConfirmation" checked hidden>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-text">
+                        <div class="pref-t" data-i18n="profile.preferences.newPolicyRecommendations.title">New policy
+                            recommendations
+                        </div>
+                        <div class="pref-d" data-i18n="profile.preferences.newPolicyRecommendations.description">
+                            Personalized suggestions based on your profile.
+                        </div>
+                    </div>
+                    <button type="button" class="toggle off" data-pref-input="pref-newPolicyRecommendations"
+                            aria-label="New policy recommendations"
+                            data-i18n-attr="aria-label:profile.preferences.newPolicyRecommendations.title"></button>
+                    <input type="checkbox" id="pref-newPolicyRecommendations" hidden>
+                </div>
+                <div class="pref-row">
+                    <div class="pref-text">
+                        <div class="pref-t" data-i18n="profile.preferences.promotionalOffers.title">Promotional offers
+                        </div>
+                        <div class="pref-d" data-i18n="profile.preferences.promotionalOffers.description">Discounts and
+                            special offers from partner companies.
+                        </div>
+                    </div>
+                    <button type="button" class="toggle off" data-pref-input="pref-promotionalOffers"
+                            aria-label="Promotional offers"
+                            data-i18n-attr="aria-label:profile.preferences.promotionalOffers.title"></button>
+                    <input type="checkbox" id="pref-promotionalOffers" hidden>
+                </div>
+                <button class="btn btn-outline btn-block" data-i18n="profile.preferences.save">Save Preferences</button>
+            </div>
+
+            <!-- Change Password: new in Task 10 — verifies the current password before
+                     accepting a new one, same bcrypt.compare check the login form uses. -->
+            <div class="card prof-password-card">
+                <h2 class="card-title" data-i18n="profile.password.title">Change Password</h2>
+                <p class="card-sub" data-i18n="profile.password.subtitle">Choose a new password for your account.</p>
+
+                <div class="field">
+                    <label for="curpw" data-i18n="profile.password.current">Current Password</label>
+                    <input id="curpw" type="password"/>
+                </div>
+                <!-- Plain sibling .field elements, not a .field-row: these are never meant to sit
+                         side by side, kept single-column at every screen width. -->
+                <div class="field">
+                    <label for="newpw" data-i18n="profile.password.new">New Password</label>
+                    <input id="newpw" type="password"/>
+                </div>
+                <div class="field">
+                    <label for="confirmpw" data-i18n="profile.password.confirm">Confirm New Password</label>
+                    <input id="confirmpw" type="password"/>
+                </div>
+
+                <button class="btn btn-outline" data-i18n="profile.password.title">Change Password</button>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

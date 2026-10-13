@@ -1,0 +1,46 @@
+/* MY POLICIES — a grid of owned-policy cards. The head band, grid and card itself
+   (.mp-head/.mp-body/.mp-grid/.mp-card…) are shared components in base.css since Task
+   9.3 — the new-claim policy picker and the claim form render the same card. Only what
+   this page adds below the card's pills lives here: the end-date / next-payment tiles. */
+
+/* End date / next payment (or, for a non-active policy, its status + when that
+   happened), reusing the app's existing .info-grid/.info-box tiles instead of plain
+   text. auto-fit rather than a fixed column count: a lone box (expired, or an active
+   policy paid in full with no next instalment) fills the row instead of leaving an
+   awkward empty half. */
+.mp-fact-grid { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.mp-fact-grid .info-box { padding: 12px 14px; }
+.mp-fact-grid .v { font-size: 14px; font-weight: 500; }
+
+/* "Available" — the next instalment can be paid right now (within 14 days of its due
+   date). Accent-tinted so it reads as actionable rather than just another fact. */
+.mp-fact-grid .info-box-available { background: var(--accent-l); }
+.mp-fact-grid .info-box-available .k { color: var(--accent); }
+.mp-fact-grid .info-box-available .v { color: var(--accent); font-weight: 600; }
+.mp-fact-sub { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; color: var(--muted-2); }
+
+/* Cancelled takes the Next Payment slot once there's nothing left to pay — red, the same
+   danger language the Cancel Policy button/confirm bar use on the detail page, not the
+   muted gray .status-cancelled uses for its own pill (that turned out to sit too close to
+   .info-box's own default background to read as distinct). flex centers the single word:
+   CSS Grid stretches this box to match the taller End Date box next to it (two lines, k +
+   v), so a plain top-aligned line reads as mostly empty space otherwise. */
+.mp-fact-grid .info-box-cancelling {
+  background: var(--red-l);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.mp-fact-grid .info-box-cancelling .v { color: var(--red); font-weight: 600; }
+
+.pc-actions { display: flex; gap: 10px; margin-top: 4px; }
+.pc-actions .btn { flex: 1; }
+
+@media (max-width: 480px) {
+  .mp-fact-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .mp-fact-grid .info-box:only-child { grid-column: 1 / -1; }
+  .mp-fact-grid .info-box { padding: 8px 10px; }
+  .mp-fact-grid .v { font-size: 12px; }
+  .mp-fact-sub { font-size: 10px; }
+}

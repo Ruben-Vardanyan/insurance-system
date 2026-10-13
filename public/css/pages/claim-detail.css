@@ -1,0 +1,110 @@
+/* CLAIM DETAIL — matched to purchased-policy.css's hero/info-box/actions scale (Task 9.4),
+   the same "smaller card" step-down as /my-policies and /my-policies/:id, rather than this
+   page's own much larger hero (34px h1, 30px padding) it used to carry. */
+.cd-hero { margin-bottom: 18px; padding: 20px; }
+.cd-head { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 6px; }
+.cd-head h1 { font-size: 20px; letter-spacing: -.3px; margin-bottom: 4px; }
+.cd-head > span.status-pill { margin-left: auto; align-self: flex-start; flex-shrink: 0; white-space: nowrap; }
+.cd-ref { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Scoped down from the shared .info-box's 19px/16-18px values, same as purchased-policy's
+   .pp-info — the hero isn't dramatically larger than the /my-policies card next to it. */
+.cd-info { margin-top: 6px; }
+.cd-info .info-box { padding: 12px 14px; }
+.cd-info .k { font-size: 11px; }
+.cd-info .v { font-size: 15px; }
+
+/* Edit + Delete (only the claim's own owner sees this, and only while D41's window is
+   open) — same treatment as purchased-policy's .pp-actions. */
+.cd-actions { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+.cd-actions .btn { border-radius: 999px; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
+.cd-actions .btn-outline { border-width: 1.5px; }
+
+/* Withdrawn notice — admin-only (the owner 404s on a withdrawn claim, D39), replaces the
+   Edit/Delete row entirely rather than sitting alongside it. */
+.cd-withdrawn {
+  margin-top: 18px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: #F1F5F9;
+  color: var(--muted-2);
+  font-size: 14px;
+}
+
+.cd-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+.cd-grid > .card { min-width: 0; }
+
+/* The description, the location/amount facts, an admin note, and the uploaded files list
+   used to just stack with plain margins — with no rule between them, the eye couldn't
+   tell where one sub-section ended and the next began. Fixed by copying the Related
+   Policy card's own recipe: the divider is border-bottom + padding-bottom on the block
+   ABOVE it, never border-top on the one below — .cd-policy already does this before ITS
+   .cd-facts, so .cd-desc (used for both the description and, reused, the reviewer's note)
+   does the same here.
+   .cd-incident-facts itself carries NO extra margin/padding of its own: a first pass added
+   20px there (on top of .kv's own 13px padding), so the divider-to-text gap came out 33px
+   above the facts block but only 13px between rows and 13px+20px=33px below it — every kv
+   row sat off-center relative to its own two dividers even though the row's OWN box model
+   was fine in isolation (confirmed via Chrome DevTools with the reporter: the "wrong" and
+   "right" rows measured an identical 485x50.8 box — proof the asymmetry was in the SPACE
+   AROUND the rows, not the rows themselves). Letting every boundary in this card — around
+   .cd-desc, the facts block, and .cd-files-label — use the same 13px .kv's own padding
+   already uses, rather than a bigger number that only looked like "more breathing room,"
+   makes each row's text sit exactly as far from the divider above as from the divider
+   below, matching the Related Policy card's rows exactly. */
+.cd-desc { font-size: 15px; color: var(--muted-2); line-height: 1.75; padding-bottom: 13px; border-bottom: 1px solid var(--border); }
+.cd-incident-facts .kv:last-child { border-bottom: 1px solid var(--border); }
+.cd-files-label { margin-top: 13px; margin-bottom: 4px; }
+
+.cd-policy { display: flex; align-items: center; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+/* No margin-top: the divider above is .cd-policy's own border-bottom, so the first .kv's
+   own 13px top padding is already the whole gap — matching its 13px bottom padding before
+   the next divider, the same "let .kv's own padding be the only gap" fix applied to the
+   Incident Description card's .cd-incident-facts. */
+.cd-facts { margin-top: 0; }
+
+/* Admin-only card (Task 9, pulled forward from Task 11): spans both columns so it
+   doesn't leave an orphaned half-empty row next to Related Policy. */
+.cd-admin-review { grid-column: 1 / -1; }
+
+/* Who filed this claim — the reviewer had this in the admin queue's own list (adminClaimsList's
+   u.first_name/last_name join) but lost it the moment they opened one claim to act on it.
+   Same divider recipe as the rest of this page: border-bottom + padding-bottom on the
+   block above, no margin — see the big comment on .cd-desc for why. */
+.cd-submitter { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+.cd-submitter-name { font-size: 16px; font-weight: 600; margin-bottom: 3px; }
+.cd-submitter-contact { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 1020px) { .cd-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) {
+  .cd-head { flex-wrap: wrap; }
+  .cd-head > span.status-pill { margin-left: 0; }
+}
+/* base.css collapses .info-grid to 2 columns at 900px (not 700px — purchased-policy.css's
+   own comment on this exact rule explains why 700 was the wrong breakpoint here too). */
+@media (max-width: 900px) {
+  .cd-info .info-box:last-child { grid-column: 1 / -1; }
+}
+
+@media (max-width: 480px) {
+  .cd-hero { padding: 16px; margin-bottom: 14px; }
+  .cd-head { gap: 12px; margin-bottom: 10px; }
+  .cd-head h1 { font-size: 18px; }
+  .cd-ref { font-size: 12px; }
+  .cd-info { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  /* Two-class selectors above outrank base.css's shared phone-scale 1-class rule at equal
+     specificity (a media query adds none) — restated here, same reasoning pp-info gives. */
+  .cd-info .info-box { padding: 10px 12px; }
+  .cd-info .k { font-size: 10px; }
+  .cd-info .v { font-size: 13px; }
+
+  .cd-grid { gap: 14px; }
+  /* No margin-bottom here — .cd-desc's own padding-bottom + border-bottom (above) is
+     already the full gap to whatever comes next, same reasoning as the rest of this
+     card's dividers (see the big comment above .cd-desc). A leftover margin-bottom: 16px
+     used to sit here too, double-spacing this one boundary below 480px only.
+     padding-bottom follows base.css's own phone-scale step-down for .kv (13px -> 10px,
+     "PHONE TYPE SCALE") — the Location/Estimated Amount .kv rows right below already
+     shrink to it, so .cd-desc's own divider gap should match rather than sit 3px taller. */
+  .cd-desc { font-size: 13px; padding-bottom: 10px; }
+}

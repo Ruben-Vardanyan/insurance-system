@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Terms of Service — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/terms-of-service.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap pp-wrap">
+
+    <div class="card pp-hero">
+      <h1 class="serif">Terms of Service</h1>
+      <p>These terms govern your use of InsureNow. By using our platform, you agree to the terms below.</p>
+      <div class="pp-updated">Last updated: January 15, 2025</div>
+    </div>
+
+    <div class="card pp-body">
+
+      <h2 class="pp-h">1. Acceptance of Terms</h2>
+      <p>By creating an account, browsing policies, or purchasing coverage through InsureNow, you agree to be bound by these Terms of Service and our Privacy Policy. If you do not agree, please do not use the platform.</p>
+
+      <h2 class="pp-h">2. Using InsureNow</h2>
+      <p>InsureNow is a marketplace that lets you compare insurance policies from partner companies, calculate premiums, purchase coverage, and submit claims. We are not an insurer ourselves — each policy is issued by the insurance company shown on its details page, and that company is responsible for underwriting and paying claims.</p>
+
+      <h2 class="pp-h">3. Policy Purchases &amp; Payments</h2>
+      <p>When you buy a policy through InsureNow:</p>
+      <ul class="pp-ul">
+        <li>The price shown at checkout is recalculated on our servers immediately before payment — it is never taken as-is from your browser.</li>
+        <li>Payments are processed securely; we never store your full card number.</li>
+        <li>Some policies can be paid monthly, annually, or in one payment, as shown on the policy's detail page.</li>
+      </ul>
+
+      <h2 class="pp-h">4. Claims</h2>
+      <p>You may submit a claim against any active policy you've purchased. Our team reviews claims and responds within 48 hours where possible. Approving or rejecting a claim, and the amount reimbursed, is determined by the terms of that specific policy and the documentation you provide.</p>
+
+      <h2 class="pp-h">5. Cancellations &amp; Refunds</h2>
+      <p>You can cancel most policies from your Policies page:</p>
+      <ul class="pp-ul">
+        <li>Coverage continues until the end of whatever period you've already paid for.</li>
+        <li>Cancelling stops future payments — it does not retroactively refund periods already covered.</li>
+        <li>Some policies allow a refund within 14 days of purchase if no claim has been made; check the policy's terms.</li>
+      </ul>
+
+      <h2 class="pp-h">6. Limitation of Liability</h2>
+      <p>InsureNow provides the platform connecting you with insurance companies but is not a party to the insurance contract itself. To the extent permitted by law, InsureNow is not liable for an insurance company's decision to approve, reduce, or reject a claim.</p>
+
+      <h2 class="pp-h">7. Changes to These Terms</h2>
+      <p>We may update these terms from time to time. Continuing to use InsureNow after a change means you accept the updated terms. Material changes will be announced on this page.</p>
+
+      <h2 class="pp-h">8. Contact Us</h2>
+      <p>Questions about these terms? Reach out through our Contact page or email legal@insurenow.am.</p>
+
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/terms-of-service.js" defer></script>
+</body>
+</html>

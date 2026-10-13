@@ -1,0 +1,81 @@
+<div class="page">
+  <div class="wrap conf-wrap">
+
+    <div class="card conf-hero">
+      <div class="conf-check">✓</div>
+      <h1 class="serif"><%= t('checkout.confirmedTitle') %></h1>
+      <%# No email claim: nothing in this project sends one, and the reference below is
+          how a customer actually keeps hold of the purchase. %>
+      <p><%= t('checkout.confirmedSubtitle') %></p>
+      <div class="conf-ref">
+        <div class="ref-k"><%= t('checkout.policyReference') %></div>
+        <div class="ref-v"><%= purchase.reference %></div>
+      </div>
+
+      <%# Inside the hero, not in a row of its own below it. "Download PDF" was dropped
+          (nothing generates one), which left this as a lone half-width cell in a
+          two-column grid — an orphan pinned to the left. It belongs here anyway: it is
+          the single next step, and it sits where the eye already is after the reference. %>
+      <div class="conf-cta">
+        <a class="btn btn-primary btn-lg" href="/dashboard"><%= t('checkout.goToDashboard') %></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="conf-policy">
+        <div class="logo-tile">
+          <% if (policy.company.logoUrl) { %>
+            <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+          <% } else { %>
+            <%= policy.company.initial %>
+          <% } %>
+        </div>
+        <div>
+          <div class="cp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+          <h2 class="cp-title"><%= policy.title %></h2>
+        </div>
+      </div>
+      <div class="type-pill"><%= policy.typeIcon %> <%= policy.typeName %></div>
+
+      <div class="info-grid conf-info">
+        <div class="info-box"><div class="k"><%= t('checkout.status') %></div><div class="v green">● <%= purchase.statusLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('checkout.startDate') %></div><div class="v"><%= order.startDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('checkout.endDate') %></div><div class="v"><%= order.endDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('checkout.duration') %></div><div class="v"><%= order.durationLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('policy.maxCoverage') %></div><div class="v"><%= policy.maxCoverage %></div></div>
+        <%# Fixed service promise, the same for every policy — not a column, and not
+            derived from one. Stated once here in the locale files. %>
+        <div class="info-box"><div class="k"><%= t('checkout.claimResponse') %></div><div class="v"><%= t('checkout.claimResponseValue') %></div></div>
+      </div>
+
+      <div class="conf-pay">
+        <div class="kv">
+          <span class="k"><%= t('checkout.paymentMethod') %></span>
+          <span class="v"><%= purchase.paymentMethodLabel %><% if (purchase.provider) { %> · <%= purchase.provider %><% } %><% if (purchase.cardMask) { %> · <%= purchase.cardMask %><% } %></span>
+        </div>
+        <div class="kv"><span class="k"><%= t('checkout.paymentDate') %></span><span class="v"><%= purchase.paymentDateLabel %></span></div>
+
+        <% if (order.showDiscount) { %>
+          <div class="kv"><span class="k"><%= t('detail.calc.step.beforeDiscount') %></span><span class="v"><%= order.subtotalLabel %></span></div>
+          <div class="kv"><span class="k"><%= t('detail.calc.step.discountWithPercent', { percent: order.discountPercent }) %></span><span class="v green"><%= order.discountLabel %></span></div>
+        <% } %>
+
+        <div class="kv"><span class="k"><%= t('checkout.totalForTerm') %></span><span class="v"><%= order.totalLabel %></span></div>
+
+        <% if (order.periodAmountLabel) { %>
+          <div class="kv">
+            <span class="k"><%= order.periodLabel %></span>
+            <span class="v"><%= order.periodAmountLabel %> <small class="os-count">× <%= order.periodCount %></small></span>
+          </div>
+        <% } %>
+
+        <div class="kv"><span class="k"><%= t('checkout.paidToday') %></span><span class="v accent"><%= purchase.paidAmountLabel %></span></div>
+
+        <% if (order.nextPaymentDateLabel) { %>
+          <div class="kv"><span class="k"><%= t('checkout.nextPayment') %></span><span class="v"><%= order.nextPaymentDateLabel %></span></div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+</div>

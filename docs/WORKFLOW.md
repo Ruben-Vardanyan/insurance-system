@@ -7,11 +7,15 @@ How to feed the build plan to Claude Code, task by task, without the sessions dr
 ## 1. File placement
 
 ```
-CLAUDE.md              ← loaded automatically EVERY session
-docs/BUILD_PLAN.md     ← the full plan, read on demand
-docs/WORKFLOW.md       ← this file
-docs/wireframes/*.html ← UI reference
-docs/db/*.sql          ← schema and seed data
+CLAUDE.md               ← loaded automatically EVERY session
+docs/BUILD_PLAN.md      ← the full plan, read on demand
+docs/WORKFLOW.md        ← this file
+docs/AUTH.md            ← auth/session/CSRF architecture, written up after Task 4
+docs/TRANSACTIONS.md    ← every multi-table write, written up after Task 8
+docs/TECH_STACK.md      ← plain-language explanation of every dependency
+docs/wireframes/*.html  ← UI reference
+docs/db/*.sql           ← schema and seed data
+docs/db/*.dbml          ← same schema, dbdiagram.io format
 ```
 
 The distinction matters: **`CLAUDE.md` loads automatically, `BUILD_PLAN.md` does not.**

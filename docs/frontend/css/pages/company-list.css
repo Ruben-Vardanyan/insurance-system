@@ -1,0 +1,9 @@
+/* COMPANY LIST */
+.co-head {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 26px;
+}
+
+/* .company-grid, .company-card and .cc-* moved to base.css — the home page renders
+ the same card through views/partials/company-card.ejs. */

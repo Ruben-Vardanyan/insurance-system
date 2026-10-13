@@ -1,0 +1,206 @@
+<%#
+  Policy browse (Task 5.3). Locals from controllers/policyController.js#listPolicies:
+    search, activeTypeId, policyTypes[], priceMin, priceMax, priceMinLabel, priceMaxLabel,
+    minPrice, maxPrice, coverage[], minRating, duration[], policies[], totalCount, page,
+    totalPages. (No company filter — removed after review; companies still shown per-card.)
+
+  Price range is the one place on this page with real client-side JS (public/js/pages/
+  policy-browse.js): two number inputs are the values that actually submit, plus a
+  dual-handle range slider kept in sync with them purely for dragging convenience. The
+  slider's own two <input type="range"> carry no name and never submit themselves.
+
+  TWO forms, not one spanning the whole page: body has `display:flex; flex-direction:
+  column` (base.css) so .browse-head/.browse-body stay direct flex children for the
+  sticky footer to work — wrapping them both in one outer <form> would turn that form
+  into the flex child instead, and .browse-body's `flex:1` would stop doing anything.
+  Instead each form REPLACES an existing wireframe element in place (search-row, and
+  the filters aside), exactly like company-list.ejs's search-row already does — no new
+  box is introduced into the flex chain. Each form carries hidden inputs mirroring the
+  other's current state, so submitting either one applies the full combined filter set.
+  Type chips and the pager stay plain <a> links (immediate navigation, no submit wait),
+  built by buildHref() below, generalized from company-list.ejs's chipHref.
+
+  Coverage bucket boundaries put the shared edge in the LOWER bucket (up to 1M is <=1M,
+  10M+ is >10M), mirroring the boundary convention the task spec itself gives for
+  duration (short-term <=90, multi-year >365). See docs/BUILD_PLAN.md Task 5.3, D13.
+
+  The wireframe's "…" pager truncation is dropped (D18): totalPages is 1-2 against the
+  real seed, so a truncating sliding window has no case to actually exercise here.
+%>
+<%
+  const buildHref = (overrides = {}) => {
+    const state = {
+      q: search, type: activeTypeId,
+      minPrice, maxPrice, coverage, minRating, duration, page: null,
+      ...overrides,
+    };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.type) params.set('type', state.type);
+    if (state.minPrice) params.set('minPrice', state.minPrice);
+    if (state.maxPrice) params.set('maxPrice', state.maxPrice);
+    (state.coverage || []).forEach(v => params.append('coverage', v));
+    if (state.minRating) params.set('minRating', state.minRating);
+    (state.duration || []).forEach(v => params.append('duration', v));
+    if (state.page) params.set('page', state.page);
+    const qs = params.toString();
+    return qs ? `/policies?${qs}` : '/policies';
+  };
+%>
+<section class="browse-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1><%= t('browse.title') %></h1>
+      <p><%= t('browse.subtitle') %></p>
+    </div>
+    <%# GET, so no CSRF token — same reasoning as company-list.ejs's search form. Hidden
+        inputs mirror every aside filter so a plain "Search" doesn't drop them. %>
+    <form class="search-row" method="get" action="/policies">
+      <% if (activeTypeId) { %><input type="hidden" name="type" value="<%= activeTypeId %>"><% } %>
+      <% if (minPrice) { %><input type="hidden" name="minPrice" value="<%= minPrice %>"><% } %>
+      <% if (maxPrice) { %><input type="hidden" name="maxPrice" value="<%= maxPrice %>"><% } %>
+      <% coverage.forEach(v => { %><input type="hidden" name="coverage" value="<%= v %>"><% }) %>
+      <% if (minRating) { %><input type="hidden" name="minRating" value="<%= minRating %>"><% } %>
+      <% duration.forEach(v => { %><input type="hidden" name="duration" value="<%= v %>"><% }) %>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('browse.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+    <div class="chip-row">
+      <a class="chip <%= activeTypeId ? '' : 'active' %>" href="<%= buildHref({ type: null }) %>"><%= t('companies.allTypes') %></a>
+      <% policyTypes.forEach(type => { %>
+        <a class="chip <%= activeTypeId === type.id ? 'active' : '' %>" href="<%= buildHref({ type: type.id }) %>"><%= type.icon %> <%= type.name %></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<div class="browse-body">
+  <div class="wrap browse-grid">
+
+    <%#
+      .filters-wrap is the actual grid item .browse-grid lays out (same role .filters
+      alone used to play) — the toggle button and the form live INSIDE it in normal
+      block flow. That matters: .browse-grid's `gap` sits between grid items, and does
+      NOT collapse around a zero-height collapsed child — three direct grid items
+      (toggle / form / results) would leave a fixed dead gap above AND below the
+      collapsed form regardless of its own height. One wrapper item avoids that; the
+      toggle-to-form spacing below is a normal margin instead, which has no such issue.
+
+      Hidden above 1020px (.filters is always visible there) — shown only at the same
+      breakpoint .browse-grid already collapses to one column at, so the panel starts
+      collapsed instead of dumping its full height above the results. Toggles the
+      "open" class on #filtersPanel; see policy-browse.js.
+    %>
+    <div class="filters-wrap">
+      <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="false" aria-controls="filtersPanel">
+        <span><%= t('filters.title') %></span>
+        <svg class="filters-toggle-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+    <%# GET, so no CSRF token. Hidden q/type mirror the search form's current state so
+        "Apply Filters" (or a rating button) doesn't drop a search term or type chip. %>
+    <form class="filters" id="filtersPanel" method="get" action="/policies">
+      <% if (search) { %><input type="hidden" name="q" value="<%= search %>"><% } %>
+      <% if (activeTypeId) { %><input type="hidden" name="type" value="<%= activeTypeId %>"><% } %>
+      <% if (minRating) { %><input type="hidden" name="minRating" value="<%= minRating %>"><% } %>
+
+      <h2 class="f-title"><%= t('filters.title') %></h2>
+      <div class="f-count"><%= t('filters.count', { count: totalCount }) %></div>
+
+      <%
+        const curMinPrice = minPrice || priceMin;
+        const curMaxPrice = maxPrice || priceMax;
+      %>
+      <div class="f-group">
+        <div class="f-head"><span><%= t('filters.priceRange') %></span><a class="f-clear" href="<%= buildHref({ minPrice: null, maxPrice: null }) %>"><%= t('filters.clear') %></a></div>
+        <%#
+          Number inputs are the values that actually submit (name="minPrice"/"maxPrice").
+          The two range inputs below carry NO name — they're a pure client-side dragging
+          aid, kept in sync with the number inputs by policy-browse.js (data-role hooks),
+          and never themselves reach the server. Typing a number or dragging a handle
+          both just update this same local state; nothing is sent until "Apply Filters"
+          (or Enter) submits the form, same as every other filter on this page.
+        %>
+        <div class="price-inputs">
+          <input class="price-num" type="number" name="minPrice" data-role="price-num-min"
+                 min="<%= priceMin %>" max="<%= priceMax %>" step="1000" value="<%= curMinPrice %>">
+          <span class="price-sep">–</span>
+          <input class="price-num" type="number" name="maxPrice" data-role="price-num-max"
+                 min="<%= priceMin %>" max="<%= priceMax %>" step="1000" value="<%= curMaxPrice %>">
+        </div>
+        <div class="dual-range" data-price-range>
+          <div class="dual-range-track"></div>
+          <div class="dual-range-fill" data-role="price-fill"></div>
+          <input class="dual-range-input" type="range" data-role="price-range-min"
+                 min="<%= priceMin %>" max="<%= priceMax %>" step="1000" value="<%= curMinPrice %>">
+          <input class="dual-range-input" type="range" data-role="price-range-max"
+                 min="<%= priceMin %>" max="<%= priceMax %>" step="1000" value="<%= curMaxPrice %>">
+        </div>
+        <div class="f-range-labels"><span><%= priceMinLabel %></span><span><%= priceMaxLabel %></span></div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span><%= t('filters.coverageAmount') %></span><a class="f-clear" href="<%= buildHref({ coverage: [] }) %>"><%= t('filters.clear') %></a></div>
+        <label class="check f-check"><input type="checkbox" name="coverage" value="upto1m" <%= coverage.includes('upto1m') ? 'checked' : '' %>/> <%= t('filters.coverageUpTo1M') %></label>
+        <label class="check f-check"><input type="checkbox" name="coverage" value="1m10m" <%= coverage.includes('1m10m') ? 'checked' : '' %>/> <%= t('filters.coverage1mTo10m') %></label>
+        <label class="check f-check"><input type="checkbox" name="coverage" value="10mplus" <%= coverage.includes('10mplus') ? 'checked' : '' %>/> <%= t('filters.coverage10mPlus') %></label>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span><%= t('filters.minRating') %></span><a class="f-clear" href="<%= buildHref({ minRating: null }) %>"><%= t('filters.clear') %></a></div>
+        <%# Links, not submit buttons. As <button name="minRating"> they carried the value
+            ONLY when they were themselves the submitter, so submitting this form any other
+            way (the Filter button, or Enter in a price field) silently dropped an active
+            rating. As links they apply immediately — same behaviour as before — and the
+            value now rides along in the hidden mirror above like q/type do. %>
+        <div class="rating-row">
+          <% [7, 8, 9].forEach(r => { %>
+            <a class="rating-btn <%= minRating === r ? 'active' : '' %>" href="<%= buildHref({ minRating: r }) %>">★ <%= r %>+</a>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="f-group">
+        <div class="f-head"><span><%= t('filters.duration') %></span><a class="f-clear" href="<%= buildHref({ duration: [] }) %>"><%= t('filters.clear') %></a></div>
+        <label class="check f-check"><input type="checkbox" name="duration" value="short" <%= duration.includes('short') ? 'checked' : '' %>/> <%= t('filters.durationShort') %></label>
+        <label class="check f-check"><input type="checkbox" name="duration" value="annual" <%= duration.includes('annual') ? 'checked' : '' %>/> <%= t('filters.durationAnnual') %></label>
+        <label class="check f-check"><input type="checkbox" name="duration" value="multi" <%= duration.includes('multi') ? 'checked' : '' %>/> <%= t('filters.durationMulti') %></label>
+      </div>
+
+      <%# Sticks to the bottom of the viewport while any part of the filter panel is
+          still in view, so Filter/Clear stay reachable without scrolling the sidebar
+          all the way down — see .filters-actions in policy-browse.css. %>
+      <div class="filters-actions">
+        <button class="btn btn-primary btn-block" type="submit"><%= t('filters.apply') %></button>
+        <a class="btn btn-outline btn-block f-reset" href="/policies"><%= t('filters.reset') %></a>
+      </div>
+    </form>
+    </div>
+
+    <div>
+      <% if (policies.length === 0) { %>
+        <div class="card co-empty"><%= t('browse.empty') %></div>
+      <% } else { %>
+        <div class="policy-grid">
+          <% policies.forEach(policy => { %>
+            <%- include('partials/policy-card', { policy }) %>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <% if (totalPages > 1) { %>
+        <nav class="pager">
+          <% if (page > 1) { %><a class="pg" href="<%= buildHref({ page: page - 1 }) %>">←</a><% } %>
+          <% for (let n = 1; n <= totalPages; n++) { %>
+            <a class="pg <%= n === page ? 'active' : '' %>" href="<%= buildHref({ page: n }) %>"><%= n %></a>
+          <% } %>
+          <% if (page < totalPages) { %><a class="pg" href="<%= buildHref({ page: page + 1 }) %>">→</a><% } %>
+        </nav>
+      <% } %>
+    </div>
+
+  </div>
+</div>

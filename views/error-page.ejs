@@ -1,0 +1,12 @@
+<div class="page ep-page">
+  <div class="wrap ep-wrap">
+    <%# aria-hidden: same reasoning as not-found.ejs's 404 -- the digits are decoration,
+        and the status is already on the response itself. %>
+    <div class="ep-code serif" aria-hidden="true"><%= statusCode %></div>
+    <h1 class="ep-title"><%= title %></h1>
+    <%# Unlike 404 (nothing more to say beyond "this doesn't exist"), the message here IS
+        real content -- what specifically went wrong, e.g. a rejected form value -- so it
+        gets its own line rather than being dropped for the same minimalism 404 uses. %>
+    <% if (message) { %><p class="ep-message"><%= message %></p><% } %>
+  </div>
+</div>

@@ -1,0 +1,170 @@
+<div class="page">
+  <div class="wrap">
+
+    <%# One-shot notice from claimController.js's claimDetail (?locked=1): the edit the
+        customer just tried to save was rejected because an admin changed this claim's
+        status first. Same top-of-page .form-error every other page in the app uses for a
+        whole-page problem, just spelling "notice" since it's informational, not a mistake
+        the customer made. %>
+    <% if (typeof notice !== 'undefined' && notice) { %>
+      <p class="form-error"><%= notice %></p>
+    <% } %>
+
+    <%#
+      These three boxes used to mirror the POLICY's own dates/duration/coverage — fields
+      that already have a home in the "Related Policy" card below, and don't exist as
+      columns on `claim` at all in the case of "Duration"/"Claim Response". Fixed to show
+      the CLAIM's own fields instead (design question #2, CLAUDE.md — resolved, see
+      decision D36, Task 9). Status now sits in the head row next to the title, matching
+      purchased-policy.ejs's .pp-head — so the three info boxes below are the OTHER
+      headline facts (Incident Date / Submitted / Policy), not a repeat of the pill.
+    %>
+    <div class="card cd-hero">
+      <div class="cd-head">
+        <div>
+          <h1 class="serif"><%= t('claims.detail.title') %></h1>
+          <div class="cd-ref"><%= claim.reference || ('#' + claim.id) %></div>
+        </div>
+        <span class="status-pill status-<%= claim.statusName %>"><%= claim.statusLabel %></span>
+      </div>
+
+      <div class="info-grid cd-info">
+        <div class="info-box"><div class="k"><%= t('claims.new.incidentDate') %></div><div class="v"><%= claim.incidentDateLabel || '—' %></div></div>
+        <div class="info-box"><div class="k"><%= t('claims.columns.submitted') %></div><div class="v"><%= claim.submittedDateLabel %></div></div>
+        <div class="info-box"><div class="k"><%= t('claims.columns.policy') %></div><div class="v"><%= claim.relatedPolicy.name %></div></div>
+      </div>
+
+      <%# A deleted claim never reaches this page any more — claimController.js's
+          claimDetail 404s it for everyone, admin included, so there is no "deleted"
+          branch here to render (a claim.isDeleted view-model field no longer exists). %>
+      <% if (claim.canManage) { %>
+        <%# Draft-only, sits ABOVE the actions. Reuses .cd-withdrawn's neutral palette
+            (same one .status-draft already uses) rather than inventing a new style. %>
+        <% if (claim.statusName === 'draft') { %>
+          <div class="cd-withdrawn"><%= t('claims.detail.draftNotice') %></div>
+        <% } %>
+        <div class="cd-actions">
+          <a class="btn btn-outline" href="/claims/<%= claim.id %>/edit"><%= t('claims.detail.edit') %></a>
+          <%- include('partials/claim-delete', { claim, csrfToken, t }) %>
+        </div>
+      <% } %>
+      <%# .claim-delete-confirm (inside the partial above) is a full-width bar once shown,
+          so it renders fine as a flex child of .cd-actions alongside the two buttons. %>
+    </div>
+
+    <div class="cd-grid">
+
+      <div class="card">
+        <div class="card-label"><%= t('claims.detail.incidentDescription') %></div>
+        <p class="cd-desc"><%= claim.description %></p>
+
+        <% if (claim.incidentLocation || claim.estimatedAmountLabel) { %>
+          <div class="cd-facts cd-incident-facts">
+            <% if (claim.incidentLocation) { %>
+              <div class="kv"><span class="k"><%= t('claims.detail.location') %></span><span class="v"><%= claim.incidentLocation %></span></div>
+            <% } %>
+            <% if (claim.estimatedAmountLabel) { %>
+              <div class="kv"><span class="k"><%= t('claims.columns.estimatedAmount') %></span><span class="v"><%= claim.estimatedAmountLabel %></span></div>
+            <% } %>
+          </div>
+        <% } %>
+
+        <% if (claim.note) { %>
+          <div class="card-label cd-files-label"><%= t('claims.detail.noteFromReviewer') %></div>
+          <p class="cd-desc"><%= claim.note %></p>
+        <% } %>
+
+        <div class="card-label cd-files-label"><%= t('claims.new.uploadedFiles') %></div>
+        <% if (claim.documents.length === 0) { %>
+          <p class="co-empty"><%= t('claims.detail.noFiles') %></p>
+        <% } %>
+        <% claim.documents.forEach(doc => { %>
+          <div class="file-row">
+            <div class="file-thumb"><% if (doc.isImage) { %><img src="<%= doc.previewUrl %>" alt=""><% } else { %><%= doc.icon %><% } %></div>
+            <div class="file-meta">
+              <div class="file-name" title="<%= doc.fileName %>"><span class="file-name-base"><%= doc.fileNameParts.base %></span><span class="file-name-ext"><%= doc.fileNameParts.ext %></span></div>
+              <div class="file-sub"><%= doc.summary %></div>
+            </div>
+            <div class="file-actions">
+              <a class="link-btn" href="/claims/<%= claim.id %>/documents/<%= doc.id %>"><%= t('claims.detail.download') %></a>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="card">
+        <div class="card-label"><%= t('claims.new.relatedPolicy') %></div>
+
+        <div class="cd-policy">
+          <div class="logo-tile">
+            <% if (claim.relatedPolicy.company.logoUrl) { %>
+              <img src="<%= claim.relatedPolicy.company.logoUrl %>" alt="<%= claim.relatedPolicy.company.name %>">
+            <% } else { %>
+              <%= claim.relatedPolicy.company.initial %>
+            <% } %>
+          </div>
+          <div>
+            <div class="rp-company"><%= claim.relatedPolicy.company.name %> · ★ <%= claim.relatedPolicy.company.rating %></div>
+            <div class="rp-name"><%= claim.relatedPolicy.name %></div>
+            <div class="type-pill"><%= claim.relatedPolicy.typePill.icon %> <%= claim.relatedPolicy.typePill.label %></div>
+          </div>
+        </div>
+
+        <%# Discount (5%) / Claimed Amount dropped: same reasoning as decision D25,
+            applied here for consistency -- neither has a backing column. %>
+        <div class="cd-facts">
+          <div class="kv"><span class="k"><%= t('checkout.policyReference') %></span><span class="v"><%= claim.relatedPolicy.policyNumber %></span></div>
+          <div class="kv"><span class="k"><%= t('claims.detail.policyStatus') %></span><span class="v"><span class="status-pill status-<%= claim.relatedPolicy.statusName %>"><%= claim.relatedPolicy.status %></span></span></div>
+          <div class="kv"><span class="k"><%= t('policy.maxCoverage') %></span><span class="v"><%= claim.relatedPolicy.maxCoverage %></span></div>
+          <div class="kv"><span class="k"><%= t('claims.detail.validUntil') %></span><span class="v"><%= claim.relatedPolicy.validUntil %></span></div>
+        </div>
+      </div>
+
+      <% if (isAdmin && claim.statusName === 'draft') { %>
+        <%# A draft was never submitted for review — 'draft' isn't one of
+            claimStatusOptions either, so the select below would silently default to
+            whatever option the browser picks first if this form rendered here. %>
+        <div class="card cd-admin-review">
+          <div class="card-label"><%= t('claims.detail.adminReview') %></div>
+          <div class="cd-submitter">
+            <label class="form-label"><%= t('claims.detail.submittedBy') %></label>
+            <div class="cd-submitter-name"><%= claim.customer.name %></div>
+            <div class="cd-submitter-contact"><%= claim.customer.email %> · <%= claim.customer.phone %></div>
+            <% if (claim.customer.address) { %><div class="cd-submitter-contact"><%= claim.customer.address %></div><% } %>
+            <% if (claim.customer.idDocumentNumber) { %><div class="cd-submitter-contact"><%= t('checkout.idDocument') %>: <%= claim.customer.idDocumentNumber %></div><% } %>
+          </div>
+          <div class="cd-withdrawn"><%= t('claims.detail.draftNoticeAdmin') %></div>
+        </div>
+      <% } else if (isAdmin) { %>
+        <div class="card cd-admin-review">
+          <div class="card-label"><%= t('claims.detail.adminReview') %></div>
+          <div class="cd-submitter">
+            <label class="form-label"><%= t('claims.detail.submittedBy') %></label>
+            <div class="cd-submitter-name"><%= claim.customer.name %></div>
+            <div class="cd-submitter-contact"><%= claim.customer.email %> · <%= claim.customer.phone %></div>
+            <% if (claim.customer.address) { %><div class="cd-submitter-contact"><%= claim.customer.address %></div><% } %>
+            <% if (claim.customer.idDocumentNumber) { %><div class="cd-submitter-contact"><%= t('checkout.idDocument') %>: <%= claim.customer.idDocumentNumber %></div><% } %>
+          </div>
+          <form method="post" action="/admin/claims/<%= claim.id %>/status">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <div class="field">
+              <label for="status"><%= t('checkout.status') %></label>
+              <select id="status" name="status">
+                <% claimStatusOptions.forEach(option => { %>
+                  <option value="<%= option.name %>" <%= option.name === claim.statusName ? 'selected' : '' %>><%= option.label %></option>
+                <% }) %>
+              </select>
+            </div>
+            <div class="field">
+              <label for="note"><%= t('claims.detail.noteLabel') %></label>
+              <textarea id="note" name="note" placeholder="<%= t('claims.detail.notePlaceholder') %>"><%= claim.note || '' %></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit"><%= t('claims.detail.updateClaim') %></button>
+          </form>
+        </div>
+      <% } %>
+
+    </div>
+
+  </div>
+</div>

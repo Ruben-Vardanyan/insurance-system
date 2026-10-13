@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="checkout.confirmationTitle">Confirmation — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="manifest" href="icons/site.webmanifest"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<link rel="stylesheet" href="css/pages/confirmation.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<div id="site-header"></div>
+
+<!-- The receipt for confirmation.html?id=<purchase id>, read back from what checkout saved
+	 (js/pages/confirmation.js) — never re-priced, same rule as the live GET
+	 /purchase/:id/confirmation. Only the purchase's own customer can open it. -->
+<div class="page">
+	<div class="wrap conf-wrap" id="confRoot"></div>
+</div>
+
+<!-- No #site-footer: the live confirmation renders without one (hideFooter). -->
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/calc-config.js"></script>
+<script src="js/purchase-dates.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/main.js"></script>
+<script src="js/pages/confirmation.js"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<%# No wireframe reference exists for this page (docs/BUILD_PLAN.md Task 10 adds it new) —
+    it reuses the dashboard's own notification-row language (.nt-row/.nt-dot, promoted to
+    base.css) and the .mp-head/.pager shapes already established by /my-policies and
+    /policies rather than inventing a new visual style. %>
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1><%= t('notifications.title') %></h1>
+      <p><%= t('notifications.subtitle', { count: totalCount }) %></p>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <div class="card">
+      <% if (notifications.length === 0) { %>
+        <p class="co-empty"><%= t('notifications.empty') %></p>
+      <% } else { %>
+        <% notifications.forEach(n => { %>
+          <div class="nt-row <%= n.isRead ? 'is-read' : '' %>">
+            <span class="nt-dot"></span>
+            <div class="nt-body">
+              <div class="nt-msg"><%= n.message %></div>
+              <div class="nt-when"><%= n.whenLabel %></div>
+            </div>
+            <% if (!n.isRead) { %>
+              <form method="post" action="/notifications/<%= n.id %>/read" class="nt-read-form">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="returnTo" value="<%= originalUrl %>">
+                <button type="submit" class="nt-read-btn"><%= t('notifications.markRead') %></button>
+              </form>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } %>
+    </div>
+
+    <% if (totalPages > 1) { %>
+      <nav class="pager">
+        <% if (page > 1) { %><a class="pg" href="/notifications?page=<%= page - 1 %>">←</a><% } %>
+        <% for (let n = 1; n <= totalPages; n++) { %>
+          <a class="pg <%= n === page ? 'active' : '' %>" href="/notifications?page=<%= n %>"><%= n %></a>
+        <% } %>
+        <% if (page < totalPages) { %><a class="pg" href="/notifications?page=<%= page + 1 %>">→</a><% } %>
+      </nav>
+    <% } %>
+
+  </div>
+</div>

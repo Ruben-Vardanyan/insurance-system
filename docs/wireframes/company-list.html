@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Insurance Companies</title>
+<title>Insurance Companies — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
 <link rel="stylesheet" href="css/base.css"/>
 <link rel="stylesheet" href="css/pages/company-list.css"/>
 </head>
@@ -13,15 +18,54 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="index.html">InsureNow</a>
+
     <div class="nav-links">
       <a href="policy-browse.html">Policies</a>
-      <a href="company-list.html" class="active">Companies</a>
-      <a href="#">Language (EN)</a>
+      <a href="company-list.html">Companies</a>
     </div>
+
     <div class="nav-actions">
-      <a class="btn btn-light" href="login.html">Log In</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
     </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
 </nav>
 
 <section class="co-head">
@@ -30,20 +74,23 @@
       <h1>Insurance Companies</h1>
       <p>Browse and compare Armenia's top insurance providers.</p>
     </div>
-    <div class="search-row">
+    <!-- GET, so no CSRF token: that belongs on state-changing POSTs only -->
+    <form class="search-row" method="get" action="company-list.html">
       <div class="search-box">
         <span>🔍</span>
-        <input type="text" placeholder="Search company"/>
+        <input type="text" name="q" placeholder="Search company"/>
       </div>
-      <button class="btn-search">Search</button>
-    </div>
+      <button class="btn-search" type="submit">Search</button>
+    </form>
+    <!-- Chips are links, not buttons: filtering is navigation, so the URL stays
+         shareable and the back button works. -->
     <div class="chip-row">
-      <button class="chip active">All Types</button>
-      <button class="chip">🚗 Auto</button>
-      <button class="chip">🏥 Health</button>
-      <button class="chip">🏠 Property</button>
-      <button class="chip">✈️ Travel</button>
-      <button class="chip">💼 Life</button>
+      <a class="chip active" href="company-list.html">All Types</a>
+      <a class="chip" href="company-list.html">🚗 Auto</a>
+      <a class="chip" href="company-list.html">🏥 Health</a>
+      <a class="chip" href="company-list.html">💼 Life</a>
+      <a class="chip" href="company-list.html">🏠 Property</a>
+      <a class="chip" href="company-list.html">✈️ Travel</a>
     </div>
   </div>
 </section>
@@ -51,88 +98,54 @@
 <div class="page">
   <div class="wrap">
     <div class="company-grid">
-      <div class="company-card">
+      <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🏛</div>
+          <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
           <div class="rating-badge">★ 9.2</div>
         </div>
         <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
+        <div class="cc-meta">Active policies: 3</div>
+        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
+      </a>
+      <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
-        <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
-        <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
-      </div>
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🟢</div>
+          <div class="logo-tile"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
           <div class="rating-badge">★ 8.8</div>
         </div>
-        <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
         <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
-        <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
-      </div>
-      <div class="company-card">
+        <div class="cc-meta">Active policies: 3</div>
+        <div class="cc-tags"><span class="tag">Health</span><span class="tag">Life</span></div>
+      </a>
+      <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🏛</div>
-          <div class="rating-badge">★ 9.2</div>
-        </div>
-        <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🟢</div>
-          <div class="rating-badge">★ 8.8</div>
+          <div class="logo-tile"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
+          <div class="rating-badge">★ 8.5</div>
         </div>
         <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
+        <div class="cc-meta">Active policies: 2</div>
         <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
+      </a>
+      <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🟢</div>
-          <div class="rating-badge">★ 8.8</div>
+          <div class="logo-tile"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
+          <div class="rating-badge">★ 8.1</div>
         </div>
-        <div class="cc-name">Shield Armenia</div>
-        <div class="cc-meta">9 active policies · Since 2010</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
+        <div class="cc-name">VitaSecure</div>
+        <div class="cc-meta">Active policies: 2</div>
+        <div class="cc-tags"><span class="tag">Health</span><span class="tag">Travel</span></div>
+      </a>
+      <a class="company-card" href="company-detail.html">
         <div class="cc-top">
-          <div class="logo-tile">🏛</div>
-          <div class="rating-badge">★ 9.2</div>
+          <div class="logo-tile"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
+          <div class="rating-badge">★ 7.9</div>
         </div>
-        <div class="cc-name">Ararat Insurance</div>
-        <div class="cc-meta">12 active policies · Since 1998</div>
-        <div class="cc-tags"><span class="tag">Auto</span><span class="tag">Health</span><span class="tag">Property</span></div>
-      </div>
-      <div class="company-card">
-        <div class="cc-top">
-          <div class="logo-tile">🔵</div>
-          <div class="rating-badge">★ 9.4</div>
-        </div>
-        <div class="cc-name">Cascade Life</div>
-        <div class="cc-meta">8 active policies · Since 2005</div>
+        <div class="cc-name">ProGuard AM</div>
+        <div class="cc-meta">Active policies: 2</div>
         <div class="cc-tags"><span class="tag">Life</span><span class="tag">Travel</span></div>
-      </div>
+      </a>
     </div>
+    <!-- Empty state, shown in place of the grid when the search matches nothing. -->
+    <div class="card co-empty" hidden>No companies match your search.</div>
   </div>
 </div>
 
@@ -140,9 +153,9 @@
   <div class="footer-inner">
     <div class="footer-links">
       <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="privacy-policy.html">Terms of Service</a>
-      <a href="privacy-policy.html">About</a>
-      <a href="privacy-policy.html">Contact</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
     <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
   </div>

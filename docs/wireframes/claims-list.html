@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>My Claims — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/claims-list.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link active" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
+    <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<!-- Same head-band/search shape as /my-policies (.mp-head/.mp-body, shared in base.css) —
+     search here matches what the table actually shows: the claim number and the policy
+     it's against. The table itself keeps its long-standing look (.claims-table, .st-
+     colours); only the column order/set changed — Status moved right after the claim
+     number, and Estimated Amount (already on Claim Details, missing here) was added. -->
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>My Claims</h1>
+      <p>7 claims</p>
+    </div>
+
+    <form class="search-row" method="get" action="claims-list.html">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" placeholder="Search by claim number or policy"/>
+      </div>
+      <button class="btn-search" type="submit">Search</button>
+    </form>
+
+    <!-- Status filter (Task 10): a chip per claim status, "All" plus a colored dot per
+         chip so a status reads at a glance without reading every label — same colors the
+         .st-* text in the table below already uses. -->
+    <div class="chip-row">
+      <a class="chip active" href="claims-list.html">All</a>
+      <a class="chip" href="claims-list.html?status=draft"><span class="chip-dot chip-dot-draft"></span><span>Draft</span></a>
+      <a class="chip" href="claims-list.html?status=submitted"><span class="chip-dot chip-dot-submitted"></span><span>Submitted</span></a>
+      <a class="chip" href="claims-list.html?status=reviewing"><span class="chip-dot chip-dot-reviewing"></span><span>Reviewing</span></a>
+      <a class="chip" href="claims-list.html?status=approved"><span class="chip-dot chip-dot-approved"></span><span>Approved</span></a>
+      <a class="chip" href="claims-list.html?status=rejected"><span class="chip-dot chip-dot-rejected"></span><span>Rejected</span></a>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <div class="card claims-card">
+      <div class="table-scroll">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Claim #</th>
+            <th>Status</th>
+            <th>Policy</th>
+            <th>Incident Date</th>
+            <th>Submitted</th>
+            <th>Estimated Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- A draft (Task 9.1's own scope, D38) has no reference yet — assigned only at
+               submit — and its incident date/description may still be blank, so the date
+               cell falls back to the same em dash Estimated Amount already uses when
+               empty, rather than a formatted "Invalid Date". -->
+          <tr>
+            <td><a href="claim-detail-draft.html">#28</a></td>
+            <td class="st-draft">Draft</td>
+            <td class="strong">Auto Standard</td>
+            <td>&mdash;</td>
+            <td>September 13, 2026</td>
+            <td>&mdash;</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">CLM-2026-00027</a></td>
+            <td class="st-reviewing">Reviewing</td>
+            <td class="strong">Term Life</td>
+            <td>September 3, 2026</td>
+            <td>September 12, 2026</td>
+            <td>150,000 AMD</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail-approved.html">CLM-2026-00025</a></td>
+            <td class="st-approved">Approved</td>
+            <td class="strong">Auto Standard</td>
+            <td>September 10, 2026</td>
+            <td>September 12, 2026</td>
+            <td>15,000 AMD</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">CLM-2026-00024</a></td>
+            <td class="st-submitted">Submitted</td>
+            <td class="strong">Auto Standard</td>
+            <td>September 10, 2026</td>
+            <td>September 12, 2026</td>
+            <td>15,000 AMD</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">CLM-2026-00023</a></td>
+            <td class="st-submitted">Submitted</td>
+            <td class="strong">Auto Standard</td>
+            <td>September 11, 2026</td>
+            <td>September 12, 2026</td>
+            <td>2,000,000 AMD</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail.html">CLM-2025-00013</a></td>
+            <td class="st-rejected">Rejected</td>
+            <td class="strong">Home Premium</td>
+            <td>September 5, 2025</td>
+            <td>September 6, 2025</td>
+            <td>&mdash;</td>
+          </tr>
+          <tr>
+            <td><a href="claim-detail-approved.html">CLM-2025-00007</a></td>
+            <td class="st-approved">Approved</td>
+            <td class="strong">Auto Premium</td>
+            <td>June 10, 2025</td>
+            <td>June 11, 2025</td>
+            <td>120,000 AMD</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+
+    <!-- Two empty states, not one — telling someone with real claims that they have
+         none, just because their search matched nothing, is the classic bug of
+         collapsing "no results" into "nothing exists":
+    <p class="co-empty">You haven't filed a claim yet. <a href="claim-select-policy.html">New Claim</a></p>
+    <p class="co-empty">No claim matches your search. <a href="claims-list.html">Clear filters</a></p>
+    -->
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/claims-list.js" defer></script>
+</body>
+</html>

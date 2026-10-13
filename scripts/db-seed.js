@@ -1,5 +1,5 @@
 // Runs docs/db/seed_data.sql against MySQL to load demo data.
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const fs = require('fs');
 const path = require('path');
@@ -7,7 +7,25 @@ const mysql = require('mysql2/promise');
 
 const SEED_FILE = path.join(__dirname, '..', 'docs', 'db', 'seed_data.sql');
 
+// Tables the seed file writes first. If any of them already holds rows, the database has
+// been seeded before and re-running would insert a SECOND copy of everything that has no
+// unique key to stop it — which is exactly what happened once: the run died partway, at
+// coverage_feature's unique index, leaving duplicate insurance_company and policy rows
+// behind and every catalog page listing each policy twice.
+const SEEDED_MARKERS = ['insurance_company', 'policy', 'coverage_feature', '`user`'];
+
+async function alreadySeeded(connection) {
+    for (const table of SEEDED_MARKERS) {
+        const [[{ n }]] = await connection.query(`SELECT COUNT(*) n FROM ${table}`);
+        if (n > 0) {
+            return { table: table.replace(/`/g, ''), rows: n };
+        }
+    }
+    return null;
+}
+
 async function run() {
+    const force = process.argv.includes('--force');
     const sql = fs.readFileSync(SEED_FILE, 'utf8');
 
     const connection = await mysql.createConnection({
@@ -20,7 +38,30 @@ async function run() {
     });
 
     try {
-        await connection.query(sql);
+        const seeded = await alreadySeeded(connection);
+        if (seeded && !force) {
+            throw new Error(
+                `database already contains data (${seeded.table}: ${seeded.rows} rows). ` +
+                'Seeding again would duplicate the catalog. Re-create the schema with ' +
+                '`npm run db:setup` on an empty database first, or pass --force if you ' +
+                'genuinely mean to insert a second copy.'
+            );
+        }
+
+        // One transaction around the whole file, so a failure anywhere rolls the entire
+        // load back instead of leaving the half that ran before the error committed.
+        // Safe because seed_data.sql is a USE plus INSERTs: USE is not one of the
+        // statements MySQL implicitly commits on (DDL, TRUNCATE, LOCK TABLES are). Adding
+        // any of those to the seed file would silently break this rollback.
+        await connection.beginTransaction();
+        try {
+            await connection.query(sql);
+            await connection.commit();
+        } catch (err) {
+            await connection.rollback();
+            throw err;
+        }
+
         console.log(`Seed data loaded from ${SEED_FILE}`);
     } finally {
         await connection.end();

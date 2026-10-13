@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Policy Details — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/purchased-policy.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
+    <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap">
+
+    <!-- Sized to match /my-policies' card scale (Task 9.2) rather than the much larger
+         hero this page used to carry — it sits right below a page full of smaller cards,
+         so a dramatically bigger hero read as a jump, not a detail view. -->
+    <div class="card pp-hero">
+      <div class="pp-head">
+        <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+        <div>
+          <div class="rp-company">Ararat Insurance · ★ 9.2</div>
+          <h1 class="rp-name">Auto Premium</h1>
+          <div class="pp-ref">INS-2025-00001</div>
+        </div>
+        <span class="status-pill status-active">Active</span>
+      </div>
+
+      <!-- Cancellation doesn't flip status_id — the pill above still correctly reads
+           "Active" through the courtesy period the customer already paid for, so this is
+           the only place the hero tells the owner cancellation was requested at all.
+           Shown here as a static example (this page's own default state is "not yet
+           cancelled" — the Cancel Policy card below), same convention as the confirm-bar
+           example further down:
+      <p class="cancelled-note">Cancelled — coverage ends September 20, 2026</p>
+      -->
+
+      <div class="info-grid pp-info">
+        <div class="info-box"><div class="k">Start date</div><div class="v">March 1, 2026</div></div>
+        <div class="info-box"><div class="k">End date</div><div class="v">March 1, 2027</div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v">10M AMD</div></div>
+      </div>
+
+      <div class="pp-actions">
+        <a class="btn btn-outline" href="claims-list.html">Claims for this policy (2)</a>
+        <a class="btn btn-light" href="submit-claim.html">New Claim</a>
+      </div>
+    </div>
+
+    <!-- The one thing on this page a customer can act on, so it gets its own band rather
+         than a row buried in the money table — shown only within 14 days of the due date
+         (isDueSoon). Paying earlier is still reachable via the Contract card's own "Next
+         Payment" row, just not surfaced this prominently that far out. -->
+    <div class="card pp-due">
+      <div>
+        <div class="pp-due-k">Next instalment</div>
+        <div class="pp-due-v">45,000 AMD</div>
+        <div class="pp-due-sub">Pay by September 20, 2026</div>
+      </div>
+      <a class="btn btn-primary btn-lg" href="instalment-payment.html">Pay now</a>
+    </div>
+
+    <div class="pp-grid">
+
+      <div class="card">
+        <h2 class="card-title">Coverage</h2>
+        <p class="pp-desc">Full coverage: CASCO + OSAGO + 24/7 roadside assistance.</p>
+
+        <h3 class="cov-title">What's Covered</h3>
+        <ul class="cov-list">
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Collision damage</div><div class="cov-s">Up to 15,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Third-party liability</div><div class="cov-s">Up to 10,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Theft &amp; vandalism</div><div class="cov-s">Up to 8,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">Natural disasters</div><div class="cov-s">Up to 15,000,000 AMD</div></div></li>
+          <li><span class="icon-dot yes">✓</span><div><div class="cov-n">24/7 roadside assistance</div><div class="cov-s">Included</div></div></li>
+        </ul>
+
+        <h3 class="cov-title mt">Not Covered</h3>
+        <ul class="cov-list">
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Driving under influence</div></div></li>
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Intentional damage</div></div></li>
+          <li><span class="icon-dot no">✕</span><div><div class="cov-n">Racing or off-road events</div></div></li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Contract &amp; Payment</h2>
+        <div class="pp-facts">
+          <div class="kv"><span class="k">Policy #</span><span class="v">INS-2025-00001</span></div>
+          <div class="kv"><span class="k">Purchased on</span><span class="v">March 1, 2026</span></div>
+          <div class="kv"><span class="k">Payment plan</span><span class="v">Monthly</span></div>
+          <div class="kv"><span class="k">For the whole period</span><span class="v">540,000 AMD</span></div>
+          <div class="kv"><span class="k">Monthly instalment</span><span class="v">45,000 AMD</span></div>
+          <div class="kv"><span class="k">Paid so far</span><span class="v">6 / 12</span></div>
+          <div class="kv">
+            <span class="k">Remaining</span>
+            <span class="v">270,000 AMD <small class="os-count">· <span>6 months</span></small></span>
+          </div>
+          <div class="kv total"><span class="k">Next payment</span><span class="v">September 20, 2026</span></div>
+        </div>
+      </div>
+
+      <div class="card pp-payments">
+        <h2 class="card-title">Payment History</h2>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr>
+              <th>Payment date</th>
+              <th>Payment Method</th>
+              <th>Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>August 20, 2026</td>
+              <td><span>Credit / Debit</span> <span class="pp-card">· Visa · •••• 4242</span></td>
+              <td class="strong">45,000 AMD</td>
+              <td><span class="status-pill status-completed">Completed</span></td>
+            </tr>
+            <tr>
+              <td>July 20, 2026</td>
+              <td><span>Credit / Debit</span> <span class="pp-card">· Visa · •••• 4242</span></td>
+              <td class="strong">45,000 AMD</td>
+              <td><span class="status-pill status-completed">Completed</span></td>
+            </tr>
+            <tr>
+              <td>March 1, 2026</td>
+              <td><span>Credit / Debit</span> <span class="pp-card">· Visa · •••• 4242</span></td>
+              <td class="strong">45,000 AMD</td>
+              <td><span class="status-pill status-completed">Completed</span></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Its own block, separate from the hero's action row above — cancelling is a bigger
+         deal than "view claims"/"new claim". Only offered when there's a future payment to
+         escape (a policy already paid in full, or a 'once' plan, has nothing left for
+         cancelling to change). No window.confirm(): clicking Cancel Policy swaps the button
+         for an inline "are you sure" bar, same mechanics as claim-detail.html's own
+         claim-delete-confirm. -->
+    <div class="card pp-cancel-card">
+      <h2 class="card-title">Cancel Policy</h2>
+      <p class="card-sub">Stop future payments on this policy. You'll keep coverage until whatever you've already paid for.</p>
+      <button type="button" class="btn btn-outline btn-danger">Cancel Policy</button>
+      <!-- The confirm state, shown here as a static example rather than toggled live:
+      <div class="pp-cancel-confirm">
+        <span>Cancel this policy? You'll keep coverage until September 20, 2026, then it won't renew.</span>
+        <div class="pp-cancel-confirm-actions">
+          <button type="button" class="btn btn-outline btn-sm">Keep Policy</button>
+          <button type="button" class="btn btn-danger btn-sm">Yes, cancel</button>
+        </div>
+      </div>
+      -->
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/purchased-policy.js" defer></script>
+</body>
+</html>

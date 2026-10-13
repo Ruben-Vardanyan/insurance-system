@@ -1,0 +1,63 @@
+<div class="page auth-page">
+  <div class="auth-card wide">
+    <h1 class="serif"><%= t('auth.registerTitle') %></h1>
+    <% if (typeof error !== 'undefined' && error) { %>
+      <p class="form-error"><%= error %></p>
+    <% } %>
+    <%
+      // register.js can't call t() itself — it's a static file, no EJS. Its
+      // client-side pre-check messages are handed over here instead of being
+      // hardcoded there, so they stay in the viewer's locale.
+      const validationMessages = {
+        firstNameRequired: t('validation.firstNameRequired'),
+        lastNameRequired: t('validation.lastNameRequired'),
+        invalidEmail: t('validation.invalidEmail'),
+        invalidPhone: t('validation.invalidPhone'),
+        passwordMinLength: t('validation.passwordMinLength'),
+        acceptTermsRequired: t('validation.acceptTermsRequired'),
+      };
+    %>
+    <form method="post" action="/register" novalidate data-messages="<%= JSON.stringify(validationMessages) %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field-row">
+        <div class="field">
+          <label for="fn"><%= t('auth.firstName') %></label>
+          <input id="fn" name="firstName" type="text" value="<%= typeof formData !== 'undefined' ? formData.firstName || '' : '' %>"/>
+          <% if (typeof errors !== 'undefined' && errors.firstName) { %><p class="field-error"><%= errors.firstName %></p><% } %>
+        </div>
+        <div class="field">
+          <label for="ln"><%= t('auth.lastName') %></label>
+          <input id="ln" name="lastName" type="text" value="<%= typeof formData !== 'undefined' ? formData.lastName || '' : '' %>"/>
+          <% if (typeof errors !== 'undefined' && errors.lastName) { %><p class="field-error"><%= errors.lastName %></p><% } %>
+        </div>
+      </div>
+      <div class="field">
+        <label for="em"><%= t('auth.email') %></label>
+        <input id="em" name="email" type="text" autocomplete="email" value="<%= typeof formData !== 'undefined' ? formData.email || '' : '' %>"/>
+        <% if (typeof errors !== 'undefined' && errors.email) { %><p class="field-error"><%= errors.email %></p><% } %>
+      </div>
+      <div class="field">
+        <label for="ph"><%= t('auth.phone') %></label>
+        <input id="ph" name="phone" type="tel" value="<%= typeof formData !== 'undefined' ? formData.phone || '' : '' %>"/>
+        <% if (typeof errors !== 'undefined' && errors.phone) { %><p class="field-error"><%= errors.phone %></p><% } %>
+      </div>
+      <div class="field">
+        <label for="pw"><%= t('auth.password') %></label>
+        <div class="password-wrap">
+          <input id="pw" name="password" type="password" value="<%= typeof formData !== 'undefined' ? formData.password || '' : '' %>"/>
+          <button type="button" class="password-toggle" aria-label="<%= t('auth.showPassword') %>"></button>
+        </div>
+        <% if (typeof errors !== 'undefined' && errors.password) { %><p class="field-error"><%= errors.password %></p><% } %>
+      </div>
+      <div class="check-field">
+        <label class="check auth-check">
+          <input type="checkbox" name="acceptTerms"/>
+          <span><%= t('auth.acceptPrefix') %> <a href="/terms-of-service"><%= t('auth.termsLink') %></a> <%= t('auth.and') %> <a href="/privacy-policy"><%= t('auth.privacyLink') %></a></span>
+        </label>
+        <% if (typeof errors !== 'undefined' && errors.acceptTerms) { %><p class="field-error"><%= errors.acceptTerms %></p><% } %>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit"><%= t('auth.registerButton') %></button>
+    </form>
+    <p class="auth-alt"><%= t('auth.haveAccount') %> <a href="/login"><%= t('auth.logInLink') %></a></p>
+  </div>
+</div>

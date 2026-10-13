@@ -1,0 +1,7 @@
+/* NOTIFICATIONS */
+/* Everything here — .mp-head/.mp-body, .card, .nt-row/.nt-dot, .pager/.pg, .co-empty — is
+   already shared in base.css. No wireframe reference exists for this page (it's new in
+   Task 10); it deliberately reuses the same building blocks /my-policies and /policies
+   already establish rather than inventing new ones. Nothing page-specific to add yet.
+   .nt-row wraps in a plain .card here (one long list) rather than a grid, same as the
+   dashboard's own notification preview. */

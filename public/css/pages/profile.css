@@ -1,0 +1,59 @@
+/* PROFILE */
+.prof-hero { margin-bottom: 22px; padding: 28px 30px; }
+.prof-hero h1 { font-size: 32px; letter-spacing: -.3px; margin-bottom: 6px; }
+.prof-hero p { font-size: 15px; color: var(--muted-2); }
+.prof-member-since { margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+.prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
+/* Grid items default to min-width: auto (their content's own width), same issue flex items
+   have — a .card's .btn-block Save button has white-space: nowrap (see .btn in base.css),
+   so its long Armenian label refused to shrink and forced the card, .prof-grid and .wrap
+   all wider than the viewport on a narrow screen. Same fix claim-detail.css already applies
+   for the identical reason: .cd-grid > .card { min-width: 0; }. */
+.prof-grid > .card { min-width: 0; }
+/* The password card is a third card in a 2-column grid — spanning both columns keeps it
+   from sitting alone next to an empty cell. */
+.prof-password-card { grid-column: 1 / -1; }
+/* Matches the width a field naturally has in the Basic Information card right next to it
+   (one half of .prof-grid's own two columns) above 1020px, rather than stretching across
+   the password card's own full two-column span — it only spans both columns so it doesn't
+   sit alone next to an empty grid cell, not because its fields need that much room.
+   Current/New/Confirm are three plain sibling .field elements (no .field-row — they're
+   never meant to sit side by side, so wrapping two of them in a row that's then forced
+   back to one column was structure with nothing left for it to do) all capped alike here.
+   Below 1020px, .prof-grid itself collapses to one column (this file's own rule below) and
+   Basic Information's fields go full width too, so this reverts to match. */
+.prof-password-card form > .field { max-width: calc((100% - 22px) / 2); }
+@media (max-width: 1020px) {
+  .prof-password-card form > .field { max-width: none; }
+}
+/* .btn's own white-space: nowrap (base.css) is right for an inline button whose width
+   depends on its label, but these are full-width .btn-block submits — there's no layout
+   reason to keep a long label (the Armenian translations run noticeably longer than their
+   English source) on one line once the card has actually shrunk to the viewport (the
+   min-width: 0 fix above); wrapping is strictly safer than letting it overflow the pill. */
+.prof-grid .btn-block { white-space: normal; }
+
+.pref-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 20px 0; border-bottom: 1px solid var(--border);
+}
+.pref-row:last-child { border-bottom: none; }
+/* A flex item's default min-width is auto (its content's own width), not 0 — without this
+   the text block refuses to shrink below its longest word/line and forces .pref-row (and
+   everything above it, up to .wrap) to overflow horizontally on a narrow screen instead of
+   wrapping, which is what actually broke the whole page's side gutter on mobile. Same fix
+   already applied everywhere else a flex row pairs a text block with a fixed-width control
+   in this codebase (.pc-titles, .nt-body, .mp-titles, .file-meta — see base.css). */
+.pref-text { flex: 1; min-width: 0; }
+.pref-t { font-size: 17px; font-weight: 600; margin-bottom: 3px; }
+.pref-d { font-size: 15px; color: var(--muted-2); }
+
+@media (max-width: 1020px) { .prof-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 480px) {
+  /* Same step-down as .card-sub's own phone value (13px) for description-weight text
+     elsewhere on this page — .pref-t/.pref-d had never been added to that scale. */
+  .pref-t { font-size: 15px; }
+  .pref-d { font-size: 13px; }
+}

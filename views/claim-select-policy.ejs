@@ -1,0 +1,54 @@
+<%# Step 1 of filing a claim: which policy is it against? The same head band, grid and
+    card as /my-policies (shared .mp-* components, base.css), listing ACTIVE policies only —
+    decision D40 as amended in Task 9.3. No search box: this is a chooser over a handful of
+    owned policies, not a catalog. The whole card is the link — a full-width button per
+    card was tried and dropped as too heavy, and the status pill was dropped too (every
+    card here reads "Active"; the list itself already says that). A small "Choose →" sign
+    sits where the pill was, and the card's hover state (border + lift) is the rest of the
+    affordance. %>
+<section class="mp-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1><%= t('nav.newClaim') %></h1>
+      <p><%= t('claims.new.choosePolicy') %></p>
+    </div>
+  </div>
+</section>
+
+<div class="mp-body">
+  <div class="wrap">
+
+    <% if (policies.length === 0) { %>
+      <div class="card co-empty">
+        <%= t('claims.new.noActivePolicies') %> <a href="/policies"><%= t('myPolicies.browse') %></a>
+      </div>
+    <% } else { %>
+      <div class="mp-grid">
+        <% policies.forEach(policy => { %>
+          <a class="card mp-card cp-card" href="/claims/new/<%= policy.id %>">
+            <div class="mp-card-head">
+              <div class="logo-tile sm">
+                <% if (policy.company.logoUrl) { %>
+                  <img src="<%= policy.company.logoUrl %>" alt="<%= policy.company.name %>">
+                <% } else { %>
+                  <%= policy.company.initial %>
+                <% } %>
+              </div>
+              <div class="mp-titles">
+                <div class="mp-ref"><%= policy.reference %></div>
+                <div class="rp-name"><%= policy.name %></div>
+              </div>
+              <span class="cp-arrow mp-status-badge"><%= t('claims.new.choose') %> →</span>
+            </div>
+
+            <div class="mp-pills">
+              <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
+              <span class="tag"><%= policy.company.name %> · ★ <%= policy.company.rating %></span>
+            </div>
+          </a>
+        <% }) %>
+      </div>
+    <% } %>
+
+  </div>
+</div>

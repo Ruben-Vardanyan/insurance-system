@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -10 140 140" role="img" aria-label="ProGuard AM">
+	<!-- An umbrella: cover for life, and for the trip. -->
+	<path d="M60 18 V11" fill="none" stroke="#6D28D9" stroke-width="5" stroke-linecap="round"/>
+	<path d="M14 62 C14 36 34 18 60 18 C86 18 106 36 106 62 Q94.5 52 83 62 Q71.5 52 60 62 Q48.5 52 37 62 Q25.5 52 14 62 Z" fill="#6D28D9"/>
+	<path d="M60 18 C52 30 49 45 48.5 57 Q54 54 60 62 Q66 54 71.5 57 C71 45 68 30 60 18 Z" fill="#8B5CF6"/>
+	<path d="M60 62 V92 a8 8 0 0 1 -16 0" fill="none" stroke="#6D28D9" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

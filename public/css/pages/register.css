@@ -1,0 +1,44 @@
+/* REGISTER */
+/* Top-aligned 40px under the nav, same as login.css — see the note there. Centred,
+   the gap above the card grew with the window, and the clamp(…, 5vh, 60px) padding
+   made the page scroll at 900px tall just to show empty space under the card. */
+.auth-page {
+  display: flex; align-items: flex-start; justify-content: center;
+  /* 32px, not 40, below: the register card at 900px tall fitted with 8px to spare
+     short of the footer, so the page scrolled for padding alone. */
+  padding: 40px 16px 32px;
+}
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: clamp(24px, 5vw, 40px); width: 100%; max-width: 420px;
+  box-shadow: var(--shadow);
+}
+.auth-card.wide { max-width: 560px; }
+.auth-card h1 {
+  font-size: clamp(26px, 6vw, 34px); text-align: center;
+  margin-bottom: clamp(18px, 4vh, 28px); letter-spacing: -.3px;
+}
+/* Wrapper for the terms checkbox + its inline error. Deliberately NOT .field —
+   base.css's `.field label { display:block }` would kill the checkbox's flex row,
+   and `.field input` would give it text-input padding/border. */
+.check-field { margin-bottom: 22px; }
+.auth-check { margin-bottom: 0; align-items: center; }
+.auth-check a { color: var(--muted-2); text-decoration: underline; }
+.auth-alt { text-align: center; font-size: 15px; margin-top: 18px; }
+.auth-alt a { color: var(--accent); text-decoration: underline; }
+
+/* Short viewports: tighten everything so the whole form fits without scrolling. */
+@media (max-height: 800px) {
+  .auth-page { padding: 16px; }
+  .auth-card h1 { margin-bottom: 16px; }
+  .field { margin-bottom: 12px; }
+  .check-field { margin-bottom: 14px; }
+  .auth-alt { margin-top: 12px; }
+}
+
+/* Narrow phones: the two-up name row is already collapsed by base.css at 900px,
+   so recover that lost height by keeping the pair side by side while there is
+   still room for it. */
+@media (min-width: 560px) and (max-width: 900px) {
+  .auth-card .field-row { grid-template-columns: 1fr 1fr; }
+}

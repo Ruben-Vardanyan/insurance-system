@@ -1,0 +1,12 @@
+<div class="page nf-page">
+  <div class="wrap nf-wrap">
+    <%# aria-hidden: the digits are decoration. A screen reader announcing "four zero four"
+        says nothing the heading below does not say better, and the status code is already
+        on the response itself. %>
+    <div class="nf-code serif" aria-hidden="true">404</div>
+    <h1 class="nf-title"><%= t('notFound.title') %></h1>
+    <%# The code and the heading, and nothing else. No explanatory line and no action
+        buttons: the heading already says what happened, and the nav above reaches every
+        section, so anything more would be furniture rather than content. %>
+  </div>
+</div>

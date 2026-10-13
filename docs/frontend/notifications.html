@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title data-i18n="notifications.title">Notifications — InsureNow</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet"/>
+    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+    <link rel="shortcut icon" href="icons/favicon.ico"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+    <link rel="manifest" href="icons/site.webmanifest"/>
+    <link rel="stylesheet" href="css/base.css"/>
+    <script src="js/data.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/guard.js" data-guard="auth"></script>
+</head>
+<body>
+
+<!-- No original wireframe existed for this page (Task 10 adds it new) — it reuses the
+		 .mp-head/.mp-body/.card shape /my-policies and /policies already establish, and the
+		 .nt-row/.nt-dot language the dashboard's own notification preview already had,
+		 rather than inventing a new visual style. -->
+
+<div id="site-header"></div>
+
+<section class="mp-head">
+    <div class="wrap">
+        <div class="page-head">
+            <h1 data-i18n="notifications.title">Notifications</h1>
+            <p data-i18n="notifications.subtitle" data-i18n-params='{"count":12}'>12 notifications</p>
+        </div>
+    </div>
+</section>
+
+<div class="mp-body">
+    <div class="wrap">
+
+        <div class="card">
+            <div class="nt-row">
+                <span class="nt-dot"></span>
+                <div class="nt-body">
+                    <div class="nt-msg" data-i18n="notification.claim.approved"
+                         data-i18n-params='{"policyTitle":"@policy:2","days":5}'>Your "Comprehensive Auto Shield" claim
+                        has been approved. Reimbursement will be processed within 5 business days.
+                    </div>
+                    <div class="nt-when" data-date="2026-09-16">September 16, 2026</div>
+                </div>
+                <form method="post" action="notifications.html" class="nt-read-form">
+                    <button type="submit" class="nt-read-btn" data-i18n="notifications.markRead">Mark as read</button>
+                </form>
+            </div>
+            <div class="nt-row">
+                <span class="nt-dot"></span>
+                <div class="nt-body">
+                    <div class="nt-msg" data-i18n="notification.payment.annual_received"
+                         data-i18n-params='{"policyTitle":"@policy:2"}'>Your annual payment for "Comprehensive Auto
+                        Shield" has been received. Thank you.
+                    </div>
+                    <div class="nt-when" data-date="2026-09-15">September 15, 2026</div>
+                </div>
+                <form method="post" action="notifications.html" class="nt-read-form">
+                    <button type="submit" class="nt-read-btn" data-i18n="notifications.markRead">Mark as read</button>
+                </form>
+            </div>
+            <div class="nt-row">
+                <span class="nt-dot"></span>
+                <div class="nt-body">
+                    <div class="nt-msg" data-i18n="notification.policy.expiring_soon"
+                         data-i18n-params='{"policyTitle":"@policy:9","days":14}'>Your "Home Shield Basic" policy
+                        expires in 14 days. Please renew.
+                    </div>
+                    <div class="nt-when" data-date="2026-09-12">September 12, 2026</div>
+                </div>
+                <form method="post" action="notifications.html" class="nt-read-form">
+                    <button type="submit" class="nt-read-btn" data-i18n="notifications.markRead">Mark as read</button>
+                </form>
+            </div>
+            <!-- A read row: no "Mark as read" control, and both the dot and the message fade
+                     (.nt-row.is-read in base.css) — "seen" still worth scanning, no longer needs to
+                     grab attention. -->
+            <div class="nt-row is-read">
+                <span class="nt-dot"></span>
+                <div class="nt-body">
+                    <div class="nt-msg" data-i18n="notification.claim.reviewing"
+                         data-i18n-params='{"policyTitle":"@policy:5","days":3}'>Your "Essential Health Plan" claim is
+                        under review. We'll be in touch within 3 business days.
+                    </div>
+                    <div class="nt-when" data-date="2026-09-06">September 6, 2026</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Same pager /policies and /my-policies-before-9.2 already use. -->
+        <nav class="pager">
+            <a class="pg active" href="notifications.html?page=1">1</a>
+            <a class="pg" href="notifications.html?page=2">2</a>
+            <a class="pg" href="notifications.html?page=2">→</a>
+        </nav>
+
+        <!-- Empty state, shown as a comment same as the other list pages' convention:
+        <p class="co-empty" data-i18n="notifications.empty">No notifications yet.</p>
+        -->
+
+    </div>
+</div>
+
+<div id="site-footer"></div>
+
+<script src="locales/am.js"></script>
+<script src="locales/en.js"></script>
+<script src="locales/ru.js"></script>
+<script src="js/pricing.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

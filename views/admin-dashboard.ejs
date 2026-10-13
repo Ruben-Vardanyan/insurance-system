@@ -1,0 +1,19 @@
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1><%= t('admin.dashboard.title') %></h1>
+      <p><%= t('admin.dashboard.subtitle') %></p>
+    </div>
+
+    <%- include('partials/admin-tabs') %>
+
+    <div class="dash-stats">
+      <a class="ds-card" href="/admin/users"><div class="ds-ico">👤</div><div class="ds-v"><%= stats.userCount %></div><div class="ds-k"><%= t('admin.dashboard.stats.users') %></div></a>
+      <div class="ds-card"><div class="ds-ico">🛡️</div><div class="ds-v"><%= stats.activePolicyCount %></div><div class="ds-k"><%= t('admin.dashboard.stats.activePolicies') %></div></div>
+      <a class="ds-card" href="/admin/claims?status=submitted"><div class="ds-ico">‼️</div><div class="ds-v"><%= stats.pendingClaimCount %></div><div class="ds-k"><%= t('admin.dashboard.stats.pendingClaims') %></div></a>
+      <div class="ds-card"><div class="ds-ico">💰</div><div class="ds-v"><%= stats.revenueLabel %></div><div class="ds-k"><%= t('admin.dashboard.stats.revenue') %></div></div>
+    </div>
+
+  </div>
+</div>

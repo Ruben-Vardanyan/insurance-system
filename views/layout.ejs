@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="<%= locale %>">
+<head>
+<%- include('partials/head') %>
+</head>
+<body>
+
+<%- include('partials/nav') %>
+
+<%- body %>
+
+<%# Opt-out, so every page keeps the footer unless it says otherwise -- a page that
+    forgets to pass the flag gets the normal layout rather than silently losing it. %>
+<% if (typeof hideFooter === 'undefined' || !hideFooter) { %>
+<%- include('partials/footer') %>
+<% } %>
+
+<script src="/js/main.js" defer></script>
+<script src="/js/compareSelection.js" defer></script>
+<script src="/js/notificationBadge.js" defer></script>
+<script src="/js/notificationActions.js" defer></script>
+<% if (typeof extraScripts !== 'undefined') { extraScripts.forEach(function (src) { %>
+  <script src="<%= src %>"></script>
+<% }) } %>
+<script src="/js/pages/<%= page %>.js" defer></script>
+</body>
+</html>

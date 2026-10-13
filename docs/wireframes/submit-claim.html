@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Submit a Claim</title>
+<title>Submit a Claim — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
 <link rel="stylesheet" href="css/base.css"/>
 <link rel="stylesheet" href="css/pages/submit-claim.css"/>
 </head>
@@ -13,167 +18,214 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="index.html">InsureNow</a>
+
     <div class="nav-links">
       <a href="dashboard.html">Dashboard</a>
       <a href="policy-browse.html">Policies</a>
-      <a href="profile.html">Profile</a>
-      <a href="#">Language (EN)</a>
+      <a href="company-list.html">Companies</a>
     </div>
+
     <div class="nav-actions">
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
     </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
+    <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
 </nav>
 
 <div class="page">
   <div class="wrap">
 
+    <!-- Step 2, nothing entered yet. The same form filled in and with files attached:
+         submit-claim-filled.html. -->
     <div class="card claim-hero">
       <h1 class="serif">Submit a Claim</h1>
       <p>Fill in the details below. Our team will review and respond within 48 hours.</p>
     </div>
 
-    <div class="claim-grid">
+    <!-- action points at claim-detail.html for this static demo — the real app redirects
+         to the newly-created claim's own page (POST /claims -> /claims/:id) once it
+         commits. -->
+    <form action="claim-detail.html">
 
-      <div class="claim-main">
+      <!-- The aside comes FIRST in the markup on purpose: once the grid collapses to one
+           column on a narrow screen, source order becomes reading order, and the policy
+           and checklist should read before the form fields. On a wide screen it sits in
+           the RIGHT column instead (see submit-claim.css). -->
+      <div class="claim-grid">
 
-        <div class="card">
-          <h2 class="card-title">Incident Details</h2>
-          <p class="card-sub">Provide accurate information about the incident.</p>
+        <aside class="claim-side">
 
-          <div class="field-row">
-            <div class="field">
-              <label for="idate">Incident Date</label>
-              <input id="idate" type="text" value="01/10/2026"/>
+          <!-- Step 2 of filing a claim: the policy was chosen on step 1 (New Claim), so
+               this block SHOWS it rather than asking again — the same owned-policy card
+               as My Policies, minus its date tiles and buttons, with a way back to step 1
+               if only the policy is wrong. -->
+          <div class="card">
+            <div class="rp-head-row">
+              <div class="card-label">Related Policy</div>
+              <a class="rp-change" href="claim-select-policy.html">Change policy</a>
+            </div>
+
+            <div class="mp-card rp-selected">
+              <div class="mp-card-head">
+                <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+                <div class="mp-titles">
+                  <div class="mp-ref">INS-2025-00001</div>
+                  <div class="rp-name">Auto Premium</div>
+                </div>
+                <span class="status-pill status-active mp-status-badge">Active</span>
+              </div>
+              <div class="mp-pills">
+                <span class="type-pill">🚗 Auto</span>
+                <span class="tag">Ararat Insurance · ★ 9.2</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-label">Documents to include</div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Police or incident report</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Photos of damage</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Repair or medical invoice</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Driver's license / ID copy</span>
+            </div>
+            <div class="doc-row">
+              <span class="icon-dot yes">✓</span>
+              <span class="doc-l">Witness statements (if any)</span>
+            </div>
+          </div>
+
+        </aside>
+
+        <div class="claim-main">
+
+          <div class="card">
+            <h2 class="card-title">Incident Details</h2>
+            <p class="card-sub">Provide accurate information about the incident.</p>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="idate">Incident Date</label>
+                <input id="idate" type="date" max="2026-09-12" required/>
+              </div>
+              <div class="field">
+                <label for="iamt"><span>Estimated Amount</span> (AMD)</label>
+                <input id="iamt" type="number" min="0" step="1"/>
+              </div>
             </div>
             <div class="field">
-              <label for="ctype">Claim Type</label>
-              <select id="ctype">
-                <option>Collision</option>
-                <option>Theft</option>
-                <option>Natural disaster</option>
-                <option>Medical</option>
-              </select>
+              <label for="iloc">Incident Location</label>
+              <input id="iloc" type="text"/>
+            </div>
+            <div class="field">
+              <label for="idesc">Incident Description</label>
+              <textarea id="idesc" required></textarea>
             </div>
           </div>
-          <div class="field">
-            <label for="iloc">Incident Location</label>
-            <input id="iloc" type="text"/>
-          </div>
-          <div class="field">
-            <label for="iamt">Estimated Claim Amount (AMD)</label>
-            <input id="iamt" type="text"/>
-          </div>
-          <div class="field">
-            <label for="idesc">Description Of Incident</label>
-            <textarea id="idesc"></textarea>
-          </div>
-          <div class="field">
-            <label for="ithird">Were Any Third Parties Involved?</label>
-            <input id="ithird" type="text"/>
-          </div>
-        </div>
 
-        <div class="card">
-          <h2 class="card-title">Uploaded Files</h2>
-          <div class="dropzone">
-            <input id="files" type="file" multiple hidden/>
-            <label for="files">Drag &amp; Drop Files Here</label>
+          <div class="card">
+            <h2 class="card-title">Uploaded Files</h2>
+
+            <!-- The box itself is the file input's <label>, so every pixel of it opens
+                 the file picker with no script at all — clicking only the text used to
+                 be the sole way in. .is-dragover is toggled while a file is held over it. -->
+            <label class="dropzone" for="files">
+              <input id="files" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm" multiple hidden/>
+              <span class="dropzone-hint">Upload files here, or click to choose</span>
+              <span class="dropzone-formats">Images, Documents, Audio, or Video</span>
+            </label>
+
+            <h3 class="up-label">Selected Files</h3>
+            <!-- Empty until files are picked; the heading stays, as on the live page. -->
+            <div id="fileList"></div>
           </div>
-          <h3 class="up-label">Uploaded Files</h3>
-        <div class="file-row">
-          <div class="file-thumb">📄</div>
-          <div class="file-meta">
-            <div class="file-name">File_name2.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
+
+          <!-- Inside .claim-main, not a full-width sibling of the grid, so the button
+               row matches the Uploaded Files column's width instead of spanning the
+               page, and next to each other at every width, including mobile. -->
+          <!-- Save as Draft (Task 9.1's own scope, D38) skips the required attributes
+               above via formnovalidate — no script needed. -->
+          <div class="claim-actions">
+            <a class="btn btn-outline btn-lg" href="claims-list.html">Cancel</a>
+            <button class="btn btn-outline btn-lg" type="submit" formnovalidate formaction="claim-detail-draft.html">Save as Draft</button>
+            <button class="btn btn-primary btn-lg" type="submit">Submit Claim</button>
           </div>
-          <div class="file-actions">
-            <a class="link-btn" href="#">View</a>
-            <a class="link-btn" href="#">Download</a>
-          </div>
-        </div>
-        <div class="file-row">
-          <div class="file-thumb">📄</div>
-          <div class="file-meta">
-            <div class="file-name">File_name3.Pdf</div>
-            <div class="file-sub">PDG 1.2MB Uploaded 02.03.2026</div>
-          </div>
-          <div class="file-actions">
-            <a class="link-btn" href="#">View</a>
-            <a class="link-btn" href="#">Download</a>
-          </div>
-        </div>
+
         </div>
 
       </div>
 
-      <aside class="claim-side">
-
-        <div class="card">
-          <div class="card-label">Related Policy</div>
-
-          <label class="rp-row">
-            <input type="checkbox" checked/>
-            <div class="logo-tile">🏛</div>
-            <div class="rp-info">
-              <div class="rp-company">Ararat Insurance · ★ 9.2</div>
-              <div class="rp-name">Comprehensive Auto Shield</div>
-              <div class="type-pill">🚗 Auto</div>
-            </div>
-          </label>
-
-          <label class="rp-row">
-            <input type="checkbox"/>
-            <div class="logo-tile">🏛</div>
-            <div class="rp-info">
-              <div class="rp-company">Ararat Insurance · ★ 9.2</div>
-              <div class="rp-name">Life insurance</div>
-              <div class="type-pill">💼 Life</div>
-            </div>
-          </label>
-
-          <div class="rp-facts">
-            <div class="kv"><span class="k">Policy #</span><span class="v">POL-2024-0214</span></div>
-            <div class="kv"><span class="k">Policy Status</span><span class="v"><span class="status-pill status-active">Active</span></span></div>
-            <div class="kv"><span class="k">Max Coverage</span><span class="v">5,000,000 AMD</span></div>
-            <div class="kv"><span class="k">Valid Until</span><span class="v">Mar 1, 2025</span></div>
-            <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
-            <div class="kv"><span class="k">Claimed Amount</span><span class="v accent">450,000 AMD</span></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-label">Documents to include</div>
-        <div class="doc-row">
-          <span class="icon-dot yes">✓</span>
-          <span class="doc-l">Police or incident report</span>
-        </div>
-        <div class="doc-row">
-          <span class="icon-dot yes">✓</span>
-          <span class="doc-l">Photos of damage</span>
-        </div>
-        <div class="doc-row">
-          <span class="icon-dot yes">✓</span>
-          <span class="doc-l">Repair or medical invoice</span>
-        </div>
-        <div class="doc-row">
-          <span class="icon-dot yes">✓</span>
-          <span class="doc-l">Driver's license / ID copy</span>
-        </div>
-        <div class="doc-row">
-          <span class="icon-dot yes">✓</span>
-          <span class="doc-l">Witness statements (if any)</span>
-        </div>
-        </div>
-
-      </aside>
-
-    </div>
-
-    <div class="claim-submit">
-      <button class="btn btn-primary btn-block btn-lg">Submit Claim</button>
-      <button class="btn btn-outline btn-block btn-lg">Save as Draft</button>
-    </div>
+    </form>
 
   </div>
 </div>
@@ -182,9 +234,9 @@
   <div class="footer-inner">
     <div class="footer-links">
       <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="privacy-policy.html">Terms of Service</a>
-      <a href="privacy-policy.html">About</a>
-      <a href="privacy-policy.html">Contact</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
     </div>
     <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
   </div>

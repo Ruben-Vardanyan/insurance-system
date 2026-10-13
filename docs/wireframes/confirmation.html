@@ -3,8 +3,13 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>InsureNow — Confirmation</title>
+<title>Confirmation — InsureNow</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
 <link rel="stylesheet" href="css/base.css"/>
 <link rel="stylesheet" href="css/pages/confirmation.css"/>
 </head>
@@ -13,16 +18,84 @@
 <nav class="topbar">
   <div class="topbar-inner">
     <a class="logo" href="index.html">InsureNow</a>
+
     <div class="nav-links">
       <a href="dashboard.html">Dashboard</a>
       <a href="policy-browse.html">Policies</a>
-      <a href="profile.html">Profile</a>
-      <a href="#">Language (EN)</a>
+      <a href="company-list.html">Companies</a>
     </div>
+
     <div class="nav-actions">
-      <a class="btn btn-light" href="submit-claim.html">New Claim</a><a class="btn btn-primary" href="compare.html">Compare 2/3</a>
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="claim-select-policy.html">New Claim</a>
+      <a class="nav-bell" href="notifications.html" aria-label="Notifications (3 unread)">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="nav-badge">3</span>
+      </a>
+      <div class="user-menu">
+        <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="Profile">R</button>
+        <!-- My Policies / My Claims live in this dropdown rather than the top bar (Task
+             9.1): the bar already carries Dashboard/Policies/Companies plus Compare, New
+             Claim and the avatar, and it collapses to a burger at 1024px. -->
+        <div class="user-menu-panel" role="menu" hidden>
+          <a role="menuitem" href="profile.html">Profile</a>
+          <a role="menuitem" href="my-policies.html">My Policies</a>
+          <a role="menuitem" href="claims-list.html">My Claims</a>
+          <a role="menuitem" href="payments.html">My Payments</a>
+          <a role="menuitem" href="admin-dashboard.html">Administration</a>
+          <div class="menu-divider"></div>
+          <button role="menuitem" class="user-menu-danger" type="button">Log Out</button>
+        </div>
+      </div>
     </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
   </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="dashboard.html">Dashboard</a>
+    <a class="drawer-link" href="profile.html">Profile</a>
+    <a class="drawer-link" href="my-policies.html">My Policies</a>
+    <a class="drawer-link" href="claims-list.html">My Claims</a>
+    <a class="drawer-link" href="payments.html">My Payments</a>
+    <a class="drawer-link drawer-link-notif" href="notifications.html">Notifications<span class="nav-badge">3</span></a>
+
+    <div class="menu-divider"></div>
+
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+
+    <div class="menu-divider"></div>
+
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+    <a class="btn btn-light drawer-btn" href="claim-select-policy.html">New Claim</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <button type="button" class="drawer-btn drawer-logout">Log Out</button>
+  </aside>
 </nav>
 
 <div class="page">
@@ -31,61 +104,62 @@
     <div class="card conf-hero">
       <div class="conf-check">✓</div>
       <h1 class="serif">You're covered!</h1>
-      <p>Your policy has been successfully purchased. A confirmation email has been sent to <strong>rubenvardanyan@example.com</strong></p>
+      <!-- No email claim: nothing in this project sends one, and the reference below is
+           how a customer actually keeps hold of the purchase. -->
+      <p>Your policy has been successfully purchased.</p>
       <div class="conf-ref">
         <div class="ref-k">Policy Reference</div>
-        <div class="ref-v">INS-2025-00847</div>
+        <div class="ref-v">INS-2026-00042</div>
       </div>
-    </div>
 
-    <div class="conf-actions">
-      <a class="btn btn-primary btn-lg" href="dashboard.html">Go to Dashboard</a>
-      <a class="btn btn-outline btn-lg" href="#">Download PDF</a>
+      <!-- Inside the hero, not in a row of its own below it. "Download PDF" is gone —
+           nothing generates one — which left this as a lone half-width cell in a
+           two-column grid, an orphan pinned to the left. It belongs here anyway: it's
+           the single next step, right where the eye already is after the reference. -->
+      <div class="conf-cta">
+        <a class="btn btn-primary btn-lg" href="dashboard.html">Go to Dashboard</a>
+      </div>
     </div>
 
     <div class="card">
       <div class="conf-policy">
-        <div class="logo-tile">🏛</div>
+        <div class="logo-tile"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
         <div>
           <div class="cp-company">Ararat Insurance · ★ 9.2</div>
-          <h2 class="cp-title">Comprehensive Auto Shield</h2>
+          <h2 class="cp-title">Auto Standard</h2>
         </div>
       </div>
       <div class="type-pill">🚗 Auto</div>
 
       <div class="info-grid conf-info">
         <div class="info-box"><div class="k">Status</div><div class="v green">● Active</div></div>
-        <div class="info-box"><div class="k">Start Date</div><div class="v">Jan 15, 2025</div></div>
-        <div class="info-box"><div class="k">End Date</div><div class="v">Jan 15, 2025</div></div>
-        <div class="info-box"><div class="k">Duration</div><div class="v">6 Months</div></div>
-        <div class="info-box"><div class="k">Max Coverage</div><div class="v">10,000,000 AMD</div></div>
+        <div class="info-box"><div class="k">Start date</div><div class="v">October 8, 2026</div></div>
+        <div class="info-box"><div class="k">End date</div><div class="v">October 8, 2027</div></div>
+        <div class="info-box"><div class="k">Duration</div><div class="v">1 year</div></div>
+        <div class="info-box"><div class="k">Max Coverage</div><div class="v">5M AMD</div></div>
+        <!-- A fixed service promise, the same for every policy — not a column, and not
+             derived from one. -->
         <div class="info-box"><div class="k">Claim Response</div><div class="v">24 Hours</div></div>
       </div>
 
       <div class="conf-pay">
-        <div class="kv"><span class="k">Payment method</span><span class="v">💳 Visa ···4242</span></div>
-        <div class="kv"><span class="k">Payment date</span><span class="v">Jan 15, 2025 · 14:32</span></div>
-        <div class="kv"><span class="k">Base price (6 mo)</span><span class="v">168,000 AMD</span></div>
-        <div class="kv"><span class="k">Processing fee</span><span class="v">2,500 AMD</span></div>
-        <div class="kv"><span class="k">Discount (5%)</span><span class="v green">8,400 AMD</span></div>
-        <div class="kv"><span class="k">Total Paid</span><span class="v accent">162,100 AMD</span></div>
+        <div class="kv"><span class="k">Payment Method</span><span class="v">Credit / Debit · Visa · 4242 •••• 4242</span></div>
+        <div class="kv"><span class="k">Payment date</span><span class="v">October 8, 2026</span></div>
+
+        <!-- "Price before discount" and "Annual plan discount (N%)" rows are only rendered
+             when a discount was actually deducted (an annual plan) — a "Discount: 0" row is
+             clutter, not transparency. This purchase is monthly, so neither shows. -->
+        <div class="kv"><span class="k">For the whole period</span><span class="v">540,000 AMD</span></div>
+        <div class="kv"><span class="k">Total per month</span><span class="v">45,000 AMD <small class="os-count">× 12</small></span></div>
+        <div class="kv"><span class="k">Paid</span><span class="v accent">45,000 AMD</span></div>
+        <div class="kv"><span class="k">Next payment</span><span class="v">November 8, 2026</span></div>
       </div>
     </div>
 
   </div>
 </div>
 
-<footer class="site-footer">
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="privacy-policy.html">Privacy Policy</a>
-      <a href="privacy-policy.html">Terms of Service</a>
-      <a href="privacy-policy.html">About</a>
-      <a href="privacy-policy.html">Contact</a>
-    </div>
-    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
-  </div>
-</footer>
+<!-- No footer: the live confirmation page renders without one (hideFooter). -->
 
 <script src="js/main.js" defer></script>
 <script src="js/pages/confirmation.js" defer></script>

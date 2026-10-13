@@ -1,0 +1,79 @@
+<%
+  // Same buildHref shape as claims-list.ejs's own (the customer /claims page) — keeps q
+  // and status riding together across every link, so switching one never silently drops
+  // the other that was already active.
+  const buildHref = (overrides = {}) => {
+    const state = { q: search, status: statusFilter, ...overrides };
+    const params = new URLSearchParams();
+    if (state.q) params.set('q', state.q);
+    if (state.status) params.set('status', state.status);
+    const qs = params.toString();
+    return '/admin/claims' + (qs ? '?' + qs : '');
+  };
+%>
+<div class="page">
+  <div class="wrap">
+
+    <div class="page-head">
+      <h1>Admin — Claims</h1>
+      <p>All submitted claims, across every customer.</p>
+    </div>
+
+    <%- include('partials/admin-tabs') %>
+
+    <%# GET, so no CSRF token — same reasoning as claims-list.ejs's own search form. %>
+    <form class="search-row" method="get" action="/admin/claims">
+      <% if (statusFilter) { %><input type="hidden" name="status" value="<%= statusFilter %>"><% } %>
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" value="<%= search %>" placeholder="<%= t('claims.searchPlaceholder') %>"/>
+      </div>
+      <button class="btn-search" type="submit"><%= t('companies.searchButton') %></button>
+    </form>
+
+    <%# Same shape as claims-list.ejs's own status chips (the customer /claims page) — a
+        colored dot per status, not just the label, so the two pages read as one design
+        rather than two different filter styles. %>
+    <div class="chip-row">
+      <a class="chip <%= statusFilter ? '' : 'active' %>" href="<%= buildHref({ status: null }) %>"><%= t('claims.filters.all') %></a>
+      <% statusOptions.forEach(option => { %>
+        <a class="chip <%= statusFilter === option.name ? 'active' : '' %>" href="<%= buildHref({ status: option.name }) %>"><span class="chip-dot chip-dot-<%= option.name %>"></span><%= option.label %></a>
+      <% }) %>
+    </div>
+
+    <div class="card claims-card">
+      <% if (claims.length === 0) { %>
+        <p class="co-empty">No claims match this filter.</p>
+      <% } else { %>
+        <div class="table-scroll">
+        <table class="claims-table">
+          <thead>
+            <tr><th>Claim ID</th><th>Customer</th><th>Policy</th><th>Incident Date</th><th>Submitted</th><th>Status</th><% if (isDeletedFilter) { %><th><%= t('claims.columns.isDeleted') %></th><% } %></tr>
+          </thead>
+          <tbody>
+            <% claims.forEach(claim => { %>
+              <tr class="<%= claim.isDeleted ? 'is-deleted' : '' %>">
+                <%# Deleted claims are never linked — claimController.js's claimDetail
+                    404s them for everyone now, admin included, so a link here would just
+                    be a dead end. Still shown, still flagged (D39's audit-trail listing),
+                    just not openable. %>
+                <td><% if (claim.isDeleted) { %><%= claim.reference || ('#' + claim.id) %><% } else { %><a href="/claims/<%= claim.id %>"><%= claim.reference || ('#' + claim.id) %></a><% } %></td>
+                <td><%= claim.customerName %></td>
+                <td class="strong"><%= claim.policyName %></td>
+                <td><%= claim.incidentDateLabel || '—' %></td>
+                <td><%= claim.submittedDateLabel %></td>
+                <td><span class="st-<%= claim.statusName %>"><%= claim.statusLabel %></span></td>
+                <%# This column only renders at all on the "Deleted" filter (see the <th>
+                    above) — every other view's claims are already is_deleted = FALSE by
+                    construction, so claim.isDeleted is always true here when it shows. %>
+                <% if (isDeletedFilter) { %><td><span class="status-pill status-deleted"><%= t('claims.detail.withdrawn') %></span></td><% } %>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+        </div>
+      <% } %>
+    </div>
+
+  </div>
+</div>

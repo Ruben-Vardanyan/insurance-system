@@ -1,0 +1,25 @@
+/* TERMS OF SERVICE */
+.pp-wrap { max-width: 1000px; }
+
+.pp-hero { text-align: center; padding: 34px; margin-bottom: 22px; }
+.pp-hero h1 { font-size: 36px; letter-spacing: -.3px; margin-bottom: 12px; }
+.pp-hero p { font-size: 16px; color: var(--muted-2); max-width: 540px; margin: 0 auto 10px; }
+.pp-updated { font-size: 14px; color: var(--muted); }
+
+.pp-body { padding: 34px 40px 40px; }
+.pp-h {
+  font-family: 'DM Serif Display', Georgia, serif;
+  font-size: 27px; font-weight: 400; letter-spacing: -.2px;
+  margin: 34px 0 14px;
+}
+.pp-h:first-child { margin-top: 0; }
+.pp-body p { font-size: 16px; color: var(--muted-2); line-height: 1.7; }
+.pp-ul { margin: 12px 0 0 22px; }
+.pp-ul li { font-size: 16px; color: var(--muted-2); line-height: 1.9; }
+
+@media (max-width: 700px) {
+  .pp-hero { padding: 26px 20px; }
+  .pp-hero h1 { font-size: 28px; }
+  .pp-body { padding: 26px 22px 32px; }
+  .pp-h { font-size: 22px; margin: 28px 0 12px; }
+}

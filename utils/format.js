@@ -95,8 +95,17 @@ function formatFileSize(bytes) {
     return `${(bytes / 1024 / 1024).toFixed(2)}MB`;
 }
 
+// insurance_company.rating for display (Task 15). It's a cache of the company's customer
+// reviews (utils/companyRating.js) and is NULL until a company has a visible review, so
+// every "★ x.x" on the site goes through this rather than printing the raw column — a raw
+// NULL would render as a bare "★ ". DECIMAL comes back from mysql2 as a string ("4.3").
+function formatRating(rating) {
+    return rating === null || rating === undefined ? '—' : String(rating);
+}
+
 module.exports = {
     LOCALE_TAGS,
+    formatRating,
     formatAmd,
     formatCoverage,
     formatDurationRange,

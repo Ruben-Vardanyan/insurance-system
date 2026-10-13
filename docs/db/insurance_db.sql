@@ -57,17 +57,30 @@ CREATE TABLE policy_type (
 --    translation (e.g. "Կասկադ Լայֆ" -> "Cascade Life") — the site still needs a
 --    readable name in each script. name_am is the source of truth and NOT NULL;
 --    name_en/name_ru are nullable, with fallback to name_am in the application.
+--
+--    rating / rating_count (Task 15) are a CACHE, never typed in by anyone. They are the
+--    average stars (0–5, one decimal, e.g. 4.3) and count of this company's visible
+--    customer reviews (company_review below): rating = ROUND(AVG(stars), 1) over the rows
+--    with is_hidden = FALSE — the same 5-star scale customers rate on. (Before Task 15
+--    this was an admin-typed 0–10 number, DECIMAL(3,1).) Kept
+--    as columns rather than computed on every read because ~15 pages, the browse filter
+--    and three ORDER BYs all read c.rating — so they stay a plain column read. Recomputed
+--    by utils/companyRating.js's recomputeCompanyRating() inside the SAME transaction as
+--    every write to company_review, so the cache can never disagree with the reviews.
+--    NULL rating = no visible reviews yet.
 -- ============================================================
 CREATE TABLE insurance_company (
   id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name_am  VARCHAR(150) NOT NULL,
   name_en  VARCHAR(150),
   name_ru  VARCHAR(150),
-  rating   DECIMAL(3,1)  CHECK (rating BETWEEN 0 AND 10),
+  rating   DECIMAL(2,1),
+  rating_count INT UNSIGNED NOT NULL DEFAULT 0,
   site_url VARCHAR(255),
   email    VARCHAR(150),
   phone    VARCHAR(30),
   logo_url VARCHAR(255),
+  CONSTRAINT chk_company_rating CHECK (rating BETWEEN 0 AND 5),
   INDEX idx_company_name_am (name_am)
 );
 
@@ -413,7 +426,38 @@ CREATE TABLE notification (
 );
 
 -- ============================================================
--- 14. SESSION  (server-side session storage)
+-- 14. COMPANY REVIEW  (Task 15)
+--    A customer's 1–5 star rating of an insurance company, with an optional comment.
+--    Only a customer who has bought at least one policy from the company (any status —
+--    an expired or cancelled policy still counts as having been their customer) may
+--    write one; that is checked in the INSERT's transaction (utils/companyRating.js's
+--    canReviewCompany), not by a constraint, since it spans purchased_policy -> policy.
+--    UNIQUE (company_id, user_id): one review per customer per company — submitting
+--    again edits it (INSERT … ON DUPLICATE KEY UPDATE).
+--    comment is the customer's own words: free text, not translated (same reasoning as
+--    claim.description).
+--    is_hidden: admin moderation. A hidden review is kept (the author still sees it on
+--    the company page, marked hidden) but left out of insurance_company.rating.
+-- ============================================================
+CREATE TABLE company_review (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company_id  INT UNSIGNED     NOT NULL,
+  user_id     INT UNSIGNED     NOT NULL,
+  stars       TINYINT UNSIGNED NOT NULL,
+  comment     TEXT             NULL,
+  is_hidden   BOOLEAN          NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_review_company FOREIGN KEY (company_id) REFERENCES insurance_company(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_review_user    FOREIGN KEY (user_id)    REFERENCES `user`(id)            ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT chk_review_stars  CHECK (stars BETWEEN 1 AND 5),
+  UNIQUE KEY uq_review_company_user (company_id, user_id),
+  INDEX idx_review_company (company_id, is_hidden, created_at),
+  INDEX idx_review_user    (user_id)
+);
+
+-- ============================================================
+-- 15. SESSION  (server-side session storage)
 --     Written/read by express-mysql-session, not by application SQL.
 --     Sessions live in the database rather than in the Node process's memory so
 --     that a login (and the CSRF secret stored alongside it) survives a server

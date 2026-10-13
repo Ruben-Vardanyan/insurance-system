@@ -27,3 +27,13 @@
         if (removeCheckbox) removeCheckbox.checked = false;
     });
 })();
+
+// Arriving at #reviews (the redirect after hiding or unhiding a review): jump straight to
+// it. html carries scroll-behavior: smooth (base.css), so the browser's own scroll to the
+// fragment would otherwise animate down from the top of the page on every hide/unhide — same
+// reason cardForm.js scrolls to a field error with 'instant'. Page-local on purpose.
+(function () {
+    if (location.hash !== '#reviews') return;
+    const target = document.getElementById('reviews');
+    if (target) target.scrollIntoView({ block: 'start', behavior: 'instant' });
+})();

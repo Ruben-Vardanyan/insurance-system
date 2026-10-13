@@ -12,7 +12,12 @@
         </div>
         <div class="co-titles">
           <h1 class="serif"><%= company.name %></h1>
-          <div class="co-meta"><%= t('companies.activePolicies', { count: company.activePolicyCount }) %></div>
+          <%# The badge's number is the average of the reviews below (Task 15), so the count
+              sits right next to it — "★ 10.0" from one review should read as one review. %>
+          <div class="co-meta">
+            <%= t('companies.activePolicies', { count: company.activePolicyCount }) %> ·
+            <a class="co-meta-link" href="#reviews"><%= company.reviewCount > 0 ? t('companies.reviews.count', { count: company.reviewCount }) : t('companies.reviews.noRating') %></a>
+          </div>
           <% if (company.coverageTypes.length > 0) { %>
             <div class="co-tags">
               <% company.coverageTypes.forEach(type => { %><span class="tag"><%= type %></span><% }) %>
@@ -55,6 +60,132 @@
           </div>
         <% } %>
       </div>
+
+      <%# Task 15. Customer reviews: where the rating in the hero comes from. One card for
+          the viewer's own action (log in / not eligible / the form), then the list. %>
+      <section class="co-reviews" id="reviews">
+        <h2 class="co-sec-title"><%= t('companies.reviews.title') %></h2>
+        <p class="co-rv-sub"><%= t('companies.reviews.subtitle') %></p>
+
+        <%# Rating summary, Google Play style: the big number and the stars on the left, one
+            bar per star value (5 -> 1) on the right. The big number is the rating (average
+            stars, 0–5), same as the hero badge; the stars under it are filled to that exact
+            fraction. The two widths are inline styles
+            on purpose: they're data (a percentage per company), not design. %>
+        <% if (ratingSummary) { %>
+          <div class="card co-rv-summary">
+            <div class="co-rv-score">
+              <div class="co-rv-big"><%= ratingSummary.rating %></div>
+              <div class="co-rv-meter" role="img" aria-label="<%= t('companies.reviews.starOption', { count: ratingSummary.starsOutOf5 }) %>">
+                <span class="co-rv-meter-base" aria-hidden="true">★★★★★</span>
+                <span class="co-rv-meter-fill" aria-hidden="true" style="width: <%= ratingSummary.starsFillPercent %>%">★★★★★</span>
+              </div>
+              <div class="co-rv-total"><%= t('companies.reviews.count', { count: ratingSummary.total }) %></div>
+            </div>
+            <div class="co-rv-bars">
+              <% ratingSummary.bars.forEach(bar => { %>
+                <div class="co-rv-bar-row" aria-label="<%= bar.stars %> ★: <%= bar.count %>" role="img">
+                  <span class="co-rv-bar-label" aria-hidden="true"><%= bar.stars %></span>
+                  <span class="co-rv-bar" aria-hidden="true"><span class="co-rv-bar-fill" style="width: <%= bar.percent %>%"></span></span>
+                </div>
+              <% }) %>
+            </div>
+          </div>
+        <% } else { %>
+          <div class="card co-empty co-rv-empty"><%= t('companies.reviews.empty') %></div>
+        <% } %>
+
+        <div class="card co-rv-action">
+          <% if (reviewState === 'guest') { %>
+            <p class="co-rv-note"><%= t('companies.reviews.loginPrompt') %></p>
+            <a class="btn btn-primary btn-sm" href="/login"><%= t('nav.logIn') %></a>
+          <% } else if (reviewState === 'admin') { %>
+            <p class="co-rv-note"><%= t('companies.reviews.adminNote') %></p>
+            <a class="btn btn-outline btn-sm" href="/admin/companies/<%= company.id %>/edit#reviews"><%= t('companies.reviews.adminLink') %></a>
+          <% } else if (reviewState === 'notEligible') { %>
+            <p class="co-rv-note"><%= t('companies.reviews.notEligible') %></p>
+          <% } else { %>
+            <%# Already reviewed: show it read-only, with Edit (reveals the form below —
+                public/js/pages/company-detail.js) and Delete. %>
+            <% if (myReview) { %>
+              <div id="myReviewView" <%= reviewFormOpen ? 'hidden' : '' %>>
+                <div class="card-label"><%= t('companies.reviews.editTitle') %></div>
+                <% if (myReview.isHidden) { %>
+                  <p class="co-rv-hidden"><%= t('companies.reviews.hiddenNote') %></p>
+                <% } %>
+                <div class="co-rv-meta">
+                  <%- include('partials/review-stars', { stars: myReview.stars, t }) %>
+                  <span class="co-rv-date"><%= myReview.date %></span>
+                </div>
+                <% if (myReview.comment) { %><p class="co-rv-comment"><%= myReview.comment %></p><% } %>
+                <div class="co-rv-buttons co-rv-mine-actions">
+                  <button class="btn btn-outline btn-sm" type="button" id="reviewEditToggle"><%= t('companies.reviews.edit') %></button>
+                  <form method="post" action="/companies/<%= company.id %>/review/delete">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button class="btn btn-outline btn-danger btn-sm" type="submit"><%= t('companies.reviews.delete') %></button>
+                  </form>
+                </div>
+              </div>
+            <% } %>
+
+            <div id="reviewFormWrap" <%= reviewFormOpen ? '' : 'hidden' %>>
+              <div class="card-label"><%= myReview ? t('companies.reviews.editFormTitle') : t('companies.reviews.formTitle') %></div>
+              <form method="post" action="/companies/<%= company.id %>/review" id="reviewForm">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <%# Five radios styled as the browse page's "★ 4+" rating buttons: no JS,
+                    keyboard-operable as a native radio group. %>
+                <fieldset class="co-rv-fieldset">
+                  <legend class="co-rv-legend"><%= t('companies.reviews.starsLabel') %></legend>
+                  <div class="co-rv-stars">
+                    <% for (let n = 1; n <= 5; n++) { %>
+                      <label class="co-rv-star">
+                        <input type="radio" name="stars" value="<%= n %>" required <%= reviewForm.stars === n ? 'checked' : '' %>
+                               aria-label="<%= t('companies.reviews.starOption', { count: n }) %>">
+                        <span>★ <%= n %></span>
+                      </label>
+                    <% } %>
+                  </div>
+                  <% if (reviewErrors.stars) { %><p class="field-error"><%= reviewErrors.stars %></p><% } %>
+                </fieldset>
+                <div class="field">
+                  <label for="reviewComment"><%= t('companies.reviews.commentLabel') %></label>
+                  <textarea id="reviewComment" name="comment" maxlength="<%= reviewCommentMax %>"
+                            placeholder="<%= t('companies.reviews.commentPlaceholder') %>"><%= reviewForm.comment %></textarea>
+                  <% if (reviewErrors.comment) { %><p class="field-error"><%= reviewErrors.comment %></p><% } %>
+                </div>
+                <div class="co-rv-buttons">
+                  <button class="btn btn-primary btn-sm" type="submit"><%= myReview ? t('companies.reviews.update') : t('companies.reviews.save') %></button>
+                  <% if (myReview) { %>
+                    <button class="btn btn-outline btn-sm" type="button" id="reviewEditCancel"><%= t('companies.reviews.cancel') %></button>
+                  <% } %>
+                </div>
+              </form>
+            </div>
+          <% } %>
+        </div>
+
+        <%# One card, reviews divided by a rule — Google Play's list: avatar + name, then
+            stars + date, then the comment. Written reviews only: stars-only ones count in
+            the summary above but aren't listed (loadCompanyDetail() in
+            controllers/companyController.js). %>
+        <% if (reviews.length > 0) { %>
+          <div class="card co-rv-list">
+            <% reviews.forEach(review => { %>
+              <article class="co-rv-item">
+                <div class="co-rv-author-row">
+                  <span class="co-rv-avatar" aria-hidden="true"><%= review.initial %></span>
+                  <span class="co-rv-author"><%= review.author %></span>
+                </div>
+                <div class="co-rv-meta">
+                  <%- include('partials/review-stars', { stars: review.stars, t }) %>
+                  <span class="co-rv-date"><%= review.date %></span>
+                </div>
+                <p class="co-rv-comment"><%= review.comment %></p>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
 
     </div>
 

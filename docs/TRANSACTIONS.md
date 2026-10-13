@@ -224,12 +224,13 @@ min/max-duration range check is not, and never can be with a plain `CHECK`.
 
 ## 9. Where the other multi-table writes are
 
-The purchase transaction above is not the only one. Five more multi-table writes each get
-their own explicit `beginTransaction`/`commit`/`rollback`, for the same reason: claim
-submission, an admin changing a claim's status, editing a claim, paying an instalment, and
-cancelling a policy. All six are covered below, each with the same shape — a single commit
-on success, a single rollback per failure path, and the connection released in a `finally`
-that always runs.
+The purchase transaction above is not the only one. More writes each get their own
+explicit `beginTransaction`/`commit`/`rollback`, for the same reason: claim submission, an
+admin changing a claim's status, editing a claim, paying an instalment, cancelling a policy,
+and (Task 15) every write to a company review — saving, deleting, or an admin hiding one.
+All of them are covered below, each with the same shape — a single commit on success, a
+single rollback per failure path, and the connection released in a `finally` that always
+runs.
 
 Two writes that are deliberately **not** transactions: `adminController.js`'s
 `updateUserAccount` and `updateCompany`, and `claimController.js`'s `deleteClaim`. Each is
@@ -432,3 +433,62 @@ open. An ineligible-to-cancel row instead throws a 409, letting the surrounding 
 roll back once — no rollback is called before that throw, since a connection that's
 already been rolled back doesn't need rolling back a second time. `submitInstalment` (§12)
 follows the identical rule for its own two 409 guards.
+
+---
+
+## 15. Company review → rating recompute
+
+Code: `controllers/reviewController.js` — `saveReview()` (`POST /companies/:id/review`),
+`deleteReview()` (`POST /companies/:id/review/delete`), `toggleReviewVisibility()`
+(`POST /admin/reviews/:id/visibility`); shared steps in `utils/companyRating.js`.
+
+`insurance_company.rating` is no longer typed in by an admin. It is a **cache** of the
+company's visible reviews in `company_review`: `ROUND(AVG(stars), 1)` — the average of the
+1–5 stars, e.g. 4.3 — plus `rating_count`. A cache, not computed on every read, because
+~15 pages, the browse page's "★ 4+" filter and three `ORDER BY c.rating` queries all read
+it — they stay a plain column read and didn't change.
+
+A cache is only safe if it can never disagree with what it caches. So every write to
+`company_review` and the refresh of `insurance_company.rating` happen in **one
+transaction**, always in this order:
+
+```
+BEGIN
+  SELECT id FROM insurance_company WHERE id = ? FOR UPDATE        -- 1. lock the company
+  (saveReview only) re-check: has this user bought from this company? 403 if not
+  INSERT … ON DUPLICATE KEY UPDATE / DELETE / UPDATE is_hidden     -- 2. the review write
+  UPDATE insurance_company SET rating = (SELECT ROUND(AVG…)),      -- 3. refresh the cache
+                              rating_count = (SELECT COUNT(*)…)
+COMMIT          (any error → ROLLBACK: neither the review nor the rating changes)
+```
+
+**Why the lock, and why first.** Two customers of the same company submitting at the same
+moment would otherwise both compute the average before either commits, and the second
+`UPDATE` would overwrite the first with an average that is missing the first review. With
+the company row locked, the second request waits at step 1 until the first commits. Lock
+order matters too: under REPEATABLE READ, InnoDB fixes a transaction's snapshot at its first
+plain (non-locking) read. If a plain `SELECT` came before the lock, the waiting transaction
+would keep a snapshot taken *before* the other review committed, and step 3 would still
+miss it. A locking read first means the snapshot is taken after the lock is granted. (For
+the same reason `toggleReviewVisibility` looks up the review's `company_id` *before*
+`BEGIN`: a review never changes company, so that value can't go stale.) Verified against
+MariaDB 10.4: two parallel saves for company 1 both ended up in the average.
+
+**What the rollback guarantees.** Verified by injecting a failure after steps 2 and 3:
+inside the transaction the company read 2.0 (2 reviews); after `ROLLBACK` it was back to
+3.0 (1 review) with no review row left behind. (Run on the original 0–10 scale, where it
+read 4.0 -> 6.0; the transaction logic is identical.)
+
+**Eligibility is checked inside the transaction, not only in the UI.** The company page
+only shows the form to someone who has bought a policy from that company (any status: an
+expired or cancelled policy still made them a customer). But a POST can be sent without
+the form, so `saveReview` re-runs the same `EXISTS (purchased_policy JOIN policy)` check
+after taking the lock and throws 403 if it fails. `user_id` always comes from the session,
+never from the form, and one review per customer per company is a `UNIQUE (company_id,
+user_id)` key, so submitting again edits the review instead of adding a second one.
+
+**`ON DUPLICATE KEY UPDATE … VALUES(col)`,** not the MySQL 8.0.19+ row-alias syntax
+(`AS new … new.col`), which MariaDB (the XAMPP default this project runs on) doesn't support.
+
+`adminController.js`'s `updateCompany` no longer writes `rating` at all: the field is gone
+from the form, and a `rating` value in a forged POST body is ignored.

@@ -1965,6 +1965,77 @@ its real destination.
 
 ---
 
+## Task 15 — Company ratings from customer reviews (TRANSACTION)
+
+```
+insurance_company.rating was a number an admin typed in (seeded 9.2 / 8.8 / 8.5 / 8.1 /
+7.9) — nothing in the system produced it. Make it come from the data: customers who have
+bought from a company rate it, and the rating is the average of those reviews, kept in
+sync inside a transaction.
+
+- Schema (docs/db/insurance_db.sql, explicit change): new table company_review
+  (company_id, user_id, stars 1–5, comment, is_hidden, created_at, updated_at),
+  UNIQUE (company_id, user_id); insurance_company gains rating_count. rating moves from
+  the admin-typed 0–10 scale (DECIMAL(3,1)) to the 5-star scale reviews use
+  (DECIMAL(2,1), CONSTRAINT chk_company_rating CHECK 0–5) and becomes a cache:
+  ROUND(AVG(stars), 1) over visible reviews, NULL when there are none. Existing
+  databases: docs/db/migrations/task15_company_review.sql.
+- Seed: the five companies no longer carry a rating. Ten reviews, each from a seeded
+  customer who really bought from that company, then one UPDATE computes the cache:
+  Ararat 4.7 (3), Cascade 4.3 (3), Shield 4.0 (1), VitaSecure 3.5 (2), ProGuard 3.0 (1).
+- utils/companyRating.js: lockCompany(), recomputeCompanyRating(), canReviewCompany().
+- controllers/reviewController.js: POST /companies/:id/review (create or edit),
+  POST /companies/:id/review/delete, POST /admin/reviews/:id/visibility (hide/unhide).
+  Each one is lock company -> write review -> recompute cache -> commit.
+  docs/TRANSACTIONS.md §15.
+- Company page (views/company-detail.ejs): review count beside "Active policies", and a
+  Customer Reviews section, Google Play style:
+    - rating summary: the big average (4.3), stars filled to it, "Reviews: N", and one
+      bar per star value 5 -> 1 (hidden, replaced by "No reviews yet.", with no reviews);
+    - the viewer's card: guest -> log in; admin -> link to moderation; never bought from
+      this company -> explanation; customer -> 5-star radio picker + optional comment, or,
+      once reviewed, their review read-only with Edit Review (reveals the prefilled form,
+      with Cancel) and Delete Review;
+    - the list: written reviews only, excluding the viewer's own (it's in their card) —
+      initial avatar, first name + last initial, stars, date, comment.
+- Browse: the minimum-rating filter becomes ★ 3+ / 4+ / 4.5+ (was 7+ / 8+ / 9+).
+- My Policies / dashboard: the "Company · ★ rating" tag on a policy card links to the
+  company page.
+- Admin: the rating input on the company edit page becomes read-only ("★ 4.3 · Reviews:
+  3") and is no longer accepted by updateCompany; a reviews table below the form hides or
+  unhides each review; the companies list gains a Reviews column.
+- utils/format.js formatRating(): NULL -> "—", applied once in toCompanyTile(), which
+  every "★ x.x" on the site already goes through.
+- Locales: companies.reviews.*, admin.companies.reviews.*, admin.companies.ratingHint;
+  admin.companies.errors.invalidRating removed.
+- Live app only. docs/wireframes/ and docs/frontend/ are mirrored in a follow-up session.
+```
+
+Decisions:
+
+- **D43 — Rate companies, not policies.** Simplest model that gives the number a real
+  source. The policy cards keep showing their company's rating.
+- **D44 — Only the company's customers can review it.** Any purchased_policy of that
+  company counts, whatever its status: an expired or cancelled policy still made them a
+  customer. Checked in SQL inside the write transaction, not only by hiding the form.
+- **D45 — The rating is on the same 0–5 scale customers rate on.** Plain average of the
+  stars, one decimal (`ROUND(AVG(stars), 1)`), shown with the review count beside it so
+  "★ 5.0" from a single review reads as one review. First built as 0–10 (`AVG * 2`) to
+  keep the old admin-typed scale, then switched: the number and the stars under it
+  disagreed (9.0 next to 4½ stars), and "the rating is the average of the stars" is the
+  one-sentence explanation. The ~15 places that print a rating didn't change — they all
+  read the one column; only the browse filter's thresholds did.
+- **D46 — rating is a cache, refreshed in the same transaction as the review.** See
+  TRANSACTIONS.md §15 for why the company row is locked first.
+- **D47 — One review per customer per company, editable and deletable.** UNIQUE key +
+  INSERT … ON DUPLICATE KEY UPDATE. Deleting is a real DELETE: unlike a claim, a review
+  has no audit trail to keep.
+- **D48 — Admins moderate, they don't rate.** Hiding keeps the row (its author still sees
+  it, marked hidden) but drops it from the public list and from the average. Admins can't
+  write reviews, and can no longer type a rating.
+
+---
+
 ## Working notes for Claude Code
 
 - **One task per session.** Start a fresh session for each — long sessions drift and forget

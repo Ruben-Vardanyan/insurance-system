@@ -98,7 +98,8 @@
               </div>
               <div class="mp-pills">
                 <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
-                <span class="tag"><%= policy.company.name %> · ★ <%= policy.company.rating %></span>
+                <%# New tab: following the link in place would throw away the claim being typed. %>
+                <a class="tag tag-link" href="/companies/<%= policy.company.id %>" target="_blank" rel="noopener"><%= policy.company.name %> · ★ <%= policy.company.rating %></a>
               </div>
             </div>
           </div>

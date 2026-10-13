@@ -62,10 +62,21 @@ form, no client-side filtering — so the result is always a shareable, back-but
 **Route:** `GET /companies/:id` (`routes/companies.js`) → `companyController.companyDetail`.
 Also `GET /companies/:id/logo` → `serveCompanyLogo`, which is a file-serving route, not a
 page (it probes for a fixed set of extensions under `storage/uploads/companies/`).
-**Data:** the company, its active policies joined to their types, and a deduplicated list
-of coverage types for the "At a glance" summary.
+Task 15: `POST /companies/:id/review` → `reviewController.saveReview` (create or edit the
+viewer's review) and `POST /companies/:id/review/delete` → `deleteReview`, both
+`requireAuth`, both one transaction that also refreshes the company's cached rating
+(`docs/TRANSACTIONS.md` §15).
+**Data:** the company (incl. `rating_count`), its active policies joined to their types, a
+deduplicated list of coverage types for the "At a glance" summary, the 20 newest visible
+reviews (first name + last initial), and — for a logged-in customer — their own review
+(hidden or not) and whether they're eligible to write one (bought ≥1 policy from this
+company). Built by `loadCompanyDetail()`, which `saveReview` reuses to re-render the page
+with field errors on a 400.
 **Partials:** `policy-card` (`showCompany: false`, since every card here is already this
 one company).
+**Notes:** the review card has four states — guest (log-in link), admin (link to
+moderation), customer who never bought from this company (explanation, no form), eligible
+customer (5-star radio picker + optional comment; Update/Delete when editing).
 
 ### Policy browse — `views/policy-browse.ejs`
 **Route:** `GET /policies` (`routes/policies.js`) → `policyController.listPolicies`.
@@ -299,14 +310,19 @@ attribute still gets refused.
 
 ### Admin companies — `views/admin-companies.ejs`
 **Route:** `GET /admin/companies` → `adminController.adminCompaniesList`.
-**Data:** every company, searchable across all three locale name columns.
+**Data:** every company, searchable across all three locale name columns, with its
+computed rating and review count.
 **Partials:** `admin-tabs`.
 
 ### Admin company edit — `views/admin-company-edit.ejs`
 **Routes:** `GET /admin/companies/:id/edit` → `adminCompanyEditForm`; `POST
 /admin/companies/:id` → `updateCompany` (logo upload wrapped the same way claim uploads
 are, so a rejected file re-renders the form rather than erroring generically).
-**Data:** the company's editable fields and whether it currently has a logo.
+Task 15: `POST /admin/reviews/:id/visibility` → `reviewController.toggleReviewVisibility`
+(hide/unhide one review, recomputing the rating in the same transaction).
+**Data:** the company's editable fields and whether it currently has a logo; its rating and
+review count (read-only — computed from reviews, not an input); every review of the company,
+hidden ones included, for moderation.
 **Partials:** `admin-tabs`.
 **Notes:** a new logo's real file type is verified by its bytes, never the client's
 claimed MIME type; the file is always saved under a deterministic `<company id>.<ext>`

@@ -15,10 +15,15 @@
 .cd-info .v { font-size: 15px; }
 
 /* Edit + Delete (only the claim's own owner sees this, and only while D41's window is
-   open) — same treatment as purchased-policy's .pp-actions. */
-.cd-actions { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-.cd-actions .btn { border-radius: 999px; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
-.cd-actions .btn-outline { border-width: 1.5px; }
+   open) — the same small buttons as Edit Review / Delete Review on the company page
+   (company-detail.css): .btn-sm's size, the default corners and weight. Set here rather
+   than as .btn-sm in the markup because Delete comes from partials/claim-delete.ejs,
+   which submit-claim.ejs's edit form shares and keeps at its own size. Also covers the
+   inline "are you sure" bar's two buttons, already .btn-sm. */
+.cd-actions { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+/* line-height: normal — Edit is an <a> (inherits body's 1.6) and Delete a <button>
+   (normal); without it the link sits a few pixels taller than the button beside it. */
+.cd-actions .btn { padding: 8px 16px; font-size: 14px; line-height: normal; }
 
 /* Withdrawn notice — admin-only (the owner 404s on a withdrawn claim, D39), replaces the
    Edit/Delete row entirely rather than sitting alongside it. */
@@ -107,4 +112,11 @@
      "PHONE TYPE SCALE") — the Location/Estimated Amount .kv rows right below already
      shrink to it, so .cd-desc's own divider gap should match rather than sit 3px taller. */
   .cd-desc { font-size: 13px; padding-bottom: 10px; }
+}
+
+/* Phones: a step smaller again — same size as the review buttons on the company page and
+   the .btn-sm actions on a My Policies card at this width. */
+@media (max-width: 620px) {
+  .cd-actions { gap: 8px; }
+  .cd-actions .btn { padding: 7px 12px; font-size: 13px; }
 }

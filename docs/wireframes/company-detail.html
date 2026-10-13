@@ -76,13 +76,18 @@
         <div class="logo-tile lg"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
         <div class="co-titles">
           <h1 class="serif">Cascade Life</h1>
-          <div class="co-meta">Active policies: 3</div>
+          <!-- The badge's number is the average of the reviews below, so the count sits
+               right next to it — "★ 5.0" from one review should read as one review. -->
+          <div class="co-meta">
+            Active policies: 3 ·
+            <a class="co-meta-link" href="#reviews">Reviews: 3</a>
+          </div>
           <div class="co-tags">
             <span class="tag">Health</span>
             <span class="tag">Life</span>
           </div>
         </div>
-        <div class="rating-badge lg">★ 8.8</div>
+        <div class="rating-badge lg">★ 4.3</div>
       </div>
 
       <div class="co-contact">
@@ -104,7 +109,7 @@
             <div class="pc-head">
               <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
               <div class="pc-titles">
-                <div class="pc-company">Cascade Life · ★ 8.8</div>
+                <div class="pc-company"><a class="company-link" href="company-detail.html">Cascade Life · ★ 4.3</a></div>
                 <div class="pc-name">Individual Plus</div>
               </div>
             </div>
@@ -125,7 +130,7 @@
             <div class="pc-head">
               <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
               <div class="pc-titles">
-                <div class="pc-company">Cascade Life · ★ 8.8</div>
+                <div class="pc-company"><a class="company-link" href="company-detail.html">Cascade Life · ★ 4.3</a></div>
                 <div class="pc-name">Family Health</div>
               </div>
             </div>
@@ -146,7 +151,7 @@
             <div class="pc-head">
               <div class="logo-tile sm"><img src="logos/cascade-life.svg" alt="Cascade Life"/></div>
               <div class="pc-titles">
-                <div class="pc-company">Cascade Life · ★ 8.8</div>
+                <div class="pc-company"><a class="company-link" href="company-detail.html">Cascade Life · ★ 4.3</a></div>
                 <div class="pc-name">Life Shield</div>
               </div>
             </div>
@@ -165,6 +170,82 @@
           </div>
         </div>
       </div>
+
+      <!-- Task 15. Customer reviews: where the rating in the hero comes from. The summary,
+           one card for the viewer's own action, then the list of written reviews. -->
+      <section class="co-reviews" id="reviews">
+        <h2 class="co-sec-title">Customer Reviews</h2>
+        <p class="co-rv-sub">Only customers who have bought a policy from this company can rate it.</p>
+
+        <!-- Rating summary, Google Play style: the big average and the stars filled to it
+             on the left, one bar per star value (5 -> 1) on the right. The widths are inline
+             styles on purpose — they're data (a percentage per company), not design. -->
+        <div class="card co-rv-summary">
+          <div class="co-rv-score">
+            <div class="co-rv-big">4.3</div>
+            <div class="co-rv-meter" role="img" aria-label="4.3 out of 5">
+              <span class="co-rv-meter-base" aria-hidden="true">★★★★★</span>
+              <span class="co-rv-meter-fill" aria-hidden="true" style="width: 86%">★★★★★</span>
+            </div>
+            <div class="co-rv-total">Reviews: 3</div>
+          </div>
+          <div class="co-rv-bars">
+              <div class="co-rv-bar-row" aria-label="5 ★: 1" role="img">
+                <span class="co-rv-bar-label" aria-hidden="true">5</span>
+                <span class="co-rv-bar" aria-hidden="true"><span class="co-rv-bar-fill" style="width: 33.3%"></span></span>
+              </div>
+              <div class="co-rv-bar-row" aria-label="4 ★: 2" role="img">
+                <span class="co-rv-bar-label" aria-hidden="true">4</span>
+                <span class="co-rv-bar" aria-hidden="true"><span class="co-rv-bar-fill" style="width: 66.7%"></span></span>
+              </div>
+              <div class="co-rv-bar-row" aria-label="3 ★: 0" role="img">
+                <span class="co-rv-bar-label" aria-hidden="true">3</span>
+                <span class="co-rv-bar" aria-hidden="true"><span class="co-rv-bar-fill" style="width: 0%"></span></span>
+              </div>
+              <div class="co-rv-bar-row" aria-label="2 ★: 0" role="img">
+                <span class="co-rv-bar-label" aria-hidden="true">2</span>
+                <span class="co-rv-bar" aria-hidden="true"><span class="co-rv-bar-fill" style="width: 0%"></span></span>
+              </div>
+              <div class="co-rv-bar-row" aria-label="1 ★: 0" role="img">
+                <span class="co-rv-bar-label" aria-hidden="true">1</span>
+                <span class="co-rv-bar" aria-hidden="true"><span class="co-rv-bar-fill" style="width: 0%"></span></span>
+              </div>
+          </div>
+        </div>
+
+        <div class="card co-rv-action">
+          <p class="co-rv-note">Bought a policy from this company? Log in to rate it.</p>
+          <a class="btn btn-primary btn-sm" href="login.html">Log In</a>
+        </div>
+
+        <!-- One card, reviews divided by a rule — Google Play's list. Written reviews only:
+             stars-only ones (Narine's 4★ here) count in the summary but aren't listed, and
+             the viewer's own review is in their card above, never here. -->
+        <div class="card co-rv-list">
+          <article class="co-rv-item">
+            <div class="co-rv-author-row">
+              <span class="co-rv-avatar" aria-hidden="true">A</span>
+              <span class="co-rv-author">Aram P.</span>
+            </div>
+            <div class="co-rv-meta">
+              <span class="rv-stars" role="img" aria-label="4 out of 5"><span class="rv-stars-on">★★★★</span><span class="rv-stars-off">★</span></span>
+              <span class="co-rv-date">April 5, 2026</span>
+            </div>
+            <p class="co-rv-comment">Good coverage, but the price is a little high.</p>
+          </article>
+          <article class="co-rv-item">
+            <div class="co-rv-author-row">
+              <span class="co-rv-avatar" aria-hidden="true">M</span>
+              <span class="co-rv-author">Mari A.</span>
+            </div>
+            <div class="co-rv-meta">
+              <span class="rv-stars" role="img" aria-label="5 out of 5"><span class="rv-stars-on">★★★★★</span><span class="rv-stars-off"></span></span>
+              <span class="co-rv-date">February 10, 2024</span>
+            </div>
+            <p class="co-rv-comment">They set up my life insurance in one day.</p>
+          </article>
+        </div>
+      </section>
 
     </div>
 

@@ -7,13 +7,15 @@ USE insurance_system;
 
 -- ============================================================
 -- INSURANCE COMPANIES
+-- No rating here (Task 15): rating/rating_count are computed from the COMPANY REVIEWS
+-- block at the end of this file, never typed in.
 -- ============================================================
-INSERT INTO insurance_company (name_am, name_en, name_ru, rating, site_url, email, phone, logo_url) VALUES
-  ('Արարատ Ինշուրանս', 'Ararat Insurance', 'Арарат Иншуранс', 9.2, 'https://ararat-insurance.am', 'info@ararat-insurance.am', '+374 10 511 100', NULL),
-  ('Կասկադ Լայֆ',      'Cascade Life',     'Каскад Лайф',     8.8, 'https://cascadelife.am',     'support@cascadelife.am',   '+374 10 522 200', NULL),
-  ('Շիլդ Արմենիա',      'Shield Armenia',   'Шилд Армения',    8.5, 'https://shield.am',          'contact@shield.am',        '+374 10 533 300', NULL),
-  ('ՎիտաՍեքյուր',       'VitaSecure',       'ВитаСекьюр',      8.1, 'https://vitasecure.am',      'hello@vitasecure.am',      '+374 10 544 400', NULL),
-  ('ՊրոԳարդ ԱՄ',        'ProGuard AM',      'ПроГард АМ',      7.9, 'https://proguard.am',        'info@proguard.am',         '+374 10 555 500', NULL);
+INSERT INTO insurance_company (name_am, name_en, name_ru, site_url, email, phone, logo_url) VALUES
+  ('Արարատ Ինշուրանս', 'Ararat Insurance', 'Арарат Иншуранс', 'https://ararat-insurance.am', 'info@ararat-insurance.am', '+374 10 511 100', NULL),
+  ('Կասկադ Լայֆ',      'Cascade Life',     'Каскад Лайф',     'https://cascadelife.am',     'support@cascadelife.am',   '+374 10 522 200', NULL),
+  ('Շիլդ Արմենիա',      'Shield Armenia',   'Шилд Армения',    'https://shield.am',          'contact@shield.am',        '+374 10 533 300', NULL),
+  ('ՎիտաՍեքյուր',       'VitaSecure',       'ВитаСекьюр',      'https://vitasecure.am',      'hello@vitasecure.am',      '+374 10 544 400', NULL),
+  ('ՊրոԳարդ ԱՄ',        'ProGuard AM',      'ПроГард АМ',      'https://proguard.am',        'info@proguard.am',         '+374 10 555 500', NULL);
 
 -- ============================================================
 -- POLICIES
@@ -487,3 +489,38 @@ INSERT INTO notification (user_id, template_key, params, is_read) VALUES
   (7, 'policy.active_wish',        '{"purchasedPolicyId": 10}',                  FALSE),  -- Karen: Traveler Global active
   (7, 'claim.rejected',            '{"purchasedPolicyId": 11}',                  FALSE),  -- Karen: Auto Standard claim rejected
   (5, 'policy.cancelled_refunded', '{"purchasedPolicyId": 8}',                   TRUE);   -- Hovhannes: Auto Basic cancelled + refunded
+
+-- ============================================================
+-- COMPANY REVIEWS  (Task 15)
+-- Every reviewer below really is that company's customer in the purchased_policy block
+-- above — the same rule the live app enforces (utils/companyRating.js's canReviewCompany):
+--   company 1 Ararat   <- users 1, 3, 7  (policies 1, 2, 9)
+--   company 2 Cascade  <- users 1, 2, 4  (policies 4, 5, 7)
+--   company 3 Shield   <- user 5         (policy 3, cancelled — still counts)
+--   company 4 Vita     <- users 2, 6     (policies 6, 11)
+--   company 5 ProGuard <- user 7         (policy 12)
+-- User 8 (Lusine) owns no policy, so she can't review anyone: the demo account for the
+-- "only customers can rate" message. Comments are customers' own words, Armenian like
+-- the rest of the seed, and not translated (same as claim.description).
+-- ============================================================
+INSERT INTO company_review (company_id, user_id, stars, comment, created_at) VALUES
+  (1, 1, 5, 'Վթարից հետո դիմումս արագ հաստատեցին, աշխատակիցները շատ օգնեցին։',              '2025-03-25 10:00:00'),
+  (1, 3, 5, 'Պայմանները հստակ են, զանգերին միշտ պատասխանում են։',                            '2025-11-02 18:20:00'),
+  (1, 7, 4, 'Քերծվածքի դիմումը մերժեցին, բայց պատճառը մանրամասն բացատրեցին։',               '2025-03-20 09:45:00'),
+  (2, 4, 5, 'Կյանքի ապահովագրությունը ձևակերպեցին մեկ օրում։',                                '2024-02-10 12:00:00'),
+  (2, 1, 4, 'Լավ ծածկույթ է, բայց գինը մի փոքր բարձր է։',                                     '2026-04-05 20:10:00'),
+  (2, 2, 4, NULL,                                                                              '2026-03-15 08:30:00'),
+  (3, 5, 4, 'Չեղարկումը հեշտ էր, գումարը վերադարձրին առանց խնդիրների։',                      '2025-05-10 14:00:00'),
+  (4, 2, 4, 'Փարիզում բժշկական ծախսը ամբողջությամբ փոխհատուցեցին։',                           '2024-06-20 16:30:00'),
+  (4, 6, 3, 'Կլինիկաների ցանկը փոքր է, հաճախ երկար սպասում եմ։',                              '2026-05-12 11:15:00'),
+  (5, 7, 3, 'Ճամփորդության ընթացքում ամեն ինչ նորմալ էր, բայց կայքն անհարմար է։',           '2025-08-15 19:00:00');
+
+-- The rating cache, filled by the SAME aggregate utils/companyRating.js's
+-- recomputeCompanyRating() runs after every review write — so these numbers are derived,
+-- not typed: Ararat 4.7 (3), Cascade 4.3 (3), Shield 4.0 (1), VitaSecure 3.5 (2),
+-- ProGuard 3.0 (1). An UPDATE, not DDL, so db-seed.js's single transaction still covers it.
+UPDATE insurance_company c
+SET c.rating = (SELECT ROUND(AVG(r.stars), 1) FROM company_review r
+                WHERE r.company_id = c.id AND r.is_hidden = FALSE),
+    c.rating_count = (SELECT COUNT(*) FROM company_review r
+                      WHERE r.company_id = c.id AND r.is_hidden = FALSE);

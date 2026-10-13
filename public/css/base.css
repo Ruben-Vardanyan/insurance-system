@@ -569,6 +569,16 @@ body.nav-open { overflow: hidden; }
   padding: 5px 14px;
   border-radius: 8px;
 }
+/* A .tag that is a link — the "Company · ★ rating" tag on a purchased-policy card goes to
+   that company's page. Opt-in, so every plain <span class="tag"> is unchanged. Same hover
+   language as .rating-btn / .lang-trigger: accent border and accent text. */
+.tag-link { text-decoration: none; transition: border-color .18s, color .18s; }
+.tag-link:hover { border-color: var(--accent); color: var(--accent); }
+/* The same "Company · ★ rating" line as plain text (policy cards, policy detail, compare,
+   checkout, confirmation, purchased policy, claim detail) — a link to the company page
+   that keeps the line's own colour and size, turning accent only on hover. */
+.company-link { color: inherit; text-decoration: none; transition: color .18s; }
+.company-link:hover { color: var(--accent); }
 .status-pill {
   display: inline-flex;
   align-items: center;

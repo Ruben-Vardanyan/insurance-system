@@ -90,7 +90,8 @@ Table "insurance_company" {
   "name_am" VARCHAR(150) [not null, note: "source of truth"]
   "name_en" VARCHAR(150) [note: "nullable, falls back to name_am"]
   "name_ru" VARCHAR(150) [note: "nullable, falls back to name_am"]
-  "rating" DECIMAL(3,1) [note: "CHECK (rating BETWEEN 0 AND 10)"]
+  "rating" DECIMAL(2,1) [note: "CONSTRAINT chk_company_rating CHECK (rating BETWEEN 0 AND 5). Task 15: cache = ROUND(AVG(visible company_review.stars), 1); NULL with no reviews"]
+  "rating_count" "INT UNSIGNED" [not null, default: 0, note: "Task 15: count of visible company_review rows"]
   "site_url" VARCHAR(255)
   "email" VARCHAR(150)
   "phone" VARCHAR(30)
@@ -325,6 +326,31 @@ Table "notification" {
   }
 }
 
+Table "company_review" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "company_id" "INT UNSIGNED" [not null]
+  "user_id" "INT UNSIGNED" [not null]
+  "stars" "TINYINT UNSIGNED" [not null, note: "CHECK (stars BETWEEN 1 AND 5)"]
+  "comment" TEXT [note: "customer's own words, not translated"]
+  "is_hidden" BOOLEAN [not null, default: FALSE, note: "admin moderation; excluded from the rating"]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
+
+  Note: '''
+  Task 15. A customer's 1–5 star review of an insurance company. Only someone who
+  has bought a policy from that company may write one — checked inside the write
+  transaction (spans purchased_policy -> policy, so no constraint can express it).
+  Every write here also refreshes insurance_company.rating / rating_count in the
+  same transaction (docs/TRANSACTIONS.md section 15).
+  '''
+
+  Indexes {
+    (company_id, user_id) [unique, name: "uq_review_company_user"]
+    (company_id, is_hidden, created_at) [name: "idx_review_company"]
+    user_id [name: "idx_review_user"]
+  }
+}
+
 Table "sessions" {
   "session_id" VARCHAR(128) [pk, not null, note: "COLLATE utf8mb4_bin"]
   "expires" "INT UNSIGNED" [not null, note: "unix timestamp"]
@@ -375,3 +401,7 @@ Ref "fk_claim_status":"status"."id" < "claim"."status_id" [update: cascade]
 Ref "fk_doc_claim":"claim"."id" < "claim_document"."claim_id" [update: cascade, delete: cascade]
 
 Ref "fk_notif_user":"user"."id" < "notification"."user_id" [update: cascade, delete: cascade]
+
+Ref "fk_review_company":"insurance_company"."id" < "company_review"."company_id" [update: cascade, delete: cascade]
+
+Ref "fk_review_user":"user"."id" < "company_review"."user_id" [update: cascade, delete: cascade]

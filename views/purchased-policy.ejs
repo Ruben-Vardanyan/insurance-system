@@ -11,7 +11,7 @@
           <% } %>
         </div>
         <div>
-          <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+          <div class="rp-company"><a class="company-link" href="/companies/<%= policy.company.id %>"><%= policy.company.name %> · ★ <%= policy.company.rating %></a></div>
           <h1 class="rp-name"><%= policy.name %></h1>
           <div class="pp-ref"><%= policy.reference %></div>
         </div>

@@ -7,7 +7,7 @@ all top-nav, footer and cross-page links are wired.
 
 ```
 index.html            ← Home
-*.html                ← 30 other pages, flat (no subfolder — simpler paths)
+*.html                ← 49 other pages, flat (no subfolder — simpler paths)
 css/base.css          ← Design tokens + every shared component
 css/pages/*.css       ← Page-specific layout only (none for pages built purely from base.css)
 js/main.js            ← Menus, chips, toggles, password show/hide, custom selects
@@ -220,3 +220,50 @@ different is listed at the end — on purpose.
 - **Demo states are kept:** the "Compare 2/3" badge, one "✓ Added" card on browse, the "Administration" link in customer R's menu, avatar "R" on the admin pages, — compare's notice banner and "Reference — other states" blocks were later removed (their states now live in `compare-two.html` / `compare-empty.html`), along with the wireframe-only `.cmp-ref-label`/`.cmp-ref` rules.
 - **No i18n** (no `html.i18n-pending` rule, English only); file names stay `company-detail.html` / `policy-detail.html`.
 - Static-demo affordances: login/register/checkout forms keep an `action` so the click-through works. `policy-detail.html` is fully static (no calculator script, no `#calcStrings` block).
+
+### Task 15 — company ratings from customer reviews
+
+The rating is no longer a number an admin types in: it is the average of customers' 1–5 star
+reviews, on the same 0–5 scale (see `docs/BUILD_PLAN.md` Task 15, decisions D43–D48). This
+set was brought in line with the live app, and the company page got one file per review
+state — same convention as `claim-detail-*.html` and `compare-*.html`.
+
+**The review states** — all Cascade Life, with the seeded reviews (Mari 5★, Aram 4★, Narine
+4★ without a comment), comments in English like the rest of this set:
+
+| File | Who's looking | Rating | The review card |
+|---|---|---|---|
+| `company-detail.html` | guest | 4.3 (3) | "Bought a policy from this company? Log in to rate it." + Log In |
+| `company-detail-review.html` **(new)** | customer who bought here, hasn't reviewed | 4.3 (3) | **Rate this company**: ★ 1–5 buttons, optional comment, Submit Review |
+| `company-detail-reviewed.html` **(new)** | customer who reviewed (5★) | 4.5 (4) | **Your review**, read-only: stars, date, comment, Edit Review / Delete Review |
+| `company-detail-review-edit.html` **(new)** | the same, after Edit Review | 4.5 (4) | **Edit your review**: the form open and prefilled, Update Review / Cancel |
+| `company-detail-review-hidden.html` **(new)** | customer whose review an admin hid | 4.3 (3) | Their review with the yellow "An administrator has hidden this review…" note — a hidden review doesn't count, so the rating is back to 4.3 |
+| `company-detail-not-eligible.html` **(new)** | customer who never bought here | 4.3 (3) | "You can rate this company once you have bought a policy from it." — no form |
+| `company-detail-no-reviews.html` **(new)** | customer who bought here, no reviews yet | ★ — | Summary replaced by "No reviews yet."; the empty form; no list |
+| `company-detail-admin.html` **(new)** | admin | 4.3 (3) | "Reviews are moderated from the admin panel." + Moderate reviews → `admin-company-edit.html#reviews` |
+
+Every state has, under Policies, a **Customer Reviews** section: the Google-Play-style summary
+(big average, stars filled to it, "Reviews: N", one bar per star value 5 → 1), the card
+above, and the list of **written** reviews only (avatar initial, first name + last initial,
+stars, date, comment). Stars-only reviews count in the summary but aren't listed, and the
+viewer's own review is in their card, never in the list. The hero reads "Active policies: 3 ·
+Reviews: N", the count linking to `#reviews`.
+
+**Click-through:** the review forms are static GETs that open the next state — Submit Review
+and Update Review open `company-detail-reviewed.html`, Delete Review opens
+`company-detail-review.html`. Edit Review / Cancel toggle in place (`js/pages/company-detail.js`),
+as on the live page. The live page also saves and deletes **without a reload** (fetch, then
+swapping the rating badge, the cards' rating line and the reviews section); a static set has
+no server to send to, so that part is not mirrored.
+
+| Area | Change |
+|---|---|
+| **Ratings everywhere** | 0–10 → 0–5, the seeded averages: Ararat 9.2 → **4.7**, Cascade 8.8 → **4.3**, Shield 8.5 → **4.0**, VitaSecure 8.1 → **3.5**, ProGuard 7.9 → **3.0** (badges, cards, owned-policy tags, compare, checkout, claims, admin, style guide). The company order is unchanged. |
+| `policy-browse.html` | Rating filter **★ 3+ / 4+ / 4.5+** (was 7+ / 8+ / 9+). |
+| **Company links** | Every "Company · ★ rating" (policy cards, policy detail, compare, checkout, confirmation, purchased policy, claim pages, owned-policy tags) links to the company page: guests to `company-detail.html`, a customer to `company-detail-reviewed.html`, an admin to `company-detail-admin.html`. On checkout, instalment payment and the claim form it opens in a **new tab** so the form in progress isn't lost. Not on the claim picker (`claim-select-policy.html`) — its whole card is already a link. |
+| `admin-company-edit.html` | Rating is **read-only** ("★ 4.7 · Reviews: 3", with the hint that it's calculated) and no longer submitted. New **Customer Reviews** moderation table: customer + email, stars, comment, date, Visible / Hidden, Hide / Unhide. One hidden row is included so both buttons show; it doesn't count, so the rating stays 4.7 from 3. |
+| `admin-companies.html` | New **Reviews** column (the count). |
+| `claim-detail*.html`, `purchased-policy.html` | Edit / Delete and Claims / New Claim are the **review buttons' size**: `.btn-sm`, default corners and weight, no pill or shadow, a step smaller again ≤ 620px. |
+| `css/base.css` | `+ .tag-link` (a `.tag` that is a link: accent border on hover) and `+ .company-link` (a text line that is a link: inherits its colour, accent on hover). Nothing existing changed. |
+| `css/pages/company-detail.css`, `admin-company-edit.css` | Replaced by the app's versions (they were identical to the app's before Task 15): the reviews section, summary, star picker, list, and the moderation table. |
+| `css/pages/claim-detail.css`, `purchased-policy.css` | The button changes above. |

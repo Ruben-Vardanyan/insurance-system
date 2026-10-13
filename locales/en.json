@@ -53,7 +53,35 @@
     "activePolicies": "Active policies: {{count}}",
     "empty": "No companies match your search.",
     "policies": "Policies",
-    "noPolicies": "This company has no active policies right now."
+    "noPolicies": "This company has no active policies right now.",
+    "reviews": {
+      "title": "Customer Reviews",
+      "count": "Reviews: {{count}}",
+      "noRating": "No reviews yet",
+      "subtitle": "Only customers who have bought a policy from this company can rate it.",
+      "empty": "No reviews yet.",
+      "loginPrompt": "Bought a policy from this company? Log in to rate it.",
+      "notEligible": "You can rate this company once you have bought a policy from it.",
+      "adminNote": "Reviews are moderated from the admin panel.",
+      "adminLink": "Moderate reviews",
+      "formTitle": "Rate this company",
+      "editTitle": "Your review",
+      "editFormTitle": "Edit your review",
+      "starsLabel": "Your rating",
+      "starOption": "{{count}} out of 5",
+      "commentLabel": "Comment (optional)",
+      "commentPlaceholder": "What was your experience with this company?",
+      "save": "Submit Review",
+      "update": "Update Review",
+      "edit": "Edit Review",
+      "delete": "Delete Review",
+      "cancel": "Cancel",
+      "hiddenNote": "An administrator has hidden this review. Other visitors don't see it, and it doesn't count toward the rating.",
+      "errors": {
+        "stars": "Choose a rating from 1 to 5 stars.",
+        "commentTooLong": "Keep your comment under {{max}} characters."
+      }
+    }
   },
   "policy": {
     "maxCoverage": "Max Coverage",
@@ -563,6 +591,7 @@
         "logo": "Logo",
         "name": "Name",
         "rating": "Rating",
+        "reviews": "Reviews",
         "actions": "Actions"
       },
       "edit": "Edit",
@@ -573,7 +602,7 @@
         "nameAm": "Name (Armenian)",
         "nameEn": "Name (English)",
         "nameRu": "Name (Russian)",
-        "rating": "Rating (0–10)",
+        "rating": "Rating (from customer reviews)",
         "siteUrl": "Website",
         "email": "Email",
         "phone": "Phone",
@@ -586,9 +615,25 @@
       "errors": {
         "nameRequired": "The Armenian name is required.",
         "tooLong": "That's too long.",
-        "invalidRating": "Enter a rating between 0 and 10.",
         "invalidUrl": "Enter a valid website address (starting with http:// or https://).",
         "invalidEmail": "Enter a valid email address."
+      },
+      "ratingHint": "Calculated automatically from visible customer reviews — it can't be edited by hand.",
+      "reviews": {
+        "title": "Customer Reviews",
+        "empty": "This company has no reviews yet.",
+        "hide": "Hide",
+        "unhide": "Unhide",
+        "hidden": "Hidden",
+        "visible": "Visible",
+        "columns": {
+          "author": "Customer",
+          "rating": "Rating",
+          "comment": "Comment",
+          "date": "Date",
+          "status": "Status",
+          "actions": "Actions"
+        }
       }
     }
   },

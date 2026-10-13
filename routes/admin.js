@@ -11,6 +11,7 @@ const {
     adminCompanyEditForm,
     updateCompany,
 } = require('../controllers/adminController');
+const { toggleReviewVisibility } = require('../controllers/reviewController');
 
 // Same MulterError -> next(err) wrapper routes/claims.js uses for claim documents, so a
 // bad logo (too large, wrong field, or middleware/uploadLogo.js's own fileFilter
@@ -36,5 +37,7 @@ router.post('/admin/users/:id', requireAuth, requireAdmin, updateUserAccount);
 router.get('/admin/companies', requireAuth, requireAdmin, adminCompaniesList);
 router.get('/admin/companies/:id/edit', requireAuth, requireAdmin, adminCompanyEditForm);
 router.post('/admin/companies/:id', requireAuth, requireAdmin, uploadLogo, updateCompany);
+// Task 15: hide/unhide one customer review (moderation). Recomputes the company's rating.
+router.post('/admin/reviews/:id/visibility', requireAuth, requireAdmin, toggleReviewVisibility);
 
 module.exports = router;

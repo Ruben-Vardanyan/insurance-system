@@ -26,7 +26,7 @@
     <% } %>
     <div class="pc-titles">
       <% if (withCompany) { %>
-        <div class="pc-company"><%= policy.companyName %> · ★ <%= policy.companyRating %></div>
+        <div class="pc-company"><a class="company-link" href="/companies/<%= policy.companyId %>"><%= policy.companyName %> · ★ <%= policy.companyRating %></a></div>
       <% } %>
       <div class="pc-name"><%= policy.title %></div>
     </div>

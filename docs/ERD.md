@@ -24,6 +24,8 @@ erDiagram
     status ||--o{ claim : "status_id"
     claim ||--o{ claim_document : "claim_id"
     "user" ||--o{ notification : "user_id"
+    insurance_company ||--o{ company_review : "company_id"
+    "user" ||--o{ company_review : "user_id"
 
     status_type {
         TINYINT_UNSIGNED id PK
@@ -49,7 +51,8 @@ erDiagram
         VARCHAR_150 name_am
         VARCHAR_150 name_en
         VARCHAR_150 name_ru
-        DECIMAL_3_1 rating
+        DECIMAL_2_1 rating
+        INT_UNSIGNED rating_count
         VARCHAR_255 site_url
         VARCHAR_150 email
         VARCHAR_30 phone
@@ -192,9 +195,14 @@ through `locales/*.json` keyed by `status.name`, the same way any other UI label
 not admin-editable.
 
 ### `insurance_company`
-`id` (PK), `name_am` (`NOT NULL`), `name_en`, `name_ru`, `rating` (`DECIMAL(3,1)`,
-`CHECK (rating BETWEEN 0 AND 10)`), `site_url`, `email`, `phone`, `logo_url` (all
-nullable). Index on `name_am` (non-unique, for search).
+`id` (PK), `name_am` (`NOT NULL`), `name_en`, `name_ru`, `rating` (`DECIMAL(2,1)`,
+`CONSTRAINT chk_company_rating CHECK (rating BETWEEN 0 AND 5)`), `rating_count` (`INT
+UNSIGNED NOT NULL DEFAULT 0`),
+`site_url`, `email`, `phone`, `logo_url` (all nullable). Index on `name_am` (non-unique,
+for search). Task 15: `rating`/`rating_count` are a cache of the company's visible
+`company_review` rows — `ROUND(AVG(stars), 1)` (0–5) and `COUNT(*)`, `NULL`/0 with none —
+refreshed in the same transaction as every review write (`docs/TRANSACTIONS.md` §15).
+Never typed in.
 
 ### `policy`
 `id` (PK), `company_id` (FK → `insurance_company.id`, `ON DELETE CASCADE`),
@@ -319,6 +327,17 @@ bytes, never the client's claimed one; see `docs/SECURITY.md`), `uploaded_at`. I
 message column at all — see `docs/I18N.md` §4 for how the actual sentence is produced at
 read time. Indexes on `user_id`, `is_read` (non-unique).
 
+### `company_review`
+Task 15. `id` (PK), `company_id` (FK → `insurance_company.id`, `ON DELETE CASCADE`),
+`user_id` (FK → `` `user`.id ``, `ON DELETE CASCADE`), `stars` (`TINYINT UNSIGNED NOT
+NULL`, `CHECK (stars BETWEEN 1 AND 5)`), `comment` (`TEXT`, nullable, the customer's own
+words — not translated), `is_hidden` (`BOOLEAN`, default `FALSE` — admin moderation;
+excluded from the rating), `created_at`, `updated_at`. `UNIQUE (company_id, user_id)` —
+one review per customer per company; resubmitting edits it. Indexes on
+`(company_id, is_hidden, created_at)` and `user_id`. "Only the company's customers may
+review it" spans `purchased_policy → policy`, so it's checked in the write transaction,
+not by a constraint.
+
 ### `sessions`
 `session_id` (`VARCHAR(128)`, `PRIMARY KEY`), `expires` (`INT UNSIGNED`, `NOT NULL`),
 `data` (`MEDIUMTEXT`, nullable). `CREATE TABLE IF NOT EXISTS`, with an explicit
@@ -346,6 +365,8 @@ inside the serialized session `data` blob, not as a separate relational column.
 | `claim.status_id` | `status.id` | RESTRICT (default) | CASCADE |
 | `claim_document.claim_id` | `claim.id` | CASCADE | CASCADE |
 | `notification.user_id` | `` `user`.id `` | CASCADE | CASCADE |
+| `company_review.company_id` | `insurance_company.id` | CASCADE | CASCADE |
+| `company_review.user_id` | `` `user`.id `` | CASCADE | CASCADE |
 
 The pattern is consistent: a row that exists **because of** another row (a policy because
 of its company, a purchase because of its user, a claim document because of its claim)

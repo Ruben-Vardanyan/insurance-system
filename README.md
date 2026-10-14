@@ -73,14 +73,14 @@ transactions and UI simplicity.
 ```bash
 npm install
 npm run db:setup && npm run db:seed   # first time only — see "Database quick start" below
-npm run dev                           # nodemon, restarts on save
+npm run dev                           # node --watch, restarts on save
 ```
 
 Other scripts:
 
 | Command | What it does |
 |---|---|
-| `npm start` | Runs the server without nodemon (`node server.js`) |
+| `npm start` | Runs the server without the file watcher (`node server.js`) |
 | `npm test` | Runs `verify:pricing` — regression-tests `shared/pricing.js` against the worked examples in BUILD_PLAN.md's pricing spec |
 | `npm run verify:pricing` | Same as `npm test`, callable directly |
 

@@ -18,7 +18,7 @@ Mapped onto MVC terms anyway, since the pattern is still there in spirit:
 
 | MVC role | Where it actually lives |
 |---|---|
-| **Model** | Raw SQL in `controllers/*.js` (via the pool in `config/db.js`) and a handful of `utils/*.js` modules that wrap a query used from more than one controller (`utils/purchasedPolicy.js`, `utils/notifications.js`, `utils/paymentHistory.js`, `utils/statusIds.js`) |
+| **Model** | Raw SQL in `controllers/*.js` (via the pool in `config/db.js`) and a handful of `utils/*.js` modules that wrap a query used from more than one controller (`utils/purchasedPolicy.js`, `utils/notifications.js`, `utils/paymentHistory.js`, `utils/statusIds.js`, `utils/companyRating.js`) |
 | **View** | `views/*.ejs` content templates, each wrapped in `views/layout.ejs`, composed from `views/partials/*.ejs` |
 | **Controller** | `controllers/*.js` — one file per feature area, each exporting the functions its matching `routes/*.js` file wires to a path |
 
@@ -32,10 +32,10 @@ controllers/       Route handler logic: queries, validation, view-model shaping
 middleware/        Cross-cutting request behavior — auth, i18n, rate limits, uploads, errors
 views/             EJS templates (one per page) + partials/ + layout.ejs
 public/            Static assets served directly: css/, js/ (client-side scripts)
-shared/            Code required by BOTH Node and the browser (see §7)
+shared/            Code required by BOTH Node and the browser (see §6)
 utils/             Small, reusable helpers — formatting, icons, localization, shared queries
 locales/           am.json / en.json / ru.json — every UI string, see docs/I18N.md
-storage/           Claim document uploads — outside public/, never served directly
+storage/           Uploads (claim documents, company logos, profile pictures) — outside public/, never served directly
 scripts/           One-off scripts: db:setup, db:seed, verify:pricing
 docs/              This documentation
 ```
@@ -43,8 +43,11 @@ docs/              This documentation
 `routes/*.js` and `controllers/*.js` come in matched pairs by feature area (`auth`,
 `home`, `companies`, `policies`, `compare`, `purchase`, `claims`, `myPolicies`,
 `dashboard`, `notifications`, `payments`, `profile`, `admin`, plus `pages.js` for the
-handful of routes — login/register GET, privacy policy — too small to need their own
-controller). A route file's job is purely "which path, which method, which middleware,
+handful of routes — login/register GET, privacy policy — and `lang.js` for the language
+switcher's `POST /lang`, both too small to need their own controller). Two controllers have
+no route file of their own: `reviewController.js` (company reviews, wired from
+`routes/companies.js` and `routes/admin.js`) and `avatarController.js` (profile pictures,
+wired from `routes/profile.js`). A route file's job is purely "which path, which method, which middleware,
 which controller function" — it contains no query logic and no view-model building.
 
 ## 3. The request lifecycle
@@ -106,6 +109,7 @@ It renders the page-specific template first (`views/<page>.ejs`), then renders
 | `nav.ejs` | Every page, via `layout.ejs` — top nav, mobile drawer, language switcher, logged-in/out state |
 | `footer.ejs` | Every page except those passing `hideFooter: true` (policy detail, the 404/500 pages) |
 | `policy-card.ejs` | Home, company detail, policy browse — one policy tile |
+| `review-stars.ejs` | Company detail (the viewer's own review and the review list) — one review's 1–5 stars, filled and empty |
 | `company-card.ejs` | Home, company list — one company tile |
 | `my-policy-card.ejs` | My policies, dashboard's preview list |
 | `admin-tabs.ejs` | Every admin page — the dashboard/users/companies/claims tab strip |
@@ -124,7 +128,8 @@ It renders the page-specific template first (`views/<page>.ejs`), then renders
   last two links in the middleware chain. `errorHandler` never leaks a stack trace or raw
   SQL to the response; see `docs/SECURITY.md`.
 - **`middleware/auth.js`, `middleware/i18n.js`, `middleware/notifications.js`,
-  `middleware/rateLimiters.js`, `middleware/upload.js`, `middleware/uploadLogo.js`** — see
+  `middleware/rateLimiters.js`, `middleware/upload.js`, `middleware/uploadLogo.js`,
+  `middleware/uploadAvatar.js`** — see
   `docs/SECURITY.md` for what each one guards and why.
 
 ## 6. `shared/` — the one module both sides load
@@ -134,17 +139,20 @@ helpers). It is `require()`d by Node in every controller that needs a price, and
 **also** served as a plain `<script>` at `/shared/pricing.js` via its own
 `express.static()` mount — a policy's live calculator preview in the browser and the
 server's authoritative price come from the exact same function, so they can never
-disagree. This is the only file in the project loaded both ways; everything else in
-`shared/` versus `utils/` versus `public/js/` is a Node-only helper, a Node-only helper,
-or a browser-only script, respectively — never mixed.
+disagree. This is the only file in the project loaded both ways: `utils/` holds
+Node-only helpers and `public/js/` browser-only scripts — never mixed.
 
 ## 7. Uploads and static files
 
 `public/` is served directly and unconditionally — anything placed there is reachable by
-anyone who knows (or guesses) the URL. `storage/uploads/` (claim documents, company logos)
-is **not** under `public/` and has no static mount at all; the only way to reach a file in
-it is through an authorized route that checks ownership in its query first
-(`GET /claims/:claimId/documents/:docId` and its `/preview` sibling) — see
+anyone who knows (or guesses) the URL. `storage/uploads/` (claim documents, company logos,
+profile pictures) is **not** under `public/` and has no static mount at all; every file in
+it is reached through a route of its own. Claim documents are private: their routes check
+ownership (or admin) in the query first (`GET /claims/:claimId/documents/:docId` and its
+`/preview` sibling). Company logos (`GET /companies/:id/logo`) and profile pictures
+(`GET /users/:id/avatar`) are public by design — they appear on public pages — and their
+routes build the file path only from the numeric id (plus, for a picture, the version
+stored in the database), never from anything else the request sends — see
 `docs/SECURITY.md`.
 
 ## 8. Errors

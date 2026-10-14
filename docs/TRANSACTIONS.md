@@ -227,7 +227,8 @@ min/max-duration range check is not, and never can be with a plain `CHECK`.
 The purchase transaction above is not the only one. More writes each get their own
 explicit `beginTransaction`/`commit`/`rollback`, for the same reason: claim submission, an
 admin changing a claim's status, editing a claim, paying an instalment, cancelling a policy,
-and (Task 15) every write to a company review — saving, deleting, or an admin hiding one.
+(Task 15) every write to a company review — saving, deleting, or an admin hiding one — and
+(Task 16) uploading a profile picture.
 All of them are covered below, each with the same shape — a single commit on success, a
 single rollback per failure path, and the connection released in a `finally` that always
 runs.

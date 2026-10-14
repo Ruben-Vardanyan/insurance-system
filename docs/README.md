@@ -18,17 +18,18 @@ trying to understand.
 |---|---|
 | [`SECURITY.md`](SECURITY.md) | The security system end to end — every security-relevant middleware in request order, CSRF, sessions, password handling, rate limiting, ownership checks, SQL injection/XSS prevention, and file uploads. |
 | [`AUTH.md`](AUTH.md) | Login, registration, logout, sessions, and role checks in full detail — the design behind each decision, not just the behavior. Overlaps with `SECURITY.md`'s auth-related rows but goes much deeper. |
-| [`TRANSACTIONS.md`](TRANSACTIONS.md) | Every multi-table write in the app (buying a policy, filing/editing a claim, an admin changing a claim's status, paying an instalment, cancelling a policy) — what each one protects against, and why the two writes that are *not* transactions don't need to be. |
+| [`TRANSACTIONS.md`](TRANSACTIONS.md) | Every multi-table write in the app (buying a policy, filing/editing a claim, an admin changing a claim's status, paying an instalment, cancelling a policy, writing or hiding a company review, uploading a profile picture) — what each one protects against, and why the few single-statement writes that are *not* transactions don't need to be. |
 | [`I18N.md`](I18N.md) | How the three-language system (Armenian/English/Russian) works: locale resolution, the `t()` and `localize()` helpers, and how a notification renders in whatever locale the viewer currently has. |
 
 ## The database
 
 | Doc | What it covers |
 |---|---|
-| [`ERD.md`](ERD.md) | A diagram of all 14 tables plus every constraint (PK/FK/UNIQUE/CHECK/INDEX), table by table. |
+| [`ERD.md`](ERD.md) | A diagram of all 15 tables plus every constraint (PK/FK/UNIQUE/CHECK/INDEX), table by table. |
 | [`db/insurance_db.sql`](db/insurance_db.sql) | The schema itself — the actual source of truth. `ERD.md` describes this file; if the two ever disagree, this one is right. |
 | [`db/insurance_schema.dbml`](db/insurance_schema.dbml) | The same schema in dbdiagram.io's format, for a visual diagram tool. |
-| [`db/seed_data.sql`](db/seed_data.sql) | Demo data — companies, policies, users, purchases, claims. |
+| [`db/seed_data.sql`](db/seed_data.sql) | Demo data — companies, policies, users, purchases, claims, company reviews. |
+| [`db/migrations/`](db/migrations/) | Hand-written SQL scripts that bring an existing database up to date with a later task's schema change without rebuilding it — Task 15 (adds `rating_count` and `company_review`, inserts the demo reviews, recomputes every rating) and Task 16 (adds `user.avatar_updated_at`). |
 
 ## Tech choices and working process
 
@@ -49,4 +50,5 @@ trying to understand.
 | Path | What it covers |
 |---|---|
 | [`wireframes/index.html`](wireframes/index.html) | The original static wireframes every page's markup and CSS still matches. Open it in a browser and click through. |
-| [`wireframes/README.md`](wireframes/README.md) | Notes on the wireframe set itself. |
+| [`wireframes/README.md`](wireframes/README.md) | Notes on the wireframe set itself, including the extra state pages (review states, profile-picture states, browse filters opened). |
+| [`frontend/README.md`](frontend/README.md) | A self-contained, backend-free version of the site (Task 14) that opens from `file://`. |

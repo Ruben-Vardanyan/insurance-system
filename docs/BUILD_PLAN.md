@@ -101,7 +101,8 @@ Set up the Express project skeleton.
 
 - npm init, install: express, ejs, mysql2, express-session, bcrypt, multer,
   express-validator, dotenv, helmet, csurf, cookie-parser, express-rate-limit.
-  Dev: nodemon.
+  Dev: nodemon (later replaced by Node's built-in `node --watch` — see the dependency
+  audit in docs/SECURITY.md §14).
 - Create this structure:
     server.js
     config/db.js

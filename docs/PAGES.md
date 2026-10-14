@@ -13,8 +13,9 @@ general — this document is the per-page detail underneath that.
 page's own rendered content, then `partials/footer` — unless the page sets `hideFooter:
 true`, an opt-out rather than an opt-in, so a new page that forgets the flag still gets a
 footer by default. After that, four scripts load on every page (`main.js`,
-`compareSelection.js`, `notificationBadge.js`, `notificationActions.js`), followed by any
-page-specific script (`/js/pages/<page>.js`). `<html lang>` is set from the resolved
+`compareSelection.js`, `notificationBadge.js`, `notificationActions.js`), then any
+`extraScripts` the controller passes (`/shared/pricing.js` on policy detail, `/js/cardForm.js`
+on the two card-payment pages), then the page-specific script (`/js/pages/<page>.js`). `<html lang>` is set from the resolved
 locale.
 
 **`views/partials/`** — everything used on more than one page:
@@ -29,6 +30,7 @@ locale.
 | `company-card.ejs` | company-list, home | one company tile |
 | `policy-card.ejs` | home, policy-browse, company-detail | one catalog policy tile (`showCompany` toggles the company/rating line) |
 | `my-policy-card.ejs` | my-policies, dashboard | one purchased-policy card (`compact` hides the fact-grid on the dashboard) |
+| `review-stars.ejs` | company-detail | one review's 1–5 stars, filled and empty — the viewer's own review and each listed review |
 
 `hideFooter: true` pages: policy-detail, payment, confirmation, instalment-payment,
 not-found, error-page — each a single-task page where a "browse away" footer would be
@@ -74,9 +76,14 @@ company). Built by `loadCompanyDetail()`, which `saveReview` reuses to re-render
 with field errors on a 400.
 **Partials:** `policy-card` (`showCompany: false`, since every card here is already this
 one company).
-**Notes:** the review card has four states — guest (log-in link), admin (link to
-moderation), customer who never bought from this company (explanation, no form), eligible
-customer (5-star radio picker + optional comment; Update/Delete when editing).
+**Notes:** the reviews section opens with a summary — the average, its stars, the count,
+and a 5→1 bar per star level. The review card has four states — guest (log-in link), admin
+(link to moderation), customer who never bought from this company (explanation, no form),
+eligible customer (5-star radio picker + optional comment). Once saved, the customer's own
+review shows read-only with Edit / Delete. Saving and deleting go through `fetch()` and swap
+in only the rating badge, the rating lines and the reviews section — no page reload, no
+scroll jump; without JavaScript the forms submit normally. Only reviews with a comment are
+listed; stars-only ratings count toward the average but aren't shown as entries.
 
 ### Policy browse — `views/policy-browse.ejs`
 **Route:** `GET /policies` (`routes/policies.js`) → `policyController.listPolicies`.
@@ -111,7 +118,11 @@ different policy types is not offered; the set is pruned to the first policy's t
 **Partials:** none — renders its own table.
 **Notes:** this recommendation is scoped entirely to the current comparison and claims
 nothing about a policy on its own — the schema has no column that would justify a
-standalone "best policy" claim.
+standalone "best policy" claim. The selection itself lives in the browser's `localStorage`
+(`public/js/compareSelection.js`), not the session: "Compare +" on a policy card or the
+policy page adds/removes without a reload, while the × on a compared policy rewrites
+`?ids=` and loads the page again — the table and its "best" cells are server-computed, so
+they are never rebuilt in the browser.
 
 ## Auth
 

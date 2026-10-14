@@ -3,7 +3,7 @@
 What would still be required before this project could take real users and real money,
 and why each item was left out of a university coursework build. The security measures
 that *are* in place — CSRF, parameterized queries, bcrypt, rate limiting, uploads outside
-the webroot, ownership checks in every query — are described in `docs/SECURITY.md`; this
+the webroot, ownership checks in every query, a clean `npm audit` — are described in `docs/SECURITY.md`; this
 document is specifically about what's missing, on purpose, and what closing each gap
 would actually take.
 
@@ -42,8 +42,8 @@ of a real deployment, not added later under pressure.
 
 ## No audit trail
 
-Nothing records *who* changed a claim's status, edited a company, or changed a user's
-role and when — only the current state. Insurance is a regulated domain; a real deployment
+Nothing records *who* changed a claim's status, edited a company, hid a customer's review,
+or changed a user's role and when — only the current state. Insurance is a regulated domain; a real deployment
 needs to be able to answer "who approved this claim, and when" long after the fact.
 **What it would take:** an append-only audit table, written inside the same transaction as
 the change it's recording (see `docs/TRANSACTIONS.md` for where each of those transactions
@@ -51,17 +51,17 @@ already is — the audit insert would join them, not require new ones).
 
 ## No database migrations
 
-`docs/db/insurance_db.sql` and `seed_data.sql` can build a fresh database, but there's no
-mechanism to evolve a schema that already has real data in it — every schema change so far
-has meant re-running the full SQL files against a throwaway database. **What it would
-take:** a migration tool (Knex, Sequelize's migrations, or similar) from the very first
-schema change onward; retrofitting one after real data exists is much harder than starting
-with one.
+`docs/db/insurance_db.sql` and `seed_data.sql` build a fresh database. Since Task 15 a
+schema change also ships a hand-written script in `docs/db/migrations/` that updates an
+existing database in place — but nothing records which scripts a database has already had,
+so each one is run by hand by whoever updates the database. **What it would take:** a migration
+tool (Knex, Sequelize's migrations, or similar) that tracks applied migrations in a table of
+its own and runs the missing ones on deploy, in order.
 
 ## No backup or retention policy
 
-Claim documents (potentially medical reports, police reports, receipts) and payment
-records are exactly the kind of data that can't be casually lost — and, for the same
+Claim documents (potentially medical reports, police reports, receipts), profile
+pictures, and payment records are exactly the kind of data that can't be casually lost — and, for the same
 regulatory reasons as the missing audit trail, can't be kept forever either.
 **What it would take:** automated, tested backups, plus an explicit, deliberately-chosen
 retention and deletion policy for personal and financial records — a legal question as
@@ -85,11 +85,16 @@ even possible, regardless of how complete the software is.
 - **`middleware/auth.js`'s `requireAdmin` responds with a plain-text 403** rather than the
   site's styled error page — every other rejected request in the app (404, 500, a CSRF
   failure) renders through the normal layout; this one specific path doesn't yet.
+- **`csurf` is deprecated upstream.** It still works and, after the dependency audit
+  (`docs/SECURITY.md` §14), has no open advisory — but it gets no more fixes. A real
+  deployment would replace it with a maintained CSRF middleware (or a small
+  synchronizer-token check on the session of its own) before the next advisory lands.
 
 ## What this project deliberately does NOT list here
 
 Anything that's actually implemented — CSRF tokens, parameterized queries, bcrypt-hashed
-passwords, uploads served only through an ownership-checked route, rate limiting on
-login/register, ownership enforced in the query rather than filtered after the fetch — is
+passwords, uploads kept outside `public/` and served only through their own routes (claim documents ownership-checked), rate limiting on
+login/register, ownership enforced in the query rather than filtered after the fetch,
+profile pictures re-encoded to strip their metadata — is
 not a gap, and isn't repeated in this document. See `docs/SECURITY.md` for what's actually
 in place and how each control is configured.

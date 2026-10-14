@@ -137,7 +137,8 @@ rather than a 500 that leaks the constraint name.
 4. **`bcrypt.compare`** the submitted password against the stored hash — or against a
    throwaway hash when no user was found, so both paths cost the same (see below).
 5. Reject if the user doesn't exist, the password is wrong, **or the account is inactive**.
-6. On success: **regenerate** the session id, store `{id, email, firstName, lastName, role}`,
+6. On success: **regenerate** the session id, store `{id, email, firstName, lastName, role, avatarVersion}`
+   (`avatarVersion` — Task 16 — versions the nav's profile-picture URL; `null` with none),
    apply the "Remember me" lifetime, **save**, redirect.
 
 ### One generic failure message
@@ -214,7 +215,7 @@ Sessions are stored in MySQL (`sessions` table) via `express-mysql-session`, con
 
 `express-session`'s default `MemoryStore` keeps sessions in the Node process's RAM. Its own
 documentation marks it dev-only: it leaks memory, and **every restart drops every session**.
-In practice that meant being logged out on each `nodemon` reload, and — because `csurf`
+In practice that meant being logged out on each dev-server reload, and — because `csurf`
 keeps its secret inside the session — every already-open page's CSRF token became invalid,
 producing "403 invalid csrf token" on the next submit.
 

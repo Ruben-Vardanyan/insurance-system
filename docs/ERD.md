@@ -1,6 +1,6 @@
 # Entity-Relationship Diagram & Constraints
 
-The schema behind InsureNow: 14 tables, defined in `docs/db/insurance_db.sql` (the single
+The schema behind InsureNow: 15 tables, defined in `docs/db/insurance_db.sql` (the single
 source of truth — this document describes it, never the other way around).
 
 ---

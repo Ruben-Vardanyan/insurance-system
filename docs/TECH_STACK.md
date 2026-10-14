@@ -140,7 +140,19 @@ code has verified the file's *actual* content (via `utils/fileSignature.js`, whi
 the file's real byte signature rather than trusting the extension or the browser's claimed
 MIME type) and, for claims, until the database row it belongs to actually exists. Only
 then is it written to `storage/uploads/`, never `public/`, so it can't be reached by
-guessing a URL — a server route checks ownership first.
+guessing a URL — a server route checks ownership first. A third, smaller flow came with
+Task 16: the profile picture (`middleware/uploadAvatar.js`, one image, up to 2 MB).
+
+### sharp
+**What:** An image-processing library — decodes an image, resizes/crops/rotates it and
+encodes it again (here as WebP). Ships prebuilt binaries, so nothing needs compiling.
+**Why here:** Profile pictures (Task 16) are public — they show next to reviews — and a
+photo straight from a phone carries EXIF metadata, often including the GPS position it was
+taken at. Re-encoding every upload with sharp (`utils/avatar.js`) drops all of that, and
+also turns any picture into a small 256×256 square, so every avatar is the same shape and a
+few KB instead of a multi-megabyte original. Company logos and claim documents are not
+re-encoded: logos are admin-supplied marketing images, and claim documents must stay
+exactly as the customer sent them, as evidence.
 
 ---
 

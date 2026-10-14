@@ -198,6 +198,18 @@ CREATE TABLE `user` (
   -- code path in this app writes a renewal reminder or a promotional notification — same
   -- kind of documented limitation as "no billing scheduler" elsewhere in this file.
   notification_preferences JSON NULL,
+  -- Profile picture (Task 16). NULL = no picture; the app shows the first-name initial
+  -- instead. Set to the moment of the last upload, and used as the version in the
+  -- picture's URL (/users/<id>/avatar?v=<this, as ms>) so a new upload shows at once
+  -- instead of the browser's cached copy. The file itself is never in the database or in
+  -- public/: it is storage/uploads/avatars/<id>.webp, re-encoded by sharp to a 256×256
+  -- WebP with all metadata (e.g. a phone photo's GPS location) stripped — see
+  -- utils/avatar.js. `TIMESTAMP NULL DEFAULT NULL`, both words load-bearing, for the same
+  -- reason as claim.deleted_at below: a bare nullable TIMESTAMP under MariaDB's
+  -- explicit_defaults_for_timestamp = OFF silently becomes NOT NULL DEFAULT
+  -- CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, which would give every user a
+  -- "picture" that is re-stamped on every UPDATE of their row.
+  avatar_updated_at  TIMESTAMP NULL DEFAULT NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_user_email (email),

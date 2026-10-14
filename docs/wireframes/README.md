@@ -7,12 +7,13 @@ all top-nav, footer and cross-page links are wired.
 
 ```
 index.html            ← Home
-*.html                ← 49 other pages, flat (no subfolder — simpler paths)
+*.html                ← 55 other pages, flat (no subfolder — simpler paths)
 css/base.css          ← Design tokens + every shared component
 css/pages/*.css       ← Page-specific layout only (none for pages built purely from base.css)
 js/main.js            ← Menus, chips, toggles, password show/hide, custom selects
 js/pages/*.js         ← One stub per page with TODOs for the real logic
 logos/                ← One SVG logo per company (the same files docs/frontend uses)
+avatars/              ← Sample profile pictures (256×256 WebP, like the app stores them)
 ```
 
 Shared components (nav, footer, buttons, cards, badges, forms, key-value rows, info
@@ -267,3 +268,48 @@ no server to send to, so that part is not mirrored.
 | `css/base.css` | `+ .tag-link` (a `.tag` that is a link: accent border on hover) and `+ .company-link` (a text line that is a link: inherits its colour, accent on hover). Nothing existing changed. |
 | `css/pages/company-detail.css`, `admin-company-edit.css` | Replaced by the app's versions (they were identical to the app's before Task 15): the reviews section, summary, star picker, list, and the moderation table. |
 | `css/pages/claim-detail.css`, `purchased-policy.css` | The button changes above. |
+
+### Task 16 — profile pictures
+
+A customer can upload, change and remove a profile picture (`docs/BUILD_PLAN.md` Task 16).
+It replaces the initial in the nav avatar, on the profile page, next to their reviews, and in
+front of their name on the admin users list. The sample pictures live in `avatars/`
+(generated illustrations, 256×256 WebP — the size and format the app re-encodes every upload
+to).
+
+**The profile states** — one file per state, same convention as `company-detail-*.html`:
+
+| File | State |
+|---|---|
+| `profile.html` | No picture: the initial "R" with the edit badge — the badge opens the file picker directly (a menu would hold one item). |
+| `profile-picture.html` **(new)** | With a picture (also in the nav avatar). The badge's menu is closed. |
+| `profile-picture-menu.html` **(new)** | The badge menu open: **Change picture** / **Remove picture** (a native `<details>`, styled like the nav's account menu). |
+| `profile-picture-preview.html` **(new)** | After picking a file: the **New profile picture** modal — large preview, "It will show on your profile and next to your reviews.", Cancel / Save picture. The page's own picture is unchanged until saved. |
+| `profile-picture-remove.html` **(new)** | After Remove picture: the modal with a smaller copy of the current picture (the question leads, not the picture), **Remove your profile picture?**, "Your initial will be shown instead." and Cancel / Yes, remove (focus on Cancel). |
+| `profile-picture-error.html` **(new)** | A rejected upload: "That picture is larger than 2 MB." under the contact line, in red. |
+
+The modals are native `<dialog>`s opened with `showModal()` — one shared layout (picture,
+title, one line of explanation, buttons), the site's focus ring on the buttons (red on the
+destructive one), buttons stacked with the main action on top at ≤ 400px — dimmed backdrop,
+focus kept inside, Escape or a backdrop click closes them, and the page behind doesn't scroll (body, never
+html — see `CLAUDE.md`). On the two modal state pages, `js/pages/profile.js` opens the marked
+dialog on load (`data-open-on-load`, wireframe only). **Click-through:** picking a real file on
+`profile.html` opens the preview modal with it; Save picture opens `profile-picture.html`; Yes,
+remove opens `profile.html`. Without JS, a `<noscript>` Save shows under the contact line, as in
+the app. Phones: the hero stacks and centres, email and phone on separate lines.
+
+| Area | Change |
+|---|---|
+| `profile.html` hero | Rebuilt to match the app: picture + edit badge, name, contact line (no "Member since" — removed in the app too). |
+| `company-detail*.html` | Mari's review shows her picture instead of "M" (the has-photo avatar variant). |
+| `admin-users.html` | Picture or initial in front of each name, inside the Name column (Narine has a picture). |
+| `css/base.css` | `+ .avatar.has-photo` (the nav avatar holding a picture). Nothing existing changed. |
+| `css/pages/profile.css` | The app's version (hero, badge menu, modals, scroll lock). It differs only where this static page has no `<form>` around the password fields. Includes the fix for the upload error showing grey: `.prof-hero p` outranked `.field-error`, in the app too. |
+| `css/pages/company-detail.css`, `admin-users.css` | The app's versions (picture avatars; review stars 17px). |
+| `js/pages/profile.js` | Mirrors the app's script minus the server, plus opening a state page's modal on load. |
+
+### Policy browse — filters opened on a narrow screen
+
+| File | State |
+|---|---|
+| `policy-browse-filters-open.html` **(new)** | `policy-browse.html` with the filter panel **opened** — what tapping "Filters" does below 1020px, where the panel otherwise starts collapsed behind that toggle. The toggle carries `aria-expanded="true"` (chevron flipped) and the panel the `.open` class `js/pages/policy-browse.js` adds. Above 1020px it looks the same as `policy-browse.html` (the filters are always shown there); the toggle still closes and reopens it. |

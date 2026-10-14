@@ -279,9 +279,14 @@ search/status.
 **Route:** `GET /profile` (requires login) → `profileController.showProfile`. Three
 independent forms, each its own POST: `POST /profile` (basic info), `POST
 /profile/password`, `POST /profile/notifications` — each re-renders this same page on its
-own failure.
-**Data:** account fields, billing fields, and the resolved on/off state of every
-notification-preference toggle.
+own failure. Task 16 adds the profile picture in the hero: `POST /profile/avatar`
+(multipart upload/replace) and `POST /profile/avatar/delete` → `avatarController`; a rejected
+file re-renders this page with a message under the links. The picture itself is served
+by the public `GET /users/:id/avatar`. The edit badge on the picture opens a Change / Remove
+menu (or, with no picture, the file picker). Saving a new picture and removing one are
+confirmed in modals — native `<dialog>`s opened by `public/js/pages/profile.js`.
+**Data:** account fields, billing fields, the resolved on/off state of every
+notification-preference toggle, and the profile picture's URL (or the initial).
 **Notes:** a failure on any one of the three forms reloads all fresh data from the
 database rather than trusting stale values, so the other two cards never show a
 half-submitted echo of what was just posted. A successful profile save updates the
@@ -302,7 +307,8 @@ reviewing, non-deleted) claims, and total completed-payment revenue.
 /admin/users/:id` → `updateUserAccount`, which re-renders this same filtered list with an
 inline error if the request is rejected.
 **Data:** every user, filterable by role/search, with the logged-in admin's own row
-flagged separately.
+flagged separately, and each user's profile picture URL or initial (Task 16) — shown in
+front of the name, inside the Name column so the table keeps its 5 columns.
 **Partials:** `admin-tabs`.
 **Notes:** an admin is blocked server-side, not merely by a disabled control in the UI,
 from changing their own role or active status — a client that ignores the disabled

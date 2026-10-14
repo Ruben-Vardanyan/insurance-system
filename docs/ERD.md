@@ -106,6 +106,7 @@ erDiagram
         VARCHAR_255 address
         VARCHAR_50 id_document_number
         JSON notification_preferences
+        TIMESTAMP avatar_updated_at
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -243,7 +244,9 @@ unique constraint), `phone`, `password` (bcrypt hash, never plaintext), `first_n
 (billing fields, all nullable — a seeded or freshly-registered account predates them;
 checkout requires all four and writes them back on every purchase),
 `notification_preferences` (`JSON`, nullable — `NULL` means "use the defaults"),
-`created_at`, `updated_at`. Index on `role` (non-unique).
+`avatar_updated_at` (`TIMESTAMP NULL DEFAULT NULL`, Task 16 — `NULL` = no profile picture;
+otherwise when it was last uploaded, read as `UNIX_TIMESTAMP()` to version the picture's
+file name and URL), `created_at`, `updated_at`. Index on `role` (non-unique).
 
 ### `purchased_policy`
 `id` (PK), `reference` (`VARCHAR(20)`, nullable, `UNIQUE` — permits multiple `NULL`s; the

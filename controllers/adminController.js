@@ -7,6 +7,7 @@ const { formatAmd, formatDate, formatRating } = require('../utils/format');
 const { companyTileInitial } = require('../utils/icons');
 const { detectFileType } = require('../utils/fileSignature');
 const { starsText } = require('../utils/companyRating');
+const { avatarUrl } = require('../utils/avatar');
 const { toCompanyTile, LOGO_UPLOAD_ROOT, ALLOWED_LOGO_EXTENSIONS } = require('./companyController');
 
 const USER_ROLE_NAMES = ['customer', 'admin'];
@@ -77,7 +78,8 @@ async function fetchUsersListView({ search, roleFilter, currentUserId }) {
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [rows] = await pool.query(
-        `SELECT id, first_name, last_name, email, role, is_active
+        `SELECT id, first_name, last_name, email, role, is_active,
+                UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version
          FROM \`user\`
          ${where}
          ORDER BY first_name, last_name`,
@@ -87,6 +89,9 @@ async function fetchUsersListView({ search, roleFilter, currentUserId }) {
     return rows.map((row) => ({
         id: row.id,
         name: `${row.first_name} ${row.last_name}`,
+        // Profile picture (Task 16), else the first-name initial.
+        avatarUrl: avatarUrl(row.id, row.avatar_version),
+        initial: (row.first_name || row.email).charAt(0).toUpperCase(),
         email: row.email,
         role: row.role,
         isActive: !!row.is_active,

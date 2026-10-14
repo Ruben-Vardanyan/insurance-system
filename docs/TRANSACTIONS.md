@@ -492,3 +492,36 @@ user_id)` key, so submitting again edits the review instead of adding a second o
 
 `adminController.js`'s `updateCompany` no longer writes `rating` at all: the field is gone
 from the form, and a `rating` value in a forged POST body is ignored.
+
+---
+
+## 16. Profile picture upload
+
+Code: `controllers/avatarController.js`, `uploadAvatar()`, `POST /profile/avatar`; storage
+rules in `utils/avatar.js`.
+
+One table (`` `user` ``) plus one file — the file is the reason for the transaction. A
+picture is stored as `storage/uploads/avatars/<user id>-<version>.webp`, where the version is
+`UNIX_TIMESTAMP(avatar_updated_at)`. The row and the file have to agree: a row pointing at a
+file that isn't there is a broken image on every page that shows this user.
+
+```
+(outside the transaction) check the bytes, re-encode with sharp, write to a temp file
+BEGIN
+  UPDATE `user` SET avatar_updated_at = CURRENT_TIMESTAMP WHERE id = ?   -- row lock
+  SELECT UNIX_TIMESTAMP(avatar_updated_at) …                            -- the version
+  rename temp file -> <id>-<version>.webp
+COMMIT          (any error -> ROLLBACK + delete the temp file)
+(after the commit) delete this user's other picture files
+```
+
+**Why the rename is inside.** If moving the file into place fails, the transaction rolls
+back and the row keeps the old version — whose file is still on disk, untouched, because a
+new picture is always a new file name, never an overwrite. Only after the commit is the old
+file deleted, so there is no moment when the committed row points at a file that doesn't
+exist. **Why the slow part is outside.** Decoding and re-encoding the image can take a while
+on a large photo; doing it before `BEGIN` keeps the row lock short. The `UPDATE`'s row lock
+also queues two uploads from the same account one behind the other.
+
+Removing a picture is a single-statement `UPDATE … SET avatar_updated_at = NULL` (no
+transaction needed, same as §9's single-statement writes), with the files deleted after it.

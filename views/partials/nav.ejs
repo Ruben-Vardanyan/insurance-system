@@ -62,7 +62,14 @@
           <span class="nav-badge js-notification-badge" <%= unreadNotificationCount > 0 ? '' : 'hidden' %>><%= unreadNotificationCount > 99 ? '99+' : unreadNotificationCount %></span>
         </a>
         <div class="user-menu">
-          <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.profile') %>"><%= (currentUser.firstName || currentUser.email).charAt(0).toUpperCase() %></button>
+          <%# The profile picture when there is one (Task 16 — the version comes from the
+              session, set at login and on every upload/removal), else the initial. alt=""
+              because the button's aria-label already names it. %>
+          <% if (currentUser.avatarVersion) { %>
+            <button type="button" class="avatar has-photo" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.profile') %>"><img src="/users/<%= currentUser.id %>/avatar?v=<%= currentUser.avatarVersion %>" alt="" width="40" height="40"></button>
+          <% } else { %>
+            <button type="button" class="avatar" aria-haspopup="menu" aria-expanded="false" aria-label="<%= t('nav.profile') %>"><%= (currentUser.firstName || currentUser.email).charAt(0).toUpperCase() %></button>
+          <% } %>
           <%# My Policies and My Claims live here rather than in the top bar (Task 9.1):
               the bar already carries Dashboard/Policies/Companies plus Compare, New Claim
               and the avatar, and adding more links here risked overflowing the row before

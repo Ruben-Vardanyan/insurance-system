@@ -2,7 +2,115 @@
 .prof-hero { margin-bottom: 22px; padding: 28px 30px; }
 .prof-hero h1 { font-size: 32px; letter-spacing: -.3px; margin-bottom: 6px; }
 .prof-hero p { font-size: 15px; color: var(--muted-2); }
-.prof-member-since { margin-top: 4px; font-size: 13px; color: var(--muted); }
+
+/* ── PROFILE PICTURE (Task 16) ──────────────────────────────
+   Minimal: the picture with one edit badge on its corner. The badge opens a small menu
+   (Change / Remove) or, without a picture, the file picker. Saving a new picture and
+   removing one are confirmed in a modal (.prof-modal, below). */
+.prof-hero-row { display: flex; align-items: center; gap: 28px; }
+.prof-hero-text { flex: 1; min-width: 0; }
+.prof-hero .prof-contact { font-size: 15px; color: var(--muted-2); }
+.prof-contact-item { white-space: nowrap; }
+
+.prof-avatar-wrap { position: relative; flex-shrink: 0; }
+.prof-avatar {
+  width: 104px; height: 104px; border-radius: 50%; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #fff; font-size: 40px; font-weight: 600;
+  /* a thin ring set off from the card, so a picture with a white or transparent
+     background still reads as a circle */
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--border);
+}
+.prof-avatar.has-photo { background: var(--accent-l); }
+.prof-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* The edit badge — a <summary> (with a picture) or a <label> for the file input (without). */
+.prof-avatar-edit {
+  position: absolute; right: 2px; bottom: 2px;
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); color: var(--text);
+  border: 1px solid var(--border); box-shadow: var(--shadow-pop);
+  cursor: pointer; list-style: none;
+  transition: color var(--dur), border-color var(--dur);
+}
+.prof-avatar-edit::-webkit-details-marker { display: none; }
+.prof-avatar-edit:hover,
+.prof-avatar-menu[open] > .prof-avatar-edit { color: var(--accent); border-color: var(--accent); }
+.prof-avatar-edit:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The <details> itself is just the badge's anchor — the badge keeps its own corner spot. */
+.prof-avatar-menu { position: absolute; right: 0; bottom: 0; width: 36px; height: 36px; }
+.prof-avatar-menu > .prof-avatar-edit { right: 2px; bottom: 2px; }
+/* The menu: base.css's .user-menu-panel look (same as the nav's account menu), opened
+   under the badge. Its items here are a <label> and a <button>, so they get the panel's
+   item look and hover too. */
+.prof-avatar-panel { top: calc(100% + 8px); left: 0; right: auto; min-width: 190px; }
+.prof-avatar-panel label {
+  display: block; padding: 9px 12px; border-radius: 8px;
+  font-size: 14px; color: var(--text); cursor: pointer;
+}
+.prof-avatar-panel label:hover { background: var(--accent-l); color: var(--accent); }
+
+/* The real control is the visually hidden input; when it has keyboard focus, ring the
+   badge that stands for it. */
+.prof-avatar-input {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.prof-hero:has(.prof-avatar-input:focus-visible) .prof-avatar-edit { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Only the no-JS Save lives here (profile.js removes it). */
+.prof-avatar-actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.prof-avatar-actions .btn { line-height: normal; }
+/* .prof-hero p (above) sets the grey, 15px contact-line look at 0,1,1, which outranks
+   base.css's .field-error (0,1,0) — so a rejected upload's message came out grey and
+   larger. Restated here at 0,2,0 so it reads as the error it is. */
+.prof-hero .field-error { margin-top: 10px; font-size: 13px; color: var(--red); }
+
+/* ── MODALS — new picture preview, remove confirmation ──────
+   Native <dialog> opened with showModal(): the browser puts it in the top layer (above the
+   sticky topbar, no z-index needed), centres it, traps focus and closes it on Escape. */
+.prof-modal {
+  width: min(380px, calc(100vw - 32px));
+  margin: auto; padding: 30px 28px 26px;
+  border: none; border-radius: var(--radius);
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 24px 64px rgba(15, 23, 42, .22);
+  text-align: center;
+}
+.prof-modal::backdrop { background: rgba(15, 23, 42, .45); }
+/* The page behind an open modal doesn't scroll — the same lock base.css's body.nav-open
+   uses for the mobile drawer (profile.js adds the class, blocks touch-drag scrolling and
+   pads for the vanished scrollbar). On <body>, never <html>: see CLAUDE.md — overflow on
+   the root breaks both this propagation and the sticky topbar. */
+body.prof-modal-open { overflow: hidden; }
+.prof-modal[open] { animation: prof-modal-in .18s ease-out; }
+@keyframes prof-modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+/* One layout for both modals: picture, title, one line of explanation, buttons. */
+.prof-modal-avatar {
+  width: 148px; height: 148px; margin: 0 auto 20px; border-radius: 50%; overflow: hidden;
+  background: var(--accent-l);
+  box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--border);
+}
+/* The remove modal's picture is smaller: there the question leads, not the picture. */
+.prof-modal-avatar-sm { width: 88px; height: 88px; margin-bottom: 18px; }
+.prof-modal-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.prof-modal-title { font-size: 18px; font-weight: 600; line-height: 1.35; margin-bottom: 6px; text-wrap: balance; }
+.prof-modal-text { font-size: 14px; line-height: 1.5; color: var(--muted-2); text-wrap: balance; }
+.prof-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; }
+.prof-modal-actions .btn { width: 100%; padding: 11px 16px; font-size: 14px; line-height: normal; }
+/* The modal focuses a button when it opens; without this that showed the browser's own
+   thick black outline. The site's focus ring instead — red on the destructive button. */
+.prof-modal .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.prof-modal .btn-danger:focus-visible { outline-color: var(--red); }
+/* Narrow phones: stacked, the main action on top (where a thumb lands first) and Cancel
+   under it — two side-by-side buttons left the longer Armenian labels no room. */
+@media (max-width: 400px) {
+  .prof-modal { padding: 26px 20px 20px; }
+  .prof-modal-actions { grid-template-columns: 1fr; }
+  .prof-modal-actions .btn:last-child { order: -1; }
+}
+@media (prefers-reduced-motion: reduce) { .prof-modal[open] { animation: none; } }
 
 .prof-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: start; }
 /* Grid items default to min-width: auto (their content's own width), same issue flex items
@@ -50,6 +158,18 @@
 .pref-d { font-size: 15px; color: var(--muted-2); }
 
 @media (max-width: 1020px) { .prof-grid { grid-template-columns: 1fr; } }
+
+@media (max-width: 620px) {
+  /* Phones: everything stacked and centred — the avatar above the name — with email and
+     phone on their own lines, and the menu centred under the badge. */
+  .prof-hero-row { flex-direction: column; gap: 18px; text-align: center; }
+  .prof-avatar { width: 92px; height: 92px; font-size: 36px; }
+  .prof-contact-item { display: block; white-space: normal; overflow-wrap: anywhere; }
+  .prof-contact-sep { display: none; }
+  .prof-avatar-actions { justify-content: center; gap: 16px; }
+  .prof-avatar-actions .btn-sm { padding: 7px 12px; font-size: 13px; }
+  .prof-avatar-panel { left: 50%; transform: translateX(-50%); text-align: left; }
+}
 
 @media (max-width: 480px) {
   /* Same step-down as .card-sub's own phone value (13px) for description-weight text

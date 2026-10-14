@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Browse Policies — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="manifest" href="icons/site.webmanifest"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/policy-browse.css"/>
+</head>
+<body>
+
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <!-- Drawer and backdrop carry no "hidden" attribute: that is display:none,
+       which would kill the slide transition. They are hidden via visibility in
+       CSS, which still keeps them out of the tab order and the a11y tree. -->
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
+</nav>
+
+<section class="browse-head">
+  <div class="wrap">
+    <div class="page-head">
+      <h1>Browse Policies</h1>
+      <p>Compare policies from 50+ insurance companies and find the right coverage.</p>
+    </div>
+    <!-- GET, so no CSRF token: that belongs on state-changing POSTs only. Hidden inputs
+         mirror every aside filter in the live app, so a plain "Search" doesn't drop them. -->
+    <form class="search-row" method="get" action="policy-browse.html">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" name="q" placeholder="Search by policy name, company, or type..."/>
+      </div>
+      <button class="btn-search" type="submit">Search</button>
+    </form>
+    <!-- Chips are links, not buttons: filtering is navigation, so the URL stays
+         shareable and the back button works. -->
+    <div class="chip-row">
+      <a class="chip active" href="policy-browse.html">All Types</a>
+      <a class="chip" href="policy-browse.html">🚗 Auto</a>
+      <a class="chip" href="policy-browse.html">🏥 Health</a>
+      <a class="chip" href="policy-browse.html">💼 Life</a>
+      <a class="chip" href="policy-browse.html">🏠 Property</a>
+      <a class="chip" href="policy-browse.html">✈️ Travel</a>
+    </div>
+  </div>
+</section>
+
+<div class="browse-body">
+  <div class="wrap browse-grid">
+
+    <!-- .filters-wrap is the single grid item .browse-grid lays out; the toggle button and
+         the form sit inside it in normal flow. Three direct grid items would leave
+         .browse-grid's 30px gap above AND below the collapsed panel, because grid gap does
+         not collapse around a zero-height item. -->
+    <div class="filters-wrap">
+      <!-- Shown only below 1020px, where the rail stacks above the results — without it the
+           panel dumps a full screen of filters above the first card.
+           STATE: this page is policy-browse.html with the panel already opened (what tapping
+           "Filters" does on a narrow screen) — aria-expanded="true" here and the .open class
+           on the panel below. Above 1020px it looks the same as policy-browse.html, since the
+           filters are always shown there. The toggle still closes/reopens it. -->
+      <button type="button" class="filters-toggle" id="filtersToggle" aria-expanded="true" aria-controls="filtersPanel">
+        <span>Filters</span>
+        <svg class="filters-toggle-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+
+      <form class="filters open" id="filtersPanel" method="get" action="policy-browse.html">
+        <h2 class="f-title">Filters</h2>
+        <div class="f-count">Found: 12</div>
+
+        <div class="f-group">
+          <div class="f-head"><span>Price Range</span><a class="f-clear" href="policy-browse.html">Clear</a></div>
+          <!-- The number inputs are the values that submit. The two range inputs below carry
+               no name and never reach the server — they are a dragging aid kept in sync with
+               the numbers by js/pages/policy-browse.js. Bounds are the real seeded
+               base_price range, 8,000–120,000 AMD (decision D11). -->
+          <div class="price-inputs">
+            <input class="price-num" type="number" name="minPrice" data-role="price-num-min"
+                   min="8000" max="120000" step="1000" value="8000">
+            <span class="price-sep">–</span>
+            <input class="price-num" type="number" name="maxPrice" data-role="price-num-max"
+                   min="8000" max="120000" step="1000" value="120000">
+          </div>
+          <div class="dual-range" data-price-range>
+            <div class="dual-range-track"></div>
+            <div class="dual-range-fill" data-role="price-fill"></div>
+            <input class="dual-range-input" type="range" data-role="price-range-min"
+                   min="8000" max="120000" step="1000" value="8000">
+            <input class="dual-range-input" type="range" data-role="price-range-max"
+                   min="8000" max="120000" step="1000" value="120000">
+          </div>
+          <div class="f-range-labels"><span>8,000 AMD</span><span>120,000 AMD</span></div>
+        </div>
+
+        <div class="f-group">
+          <div class="f-head"><span>Coverage</span><a class="f-clear" href="policy-browse.html">Clear</a></div>
+          <label class="check f-check"><input type="checkbox" name="coverage" value="upto1m"/><span>Up to 1M</span></label>
+          <label class="check f-check"><input type="checkbox" name="coverage" value="1m10m"/><span>1M – 10M</span></label>
+          <label class="check f-check"><input type="checkbox" name="coverage" value="10mplus"/><span>10M+</span></label>
+        </div>
+
+        <div class="f-group">
+          <div class="f-head"><span>Rating</span><a class="f-clear" href="policy-browse.html">Clear</a></div>
+          <!-- Links, not submit buttons. As <button name="minRating"> the value rode along
+               ONLY when that button was itself the submitter, so submitting the form any
+               other way (the Filter button, Enter in a price field) silently dropped an
+               active rating. -->
+          <div class="rating-row">
+            <a class="rating-btn" href="policy-browse.html">★ 3+</a>
+            <a class="rating-btn" href="policy-browse.html">★ 4+</a>
+            <a class="rating-btn" href="policy-browse.html">★ 4.5+</a>
+          </div>
+        </div>
+
+        <div class="f-group">
+          <div class="f-head"><span>Duration</span><a class="f-clear" href="policy-browse.html">Clear</a></div>
+          <label class="check f-check"><input type="checkbox" name="duration" value="short"/><span>Short-term (≤ 90 days)</span></label>
+          <label class="check f-check"><input type="checkbox" name="duration" value="annual"/><span>Annual (1 year)</span></label>
+          <label class="check f-check"><input type="checkbox" name="duration" value="multi"/><span>Multi-year</span></label>
+        </div>
+
+        <!-- Sticky to the viewport bottom above 1020px so Filter/Clear stay reachable on a
+             long filter list. Below that the collapse needs overflow:hidden on .filters,
+             which establishes a scroll container, so it simply sits at the end instead. -->
+        <div class="filters-actions">
+          <button class="btn btn-primary btn-block" type="submit">Filter</button>
+          <a class="btn btn-outline btn-block f-reset" href="policy-browse.html">Clear</a>
+        </div>
+      </form>
+    </div>
+
+    <div>
+      <!-- Six per page (D12), cheapest first, two per row (D15). Same shared card as home
+           and company-detail — two stats, "from X AMD", no Top Pick badge. -->
+      <div class="policy-grid">
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
+            <div class="pc-titles">
+              <div class="pc-company"><a class="company-link" href="company-detail.html">VitaSecure · ★ 3.5</a></div>
+              <div class="pc-name">Traveler Europe</div>
+            </div>
+          </div>
+          <div class="type-pill">✈️ Travel</div>
+          <div class="pc-stats">
+            <div><div class="s-v">10M AMD</div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v">7–90 days</div><div class="s-k">Duration</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price">from 8,000 AMD</div>
+            <div class="pc-actions">
+              <!-- "Already added" reference state (Task 7) — every other card's
+                   button is the plain, un-added default; wiring both states
+                   on every card is public/js/compareSelection.js's job, not
+                   this file's. data-policy-id/data-policy-type-id are what
+                   that script reads; policy_type_id 5 = Travel (utils/icons.js). -->
+              <button type="button" class="btn btn-outline btn-sm js-compare-toggle is-added" data-policy-id="3" data-policy-type-id="5">✓ Added</button>
+              <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+            </div>
+          </div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
+            <div class="pc-titles">
+              <div class="pc-company"><a class="company-link" href="company-detail.html">ProGuard AM · ★ 3.0</a></div>
+              <div class="pc-name">Traveler Global</div>
+            </div>
+          </div>
+          <div class="type-pill">✈️ Travel</div>
+          <div class="pc-stats">
+            <div><div class="s-v">20M AMD</div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v">7–180 days</div><div class="s-k">Duration</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price">from 15,000 AMD</div>
+            <div class="pc-actions">
+              <!-- Default (not yet added) reference state, same wiring shape
+                   as the card above minus .is-added. -->
+              <button type="button" class="btn btn-outline btn-sm js-compare-toggle" data-policy-id="10" data-policy-type-id="5">Compare +</button>
+              <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+            </div>
+          </div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><img src="logos/shield-armenia.svg" alt="Shield Armenia"/></div>
+            <div class="pc-titles">
+              <div class="pc-company"><a class="company-link" href="company-detail.html">Shield Armenia · ★ 4.0</a></div>
+              <div class="pc-name">Auto Basic</div>
+            </div>
+          </div>
+          <div class="type-pill">🚗 Auto</div>
+          <div class="pc-stats">
+            <div><div class="s-v">2M AMD</div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v">30–365 days</div><div class="s-k">Duration</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price">from 25,000 AMD/mo</div>
+            <div class="pc-actions">
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+              <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+            </div>
+          </div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><img src="logos/vitasecure.svg" alt="VitaSecure"/></div>
+            <div class="pc-titles">
+              <div class="pc-company"><a class="company-link" href="company-detail.html">VitaSecure · ★ 3.5</a></div>
+              <div class="pc-name">Medical Basic</div>
+            </div>
+          </div>
+          <div class="type-pill">🏥 Health</div>
+          <div class="pc-stats">
+            <div><div class="s-v">800,000 AMD</div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v">30–365 days</div><div class="s-k">Duration</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price">from 30,000 AMD/mo</div>
+            <div class="pc-actions">
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+              <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+            </div>
+          </div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><img src="logos/proguard-am.svg" alt="ProGuard AM"/></div>
+            <div class="pc-titles">
+              <div class="pc-company"><a class="company-link" href="company-detail.html">ProGuard AM · ★ 3.0</a></div>
+              <div class="pc-name">Term Life</div>
+            </div>
+          </div>
+          <div class="type-pill">💼 Life</div>
+          <div class="pc-stats">
+            <div><div class="s-v">20M AMD</div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v">365–3,650 days</div><div class="s-k">Duration</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price">from 40,000 AMD/mo</div>
+            <div class="pc-actions">
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+              <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+            </div>
+          </div>
+        </div>
+        <div class="policy-card">
+          <div class="pc-head">
+            <div class="logo-tile sm"><img src="logos/ararat-insurance.svg" alt="Ararat Insurance"/></div>
+            <div class="pc-titles">
+              <div class="pc-company"><a class="company-link" href="company-detail.html">Ararat Insurance · ★ 4.7</a></div>
+              <div class="pc-name">Auto Standard</div>
+            </div>
+          </div>
+          <div class="type-pill">🚗 Auto</div>
+          <div class="pc-stats">
+            <div><div class="s-v">5M AMD</div><div class="s-k">Max Coverage</div></div>
+            <div><div class="s-v">30–365 days</div><div class="s-k">Duration</div></div>
+          </div>
+          <div class="pc-foot">
+            <div class="price">from 45,000 AMD/mo</div>
+            <div class="pc-actions">
+              <button type="button" class="btn btn-outline btn-sm">Compare +</button>
+              <a class="btn btn-primary btn-sm" href="policy-detail.html">View →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty state, shown in place of the grid when no policy matches the filters. -->
+      <div class="card co-empty" hidden>No policies match your filters.</div>
+
+      <!-- Real pages, no "…" truncation: 12 policies at 6 per page is two pages, so a
+           sliding window has no case to exercise (D18). Hidden entirely at one page. -->
+      <nav class="pager">
+        <a class="pg active" href="policy-browse.html">1</a>
+        <a class="pg" href="policy-browse.html">2</a>
+        <a class="pg" href="policy-browse.html">→</a>
+      </nav>
+    </div>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+<script src="js/pages/policy-browse.js" defer></script>
+</body>
+</html>

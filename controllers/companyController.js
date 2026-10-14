@@ -5,6 +5,7 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { policyTypeIcon, companyTileInitial } = require('../utils/icons');
 const { formatAmd, formatCoverage, formatDurationRange, formatDate, formatRating } = require('../utils/format');
+const { avatarUrl } = require('../utils/avatar');
 const { basePriceTerm } = require('../shared/pricing');
 const {
     canReviewCompany,
@@ -242,7 +243,8 @@ async function loadCompanyDetail(req, res, id, { reviewForm = null, reviewErrors
     // too. Newest first; an edit keeps its place by created_at. comment is never ''
     // (reviewController.js stores an empty one as NULL).
     const [reviewRows] = await pool.query(
-        `SELECT r.id, r.stars, r.comment, r.created_at, u.first_name, u.last_name
+        `SELECT r.id, r.user_id, r.stars, r.comment, r.created_at, u.first_name, u.last_name,
+                UNIX_TIMESTAMP(u.avatar_updated_at) AS avatar_version
          FROM company_review r
          JOIN \`user\` u ON u.id = r.user_id
          WHERE r.company_id = ? AND r.is_hidden = FALSE AND r.comment IS NOT NULL
@@ -344,6 +346,8 @@ async function loadCompanyDetail(req, res, id, { reviewForm = null, reviewErrors
             id: row.id,
             author: reviewAuthorName(row),
             initial: (row.first_name || '?').charAt(0).toUpperCase(),
+            // The reviewer's profile picture (Task 16) in place of the initial, if they have one.
+            avatarUrl: avatarUrl(row.user_id, row.avatar_version),
             stars: row.stars,
             date: formatDate(row.created_at, locale),
             comment: row.comment,

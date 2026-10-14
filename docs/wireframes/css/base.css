@@ -266,6 +266,12 @@ nav.topbar {
 }
 .avatar:hover { opacity: .88; }
 .avatar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* The same circle holding the user's profile picture instead of their initial (Task 16).
+   Opt-in, so the letter avatar every account without a picture shows is unchanged.
+   padding: 0 because a <button> brings its own; the image is already a 256px square,
+   object-fit only guards the shape. */
+.avatar.has-photo { padding: 0; overflow: hidden; background: var(--accent-l); }
+.avatar.has-photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 .user-menu-panel {
   position: absolute;

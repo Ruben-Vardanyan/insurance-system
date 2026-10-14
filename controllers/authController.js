@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { body, validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
+const { avatarVersion } = require('../utils/avatar');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const {
     SESSION_MAX_AGE_DEFAULT,
@@ -101,6 +102,7 @@ async function register(req, res, next) {
                 firstName,
                 lastName,
                 role: 'customer',
+                avatarVersion: null, // a new account has no profile picture yet
             };
             // registration has no "Remember me"; the default lifetime applies
             req.session.save((saveErr) => {
@@ -145,7 +147,9 @@ async function login(req, res, next) {
     try {
         const { email, password } = req.body;
         const [rows] = await pool.query(
-            'SELECT id, email, password, first_name, last_name, role, is_active FROM `user` WHERE email = ?',
+            `SELECT id, email, password, first_name, last_name, role, is_active,
+                    UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version
+             FROM \`user\` WHERE email = ?`,
             [email]
         );
         const user = rows[0];
@@ -174,6 +178,9 @@ async function login(req, res, next) {
                 firstName: user.first_name,
                 lastName: user.last_name,
                 role: user.role,
+                // Profile picture version for the nav avatar (Task 16, utils/avatar.js);
+                // null = no picture. Kept current by avatarController.js.
+                avatarVersion: avatarVersion(user.avatar_version),
             };
 
             // "Remember me" only changes how long the session lives: six months

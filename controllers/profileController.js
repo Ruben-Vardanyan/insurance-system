@@ -5,9 +5,9 @@ const bcrypt = require('bcrypt');
 const { body, validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
-const { formatDate } = require('../utils/format');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const { PREFERENCE_DEFS, resolvePreferences } = require('../utils/notificationPreferences');
+const { avatarUrl } = require('../utils/avatar');
 
 const BCRYPT_ROUNDS = 12;
 
@@ -64,7 +64,8 @@ const passwordValidators = [
 async function loadProfileViewData(userId, { locale }) {
     const [rows] = await pool.query(
         `SELECT first_name, last_name, email, phone, country, city, address,
-                id_document_number, notification_preferences, created_at
+                id_document_number, notification_preferences,
+                UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version
          FROM \`user\` WHERE id = ?`,
         [userId]
     );
@@ -81,7 +82,9 @@ async function loadProfileViewData(userId, { locale }) {
             city: row.city || '',
             address: row.address || '',
             idDocumentNumber: row.id_document_number || '',
-            memberSinceLabel: formatDate(row.created_at, locale),
+            // Profile picture (Task 16) — null without one; the page then shows the initial.
+            avatarUrl: avatarUrl(userId, row.avatar_version),
+            initial: (row.first_name || row.email).charAt(0).toUpperCase(),
         },
         preferences: PREFERENCE_DEFS.map((def) => ({
             key: def.key,
@@ -246,6 +249,7 @@ async function updatePreferences(req, res, next) {
 }
 
 module.exports = {
+    loadProfileViewData,
     profileValidators,
     passwordValidators,
     showProfile,

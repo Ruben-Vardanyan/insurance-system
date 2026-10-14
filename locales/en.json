@@ -681,7 +681,25 @@
   },
   "profile": {
     "title": "Profile",
-    "memberSince": "Member since {{date}}",
+    "avatar": {
+      "alt": "Profile picture",
+      "upload": "Upload picture",
+      "change": "Change picture",
+      "save": "Save picture",
+      "remove": "Remove picture",
+      "errors": {
+        "tooLarge": "That picture is larger than 2 MB.",
+        "invalidType": "Choose a JPG, PNG, GIF or WebP image.",
+        "noFile": "Choose a picture first."
+      },
+      "cancel": "Cancel",
+      "removeConfirm": "Remove your profile picture?",
+      "removeYes": "Yes, remove",
+      "edit": "Edit picture",
+      "previewTitle": "New profile picture",
+      "previewText": "It will show on your profile and next to your reviews.",
+      "removeText": "Your initial will be shown instead."
+    },
     "saveChanges": "Save Changes",
     "basicInfo": {
       "title": "Basic Information",

@@ -173,7 +173,13 @@
             <% reviews.forEach(review => { %>
               <article class="co-rv-item">
                 <div class="co-rv-author-row">
-                  <span class="co-rv-avatar" aria-hidden="true"><%= review.initial %></span>
+                  <%# The reviewer's profile picture (Task 16), else their initial. alt="" —
+                      the name is right beside it. %>
+                  <% if (review.avatarUrl) { %>
+                    <span class="co-rv-avatar has-photo" aria-hidden="true"><img src="<%= review.avatarUrl %>" alt="" width="36" height="36" loading="lazy"></span>
+                  <% } else { %>
+                    <span class="co-rv-avatar" aria-hidden="true"><%= review.initial %></span>
+                  <% } %>
                   <span class="co-rv-author"><%= review.author %></span>
                 </div>
                 <div class="co-rv-meta">

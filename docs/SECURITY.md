@@ -68,7 +68,8 @@ login comparison and the generic failure message.
 against a secret stored in the session. `res.locals.csrfToken` makes a fresh token
 available to every view for a hidden `_csrf` field.
 
-Two multipart forms (claim submission/edit, admin company-logo upload) carry the token in
+Three multipart forms (claim submission/edit, admin company-logo upload, profile picture
+upload — Task 16) carry the token in
 the POST action's **query string** instead of a hidden field: `csurf` runs as global
 middleware ahead of multer, so for a `multipart/form-data` request it can only ever read
 `req.query._csrf` at verification time — `req.body._csrf` doesn't exist yet, since multer
@@ -152,8 +153,9 @@ case where raw, unescaped user input reaches the page.
 
 ## 12. Uploads
 
-Two upload paths (`middleware/upload.js` for claim documents, `middleware/uploadLogo.js`
-for a company logo), both `multer.memoryStorage()` — nothing touches disk until the code
+Three upload paths (`middleware/upload.js` for claim documents, `middleware/uploadLogo.js`
+for a company logo, `middleware/uploadAvatar.js` for a profile picture), all
+`multer.memoryStorage()` — nothing touches disk until the code
 has validated the file. The client's declared filename, extension, and MIME type are all
 untrusted and discarded:
 
@@ -173,6 +175,12 @@ untrusted and discarded:
   `GET /claims/:claimId/documents/:docId` (forces a download) and its `/preview` sibling
   (serves an already-verified image inline). Both routes also exclude a soft-deleted
   claim's documents, matching the rule that a withdrawn claim is inert everywhere.
+- **Profile pictures are re-encoded, never stored as sent** (Task 16, `utils/avatar.js`).
+  They are public — `GET /users/:id/avatar` needs no login, because pictures appear next to
+  reviews — so the upload is decoded and rewritten by `sharp` as a 256×256 WebP. That drops
+  every byte of metadata, in particular the GPS position a phone writes into a photo's
+  EXIF, which would otherwise be published with it. `limitInputPixels` caps what a small
+  file may claim to decode to (a decompression bomb). Only JPG/PNG/GIF/WebP are accepted.
 
 ## 13. Error handling
 
@@ -187,6 +195,7 @@ console log.
 
 See `docs/TECH_STACK.md` for what each dependency is and why it was chosen; the security-
 relevant ones are `helmet`, `csurf`, `cookie-parser`, `bcrypt`, `express-validator`,
-`express-rate-limit`, `multer`, and `express-mysql-session`. This document describes how
+`express-rate-limit`, `multer`, `sharp` (profile pictures are re-encoded to strip their
+metadata), and `express-mysql-session`. This document describes how
 each is actually *configured* in this app; TECH_STACK.md explains what each one is for in
 plain terms.

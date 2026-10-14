@@ -2036,6 +2036,70 @@ Decisions:
 
 ---
 
+## Task 16 — Profile pictures
+
+```
+A customer can upload, change and remove a profile picture. It replaces the first-name
+initial in the nav avatar, on the profile page, and next to their reviews on company pages
+(guests see it there too, so pictures are public).
+
+- Schema (docs/db/insurance_db.sql, explicit change): `user`.avatar_updated_at
+  TIMESTAMP NULL DEFAULT NULL — NULL = no picture. Migration:
+  docs/db/migrations/task16_user_avatar.sql.
+- utils/avatar.js: every upload is checked by its real bytes (utils/fileSignature.js:
+  JPG, PNG, GIF, WebP — not BMP, which sharp can't decode), then re-encoded with `sharp`
+  (new dependency): EXIF-rotated, cropped to a 256×256 square, written as WebP. Re-encoding
+  drops all metadata, including a phone photo's GPS location.
+- Files: storage/uploads/avatars/<user id>-<version>.webp, outside public/. The version is
+  UNIX_TIMESTAMP(avatar_updated_at), computed by the database, and is also the ?v= on
+  every URL — a new picture is a new file and a new URL.
+- controllers/avatarController.js + middleware/uploadAvatar.js:
+    POST /profile/avatar          upload/replace (multipart, CSRF in the query string)
+    POST /profile/avatar/delete   remove
+    GET  /users/:id/avatar        public; cached for good on the versioned URL
+  Upload is a transaction: stamp the row, read the version, move the processed file into
+  place, commit (docs/TRANSACTIONS.md §16). A rejected file (wrong type, over 2 MB, none
+  chosen) re-renders the profile page with a message, not an error page.
+- Session: login stores avatarVersion; upload/remove update it, so the nav changes at once.
+- Profile page hero, minimal: the picture with one edit badge on its corner, nothing else.
+  With a picture the badge opens a small menu — Change picture / Remove picture — built on
+  a native <details> (so it works without JS; profile.js adds closing on an outside click
+  or Escape) and styled like the nav's account menu. Without a picture the menu would hold
+  one item, so the badge opens the file picker directly. Both decisions are modals — a
+  native <dialog> opened with showModal() (dimmed backdrop, focus kept inside, closes on
+  Escape or a backdrop click). Both share one layout — picture, title, one line of
+  explanation, buttons: picking a file opens "New profile picture — It will show on your
+  profile and next to your reviews." with a large preview and Cancel / Save picture (the
+  page's own picture doesn't change until saved); Remove opens a smaller copy of the current
+  picture with "Remove your profile picture? — Your initial will be shown instead." and
+  Cancel / Yes, remove, focus on Cancel. Buttons use the site's focus ring (red on the
+  destructive one); at ≤ 400px they stack, the main action on top. Not window.confirm(). Without
+  JS (or <dialog> support), Save shows under the contact line and Remove removes directly.
+  On phones (≤ 620px) the hero stacks and centres, and email and phone go on separate
+  lines so a number never breaks mid-way. The "Member since" line and the size/format
+  hint were removed from the hero at the same time (requested).
+- Also shown in: the nav avatar, next to the person's reviews on company pages, and in
+  front of each name on /admin/users (initial when there's no picture).
+- Locales: profile.avatar.* (am/en/ru); profile.memberSince removed.
+```
+
+Decisions:
+
+- **D49 — Pictures are public.** They appear next to reviews, which guests read, so
+  `GET /users/:id/avatar` needs no login (like company logos). That is exactly why D50
+  matters.
+- **D50 — Never store an upload as sent.** Re-encoding with `sharp` is the only reliable
+  way to strip metadata, and a public picture must not publish where it was taken. It also
+  makes every stored picture small (a 256×256 WebP is a few KB) and the same shape.
+- **D51 — The version comes from the database, not JavaScript.** Reading the TIMESTAMP back
+  as `UNIX_TIMESTAMP()` can't drift with a time zone or a DST change between writing the
+  file name and later rebuilding it.
+- **D52 — A new picture is a new file.** The old one stays on disk until the row has
+  committed to the new one, so a failed upload can never leave the row pointing at a
+  missing or half-written file; the old file is deleted only after the commit.
+
+---
+
 ## Working notes for Claude Code
 
 - **One task per session.** Start a fresh session for each — long sessions drift and forget

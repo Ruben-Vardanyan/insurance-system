@@ -99,9 +99,52 @@
   <div class="wrap">
 
     <div class="card prof-hero">
-      <h1 class="serif">Ruben Vardanyan</h1>
-      <p>rubenvardanyan@example.com · +374 91 123 456</p>
-      <p class="prof-member-since">Member since January 15, 2025</p>
+      <!-- Task 16 — the profile picture. The only control on it is the edit badge on its
+           corner. With a picture, the badge opens a small menu (Change picture / Remove
+           picture) — a native <details>, so it opens without JS too. Without a picture
+           there'd be one item, so the badge opens the file picker directly. Picking a file
+           opens a modal with a preview and Save / Cancel; Remove opens a modal that asks
+           first. Static click-through: the forms are GETs to the next state page. -->
+      <form method="get" action="profile-picture.html" id="avatarForm">
+        <input class="prof-avatar-input" id="avatarInput" type="file" name="avatar"
+               accept="image/jpeg,image/png,image/gif,image/webp"
+               aria-label="Upload picture">
+      </form>
+
+      <div class="prof-hero-row">
+        <div class="prof-avatar-wrap">
+          <span class="prof-avatar " id="profAvatar">
+            <span>R</span>
+          </span>
+          <label class="prof-avatar-edit" for="avatarInput" title="Upload picture"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></label>
+        </div>
+
+        <div class="prof-hero-text">
+          <h1 class="serif">Ruben Vardanyan</h1>
+          <!-- Each item kept whole (a phone number must not break mid-number); on phones
+               they stack on their own lines instead of sharing one with a "·". -->
+          <p class="prof-contact"><span class="prof-contact-item">rubenvardanyan@example.com</span><span class="prof-contact-sep" aria-hidden="true"> · </span><span class="prof-contact-item">+374 91 123 456</span></p>
+
+          <!-- Only for a browser without JS — with JS, Save lives in the preview modal. -->
+          <noscript>
+            <div class="prof-avatar-actions">
+              <button class="btn btn-primary btn-sm" type="submit" form="avatarForm">Save picture</button>
+            </div>
+          </noscript>
+        </div>
+      </div>
+
+      <!-- The two decisions, as modals (native <dialog>, opened with showModal()). -->
+      <!-- Both modals share one layout: picture, title, one line of explanation, buttons. -->
+      <dialog class="prof-modal" id="avatarPreviewDialog" aria-labelledby="avatarPreviewTitle" aria-describedby="avatarPreviewText">
+        <div class="prof-modal-avatar has-photo"><img id="avatarPreviewImg" alt="" width="148" height="148"></div>
+        <h2 class="prof-modal-title" id="avatarPreviewTitle">New profile picture</h2>
+        <p class="prof-modal-text" id="avatarPreviewText">It will show on your profile and next to your reviews.</p>
+        <div class="prof-modal-actions">
+          <button class="btn btn-outline" type="button" data-dialog-close>Cancel</button>
+          <button class="btn btn-primary" type="submit" form="avatarForm" id="avatarSave">Save picture</button>
+        </div>
+      </dialog>
     </div>
 
     <div class="prof-grid">

@@ -5,6 +5,7 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { avatarVersion } = require('../utils/avatar');
 const { resolveLocale, translate } = require('../middleware/i18n');
+const { homeFor } = require('../middleware/auth');
 const {
     SESSION_MAX_AGE_DEFAULT,
     SESSION_MAX_AGE_REMEMBER,
@@ -191,10 +192,11 @@ async function login(req, res, next) {
                 : SESSION_MAX_AGE_DEFAULT;
 
             // write the session row before redirecting, so the very next request
-            // (the redirect's GET /dashboard) is guaranteed to find it in MySQL
+            // (the redirect's GET /dashboard, or /admin for an admin) is guaranteed to
+            // find it in MySQL
             req.session.save((saveErr) => {
                 if (saveErr) return next(saveErr);
-                res.redirect('/dashboard');
+                res.redirect(homeFor(req.session.user));
             });
         });
     } catch (err) {

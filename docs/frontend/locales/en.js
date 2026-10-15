@@ -618,6 +618,8 @@ window.I18N.en = {
 			"logoHint": "JPG, PNG, GIF, WEBP, or BMP — up to 2MB.",
 			"save": "Save Changes",
 			"errors": {
+				"logoTooLarge": "That logo is larger than 2 MB.",
+				"logoInvalidType": "Choose a JPG, PNG, GIF, WebP or BMP image.",
 				"nameRequired": "The Armenian name is required.",
 				"tooLong": "That's too long.",
 				"invalidUrl": "Enter a valid website address (starting with http:// or https://).",

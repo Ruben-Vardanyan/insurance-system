@@ -618,6 +618,8 @@ window.I18N.ru = {
 			"logoHint": "JPG, PNG, GIF, WEBP или BMP — до 2 МБ.",
 			"save": "Сохранить изменения",
 			"errors": {
+				"logoTooLarge": "Логотип больше 2 МБ.",
+				"logoInvalidType": "Выберите изображение JPG, PNG, GIF, WebP или BMP.",
 				"nameRequired": "Армянское название обязательно.",
 				"tooLong": "Слишком длинно.",
 				"invalidUrl": "Введите корректный адрес сайта (начинающийся с http:// или https://).",

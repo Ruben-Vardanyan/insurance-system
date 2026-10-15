@@ -99,9 +99,12 @@
 				</div>
 				<div class="field">
 					<label for="logo" data-i18n="admin.companies.columns.logo">Logo</label>
-					<input id="logo" type="file"/>
+					<input id="logo" type="file" accept=".jpg,.jpeg,.png,.gif,.webp,.bmp"/>
 					<p class="field-hint" data-i18n="admin.companies.logoHint">JPG, PNG, GIF, WEBP, or BMP — up to
 						2MB.</p>
+					<!-- Too large / not an image — js/pages/admin-company-edit.js, same check as the
+							 profile picture (profile.html). -->
+					<p class="field-error" id="logoError" hidden></p>
 				</div>
 
 				<div class="admin-form-actions">

@@ -64,11 +64,15 @@
 
 /* section headers with a "View all"/"View older" link — dashboard-only, the three cards
  this page has; /notifications and /my-policies have their own .page-head instead. */
+/* flex-wrap: side by side while both fit; on a narrow phone with a long heading
+ (Armenian/Russian at 320px) the link drops under it instead of pushing the card wider
+ than the screen. */
 .dash-card-head {
     display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: 8px 12px;
     margin-bottom: 20px;
 }
 
@@ -101,18 +105,31 @@
     }
 }
 
-/* Below 480px the 3-card stat row's 148px min-width no longer fits three across — the
- cards shrink here instead, so all three always stay on one line. */
-@media (max-width: 480px) {
+/* Below 680px the 3-card stat row no longer fits three across at the cards' natural width
+ (the Armenian labels are the widest, and wrap the row up to ~640px) — the cards share the
+ row and shrink instead of wrapping one onto a second line, so all three always stay on
+ one line. */
+@media (max-width: 680px) {
     .dash-stats {
-        gap: 8px;
+        gap: 12px;
         flex-wrap: nowrap;
-        margin-bottom: 22px;
     }
 
     .ds-card {
         flex: 1;
         min-width: 0;
+        padding: 18px 10px;
+    }
+}
+
+/* Below 480px the shared row gets tight enough that the cards also go compact. */
+@media (max-width: 480px) {
+    .dash-stats {
+        gap: 8px;
+        margin-bottom: 22px;
+    }
+
+    .ds-card {
         padding: 12px 6px;
         border-radius: 10px;
     }
@@ -130,5 +147,38 @@
     .ds-k {
         font-size: 10px;
         line-height: 1.3;
+    }
+}
+
+/* Below 480px the dashboard's cards sit inside a card of their own (a policy card, or a
+ notification row, inside "My Policies"/"Notifications"), so they get less room than on
+ my-policies.html or notifications.html. The two side-by-side buttons and the full-size
+ notification text are what pushed the cards wider than a 320px screen in Armenian and
+ Russian — both are trimmed here, dashboard-only, rather than in the shared base.css. */
+@media (max-width: 480px) {
+    .dash-grid > .card {
+        padding: 14px;
+    }
+
+    .dash-grid .mp-card {
+        padding: 14px;
+    }
+
+    .dash-grid .mp-card .btn-sm {
+        padding: 7px 8px;
+        font-size: 12px;
+    }
+
+    .dash-grid .nt-msg {
+        font-size: 14px;
+    }
+
+    .dash-grid .nt-when {
+        font-size: 12px;
+    }
+
+    .dash-grid .nt-read-btn {
+        padding: 5px 10px;
+        font-size: 12px;
     }
 }

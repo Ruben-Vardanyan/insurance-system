@@ -1664,8 +1664,12 @@ a.company-card {
 	max-width: 680px;
 }
 
+/* min-width: 0 here and on the input below: a flex item won't shrink below its content's
+ width by default, and a text input's default width (~170px) kept the search row wider
+ than a 320px screen, pushing the Search button off its edge. */
 .search-box {
 	flex: 1;
+	min-width: 0;
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -1677,6 +1681,7 @@ a.company-card {
 
 .search-box input {
 	flex: 1;
+	min-width: 0;
 	border: none;
 	background: none;
 	outline: none;

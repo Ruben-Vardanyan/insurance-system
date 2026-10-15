@@ -1018,8 +1018,12 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 
 /* search bar + type chips */
 .search-row { display: flex; gap: 14px; margin-bottom: 18px; max-width: 680px; }
+/* min-width: 0 here and on the input below: a flex item won't shrink below its content's
+   width by default, and a text input's default width (~170px) kept the search row wider
+   than a 320px screen, pushing the Search button off its edge. */
 .search-box {
   flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1030,6 +1034,7 @@ a.company-card { display: block; text-decoration: none; color: inherit; }
 }
 .search-box input {
   flex: 1;
+  min-width: 0;
   border: none;
   background: none;
   outline: none;

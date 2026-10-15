@@ -41,8 +41,19 @@
 		company: (v) => C.companyName(D.companyById[v]),
 	};
 
+	// The live list searches match a policy title / company name in all three languages, not
+	// just the one on screen (utils/purchasedPolicy.js, utils/paymentHistory.js) — so a list
+	// item (js/list-filter.js) carries the other languages' names in its data-search too.
+	const allLanguages = (row, field) => ['am', 'en', 'ru'].map((l) => row[`${field}_${l}`]).join(' ');
+	const addSearchText = (el, text) => {
+		const item = el.closest('[data-filter-list] > *');
+		if (item) item.dataset.search = `${item.dataset.search || ''} ${text}`.trim();
+	};
+
 	document.querySelectorAll('[data-policy]').forEach((el) => {
-		el.textContent = C.policyTitle(D.policyById[el.dataset.policy]);
+		const policy = D.policyById[el.dataset.policy];
+		addSearchText(el, allLanguages(policy, 'title'));
+		el.textContent = C.policyTitle(policy);
 	});
 	document.querySelectorAll('[data-company]').forEach((el) => {
 		el.textContent = C.companyName(D.companyById[el.dataset.company]);
@@ -52,6 +63,7 @@
 	const onFormPage = FORM_PAGES.includes(window.location.pathname.split('/').pop());
 	document.querySelectorAll('[data-company-line]').forEach((el) => {
 		const company = D.companyById[el.dataset.companyLine];
+		addSearchText(el, allLanguages(company, 'name'));
 		// Inside a card that is itself a link (claim-select-policy.html): plain text, as the live
 		// view keeps it — a link can't hold another link.
 		if (el.closest('a')) {

@@ -101,7 +101,7 @@ Two details worth knowing:
 4. **Hash the password** with bcrypt, cost factor 12.
 5. **Insert** the user. `role` is written as a **literal `'customer'` in the SQL string**,
    never bound from `req.body`.
-6. **Regenerate** the session id, store the user, **save**, redirect to `/dashboard`.
+6. **Regenerate** the session id, store the user, **save**, redirect to the user's home — `/admin` for an admin, `/dashboard` for a customer (`homeFor`, `middleware/auth.js`).
 
 ### Why `role` is a SQL literal
 
@@ -259,7 +259,7 @@ The cookie is signed with `SESSION_SECRET` from `.env`, so a tampered id is reje
 | `attachCurrentUser` | Sets `res.locals.currentUser` and `res.locals.loggedIn` on every request |
 | `requireAuth` | Redirects to `/login` if there is no session user |
 | `requireAdmin` | Responds 403 unless `req.session.user.role === 'admin'` |
-| `redirectIfAuthenticated` | The mirror image of `requireAuth`: redirects an already-logged-in session to `/dashboard`. Guards `GET`/`POST /login` and `GET`/`POST /register` (`routes/pages.js`, `routes/auth.js`). Without it, an already-logged-in session could still load the login/register forms via a bookmark or the back button, or resubmit valid credentials for a *different* account and silently switch identity mid-session, since `register()`/`login()` both call `req.session.regenerate()` unconditionally with no "already logged in" check of their own. |
+| `redirectIfAuthenticated` | The mirror image of `requireAuth`: redirects an already-logged-in session to its home — `/admin` for an admin, `/dashboard` otherwise (`homeFor`). Guards `GET`/`POST /login` and `GET`/`POST /register` (`routes/pages.js`, `routes/auth.js`). Without it, an already-logged-in session could still load the login/register forms via a bookmark or the back button, or resubmit valid credentials for a *different* account and silently switch identity mid-session, since `register()`/`login()` both call `req.session.regenerate()` unconditionally with no "already logged in" check of their own. |
 
 `requireAuth` guards every route that needs a logged-in customer: `GET /dashboard`
 (`routes/dashboard.js`), the profile routes (`routes/profile.js`), and every

@@ -70,7 +70,7 @@ transactions is saved:
 | Dashboard | `dashboard.html` |
 | My policies → one policy (payment history, cancel) → pay the next instalment | `my-policies.html`, `purchased-policy.html`, `instalment-payment.html` |
 | Payments | `payments.html` |
-| Claims: choose a policy → submit / save draft → list → detail → edit / delete (the claim form's file picker works like the live one — pick or drop files, image thumbnails, Remove, at most 10, wrong types refused — but nothing is uploaded) | `claim-select-policy.html`, `submit-claim.html`, `claims-list.html`, `claim-detail.html`, `claim-edit.html` |
+| Claims: choose a policy → submit / save draft → list → detail → edit / delete (the claim form's file picker works like the live one — pick or drop files, image thumbnails, Remove, at most 10, wrong types refused — but nothing is uploaded) | `claim-select-policy.html`, `submit-claim.html`, `claims-list.html`, `claim-detail.html` (submitted), `claim-detail-approved.html` (approved: locked, with the admin's note), `claim-edit.html` |
 | Notifications | `notifications.html` |
 | Admin: dashboard, users (role / active), companies, company edit (logo, read-only rating, review moderation), claims queue, claim review | `admin-*.html`, `claim-detail.html` as admin |
 

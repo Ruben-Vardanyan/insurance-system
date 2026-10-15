@@ -6,6 +6,13 @@ function attachCurrentUser(req, res, next) {
     next();
 }
 
+// Where a logged-in user lands — after logging in, or when sent away from the guest-only
+// pages: an admin's home is the admin dashboard, everyone else's is /dashboard. Reads the
+// role from the server-side session, never from client input.
+function homeFor(user) {
+    return user && user.role === 'admin' ? '/admin' : '/dashboard';
+}
+
 function requireAuth(req, res, next) {
     if (!req.session.user) {
         return res.redirect('/login');
@@ -21,7 +28,7 @@ function requireAuth(req, res, next) {
 // their own). Found during the Task 12 audit.
 function redirectIfAuthenticated(req, res, next) {
     if (req.session.user) {
-        return res.redirect('/dashboard');
+        return res.redirect(homeFor(req.session.user));
     }
     next();
 }
@@ -33,4 +40,4 @@ function requireAdmin(req, res, next) {
     next();
 }
 
-module.exports = { attachCurrentUser, requireAuth, requireAdmin, redirectIfAuthenticated };
+module.exports = { attachCurrentUser, requireAuth, requireAdmin, redirectIfAuthenticated, homeFor };

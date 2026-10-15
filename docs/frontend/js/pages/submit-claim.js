@@ -2,7 +2,8 @@
 // public/js/pages/submit-claim.js (the file part):
 //   - pick files by clicking the box (it is the input's <label>) or by dropping them on it;
 //   - each pick ADDS to the selection — the same file twice is kept once — up to 10 files
-//     (utils/claimLimits.js MAX_CLAIM_DOCUMENTS), the rest refused with a message under the list;
+//     (utils/claimLimits.js MAX_CLAIM_DOCUMENTS), the rest refused with a message under the list.
+//     On the edit form (claim-edit.html) the already-uploaded files still kept count too;
 //   - a file whose extension isn't an accepted type is refused with a toast;
 //   - each file gets a row: a real thumbnail for an image, an icon otherwise, its name, type and
 //     size, and Remove.
@@ -18,6 +19,11 @@
 	if (!fileInput || !fileList) return;
 
 	const MAX_FILES = 10;
+
+	// Edit form only: the already-uploaded rows not marked for removal (js/pages/claim-edit.js).
+	function existingKeptCount() {
+		return document.querySelectorAll('.existing-file-remove-input:not(:checked)').length;
+	}
 	// controllers/claimController.js's DOCUMENT_MIME_TYPES keys, plus jpeg / mov.
 	const ALLOWED_EXTENSIONS = new Set([
 		'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'pdf', 'docx', 'xlsx', 'txt',
@@ -152,13 +158,14 @@
 	function addFiles(files) {
 		const rejectedType = [];
 		let overCount = 0;
+		const keptCount = existingKeptCount();
 		Array.from(files).forEach((file) => {
 			if (!ALLOWED_EXTENSIONS.has(fileExtension(file.name))) {
 				rejectedType.push(file.name);
 				return;
 			}
 			if (selected.some((existing) => sameFile(existing, file))) return;
-			if (selected.length >= MAX_FILES) {
+			if (keptCount + selected.length >= MAX_FILES) {
 				overCount += 1;
 				return;
 			}

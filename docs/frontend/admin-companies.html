@@ -1,94 +1,99 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="admin.companies.title">Admin: Companies — InsureNow</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"/>
-    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
-    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
-    <link rel="shortcut icon" href="icons/favicon.ico"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
-    <link rel="manifest" href="icons/site.webmanifest"/>
-    <link rel="stylesheet" href="css/base.css"/>
-    <script src="js/data.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/guard.js" data-guard="admin"></script>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="admin.companies.title">Admin: Companies — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="admin"></script>
 </head>
 <body>
 
 <div id="site-header"></div>
 
 <div class="page">
-    <div class="wrap">
+	<div class="wrap">
 
-        <div class="page-head">
-            <h1 data-i18n="admin.companies.title">Admin — Companies</h1>
-            <p data-i18n="admin.companies.subtitle">Every insurance company listed on InsureNow.</p>
-        </div>
+		<div class="page-head">
+			<h1 data-i18n="admin.companies.title">Admin — Companies</h1>
+			<p data-i18n="admin.companies.subtitle">Every insurance company listed on InsureNow.</p>
+		</div>
 
-        <div class="admin-nav">
-            <a href="admin-dashboard.html" data-i18n="admin.tabs.dashboard">Dashboard</a>
-            <a href="admin-users.html" data-i18n="admin.tabs.users">Users</a>
-            <a class="active" href="admin-companies.html" data-i18n="admin.tabs.companies">Companies</a>
-            <a href="admin-claims.html" data-i18n="admin.tabs.claims">Claims</a>
-        </div>
+		<div class="admin-nav">
+			<a href="admin-dashboard.html" data-i18n="admin.tabs.dashboard">Dashboard</a>
+			<a href="admin-users.html" data-i18n="admin.tabs.users">Users</a>
+			<a class="active" href="admin-companies.html" data-i18n="admin.tabs.companies">Companies</a>
+			<a href="admin-claims.html" data-i18n="admin.tabs.claims">Claims</a>
+		</div>
 
-        <form class="search-row" method="get" action="admin-companies.html">
-            <div class="search-box">
-                <span>🔍</span>
-                <input type="text" name="q" placeholder="Search company"/
-                data-i18n-attr="placeholder:companies.searchPlaceholder">
-            </div>
-            <button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
-        </form>
+		<form class="search-row" method="get" action="admin-companies.html">
+			<div class="search-box">
+				<span>🔍</span>
+				<input type="text" name="q" placeholder="Search company"/
+				data-i18n-attr="placeholder:companies.searchPlaceholder">
+			</div>
+			<button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
+		</form>
 
-        <div class="card claims-card">
-            <div class="table-scroll">
-                <table class="claims-table">
-                    <thead>
-                    <tr>
-                        <th data-i18n="admin.companies.columns.logo">Logo</th>
-                        <th data-i18n="admin.users.columns.name">Name</th>
-                        <th data-i18n="admin.companies.columns.rating">Rating</th>
-                        <th data-i18n="admin.users.columns.actions">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>
-                            <div class="logo-tile sm" data-initial="1">A</div>
-                        </td>
-                        <td class="strong" data-company="1">Ararat Insurance</td>
-                        <td>★ 9.2</td>
-                        <td><a class="link-btn" href="admin-company-edit.html" data-i18n="admin.companies.edit">Edit</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="logo-tile sm" data-initial="2">C</div>
-                        </td>
-                        <td class="strong" data-company="2">Cascade Life</td>
-                        <td>★ 8.8</td>
-                        <td><a class="link-btn" href="admin-company-edit.html" data-i18n="admin.companies.edit">Edit</a>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <div class="logo-tile sm" data-initial="3">S</div>
-                        </td>
-                        <td class="strong" data-company="3">Shield Armenia</td>
-                        <td>★ 8.5</td>
-                        <td><a class="link-btn" href="admin-company-edit.html" data-i18n="admin.companies.edit">Edit</a>
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+		<div class="card claims-card" data-filter-wrap>
+			<div class="table-scroll">
+				<table class="claims-table">
+					<thead>
+					<tr>
+						<th data-i18n="admin.companies.columns.logo">Logo</th>
+						<th data-i18n="admin.users.columns.name">Name</th>
+						<th data-i18n="admin.companies.columns.rating">Rating</th>
+						<th data-i18n="admin.companies.columns.reviews">Reviews</th>
+						<th data-i18n="admin.users.columns.actions">Actions</th>
+					</tr>
+					</thead>
+					<tbody data-filter-list>
+					<tr data-search="Արարատ Ինշուրանս Ararat Insurance Арарат Иншуранс">
+						<td>
+							<div class="logo-tile sm" data-initial="1">A</div>
+						</td>
+						<td class="strong" data-company="1">Ararat Insurance</td>
+						<td data-rating="1">★ 4.7</td>
+						<td data-rating-count="1">3</td>
+						<td><a class="link-btn" href="admin-company-edit.html" data-i18n="admin.companies.edit">Edit</a>
+						</td>
+					</tr>
+					<tr data-search="Կասկադ Լայֆ Cascade Life Каскад Лайф">
+						<td>
+							<div class="logo-tile sm" data-initial="2">C</div>
+						</td>
+						<td class="strong" data-company="2">Cascade Life</td>
+						<td data-rating="2">★ 4.3</td>
+						<td data-rating-count="2">3</td>
+						<td><a class="link-btn" href="admin-company-edit.html" data-i18n="admin.companies.edit">Edit</a>
+						</td>
+					</tr>
+					<tr data-search="Շիլդ Արմենիա Shield Armenia Шилд Армения">
+						<td>
+							<div class="logo-tile sm" data-initial="3">S</div>
+						</td>
+						<td class="strong" data-company="3">Shield Armenia</td>
+						<td data-rating="3">★ 4.0</td>
+						<td data-rating-count="3">1</td>
+						<td><a class="link-btn" href="admin-company-edit.html" data-i18n="admin.companies.edit">Edit</a>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<!-- Shown by js/list-filter.js when the search / chip matches nothing. -->
+		<p class="co-empty" data-filter-empty hidden><span data-i18n="companies.empty">No companies match your search.</span> <a href="admin-companies.html" data-filter-clear data-i18n="claims.clearFilters">Clear filters</a></p>
 
-    </div>
+	</div>
 </div>
 
 <div id="site-footer"></div>
@@ -101,6 +106,7 @@
 <script src="js/layout.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/sample.js"></script>
+<script src="js/list-filter.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

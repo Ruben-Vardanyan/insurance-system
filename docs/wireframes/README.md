@@ -7,7 +7,7 @@ all top-nav, footer and cross-page links are wired.
 
 ```
 index.html            ← Home
-*.html                ← 55 other pages, flat (no subfolder — simpler paths)
+*.html                ← 56 other pages, flat (no subfolder — simpler paths)
 css/base.css          ← Design tokens + every shared component
 css/pages/*.css       ← Page-specific layout only (none for pages built purely from base.css)
 js/main.js            ← Menus, chips, toggles, password show/hide, custom selects
@@ -313,3 +313,11 @@ the app. Phones: the hero stacks and centres, email and phone on separate lines.
 | File | State |
 |---|---|
 | `policy-browse-filters-open.html` **(new)** | `policy-browse.html` with the filter panel **opened** — what tapping "Filters" does below 1020px, where the panel otherwise starts collapsed behind that toggle. The toggle carries `aria-expanded="true"` (chevron flipped) and the panel the `.open` class `js/pages/policy-browse.js` adds. Above 1020px it looks the same as `policy-browse.html` (the filters are always shown there); the toggle still closes and reopens it. |
+
+### User flows and the style guide
+
+| File | What |
+|---|---|
+| `user-flows.html` **(new)** + `css/pages/user-flows.css` | The six main user flows as colour-coded charts, one card each: buying and paying for a policy, comparing policies, leaving a review on a company page, submitting a claim with documents, following the status of claims (with the claim status lifecycle), and notifications. Every page box links to its wireframe, so the page doubles as a map of the set; each arrow is labelled with what the user does. Built from HTML + CSS (no chart library) so it opens from `file://` and imports into Figma as plain layers; on a phone each chart scrolls sideways inside its card. The same flows, step by step, are in `docs/frontend/USER_FLOWS.md`. |
+| `style-guide.html` | Brought up to date: the 800px breakpoint; the cancelled and payment status pills (completed / pending / failed / refunded); a **Feedback, Links & Account** card (`.company-link` / `.tag-link`, avatars with and without a picture, the toast, the inline confirmation bar, unread and read notification rows); and a **Reviews & Profile Picture** card (rating summary, a review with its 17px stars, the star picker, the profile picture with its edit badge, the modal). The last card loads `company-detail.css`, `profile.css` and `admin-users.css`, where those components are styled. |
+

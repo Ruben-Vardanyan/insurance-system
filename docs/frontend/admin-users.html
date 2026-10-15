@@ -1,123 +1,141 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="admin.users.title">Admin: Users — InsureNow</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"/>
-    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
-    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
-    <link rel="shortcut icon" href="icons/favicon.ico"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
-    <link rel="manifest" href="icons/site.webmanifest"/>
-    <link rel="stylesheet" href="css/base.css"/>
-    <link rel="stylesheet" href="css/pages/admin-users.css"/>
-    <script src="js/data.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/guard.js" data-guard="admin"></script>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="admin.users.title">Admin: Users — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<link rel="stylesheet" href="css/pages/admin-users.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="admin"></script>
 </head>
 <body>
 
 <div id="site-header"></div>
 
 <div class="page">
-    <div class="wrap">
+	<div class="wrap">
 
-        <div class="page-head">
-            <h1 data-i18n="admin.users.title">Admin — Users</h1>
-            <p data-i18n="admin.users.subtitle">Every registered account, across every role.</p>
-        </div>
+		<div class="page-head">
+			<h1 data-i18n="admin.users.title">Admin — Users</h1>
+			<p data-i18n="admin.users.subtitle">Every registered account, across every role.</p>
+		</div>
 
-        <div class="admin-nav">
-            <a href="admin-dashboard.html" data-i18n="admin.tabs.dashboard">Dashboard</a>
-            <a class="active" href="admin-users.html" data-i18n="admin.tabs.users">Users</a>
-            <a href="admin-companies.html" data-i18n="admin.tabs.companies">Companies</a>
-            <a href="admin-claims.html" data-i18n="admin.tabs.claims">Claims</a>
-        </div>
+		<div class="admin-nav">
+			<a href="admin-dashboard.html" data-i18n="admin.tabs.dashboard">Dashboard</a>
+			<a class="active" href="admin-users.html" data-i18n="admin.tabs.users">Users</a>
+			<a href="admin-companies.html" data-i18n="admin.tabs.companies">Companies</a>
+			<a href="admin-claims.html" data-i18n="admin.tabs.claims">Claims</a>
+		</div>
 
-        <form class="search-row" method="get" action="admin-users.html">
-            <div class="search-box">
-                <span>🔍</span>
-                <input type="text" name="q" placeholder="Search by name or email"/
-                data-i18n-attr="placeholder:admin.users.searchPlaceholder">
-            </div>
-            <button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
-        </form>
+		<form class="search-row" method="get" action="admin-users.html">
+			<div class="search-box">
+				<span>🔍</span>
+				<input type="text" name="q" placeholder="Search by name or email"/
+				data-i18n-attr="placeholder:admin.users.searchPlaceholder">
+			</div>
+			<button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
+		</form>
 
-        <div class="chip-row">
-            <a class="chip active" href="admin-users.html" data-i18n="claims.filters.all">All</a>
-            <a class="chip" href="admin-users.html" data-i18n="admin.users.role.customer">Customer</a>
-            <a class="chip" href="admin-users.html" data-i18n="admin.users.role.admin">Admin</a>
-        </div>
+		<div class="chip-row" data-filter-param="role">
+			<a class="chip active" href="admin-users.html" data-i18n="claims.filters.all" data-value="">All</a>
+			<a class="chip" href="admin-users.html" data-i18n="admin.users.role.customer" data-value="customer">Customer</a>
+			<a class="chip" href="admin-users.html" data-i18n="admin.users.role.admin" data-value="admin">Admin</a>
+		</div>
 
-        <div class="card claims-card">
-            <div class="table-scroll">
-                <table class="claims-table">
-                    <thead>
-                    <tr>
-                        <th data-i18n="admin.users.columns.name">Name</th>
-                        <th data-i18n="admin.users.columns.email">Email</th>
-                        <th data-i18n="admin.users.columns.role">Role</th>
-                        <th data-i18n="admin.users.columns.status">Status</th>
-                        <th data-i18n="admin.users.columns.actions">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td class="strong">Aram Petrosyan</td>
-                        <td>aram.petrosyan@mail.am</td>
-                        <td>
-                            <select>
-                                <option selected data-i18n="admin.users.role.customer">Customer</option>
-                                <option data-i18n="admin.users.role.admin">Admin</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select>
-                                <option selected data-i18n="admin.users.active">Active</option>
-                                <option data-i18n="admin.users.inactive">Inactive</option>
-                            </select>
-                        </td>
-                        <td>
-                            <button class="btn btn-outline" type="button" data-i18n="admin.users.save">Save</button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="strong">Narine Hakobyan</td>
-                        <td>narine.hakobyan@mail.am</td>
-                        <td>
-                            <select>
-                                <option selected data-i18n="admin.users.role.customer">Customer</option>
-                                <option data-i18n="admin.users.role.admin">Admin</option>
-                            </select>
-                        </td>
-                        <td>
-                            <select>
-                                <option selected data-i18n="admin.users.active">Active</option>
-                                <option data-i18n="admin.users.inactive">Inactive</option>
-                            </select>
-                        </td>
-                        <td>
-                            <button class="btn btn-outline" type="button" data-i18n="admin.users.save">Save</button>
-                        </td>
-                    </tr>
-                    <!-- The logged-in admin's own row: no dropdowns, no Save — an admin editing
-                             their own role/status here could lock themselves out of the only admin
-                             session, so it's disabled both here and server-side. -->
-                    <tr>
-                        <td class="strong">Tigran Adminyan</td>
-                        <td>admin@insurenow.am</td>
-                        <td data-i18n="admin.users.role.admin">Admin</td>
-                        <td data-i18n="admin.users.active">Active</td>
-                        <td><span class="field-hint" data-i18n="admin.users.self">This is your account</span></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+		<div class="card claims-card" data-filter-wrap>
+			<div class="table-scroll">
+				<table class="claims-table">
+					<thead>
+					<tr>
+						<th data-i18n="admin.users.columns.name">Name</th>
+						<th data-i18n="admin.users.columns.email">Email</th>
+						<th data-i18n="admin.users.columns.role">Role</th>
+						<th data-i18n="admin.users.columns.status">Status</th>
+						<th data-i18n="admin.users.columns.actions">Actions</th>
+					</tr>
+					</thead>
+					<tbody data-filter-list>
+					<!-- The demo customer: name, email and picture come from his account
+							 (js/sample.js data-user-*), so his own Profile edits show here too. -->
+					<tr data-role="customer">
+						<td class="strong">
+							<span class="admin-user-name">
+								<span class="admin-user-avatar" aria-hidden="true" data-user-avatar="1">R</span>
+								<span data-user-name="1">Ruben Vardanyan</span>
+							</span>
+						</td>
+						<td data-user-email="1">user@user.com</td>
+						<td>
+							<select>
+								<option selected data-i18n="admin.users.role.customer">Customer</option>
+								<option data-i18n="admin.users.role.admin">Admin</option>
+							</select>
+						</td>
+						<td>
+							<select>
+								<option selected data-i18n="admin.users.active">Active</option>
+								<option data-i18n="admin.users.inactive">Inactive</option>
+							</select>
+						</td>
+						<td>
+							<button class="btn btn-outline" type="button" data-i18n="admin.users.save">Save</button>
+						</td>
+					</tr>
+					<tr data-role="customer">
+						<td class="strong">
+							<span class="admin-user-name">
+								<span class="admin-user-avatar" aria-hidden="true">N</span>
+								<span>Narine Hakobyan</span>
+							</span>
+						</td>
+						<td>narine.hakobyan@mail.am</td>
+						<td>
+							<select>
+								<option selected data-i18n="admin.users.role.customer">Customer</option>
+								<option data-i18n="admin.users.role.admin">Admin</option>
+							</select>
+						</td>
+						<td>
+							<select>
+								<option selected data-i18n="admin.users.active">Active</option>
+								<option data-i18n="admin.users.inactive">Inactive</option>
+							</select>
+						</td>
+						<td>
+							<button class="btn btn-outline" type="button" data-i18n="admin.users.save">Save</button>
+						</td>
+					</tr>
+					<!-- The logged-in admin's own row: no dropdowns, no Save — an admin editing
+							 their own role/status here could lock themselves out of the only admin
+							 session, so it's disabled both here and server-side. -->
+					<tr data-role="admin">
+						<td class="strong">
+							<span class="admin-user-name">
+								<span class="admin-user-avatar" aria-hidden="true" data-user-avatar="9">T</span>
+								<span data-user-name="9">Tigran Adminyan</span>
+							</span>
+						</td>
+						<td data-user-email="9">admin@admin.com</td>
+						<td data-i18n="admin.users.role.admin">Admin</td>
+						<td data-i18n="admin.users.active">Active</td>
+						<td><span class="field-hint" data-i18n="admin.users.self">This is your account</span></td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<!-- Shown by js/list-filter.js when the search / chip matches nothing. -->
+		<p class="co-empty" data-filter-empty hidden><span data-i18n="admin.users.empty">No users match this filter.</span> <a href="admin-users.html" data-filter-clear data-i18n="claims.clearFilters">Clear filters</a></p>
 
-    </div>
+	</div>
 </div>
 
 <div id="site-footer"></div>
@@ -128,6 +146,9 @@
 <script src="js/pricing.js"></script>
 <script src="js/i18n.js"></script>
 <script src="js/layout.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/sample.js"></script>
+<script src="js/list-filter.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

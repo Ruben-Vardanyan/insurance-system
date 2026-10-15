@@ -1,31 +1,32 @@
 /* ADMIN — COMPANY EDIT — form layout is entirely shared components (.card, .field,
- .field-row, .field-error, .field-hint, .btn, .check, .admin-nav from base.css). Two
- small page-specific rules: the current-logo preview row, and the Save/Back action row
- (claim-detail.css's .cd-actions does the same shape but lives on that page only). */
-.admin-logo-current {
-    display: flex;
-    align-items: center;
-    gap: 14px 20px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-}
-
+	 .field-row, .field-error, .field-hint, .btn, .check, .admin-nav from base.css). Two
+	 small page-specific rules: the current-logo preview row, and the Save/Back action row
+	 (claim-detail.css's .cd-actions does the same shape but lives on that page only). */
+.admin-logo-current { display: flex; align-items: center; gap: 14px 20px; flex-wrap: wrap; margin-bottom: 18px; }
 /* .field-hint (base.css) carries margin-top: 6px for its normal job — sitting under an
- input inside .field. Used here instead as a flex sibling next to the logo tile and the
- Remove checkbox, that same top margin pushes its text down out of vertical center with
- them. Cancelled only in this context, not on the shared rule — .field-hint is correct
- everywhere else it's actually under an input. */
-.admin-logo-current .field-hint {
-    margin-top: 0;
-}
-
-.admin-form-actions {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-}
+	 input inside .field. Used here instead as a flex sibling next to the logo tile and the
+	 Remove checkbox, that same top margin pushes its text down out of vertical center with
+	 them. Cancelled only in this context, not on the shared rule — .field-hint is correct
+	 everywhere else it's actually under an input. */
+.admin-logo-current .field-hint { margin-top: 0; }
+.admin-form-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
 
 /* Below 900px base.css already collapses .field-row to one column — the logo preview row
- stays side-by-side at any width (wrapping the Remove-logo checkbox onto its own line
- instead, via flex-wrap above), the tile is small enough not to need a bigger change. */
+	 stays side-by-side at any width (wrapping the Remove-logo checkbox onto its own line
+	 instead, via flex-wrap above), the tile is small enough not to need a bigger change. */
+
+/* ── CUSTOMER REVIEWS (Task 15) ──────────────────────────
+	 The moderation table under the form. Same .claims-table every admin list uses; a
+	 hidden review is dimmed the way admin-claims.css dims a withdrawn claim — except its
+	 Hide/Unhide button, which is the one thing still worth clicking on that row. */
+.admin-reviews .card-label { margin-bottom: 10px; }
+/* Lands below the sticky topbar after a hide/unhide redirect (admin-company-edit.js). */
+#reviews { scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.admin-reviews tr.is-hidden td:not(:last-child) { opacity: .55; }
+.admin-review-email { font-size: 13px; color: var(--muted); }
+.admin-review-stars { color: var(--accent); white-space: nowrap; letter-spacing: 1px; }
+/* td.-qualified: .claims-table td (base.css) sets white-space: nowrap at 0,1,1, which a
+	 bare class loses to — the comment then ran straight over the Date column. A comment is
+	 the one cell here that has to wrap; min-width keeps it from wrapping a word per line. */
+.claims-table td.admin-review-comment { min-width: 240px; max-width: 360px; white-space: pre-line; overflow-wrap: anywhere; }
+.admin-reviews .link-btn { cursor: pointer; font-family: inherit; }

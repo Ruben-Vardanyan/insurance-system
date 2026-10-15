@@ -51,4 +51,7 @@ trying to understand.
 |---|---|
 | [`wireframes/index.html`](wireframes/index.html) | The original static wireframes every page's markup and CSS still matches. Open it in a browser and click through. |
 | [`wireframes/README.md`](wireframes/README.md) | Notes on the wireframe set itself, including the extra state pages (review states, profile-picture states, browse filters opened). |
+| [`wireframes/user-flows.html`](wireframes/user-flows.html) | The six main user flows as colour-coded charts, each page box linking to its wireframe. |
+| [`wireframes/style-guide.html`](wireframes/style-guide.html) | The design system: colours, type, shape, layout and every shared component, Task 15/16 pieces included. |
 | [`frontend/README.md`](frontend/README.md) | A self-contained, backend-free version of the site (Task 14) that opens from `file://`. |
+| [`frontend/USER_FLOWS.md`](frontend/USER_FLOWS.md) | The six main user flows (buy and pay, compare, review a company, submit a claim with documents, follow claim statuses, notifications), page by page with a diagram each, as the frontend shows them. |

@@ -427,6 +427,20 @@ nav.topbar {
 	opacity: .88;
 }
 
+/* The avatar holding a profile picture (Task 16) instead of the initial. */
+.avatar.has-photo {
+	padding: 0;
+	overflow: hidden;
+	background: var(--accent-l);
+}
+
+.avatar.has-photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
 .avatar:focus-visible {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
@@ -885,6 +899,29 @@ html.i18n-pending body {
 	border: 1px solid var(--border);
 	padding: 5px 14px;
 	border-radius: 8px;
+}
+
+/* A .tag that is a link (Task 15): accent border on hover. */
+.tag-link {
+	text-decoration: none;
+	transition: border-color .18s, color .18s;
+}
+
+.tag-link:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+/* The "Company · ★ rating" line as a link to the company page (Task 15) — keeps the
+ line's own colour and size, turning accent only on hover. */
+.company-link {
+	color: inherit;
+	text-decoration: none;
+	transition: color .18s;
+}
+
+.company-link:hover {
+	color: var(--accent);
 }
 
 .status-pill {

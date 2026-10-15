@@ -1,20 +1,19 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="payments.title">My Payments — InsureNow</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"/>
-    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
-    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
-    <link rel="shortcut icon" href="icons/favicon.ico"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
-    <link rel="manifest" href="icons/site.webmanifest"/>
-    <link rel="stylesheet" href="css/base.css"/>
-    <script src="js/data.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/guard.js" data-guard="auth"></script>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="payments.title">My Payments — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="auth"></script>
 </head>
 <body>
 
@@ -25,118 +24,120 @@
 		 purchased policy's name and its own reference number (.pmt-ref) in one cell, per the
 		 owner's own call, rather than give reference a column of its own. -->
 <section class="mp-head">
-    <div class="wrap">
-        <div class="page-head">
-            <h1 data-i18n="payments.title">My Payments</h1>
-            <p data-i18n="payments.subtitle" data-i18n-params='{"count":6}'>6 payments</p>
-        </div>
+	<div class="wrap">
+		<div class="page-head">
+			<h1 data-i18n="payments.title">My Payments</h1>
+			<p data-filter-count data-i18n="payments.subtitle" data-i18n-params='{"count":6}'>6 payments</p>
+		</div>
 
-        <form class="search-row" method="get" action="payments.html">
-            <div class="search-box">
-                <span>🔍</span>
-                <input type="text" placeholder="Search by policy number or name"/
-                data-i18n-attr="placeholder:payments.searchPlaceholder">
-            </div>
-            <button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
-        </form>
+		<form class="search-row" method="get" action="payments.html">
+			<div class="search-box">
+				<span>🔍</span>
+				<input type="text" name="q" placeholder="Search by policy number or name"/
+				data-i18n-attr="placeholder:payments.searchPlaceholder">
+			</div>
+			<button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
+		</form>
 
-        <div class="chip-row">
-            <a class="chip active" href="payments.html" data-i18n="claims.filters.all">All</a>
-            <a class="chip" href="payments.html?status=pending"><span class="chip-dot chip-dot-pending"></span><span
-                    data-i18n="status.pending">Pending</span></a>
-            <a class="chip" href="payments.html?status=completed"><span class="chip-dot chip-dot-completed"></span><span
-                    data-i18n="status.completed">Completed</span></a>
-            <a class="chip" href="payments.html?status=failed"><span class="chip-dot chip-dot-failed"></span><span
-                    data-i18n="status.failed">Failed</span></a>
-            <a class="chip" href="payments.html?status=refunded"><span class="chip-dot chip-dot-refunded"></span><span
-                    data-i18n="status.refunded">Refunded</span></a>
-        </div>
-    </div>
+		<div class="chip-row" data-filter-param="status">
+			<a class="chip active" href="payments.html" data-i18n="claims.filters.all" data-value="">All</a>
+			<a class="chip" href="payments.html" data-value="pending"><span class="chip-dot chip-dot-pending"></span><span
+					data-i18n="status.pending">Pending</span></a>
+			<a class="chip" href="payments.html" data-value="completed"><span class="chip-dot chip-dot-completed"></span><span
+					data-i18n="status.completed">Completed</span></a>
+			<a class="chip" href="payments.html" data-value="failed"><span class="chip-dot chip-dot-failed"></span><span
+					data-i18n="status.failed">Failed</span></a>
+			<a class="chip" href="payments.html" data-value="refunded"><span class="chip-dot chip-dot-refunded"></span><span
+					data-i18n="status.refunded">Refunded</span></a>
+		</div>
+	</div>
 </section>
 
 <div class="mp-body">
-    <div class="wrap">
+	<div class="wrap">
 
-        <div class="card claims-card">
-            <div class="table-scroll">
-                <table class="claims-table">
-                    <thead>
-                    <tr>
-                        <th data-i18n="claims.columns.policy">Policy</th>
-                        <th data-i18n="checkout.paymentDate">Payment Date</th>
-                        <th data-i18n="myPolicies.amount">Amount</th>
-                        <th data-i18n="checkout.status">Status</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <tr>
-                        <td>
-                            <a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
-                            <div class="pmt-ref">INS-2025-00001</div>
-                        </td>
-                        <td data-date="2026-09-01">September 1, 2026</td>
-                        <td class="strong" data-amd="45000">45,000 ֏</td>
-                        <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <a href="purchased-policy.html" data-policy="8">Term Life</a>
-                            <div class="pmt-ref">INS-2025-00004</div>
-                        </td>
-                        <td data-date="2026-08-20">August 20, 2026</td>
-                        <td class="strong" data-amd="18500">18,500 ֏</td>
-                        <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <a href="purchased-policy.html" data-policy="9">Home Shield Basic</a>
-                            <div class="pmt-ref">INS-2025-00007</div>
-                        </td>
-                        <td data-date="2026-08-05">August 5, 2026</td>
-                        <td class="strong" data-amd="62000">62,000 ֏</td>
-                        <td><span class="status-pill status-pending" data-i18n="status.pending">Pending</span></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
-                            <div class="pmt-ref">INS-2025-00001</div>
-                        </td>
-                        <td data-date="2026-06-01">June 1, 2026</td>
-                        <td class="strong" data-amd="45000">45,000 ֏</td>
-                        <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <a href="purchased-policy.html" data-policy="12">Comprehensive Travel</a>
-                            <div class="pmt-ref">INS-2025-00009</div>
-                        </td>
-                        <td data-date="2026-05-14">May 14, 2026</td>
-                        <td class="strong" data-amd="9800">9,800 ֏</td>
-                        <td><span class="status-pill status-refunded" data-i18n="status.refunded">Refunded</span></td>
-                    </tr>
-                    <tr>
-                        <td>
-                            <a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
-                            <div class="pmt-ref">INS-2025-00001</div>
-                        </td>
-                        <td data-date="2026-03-01">March 1, 2026</td>
-                        <td class="strong" data-amd="45000">45,000 ֏</td>
-                        <td><span class="status-pill status-failed" data-i18n="status.failed">Failed</span></td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+		<div class="card claims-card" data-filter-wrap>
+			<div class="table-scroll">
+				<table class="claims-table">
+					<thead>
+					<tr>
+						<th data-i18n="claims.columns.policy">Policy</th>
+						<th data-i18n="checkout.paymentDate">Payment Date</th>
+						<th data-i18n="myPolicies.amount">Amount</th>
+						<th data-i18n="checkout.status">Status</th>
+					</tr>
+					</thead>
+					<tbody data-filter-list>
+					<tr data-status="completed">
+						<td>
+							<a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
+							<div class="pmt-ref">INS-2025-00001</div>
+						</td>
+						<td data-date="2026-09-01">September 1, 2026</td>
+						<td class="strong" data-amd="45000">45,000 ֏</td>
+						<td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+						</td>
+					</tr>
+					<tr data-status="completed">
+						<td>
+							<a href="purchased-policy.html" data-policy="8">Term Life</a>
+							<div class="pmt-ref">INS-2025-00004</div>
+						</td>
+						<td data-date="2026-08-20">August 20, 2026</td>
+						<td class="strong" data-amd="18500">18,500 ֏</td>
+						<td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+						</td>
+					</tr>
+					<tr data-status="pending">
+						<td>
+							<a href="purchased-policy.html" data-policy="9">Home Shield Basic</a>
+							<div class="pmt-ref">INS-2025-00007</div>
+						</td>
+						<td data-date="2026-08-05">August 5, 2026</td>
+						<td class="strong" data-amd="62000">62,000 ֏</td>
+						<td><span class="status-pill status-pending" data-i18n="status.pending">Pending</span></td>
+					</tr>
+					<tr data-status="completed">
+						<td>
+							<a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
+							<div class="pmt-ref">INS-2025-00001</div>
+						</td>
+						<td data-date="2026-06-01">June 1, 2026</td>
+						<td class="strong" data-amd="45000">45,000 ֏</td>
+						<td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+						</td>
+					</tr>
+					<tr data-status="refunded">
+						<td>
+							<a href="purchased-policy.html" data-policy="12">Comprehensive Travel</a>
+							<div class="pmt-ref">INS-2025-00009</div>
+						</td>
+						<td data-date="2026-05-14">May 14, 2026</td>
+						<td class="strong" data-amd="9800">9,800 ֏</td>
+						<td><span class="status-pill status-refunded" data-i18n="status.refunded">Refunded</span></td>
+					</tr>
+					<tr data-status="failed">
+						<td>
+							<a href="purchased-policy.html" data-policy="2">Comprehensive Auto Shield</a>
+							<div class="pmt-ref">INS-2025-00001</div>
+						</td>
+						<td data-date="2026-03-01">March 1, 2026</td>
+						<td class="strong" data-amd="45000">45,000 ֏</td>
+						<td><span class="status-pill status-failed" data-i18n="status.failed">Failed</span></td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<!-- Shown by js/list-filter.js when the search / chip matches nothing. -->
+		<p class="co-empty" data-filter-empty hidden><span data-i18n="payments.emptyFiltered">No payments match your search.</span> <a href="payments.html" data-filter-clear data-i18n="claims.clearFilters">Clear filters</a></p>
 
-        <!-- Two empty states, not one — same reasoning as claims-list.html:
-        <p class="co-empty">You haven't made a payment yet. <a href="my-policies.html" data-i18n="myPolicies.title">My Policies</a></p>
-        <p class="co-empty">No payments match your search. <a href="payments.html" data-i18n="claims.clearFilters">Clear filters</a></p>
-        -->
+		<!-- Two empty states, not one — same reasoning as claims-list.html:
+		<p class="co-empty">You haven't made a payment yet. <a href="my-policies.html" data-i18n="myPolicies.title">My Policies</a></p>
+		<p class="co-empty">No payments match your search. <a href="payments.html" data-i18n="claims.clearFilters">Clear filters</a></p>
+		-->
 
-    </div>
+	</div>
 </div>
 
 <div id="site-footer"></div>
@@ -149,6 +150,7 @@
 <script src="js/layout.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/sample.js"></script>
+<script src="js/list-filter.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

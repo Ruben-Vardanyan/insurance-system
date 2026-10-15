@@ -81,7 +81,7 @@
 		<div class="os-policy">
 			${C.logoTile(company, 'sm')}
 			<div>
-				<div class="os-company">${esc(C.companyName(company))} · ★ ${Number(company.rating).toFixed(1)}</div>
+				<div class="os-company">${C.companyLine(company, {newTab: true})}</div>
 				<div class="os-name">${esc(C.policyTitle(policy))}</div>
 			</div>
 		</div>

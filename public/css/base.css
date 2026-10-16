@@ -237,7 +237,9 @@ nav.topbar {
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
-  line-height: 1;
+  /* No line-height: 1 here. In this flex-centred circle it parks the initial 1px above the
+     middle (measured: 13.5px above vs 15.5px below the letter, for «Կ»); the font's own
+     line height centres it (14.5 / 14.5). */
   cursor: pointer;
   display: inline-flex;
   align-items: center;

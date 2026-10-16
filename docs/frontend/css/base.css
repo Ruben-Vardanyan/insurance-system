@@ -415,7 +415,8 @@ nav.topbar {
 	font-family: inherit;
 	font-size: 15px;
 	font-weight: 600;
-	line-height: 1;
+	/* No line-height: 1 here — in this flex-centred circle it parks the initial 1px above the
+	   middle; the font's own line height centres it exactly. */
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;

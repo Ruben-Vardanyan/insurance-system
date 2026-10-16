@@ -524,31 +524,58 @@ CREATE TABLE IF NOT EXISTS sessions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- ============================================================
--- SEED  — status types & statuses
+-- 16. SCHEMA MIGRATIONS  (which migration scripts a database has had)
+--     One row per file in docs/db/migrations/, named after the file without .sql.
+--     `npm run db:migrate` (scripts/db-migrate.js) runs the files in order, skips any
+--     listed here, and adds the row only after a file has run successfully. A fresh
+--     install from this file already contains every change below, so it starts with all
+--     of them recorded. Adding a schema change = edit this file, add a migration file,
+--     and add its name to this INSERT.
 -- ============================================================
-INSERT INTO status_type (name) VALUES ('purchase'), ('payment'), ('claim');
+CREATE TABLE schema_migrations (
+  version     VARCHAR(100) NOT NULL PRIMARY KEY,
+  applied_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
-INSERT INTO status (status_type_id, name, description) VALUES
+INSERT INTO schema_migrations (version) VALUES
+  ('task15_company_review'),
+  ('task16_user_avatar'),
+  ('task16b_avatar_folders'),
+  ('task17_instalment_tracking'),
+  ('task18_rating_factors'),
+  ('task19_purchase_base_price'),
+  ('task20_schema_migrations');
+
+-- ============================================================
+-- SEED  — status types & statuses
+--   Ids are written out, not left to AUTO_INCREMENT order: two constraints in this file
+--   compare against literal ids (chk_claim_complete: 12 = claim 'draft';
+--   payment.paid_instalment_no: 5 = payment 'completed'), and every seeded row references
+--   a status by number. Pinned here, those numbers can't shift if a row is ever added or
+--   reordered. utils/statusIds.js's assertPinnedStatusIds() also checks them when the
+--   server starts, so an older database that disagrees is caught before it serves a page.
+-- ============================================================
+INSERT INTO status_type (id, name) VALUES (1, 'purchase'), (2, 'payment'), (3, 'claim');
+
+INSERT INTO status (id, status_type_id, name, description) VALUES
   -- purchase statuses (type 1)
-  (1, 'active',    'Policy is currently active'),
-  (1, 'expired',   'Policy period has ended'),
-  (1, 'cancelled', 'Policy was cancelled by customer or system'),
+  (1,  1, 'active',    'Policy is currently active'),
+  (2,  1, 'expired',   'Policy period has ended'),
+  (3,  1, 'cancelled', 'Policy was cancelled by customer or system'),
   -- payment statuses (type 2)
-  (2, 'pending',   'Payment initiated but not confirmed'),
-  (2, 'completed', 'Payment successfully processed'),
-  (2, 'failed',    'Payment attempt failed'),
-  (2, 'refunded',  'Payment was refunded'),
+  (4,  2, 'pending',   'Payment initiated but not confirmed'),
+  (5,  2, 'completed', 'Payment successfully processed'),
+  (6,  2, 'failed',    'Payment attempt failed'),
+  (7,  2, 'refunded',  'Payment was refunded'),
   -- claim statuses (type 3)
-  (3, 'submitted', 'Claim submitted, awaiting review'),
-  (3, 'reviewing', 'Claim is under review'),
-  (3, 'approved',  'Claim approved for payout'),
-  (3, 'rejected',  'Claim was rejected'),
-  -- Appended rather than inserted in workflow order ON PURPOSE (Task 9.1, D38): every
-  -- seeded claim/purchase/payment row references a status by its literal id, so slotting
-  -- 'draft' in at position 8 would silently repoint all of them. It gets id 12, which is
-  -- also the number chk_claim_complete above hardcodes. Display order is a view concern
+  (8,  3, 'submitted', 'Claim submitted, awaiting review'),
+  (9,  3, 'reviewing', 'Claim is under review'),
+  (10, 3, 'approved',  'Claim approved for payout'),
+  (11, 3, 'rejected',  'Claim was rejected'),
+  -- Last ON PURPOSE (Task 9.1, D38): added after the others, so every seeded row's
+  -- literal status id stayed the same. Display order is a view concern
   -- (CLAIM_STATUS_NAMES lists it first); storage order is not.
-  (3, 'draft',     'Claim saved by the customer but not yet submitted');
+  (12, 3, 'draft',     'Claim saved by the customer but not yet submitted');
 
 -- ============================================================
 -- SEED  — policy types

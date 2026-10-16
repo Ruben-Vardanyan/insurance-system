@@ -35,4 +35,26 @@ async function getStatusId(typeName, statusName) {
     return id;
 }
 
-module.exports = { getStatusId };
+// The ids the schema itself compares against literally: chk_claim_complete (claim 'draft'
+// = 12) and payment.paid_instalment_no (payment 'completed' = 5). insurance_db.sql pins
+// them in its status INSERT; this checks the database the app is actually connected to,
+// so an older one that disagrees stops the server instead of quietly breaking those
+// constraints.
+const PINNED_STATUS_IDS = [
+    ['payment', 'completed', 5],
+    ['claim', 'draft', 12],
+];
+
+async function assertPinnedStatusIds() {
+    for (const [typeName, statusName, expected] of PINNED_STATUS_IDS) {
+        const actual = await getStatusId(typeName, statusName);
+        if (actual !== expected) {
+            throw new Error(
+                `status "${typeName}:${statusName}" has id ${actual}, but the schema's ` +
+                `constraints expect ${expected} — see the status INSERT in docs/db/insurance_db.sql`
+            );
+        }
+    }
+}
+
+module.exports = { getStatusId, assertPinnedStatusIds };

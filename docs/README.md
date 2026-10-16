@@ -25,11 +25,11 @@ trying to understand.
 
 | Doc | What it covers |
 |---|---|
-| [`ERD.md`](ERD.md) | A diagram of all 15 tables plus every constraint (PK/FK/UNIQUE/CHECK/INDEX), table by table. |
+| [`ERD.md`](ERD.md) | A diagram of all 16 tables plus every constraint (PK/FK/UNIQUE/CHECK/INDEX), table by table. |
 | [`db/insurance_db.sql`](db/insurance_db.sql) | The schema itself — the actual source of truth. `ERD.md` describes this file; if the two ever disagree, this one is right. |
 | [`db/insurance_schema.dbml`](db/insurance_schema.dbml) | The same schema in dbdiagram.io's format, for a visual diagram tool. |
 | [`db/seed_data.sql`](db/seed_data.sql) | Demo data — companies, policies, users, purchases, claims, company reviews. |
-| [`db/migrations/`](db/migrations/) | Hand-written SQL scripts that bring an existing database up to date with a later task's schema change without rebuilding it — Task 15 (adds `rating_count` and `company_review`, inserts the demo reviews, recomputes every rating), Task 16 (adds `user.avatar_updated_at`; then 16b renames it to `avatar_uploaded_at` and adds `avatar_path` for per-user folders) and Task 17 (stores each purchase's instalment plan and numbers its payments), and Task 18 (adds the risk multipliers to every purchase's `rating_inputs`; data only), and Task 19 (snapshots the base price on every purchase). |
+| [`db/migrations/`](db/migrations/) | Hand-written SQL scripts that bring an existing database up to date with a later task's schema change without rebuilding it — Task 15 (adds `rating_count` and `company_review`, inserts the demo reviews, recomputes every rating), Task 16 (adds `user.avatar_updated_at`; then 16b renames it to `avatar_uploaded_at` and adds `avatar_path` for per-user folders) and Task 17 (stores each purchase's instalment plan and numbers its payments), and Task 18 (adds the risk multipliers to every purchase's `rating_inputs`; data only), Task 19 (snapshots the base price on every purchase) and Task 20 (adds the `schema_migrations` table). Apply them with `npm run db:migrate`, which runs only the ones a database hasn't had. |
 
 ## Tech choices and working process
 

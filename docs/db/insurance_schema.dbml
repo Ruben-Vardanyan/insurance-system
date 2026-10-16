@@ -380,6 +380,13 @@ Table "sessions" {
   '''
 }
 
+Table "schema_migrations" {
+  "version" VARCHAR(100) [pk, not null, note: "migration file name without .sql, e.g. task19_purchase_base_price"]
+  "applied_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: 'Task 20: which docs/db/migrations/ files this database has had; maintained by npm run db:migrate'
+}
+
 Ref "fk_status_type":"status_type"."id" < "status"."status_type_id" [update: cascade]
 
 Ref "fk_policy_company":"insurance_company"."id" < "policy"."company_id" [update: cascade, delete: cascade]

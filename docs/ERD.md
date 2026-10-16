@@ -1,6 +1,6 @@
 # Entity-Relationship Diagram & Constraints
 
-The schema behind InsureNow: 15 tables, defined in `docs/db/insurance_db.sql` (the single
+The schema behind InsureNow: 16 tables, defined in `docs/db/insurance_db.sql` (the single
 source of truth — this document describes it, never the other way around).
 
 ---
@@ -177,8 +177,9 @@ erDiagram
     }
 ```
 
-`sessions` (written and read by `express-mysql-session`, never by application SQL) has no
-relationship to any other table and is omitted from the diagram — see §2 for its columns.
+`sessions` (written and read by `express-mysql-session`, never by application SQL) and
+`schema_migrations` (bookkeeping for `npm run db:migrate`) have no relationship to any other
+table and are omitted from the diagram — see §2 for their columns.
 
 ## 2. Tables, column by column
 
@@ -192,7 +193,9 @@ helper falls back to `_am` when a translation is missing (`docs/I18N.md`).
 
 ### `status`
 `id` (PK), `status_type_id` (FK → `status_type.id`), `name` (`NOT NULL`),
-`description` (nullable). `UNIQUE (status_type_id, name)`. Deliberately not translated at
+`description` (nullable). `UNIQUE (status_type_id, name)`. Ids are written out in the INSERT
+(Task 20), since `chk_claim_complete` (12 = draft) and `payment.paid_instalment_no` (5 =
+completed) compare against them literally; the server checks both at startup. Deliberately not translated at
 this level — a small, fixed vocabulary (11 rows, never added to at runtime), translated
 through `locales/*.json` keyed by `status.name`, the same way any other UI label is.
 
@@ -369,6 +372,13 @@ not by a constraint.
 because its shape is dictated entirely by `express-mysql-session`, not by this project's
 own schema conventions. No foreign key to `user`: the logged-in user's identity lives
 inside the serialized session `data` blob, not as a separate relational column.
+
+### `schema_migrations`
+`version` (`VARCHAR(100)`, `PRIMARY KEY` — a file name in `docs/db/migrations/` without
+`.sql`), `applied_at` (`TIMESTAMP`, `DEFAULT CURRENT_TIMESTAMP`). Task 20: which migration
+scripts this database has had. `npm run db:migrate` applies the missing ones in order and
+adds a row only after a file has run successfully; a fresh install from `insurance_db.sql`
+starts with every migration recorded.
 
 ## 3. Every foreign key, with its delete/update behavior
 

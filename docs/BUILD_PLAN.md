@@ -2189,6 +2189,34 @@ Decisions:
   shared/pricing.js. Verified on every dev-database purchase. Simulating an admin doubling
   a policy's base price leaves its existing purchases unchanged.
 
+## Task 20 — Migration tracking, pinned status ids
+
+```
+- New table schema_migrations (version PK, applied_at). insurance_db.sql creates it with
+  every migration already recorded. docs/db/migrations/task20_schema_migrations.sql
+  bootstraps an older database (one-time, by hand).
+- npm run db:migrate (scripts/db-migrate.js): applies pending migration files in numeric
+  order on the .env database, recording each only after it succeeds; stops at the first
+  failure without recording it. `-- --list` shows applied/pending.
+- The status/status_type INSERTs in insurance_db.sql now write their ids out. On startup,
+  server.js runs utils/statusIds.js's assertPinnedStatusIds() (payment 'completed' = 5,
+  claim 'draft' = 12) and refuses to start if the database disagrees.
+- Rule from here on: a schema change = edit insurance_db.sql + add a migration file + add
+  its name to the schema_migrations INSERT in insurance_db.sql.
+```
+
+Decisions:
+
+- **D59 — The database records its own migration history.** Migrations 16b to 19 have to
+  run in order, and nothing showed which ones a database had. A table plus a runner makes
+  that visible and makes re-running safe. A partly failed file can't be rolled back
+  (MySQL/MariaDB commit DDL immediately), so the runner stops there and leaves it
+  unrecorded for a manual fix.
+- **D60 — Literal status ids are pinned, then checked.** Two constraints compare against
+  status ids (a CHECK can't look one up by name). Writing the ids into the seed INSERT fixes
+  them for fresh installs, and the startup check catches an existing database where they
+  differ, before any constraint silently means the wrong status.
+
 ---
 
 ## Working notes for Claude Code

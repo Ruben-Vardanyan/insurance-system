@@ -15,6 +15,7 @@ Commands you type in the terminal to do something with the project.
 | `npm start` | Starts the server for **production**. No auto-restart. Use this on the real deployed server. |
 | `npm run db:setup` | Creates the MySQL database and all its tables, from `docs/db/insurance_db.sql`. Run once, or whenever you want to rebuild the schema from scratch. |
 | `npm run db:seed` | Fills the database with demo data (companies, policies, users), from `docs/db/seed_data.sql`. Run after `db:setup`. Refuses to run twice without `--force` — see `scripts/db-seed.js`'s own comment for why. |
+| `npm run db:migrate` | Brings an existing database up to date: runs the files in `docs/db/migrations/` it hasn't had yet, in order, and records each in `schema_migrations`. `-- --list` shows what's applied or pending. Not needed after a fresh `db:setup`. |
 | `npm test` | Runs `verify:pricing` (below) — real assertions, not a placeholder. |
 | `npm run verify:pricing` | Runs `scripts/verify-pricing.js`, which checks `shared/pricing.js`'s `calculatePremium` against a set of worked examples with known correct totals — the same formula the server and the browser's live calculator both use, so this is the one regression check the project has. |
 

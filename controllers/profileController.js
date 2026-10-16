@@ -8,11 +8,12 @@ const renderPage = require('../utils/renderPage');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const { PREFERENCE_DEFS, resolvePreferences } = require('../utils/notificationPreferences');
 const { avatarUrl } = require('../utils/avatar');
+const { COLUMN_MAX } = require('../utils/columnLimits');
 
 const BCRYPT_ROUNDS = 12;
 
-function tReq(req, key) {
-    return translate(resolveLocale(req), key);
+function tReq(req, key, params) {
+    return translate(resolveLocale(req), key, params);
 }
 
 function fieldErrors(validationErrorArray) {
@@ -26,9 +27,12 @@ function fieldErrors(validationErrorArray) {
 }
 
 const profileValidators = [
-    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired')),
-    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired')),
-    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail')),
+    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired'))
+        .isLength({ max: COLUMN_MAX.firstName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.firstName })),
+    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired'))
+        .isLength({ max: COLUMN_MAX.lastName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.lastName })),
+    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail'))
+        .isLength({ max: COLUMN_MAX.email }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.email })),
     body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage((v, { req }) => tReq(req, 'validation.invalidPhone')),
     // Billing fields are OPTIONAL here, unlike checkout's own identical-looking
     // utils/billingValidators.js — those stay required (decision D27), but a customer who
@@ -36,9 +40,9 @@ const profileValidators = [
     // to save their name/phone without also supplying a billing address and an ID document
     // number up front. If they ARE filled in, idDocumentNumber still gets the same length
     // check checkout applies, so a garbage value can't slip through either path.
-    body('country').trim(),
-    body('city').trim(),
-    body('address').trim(),
+    body('country').trim().isLength({ max: COLUMN_MAX.country }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.country })),
+    body('city').trim().isLength({ max: COLUMN_MAX.city }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.city })),
+    body('address').trim().isLength({ max: COLUMN_MAX.address }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.address })),
     body('idDocumentNumber').trim().optional({ checkFalsy: true })
         .isLength({ min: 4, max: 50 }).withMessage((v, { req }) => tReq(req, 'validation.idDocumentRequired')),
     // Excludes the user's own row, unlike registerValidators' identical check — editing

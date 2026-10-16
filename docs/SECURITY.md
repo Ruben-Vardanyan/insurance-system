@@ -144,6 +144,35 @@ user text spliced into the statement; the actual values still travel through the
 parameters array. `` `user` `` is backticked at every reference, since it's a MySQL
 reserved word.
 
+### Strict `sql_mode`
+
+XAMPP's MariaDB 10.4 ships with a global `sql_mode` of only
+`NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION`, with no `STRICT_TRANS_TABLES`. In that
+mode MariaDB *repairs* a bad write instead of refusing it, and only leaves a warning:
+
+| The write | Non-strict (server default) | Strict (what the app uses) |
+|---|---|---|
+| `INSERT` that leaves a `NOT NULL` column out | stores `''` / `0`, warning 1364 | `ER_NO_DEFAULT_FOR_FIELD`, nothing stored |
+| a 34-char phone into `user.phone VARCHAR(30)` | stores the first 30 chars, warning 1265 | `ER_DATA_TOO_LONG`, nothing stored |
+
+So every connection the project opens sets its own session mode
+(`config/sqlMode.js`): the app pool runs `SET SESSION sql_mode = ?` from the pool's
+`connection` event (`config/db.js`), once for each physical connection, before that
+connection serves its first query. `scripts/db-setup.js` and `scripts/db-seed.js` set it
+right after connecting. The session store shares the app pool. Nobody has to edit `my.ini`,
+and the mode is an explicit list rather than `@@sql_mode` plus a flag, so the app behaves
+the same on any server. If the `SET` fails, the connection is destroyed rather than used
+non-strict. The startup log prints the mode the pool actually got:
+`Database connected (…, sql_mode=IGNORE_SPACE,STRICT_TRANS_TABLES,…)`.
+
+A strict database turns "too long" from a silent cut into an error, so every free-text
+column a form writes is length-checked first and the user gets a field error, not a 500.
+The limits live in `utils/columnLimits.js`, mirroring the column sizes: names, email,
+billing address, claim location, and claim description / admin note (TEXT, capped at
+16,000 characters, which always fits in 65,535 bytes of utf8mb4). The one exception is a
+claim document's original filename, which is display-only, so an over-long one is
+shortened (extension kept) rather than refused. Company fields already had these checks.
+
 ## 11. Output escaping (XSS)
 
 EJS's `<%= %>` HTML-escapes its output; `<%- %>` does not and is used exactly where it's

@@ -4,6 +4,7 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { SQL_MODE } = require('../config/sqlMode');
 
 const SCHEMA_FILE = path.join(__dirname, '..', 'docs', 'db', 'insurance_db.sql');
 
@@ -20,6 +21,9 @@ async function run() {
     });
 
     try {
+        // same strict sql_mode as the app (config/sqlMode.js), so the schema loads under
+        // the rules it will be written to under
+        await connection.query('SET SESSION sql_mode = ?', [SQL_MODE]);
         await connection.query(sql);
         console.log(`Schema applied from ${SCHEMA_FILE}`);
     } finally {

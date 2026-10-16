@@ -366,8 +366,11 @@ CREATE TABLE payment (
   paid_instalment_no   SMALLINT UNSIGNED AS (IF(status_id = 5, instalment_no, NULL)) PERSISTENT,
   CONSTRAINT fk_payment_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_payment_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
-  -- Not redundant with NOT NULL: XAMPP's MariaDB runs without STRICT_TRANS_TABLES, where
-  -- an INSERT that leaves instalment_no out stores 0 with only a warning.
+  -- Not redundant with NOT NULL. XAMPP's MariaDB defaults to a non-strict sql_mode, where an
+  -- INSERT that leaves instalment_no out stores 0 with only a warning. The app's own
+  -- connections now run strict (config/sqlMode.js), so for them that INSERT already fails
+  -- on NOT NULL; this CHECK still covers anything else that writes here (phpMyAdmin, a
+  -- hand-run script) under the server default, and an explicit 0.
   CONSTRAINT chk_payment_instalment_no CHECK (instalment_no >= 1),
   UNIQUE KEY uq_payment_instalment (purchased_policy_id, paid_instalment_no),
   INDEX idx_payment_pp     (purchased_policy_id),

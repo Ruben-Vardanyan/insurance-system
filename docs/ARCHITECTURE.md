@@ -118,10 +118,12 @@ It renders the page-specific template first (`views/<page>.ejs`), then renders
 ## 5. Global/shared pieces
 
 - **`config/db.js`** — the one `mysql2/promise` connection pool every controller queries
-  through. `checkConnection()` pings it once at startup so the app fails fast on a bad DB
-  connection instead of serving a page that 500s on its first query.
-- **`config/sessionStore.js`** — an `express-mysql-session` store, so logins and the CSRF
-  secret (which lives inside the session) survive a server restart.
+  through. Every connection it opens is switched to the strict `sql_mode` in
+  `config/sqlMode.js` first (see `docs/SECURITY.md` §10). `checkConnection()` pings it once
+  at startup, logging the mode it got, so the app fails fast on a bad DB connection instead
+  of serving a page that 500s on its first query.
+- **`config/sessionStore.js`** — an `express-mysql-session` store on that same pool, so
+  logins and the CSRF secret (which lives inside the session) survive a server restart.
 - **`config/sessionDuration.js`** — the two session lifetimes ("Remember me" ticked or not),
   shared between `server.js`'s default cookie `maxAge` and `authController.js`'s login logic.
 - **`middleware/errorHandlers.js`** — `notFoundHandler` (404) and `errorHandler` (500), the

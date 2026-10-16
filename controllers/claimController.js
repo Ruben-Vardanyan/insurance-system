@@ -13,6 +13,7 @@ const { detectFileType } = require('../utils/fileSignature');
 const { formatClaimReference } = require('../utils/references');
 const { isNotificationEnabled } = require('../utils/notifications');
 const { MAX_CLAIM_DOCUMENTS, MAX_ESTIMATED_AMOUNT } = require('../utils/claimLimits');
+const { COLUMN_MAX, TEXT_MAX_CHARS } = require('../utils/columnLimits');
 const {
     fetchPurchasedPolicies,
     fetchPurchasedPolicy,
@@ -245,6 +246,8 @@ function validateClaimFields(body, { requireComplete = true, t }) {
     }
     if (requireComplete && !description) {
         errors.description = t('validation.claimDescriptionRequired');
+    } else if (description.length > TEXT_MAX_CHARS) {
+        errors.description = t('validation.tooLong', { max: TEXT_MAX_CHARS });
     }
 
     if (incidentDate && !errors.incidentDate) {
@@ -260,6 +263,8 @@ function validateClaimFields(body, { requireComplete = true, t }) {
     const incidentLocation = (body.incidentLocation || '').trim();
     if (requireComplete && !incidentLocation) {
         errors.incidentLocation = t('validation.claimIncidentLocationRequired');
+    } else if (incidentLocation.length > COLUMN_MAX.incidentLocation) {
+        errors.incidentLocation = t('validation.tooLong', { max: COLUMN_MAX.incidentLocation });
     }
 
     // A plain text field on the client (views/submit-claim.ejs), not <input type="number">
@@ -322,7 +327,7 @@ function validateClaimFiles(files, t) {
                 err.status = 400;
                 throw err;
             }
-            return { buffer: file.buffer, ext, originalName: file.originalname };
+            return { buffer: file.buffer, ext, originalName: fitFileName(file.originalname) };
         }
 
         const ext = detectFileType(file.buffer);
@@ -331,8 +336,24 @@ function validateClaimFiles(files, t) {
             err.status = 400;
             throw err;
         }
-        return { buffer: file.buffer, ext, originalName: file.originalname };
+        return { buffer: file.buffer, ext, originalName: fitFileName(file.originalname) };
     });
+}
+
+// claim_document.file_name is for display only (the file on disk is named by a UUID), so a
+// client filename longer than the column is shortened rather than refused — the customer
+// can't easily rename a file from inside the upload dialog, and refusing would lose the
+// whole submission over a label. The base name loses its end; the extension is kept so the
+// shortened name still says what kind of file it is.
+function fitFileName(name) {
+    const max = COLUMN_MAX.documentFileName;
+    // Array.from counts code points, which is what VARCHAR counts — .length would count
+    // an emoji twice and cut it in half
+    if (Array.from(name).length <= max) return name;
+    const { base, ext } = splitFilenameExt(name);
+    const extChars = Array.from(ext);
+    if (extChars.length >= max) return Array.from(name).slice(0, max).join('');
+    return Array.from(base).slice(0, max - extChars.length - 1).join('') + '…' + ext;
 }
 
 // A draft is allowed to be incomplete but not empty (see the comment where this is called,
@@ -1043,6 +1064,11 @@ async function updateClaimStatus(req, res, next) {
             throw err;
         }
         const note = (req.body.note || '').trim() || null;
+        if (note && note.length > TEXT_MAX_CHARS) {
+            const err = new Error(res.locals.t('validation.tooLong', { max: TEXT_MAX_CHARS }));
+            err.status = 400;
+            throw err;
+        }
 
         // is_deleted = FALSE: a deleted claim is inert everywhere now (claimDetail's own
         // WHERE 404s it for everyone, admin included) — without this guard here too, a

@@ -390,7 +390,8 @@
     "claimLocked": "This claim can no longer be edited.",
     "adminCannotEditSelf": "You cannot change your own role or active status.",
     "adminUnknownRole": "Unknown role.",
-    "adminUnknownStatus": "Unknown active status."
+    "adminUnknownStatus": "Unknown active status.",
+    "tooLong": "Must be at most {{max}} characters."
   },
   "notification": {
     "claim": {

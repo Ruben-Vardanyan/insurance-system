@@ -390,7 +390,8 @@
     "claimLocked": "Эту заявку больше нельзя редактировать.",
     "adminCannotEditSelf": "Вы не можете изменить собственную роль или статус активности.",
     "adminUnknownRole": "Неизвестная роль.",
-    "adminUnknownStatus": "Неизвестный статус активности."
+    "adminUnknownStatus": "Неизвестный статус активности.",
+    "tooLong": "Не более {{max}} символов."
   },
   "notification": {
     "claim": {

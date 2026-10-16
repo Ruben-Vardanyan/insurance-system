@@ -390,7 +390,8 @@
     "claimLocked": "Այս հայտն այլևս հնարավոր չէ խմբագրել։",
     "adminCannotEditSelf": "Դուք չեք կարող փոխել ձեր սեփական դերը կամ ակտիվության կարգավիճակը։",
     "adminUnknownRole": "Անհայտ դեր։",
-    "adminUnknownStatus": "Անհայտ ակտիվության կարգավիճակ։"
+    "adminUnknownStatus": "Անհայտ ակտիվության կարգավիճակ։",
+    "tooLong": "Առավելագույնը {{max}} նիշ։"
   },
   "notification": {
     "claim": {

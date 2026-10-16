@@ -11,9 +11,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // locale — this file has no way to call t() itself.
     const messages = JSON.parse(form.dataset.messages || '{}');
 
+    // Same pattern as utils/nameRule.js: letters in any alphabet, with a space, hyphen or
+    // apostrophe allowed between them.
+    const NAME_PATTERN = /^[\p{L}\p{M}]+(?:[ '’-][\p{L}\p{M}]+)*$/u;
+    const nameRule = (requiredMessage) => ({
+        test: (v) => NAME_PATTERN.test(v.trim()),
+        message: (v) => (v.trim() ? messages.invalidName : requiredMessage),
+    });
+
+    // `message` is a string, or a function of the value when a field can fail in more than
+    // one way (a name: empty, or not letters).
     const rules = {
-        firstName: { test: (v) => v.trim().length > 0, message: messages.firstNameRequired },
-        lastName: { test: (v) => v.trim().length > 0, message: messages.lastNameRequired },
+        firstName: nameRule(messages.firstNameRequired),
+        lastName: nameRule(messages.lastNameRequired),
         email: { test: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()), message: messages.invalidEmail },
         phone: { test: (v) => /^[0-9+\-() ]{7,20}$/.test(v.trim()), message: messages.invalidPhone },
         password: { test: (v) => v.length >= 8, message: messages.passwordMinLength },
@@ -56,10 +66,11 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const name of Object.keys(rules)) {
             const input = form.elements[name];
             if (!input) continue;
-            if (rules[name].test(input.value)) {
+            const rule = rules[name];
+            if (rule.test(input.value)) {
                 clearError(input);
             } else {
-                showError(input, rules[name].message);
+                showError(input, typeof rule.message === 'function' ? rule.message(input.value) : rule.message);
                 valid = false;
             }
         }

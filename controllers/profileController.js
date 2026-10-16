@@ -9,6 +9,7 @@ const { resolveLocale, translate } = require('../middleware/i18n');
 const { PREFERENCE_DEFS, resolvePreferences } = require('../utils/notificationPreferences');
 const { avatarUrl } = require('../utils/avatar');
 const { COLUMN_MAX } = require('../utils/columnLimits');
+const { NAME_PATTERN } = require('../utils/nameRule');
 
 const BCRYPT_ROUNDS = 12;
 
@@ -28,8 +29,10 @@ function fieldErrors(validationErrorArray) {
 
 const profileValidators = [
     body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired'))
+        .bail().matches(NAME_PATTERN).withMessage((v, { req }) => tReq(req, 'validation.invalidName'))
         .isLength({ max: COLUMN_MAX.firstName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.firstName })),
     body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired'))
+        .bail().matches(NAME_PATTERN).withMessage((v, { req }) => tReq(req, 'validation.invalidName'))
         .isLength({ max: COLUMN_MAX.lastName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.lastName })),
     body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail'))
         .isLength({ max: COLUMN_MAX.email }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.email })),

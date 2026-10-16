@@ -5,6 +5,7 @@ const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { avatarVersion } = require('../utils/avatar');
 const { COLUMN_MAX } = require('../utils/columnLimits');
+const { NAME_PATTERN } = require('../utils/nameRule');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const { homeFor } = require('../middleware/auth');
 const {
@@ -37,8 +38,10 @@ function tReq(req, key, params) {
 
 const registerValidators = [
     body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired'))
+        .bail().matches(NAME_PATTERN).withMessage((v, { req }) => tReq(req, 'validation.invalidName'))
         .isLength({ max: COLUMN_MAX.firstName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.firstName })),
     body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired'))
+        .bail().matches(NAME_PATTERN).withMessage((v, { req }) => tReq(req, 'validation.invalidName'))
         .isLength({ max: COLUMN_MAX.lastName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.lastName })),
     // No normalizeEmail(): it strips dots and +tags from Gmail addresses, which
     // rewrites what the user typed, stores a different address than they entered,

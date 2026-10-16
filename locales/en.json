@@ -353,6 +353,7 @@
   "validation": {
     "firstNameRequired": "First name is required.",
     "lastNameRequired": "Last name is required.",
+    "invalidName": "Use letters only. A space, hyphen or apostrophe is allowed between them.",
     "invalidEmail": "Enter a valid email address.",
     "invalidPhone": "Enter a valid phone number.",
     "passwordMinLength": "Password must be at least 8 characters.",

@@ -200,7 +200,8 @@ Table "user" {
   "address" VARCHAR(255) [note: "billing field (Task 8), nullable"]
   "id_document_number" VARCHAR(50) [note: "passport or national/social ID, plain text (Task 8), nullable"]
   "notification_preferences" JSON [note: "which notification categories this customer wants (Task 10), nullable; enforced for claimStatus and paymentConfirmation only (see insurance_db.sql), the rest gate nothing yet"]
-  "avatar_updated_at" TIMESTAMP [null, default: null, note: "Task 16: NULL = no profile picture; UNIX_TIMESTAMP() of it versions storage/uploads/avatars/<id>-<version>.webp and its URL"]
+  "avatar_path" VARCHAR(500) [null, note: "Task 16: profile picture relative to storage/uploads/, e.g. avatars/<user id>/<uuid>.webp; NULL = no picture"]
+  "avatar_uploaded_at" TIMESTAMP [null, default: null, note: "Task 16: NULL = no picture; UNIX_TIMESTAMP() of it is the ?v= version in the picture's URL. CHECK chk_user_avatar: set together with avatar_path or neither"]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
 

@@ -65,7 +65,7 @@ async function loadProfileViewData(userId, { locale }) {
     const [rows] = await pool.query(
         `SELECT first_name, last_name, email, phone, country, city, address,
                 id_document_number, notification_preferences,
-                UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version
+                UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version
          FROM \`user\` WHERE id = ?`,
         [userId]
     );

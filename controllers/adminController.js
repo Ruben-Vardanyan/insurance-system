@@ -79,7 +79,7 @@ async function fetchUsersListView({ search, roleFilter, currentUserId }) {
 
     const [rows] = await pool.query(
         `SELECT id, first_name, last_name, email, role, is_active,
-                UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version
+                UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version
          FROM \`user\`
          ${where}
          ORDER BY first_name, last_name`,

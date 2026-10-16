@@ -166,7 +166,7 @@ untrusted and discarded:
   actually is, not what it's called — a PDF renamed to `photo.png` is still detected and
   stored as a PDF.
 - **The on-disk filename is always server-generated** (a random UUID for a claim document,
-  a deterministic `<id>.<ext>` for a company logo, `<user id>-<version>.webp` for a profile
+  a deterministic `<id>.<ext>` for a company logo, `<user id>/<uuid>.webp` for a profile
   picture) — the client's original filename is
   kept only in a database column for display, never used to build a filesystem path,
   which closes off path traversal entirely.
@@ -176,8 +176,9 @@ untrusted and discarded:
   `GET /claims/:claimId/documents/:docId` (forces a download) and its `/preview` sibling
   (serves an already-verified image inline). Company logos (`GET /companies/:id/logo`) and
   profile pictures (`GET /users/:id/avatar`) are public on purpose — they are shown on
-  public pages — and their routes build the path only from the numeric id (plus, for a
-  picture, the version stored in the database), never from anything else the request sends. Both routes also exclude a soft-deleted
+  public pages — a logo's route builds the path only from the numeric id, and a picture's
+  route uses the `avatar_path` the server itself stored for that id, never anything else
+  the request sends. Both routes also exclude a soft-deleted
   claim's documents, matching the rule that a withdrawn claim is inert everywhere.
 - **Profile pictures are re-encoded, never stored as sent** (Task 16, `utils/avatar.js`).
   They are public — `GET /users/:id/avatar` needs no login, because pictures appear next to

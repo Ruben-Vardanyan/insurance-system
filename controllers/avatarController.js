@@ -6,10 +6,11 @@ const renderPage = require('../utils/renderPage');
 const { loadProfileViewData } = require('./profileController');
 const {
     InvalidAvatarError,
-    avatarPath,
+    newAvatarPath,
+    avatarDiskPath,
     avatarVersion,
     processAvatar,
-    writeTempAvatar,
+    writeAvatarFile,
     removeAvatarFiles,
 } = require('../utils/avatar');
 
@@ -33,13 +34,14 @@ async function renderAvatarError(req, res, next, code) {
 // POST /profile/avatar — upload or replace. THE TRANSACTION.
 // ---------------------------------------------------------------------------
 
-// The picture is processed and written to a temporary file first (the slow part, and the
-// part most likely to fail — outside any transaction). Then, in one transaction: stamp
-// avatar_updated_at, read back the version the database computed, move the file into place
-// under that version's name, commit. The rename sits INSIDE the transaction on purpose: if
-// it fails, the row rolls back and keeps pointing at the old picture, which is still on
-// disk untouched. Only after the commit is the old file deleted. The row lock the UPDATE
-// takes also queues two uploads from the same account one behind the other.
+// The picture is processed first (the slow part, and the part most likely to fail — outside
+// any transaction). Then, in one transaction: point avatar_path at a new random file name
+// and stamp avatar_uploaded_at, read back the version the database computed, write the file,
+// commit. The write sits INSIDE the transaction on purpose (same order as claim documents in
+// claimController.js): if it fails, the row rolls back and keeps pointing at the old
+// picture, which is still on disk untouched. Only after the commit is the old file deleted.
+// The row lock the UPDATE takes also queues two uploads from the same account one behind
+// the other.
 async function uploadAvatar(req, res, next) {
     try {
         const userId = req.session.user.id;
@@ -61,31 +63,31 @@ async function uploadAvatar(req, res, next) {
             throw err;
         }
 
-        const tempPath = await writeTempAvatar(userId, webp);
+        const storedPath = newAvatarPath(userId);
         let version;
         const connection = await pool.getConnection();
         try {
             await connection.beginTransaction();
             await connection.query(
-                'UPDATE `user` SET avatar_updated_at = CURRENT_TIMESTAMP WHERE id = ?',
-                [userId]
+                'UPDATE `user` SET avatar_path = ?, avatar_uploaded_at = CURRENT_TIMESTAMP WHERE id = ?',
+                [storedPath, userId]
             );
             const [[row]] = await connection.query(
-                'SELECT UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version FROM `user` WHERE id = ?',
+                'SELECT UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version FROM `user` WHERE id = ?',
                 [userId]
             );
             version = avatarVersion(row.avatar_version);
-            await fs.rename(tempPath, avatarPath(userId, version));
+            await writeAvatarFile(storedPath, webp);
             await connection.commit();
         } catch (err) {
             await connection.rollback();
-            await fs.rm(tempPath, { force: true });
+            await fs.rm(avatarDiskPath(storedPath), { force: true });
             throw err;
         } finally {
             connection.release();
         }
 
-        await removeAvatarFiles(userId, version);
+        await removeAvatarFiles(userId, storedPath);
 
         // The nav reads the picture's version from the session on every page, same as it
         // reads the name — so it has to change here, not at the next login.
@@ -104,12 +106,15 @@ async function uploadAvatar(req, res, next) {
 // ---------------------------------------------------------------------------
 
 // A single-statement UPDATE, no transaction needed (same precedent as updateUserAccount and
-// updateCompany in adminController.js). The row first, the file after: if deleting the file
-// fails, nothing points at it any more.
+// updateCompany in adminController.js). The row first, the files after: if deleting them
+// fails, nothing points at them any more.
 async function removeAvatar(req, res, next) {
     try {
         const userId = req.session.user.id;
-        await pool.query('UPDATE `user` SET avatar_updated_at = NULL WHERE id = ?', [userId]);
+        await pool.query(
+            'UPDATE `user` SET avatar_path = NULL, avatar_uploaded_at = NULL WHERE id = ?',
+            [userId]
+        );
         await removeAvatarFiles(userId);
 
         req.session.user.avatarVersion = null;
@@ -134,11 +139,11 @@ async function serveAvatar(req, res, next) {
         }
 
         const [rows] = await pool.query(
-            'SELECT UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version FROM `user` WHERE id = ?',
+            'SELECT avatar_path, UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version FROM `user` WHERE id = ?',
             [id]
         );
         const version = rows.length > 0 ? avatarVersion(rows[0].avatar_version) : null;
-        if (!version) {
+        if (!version || !rows[0].avatar_path) {
             return next();
         }
 
@@ -148,7 +153,7 @@ async function serveAvatar(req, res, next) {
         res.set('Cache-Control', String(req.query.v) === String(version)
             ? 'public, max-age=31536000, immutable'
             : 'no-cache');
-        res.sendFile(avatarPath(id, version), (err) => {
+        res.sendFile(avatarDiskPath(rows[0].avatar_path), (err) => {
             // The row says there's a picture but the file is gone: a 404, not a 500.
             if (err && !res.headersSent) next();
         });

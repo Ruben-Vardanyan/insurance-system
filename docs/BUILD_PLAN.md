@@ -2044,22 +2044,24 @@ A customer can upload, change and remove a profile picture. It replaces the firs
 initial in the nav avatar, on the profile page, and next to their reviews on company pages
 (guests see it there too, so pictures are public).
 
-- Schema (docs/db/insurance_db.sql, explicit change): `user`.avatar_updated_at
-  TIMESTAMP NULL DEFAULT NULL — NULL = no picture. Migration:
-  docs/db/migrations/task16_user_avatar.sql.
+- Schema (docs/db/insurance_db.sql, explicit change): `user`.avatar_path VARCHAR(500)
+  NULL and `user`.avatar_uploaded_at TIMESTAMP NULL DEFAULT NULL — both NULL = no picture,
+  kept in step by CHECK chk_user_avatar. Migrations: docs/db/migrations/task16_user_avatar.sql,
+  then task16b_avatar_folders.sql (D53).
 - utils/avatar.js: every upload is checked by its real bytes (utils/fileSignature.js:
   JPG, PNG, GIF, WebP — not BMP, which sharp can't decode), then re-encoded with `sharp`
   (new dependency): EXIF-rotated, cropped to a 256×256 square, written as WebP. Re-encoding
   drops all metadata, including a phone photo's GPS location.
-- Files: storage/uploads/avatars/<user id>-<version>.webp, outside public/. The version is
-  UNIX_TIMESTAMP(avatar_updated_at), computed by the database, and is also the ?v= on
-  every URL — a new picture is a new file and a new URL.
+- Files: storage/uploads/avatars/<user id>/<uuid>.webp, outside public/; avatar_path
+  stores it relative to storage/uploads/ (avatars/<user id>/<uuid>.webp). The version is
+  UNIX_TIMESTAMP(avatar_uploaded_at), computed by the database, and is the ?v= on every
+  URL — a new picture is a new file and a new URL.
 - controllers/avatarController.js + middleware/uploadAvatar.js:
     POST /profile/avatar          upload/replace (multipart, CSRF in the query string)
     POST /profile/avatar/delete   remove
     GET  /users/:id/avatar        public; cached for good on the versioned URL
-  Upload is a transaction: stamp the row, read the version, move the processed file into
-  place, commit (docs/TRANSACTIONS.md §16). A rejected file (wrong type, over 2 MB, none
+  Upload is a transaction: set the new path and stamp the row, read the version, write the
+  processed file, commit (docs/TRANSACTIONS.md §16). A rejected file (wrong type, over 2 MB, none
   chosen) re-renders the profile page with a message, not an error page.
 - Session: login stores avatarVersion; upload/remove update it, so the nav changes at once.
 - Profile page hero, minimal: the picture with one edit badge on its corner, nothing else.
@@ -2098,6 +2100,15 @@ Decisions:
 - **D52 — A new picture is a new file.** The old one stays on disk until the row has
   committed to the new one, so a failed upload can never leave the row pointing at a
   missing or half-written file; the old file is deleted only after the commit.
+- **D53 — One folder per user, and the path is stored (Task 16b).** Originally the row held
+  only the timestamp and the file name was rebuilt from it (`<user id>-<version>.webp`).
+  Changed to a folder per user like claim documents, `avatars/<user id>/<uuid>.webp`, with
+  that path (relative to `storage/uploads/`) in `avatar_path`, so the database says where
+  the file is and a user's pictures sit in one folder. `avatar_uploaded_at` (renamed from
+  `avatar_updated_at`) stays as the URL's
+  version, so URLs, the session's `avatarVersion` and every view are unchanged. The
+  migration points avatar_path at existing flat files instead of moving them; they move to
+  the new layout on their next upload.
 
 ---
 

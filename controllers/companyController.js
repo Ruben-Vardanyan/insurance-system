@@ -244,7 +244,7 @@ async function loadCompanyDetail(req, res, id, { reviewForm = null, reviewErrors
     // (reviewController.js stores an empty one as NULL).
     const [reviewRows] = await pool.query(
         `SELECT r.id, r.user_id, r.stars, r.comment, r.created_at, u.first_name, u.last_name,
-                UNIX_TIMESTAMP(u.avatar_updated_at) AS avatar_version
+                UNIX_TIMESTAMP(u.avatar_uploaded_at) AS avatar_version
          FROM company_review r
          JOIN \`user\` u ON u.id = r.user_id
          WHERE r.company_id = ? AND r.is_hidden = FALSE AND r.comment IS NOT NULL

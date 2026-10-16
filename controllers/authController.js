@@ -149,7 +149,7 @@ async function login(req, res, next) {
         const { email, password } = req.body;
         const [rows] = await pool.query(
             `SELECT id, email, password, first_name, last_name, role, is_active,
-                    UNIX_TIMESTAMP(avatar_updated_at) AS avatar_version
+                    UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version
              FROM \`user\` WHERE email = ?`,
             [email]
         );

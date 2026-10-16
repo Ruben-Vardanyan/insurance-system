@@ -175,6 +175,16 @@ erDiagram
         BOOLEAN is_read
         TIMESTAMP created_at
     }
+    company_review {
+        INT_UNSIGNED id PK
+        INT_UNSIGNED company_id FK
+        INT_UNSIGNED user_id FK
+        TINYINT_UNSIGNED stars
+        TEXT comment
+        BOOLEAN is_hidden
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 ```
 
 `sessions` (written and read by `express-mysql-session`, never by application SQL) and

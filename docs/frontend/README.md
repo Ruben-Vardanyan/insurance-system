@@ -194,7 +194,7 @@ fallback.
 ## Premium calculator
 
 `js/pricing.js` is the real app's formula: `base_price × durationFactor × risk factors`, a 9%
-discount for annual payment (none for Travel), per-period amount rounded to 10 ֏. Inputs per
+discount for annual payment (none for Travel), per-period amount rounded to the whole dram. Inputs per
 type: Auto (vehicle age), Health (age, chronic conditions), Life (age, smoker), Property
 (building age, security system), Travel (age, days).
 

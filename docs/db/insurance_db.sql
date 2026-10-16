@@ -244,6 +244,12 @@ CREATE TABLE purchased_policy (
   -- from the client — see docs/BUILD_PLAN.md Task 8. This is the WHOLE-TERM total
   -- (calculatePremium()'s `total`), not necessarily what the first payment charged —
   -- see payment.amount and payment_frequency below.
+  -- The policy's base_price at the moment of sale (Task 19), the starting figure the price
+  -- was calculated from. Snapshotted for the same reason as discount_percent:
+  -- policy.base_price is admin-editable, and reading it back later would make an old
+  -- calculated_price impossible to explain. With rating_inputs.factors, this row alone
+  -- reproduces the price.
+  base_price       DECIMAL(10,2) NOT NULL,
   calculated_price DECIMAL(10,2) NOT NULL,
   -- The payment plan, as sold (Task 17): how many instalments the term is and what each
   -- one charges — calculatePremium()'s period.count and period.amount, or 1 x the total for
@@ -307,6 +313,7 @@ CREATE TABLE purchased_policy (
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
   CONSTRAINT fk_pp_status   FOREIGN KEY (status_id)   REFERENCES status(id)    ON UPDATE CASCADE,
   CONSTRAINT chk_pp_dates   CHECK (end_date > start_date),
+  CONSTRAINT chk_pp_base_price CHECK (base_price > 0),
   CONSTRAINT chk_pp_instalments CHECK (
     instalment_count >= 1 AND instalment_amount > 0
     AND calculated_price = instalment_amount * instalment_count

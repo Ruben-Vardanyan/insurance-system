@@ -119,6 +119,7 @@ erDiagram
         DATE start_date
         DATE end_date
         SMALLINT_UNSIGNED status_id FK
+        DECIMAL_10_2 base_price
         DECIMAL_10_2 calculated_price
         SMALLINT_UNSIGNED instalment_count
         DECIMAL_10_2 instalment_amount
@@ -263,7 +264,9 @@ can't be written by the same `INSERT` that creates the row — it's filled in by
 `UPDATE` inside the same transaction, and no committed row is ever actually missing it),
 `user_id` (FK → `` `user`.id ``, `ON DELETE CASCADE`), `policy_id` (FK → `policy.id`),
 `start_date`/`end_date` (`DATE`, `NOT NULL`, `CHECK (end_date > start_date)` as
-`chk_pp_dates`), `status_id` (FK → `status.id`), `calculated_price` (`DECIMAL(10,2)`,
+`chk_pp_dates`), `status_id` (FK → `status.id`), `base_price` (`DECIMAL(10,2)`, `NOT NULL`,
+`CHECK chk_pp_base_price > 0` — Task 19: the policy's base price at the moment of sale,
+snapshotted because `policy.base_price` is admin-editable), `calculated_price` (`DECIMAL(10,2)`,
 `NOT NULL` — always server-computed via `shared/pricing.js`, never accepted from the
 client; the whole-term total, not necessarily what the first payment charged),
 `instalment_count` (`SMALLINT UNSIGNED`, `NOT NULL`) / `instalment_amount` (`DECIMAL(10,2)`,

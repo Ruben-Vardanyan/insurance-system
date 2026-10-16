@@ -171,6 +171,7 @@ Four values are copied onto the purchase at the moment of sale rather than read 
 |---|---|
 | `discount_percent` / `discount_amount` | `policy.annual_discount_percent` is admin-editable. Reading it back would restate what an existing customer paid the moment the rate changed. |
 | `billing_details` (JSON) | `user` holds only the CURRENT address and the customer's next purchase overwrites it. An old policy would appear to have been sold to an address that did not exist then. |
+| `base_price` | The policy's base price at the moment of sale (Task 19). `policy.base_price` is admin-editable, so the price is never explained from the live value. |
 | `rating_inputs` (JSON) | Records WHY the price was what it was: the options chosen and, under `factors`, the multiplier each was priced at (Task 18), so the figure stays reproducible even after a rate changes. |
 | `card_first4` / `card_last4` / `provider` | The card is gone after the request; these eight digits and the network name are all that remain for the receipt. |
 

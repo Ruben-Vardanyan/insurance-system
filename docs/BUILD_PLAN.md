@@ -2167,8 +2167,27 @@ Decisions:
   (the browser and the server run that one file), but the multiplier actually used is
   snapshotted, like discount_percent. If a rate changes later, an old row still shows
   `base × term × factors`. Verified by rebuilding all 25 dev-database prices from stored
-  columns alone. Not covered: `policy.base_price` is still read live, so an admin edit to
-  it would leave older rows explainable only alongside the old base price.
+  columns alone. The base price itself was still read live from `policy`; Task 19 closes
+  that.
+
+## Task 19 — Base price stored with each purchase
+
+```
+- Schema (docs/db/insurance_db.sql, explicit change; migration
+  docs/db/migrations/task19_purchase_base_price.sql):
+    purchased_policy.base_price DECIMAL(10,2) NOT NULL, CHECK chk_pp_base_price (> 0)
+- Checkout writes the base figure calculatePremium() started from (its `base` step).
+- The migration backfills from policy.base_price, valid because no base price had been
+  edited since any existing purchase (every one repriced exactly before it ran).
+```
+
+Decisions:
+
+- **D58 — A purchase explains its price from its own row.** With base_price, factors,
+  the plan (instalment_count, payment_frequency), the discount and the dates all on
+  purchased_policy, calculated_price can be rebuilt without reading `policy` or
+  shared/pricing.js. Verified on every dev-database purchase. Simulating an admin doubling
+  a policy's base price leaves its existing purchases unchanged.
 
 ---
 

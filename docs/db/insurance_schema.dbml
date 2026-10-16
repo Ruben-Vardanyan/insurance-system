@@ -219,6 +219,7 @@ Table "purchased_policy" {
   "start_date" DATE [not null]
   "end_date" DATE [not null]
   "status_id" "SMALLINT UNSIGNED" [not null]
+  "base_price" DECIMAL(10,2) [not null, note: "Task 19: policy.base_price at the moment of sale (admins can edit the policy's own). CHECK chk_pp_base_price > 0"]
   "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
   "instalment_count" "SMALLINT UNSIGNED" [not null, note: "Task 17: how many instalments the term is (1 for Travel/once). CHECK chk_pp_instalments: calculated_price = instalment_amount * instalment_count"]
   "instalment_amount" DECIMAL(10,2) [not null, note: "Task 17: what each instalment charges"]

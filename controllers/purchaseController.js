@@ -418,16 +418,18 @@ async function submitPurchase(req, res, next) {
             //    rating_inputs records the risk options it was derived from AND, under
             //    `factors`, the multiplier each one was priced at (Task 18) — so the figure
             //    stays reproducible from this row alone, even after a rate in
-            //    shared/pricing.js changes. instalment_count/amount
+            //    shared/pricing.js changes. base_price is the policy's base price as
+            //    priced right now (Task 19), kept because admins can edit the policy's own.
+            //    instalment_count/amount
             //    store the plan itself — chk_pp_instalments rejects the row if the three
             //    figures don't multiply back together.
             const [purchaseResult] = await connection.query(
                 `INSERT INTO purchased_policy
-                   (user_id, policy_id, start_date, end_date, status_id,
+                   (user_id, policy_id, start_date, end_date, status_id, base_price,
                     calculated_price, instalment_count, instalment_amount,
                     rating_inputs, billing_details, payment_frequency,
                     discount_percent, discount_amount, next_payment_date)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     req.session.user.id,
                     policyRow.id,
@@ -437,6 +439,8 @@ async function submitPurchase(req, res, next) {
                     toIsoDate(startDate),
                     toIsoDate(endDate),
                     activeStatusId,
+                    // The figure calculatePremium() started from — its own base step.
+                    quote.pricing.steps.find((step) => step.type === 'base').value,
                     quote.pricing.total,
                     instalmentCount,
                     chargedNow,

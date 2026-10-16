@@ -13,6 +13,7 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { SQL_MODE } = require('../config/sqlMode');
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'docs', 'db', 'migrations');
 const BOOTSTRAP = 'task20_schema_migrations';
@@ -34,6 +35,10 @@ async function run() {
     });
 
     try {
+        // same strict sql_mode as the app (config/sqlMode.js): a migration that would store
+        // a guessed or truncated value fails instead
+        await connection.query('SET SESSION sql_mode = ?', [SQL_MODE]);
+
         const [[table]] = await connection.query(
             `SELECT COUNT(*) AS n FROM information_schema.TABLES
              WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'schema_migrations'`

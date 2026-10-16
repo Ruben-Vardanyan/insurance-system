@@ -1,5 +1,5 @@
 // The sql_mode every connection this project opens runs under: the app pool
-// (config/db.js), and the db:setup / db:seed scripts.
+// (config/db.js), and the db:setup / db:seed / db:migrate scripts.
 //
 // XAMPP's MariaDB ships with a global sql_mode of only
 // NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION — no STRICT_TRANS_TABLES. In that

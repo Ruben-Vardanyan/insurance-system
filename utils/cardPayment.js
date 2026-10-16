@@ -26,8 +26,8 @@ function simulateGatewayAuthorization() {
 
 // express-validator resolves messages per-request off `req` — there is no res.locals.t
 // available inside a validator chain. Same helper authController.js uses.
-function tReq(req, key) {
-    return translate(resolveLocale(req), key);
+function tReq(req, key, params) {
+    return translate(resolveLocale(req), key, params);
 }
 
 function fieldErrors(validationErrorArray) {

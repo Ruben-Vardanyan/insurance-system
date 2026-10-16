@@ -6,11 +6,15 @@
 // exists, not before.
 const { body } = require('express-validator');
 const { tReq } = require('./cardPayment');
+const { COLUMN_MAX } = require('./columnLimits');
 
 const billingValidators = [
-    body('country').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.countryRequired')),
-    body('city').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.cityRequired')),
-    body('address').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.addressRequired')),
+    body('country').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.countryRequired'))
+        .isLength({ max: COLUMN_MAX.country }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.country })),
+    body('city').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.cityRequired'))
+        .isLength({ max: COLUMN_MAX.city }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.city })),
+    body('address').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.addressRequired'))
+        .isLength({ max: COLUMN_MAX.address }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.address })),
     body('idDocumentNumber').trim().isLength({ min: 4, max: 50 })
         .withMessage((v, { req }) => tReq(req, 'validation.idDocumentRequired')),
 ];

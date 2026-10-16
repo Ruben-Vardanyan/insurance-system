@@ -4,6 +4,7 @@ const { body, validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
 const { avatarVersion } = require('../utils/avatar');
+const { COLUMN_MAX } = require('../utils/columnLimits');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const { homeFor } = require('../middleware/auth');
 const {
@@ -30,19 +31,22 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
 
 // express-validator evaluates withMessage() per-request, so it can resolve the
 // viewer's locale itself — there's no res.locals.t here, only req.
-function tReq(req, key) {
-    return translate(resolveLocale(req), key);
+function tReq(req, key, params) {
+    return translate(resolveLocale(req), key, params);
 }
 
 const registerValidators = [
-    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired')),
-    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired')),
+    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired'))
+        .isLength({ max: COLUMN_MAX.firstName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.firstName })),
+    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired'))
+        .isLength({ max: COLUMN_MAX.lastName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.lastName })),
     // No normalizeEmail(): it strips dots and +tags from Gmail addresses, which
     // rewrites what the user typed, stores a different address than they entered,
     // and echoes the mangled value back into the form on a validation error.
     // MySQL's case-insensitive collation still makes the UNIQUE index on email
     // catch case-only duplicates.
-    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail')),
+    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail'))
+        .isLength({ max: COLUMN_MAX.email }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.email })),
     body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage((v, { req }) => tReq(req, 'validation.invalidPhone')),
     body('password').isLength({ min: 8 }).withMessage((v, { req }) => tReq(req, 'validation.passwordMinLength')),
     body('acceptTerms').equals('on').withMessage((v, { req }) => tReq(req, 'validation.acceptTermsRequired')),

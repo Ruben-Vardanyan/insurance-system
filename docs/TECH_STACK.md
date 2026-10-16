@@ -59,7 +59,10 @@ separate frontend build step — the server just fills in a template.
 queries and get results back. This project uses its `mysql2/promise` variant,
 which lets you `await` a query instead of dealing with callbacks.
 **Why here:** All policy, user, claim, and payment data lives in MySQL. `config/db.js`
-sets up the shared connection pool that every route uses to run queries.
+sets up the shared connection pool that every route uses to run queries. Each connection
+in it switches to a **strict `sql_mode`** as soon as it opens (`config/sqlMode.js`), because
+XAMPP's MariaDB default quietly turns a missing value into 0 and cuts an over-long string
+to fit. Strict mode makes both an error instead. See `docs/SECURITY.md` §10.
 
 ### dotenv
 **What:** Loads settings from a `.env` file (database password, session secret,

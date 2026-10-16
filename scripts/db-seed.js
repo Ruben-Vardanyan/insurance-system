@@ -4,6 +4,7 @@ require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
 const mysql = require('mysql2/promise');
+const { SQL_MODE } = require('../config/sqlMode');
 
 const SEED_FILE = path.join(__dirname, '..', 'docs', 'db', 'seed_data.sql');
 
@@ -38,6 +39,10 @@ async function run() {
     });
 
     try {
+        // same strict sql_mode as the app (config/sqlMode.js): a seed row with a missing or
+        // over-long value fails the load instead of going in as 0 or a truncated string
+        await connection.query('SET SESSION sql_mode = ?', [SQL_MODE]);
+
         const seeded = await alreadySeeded(connection);
         if (seeded && !force) {
             throw new Error(

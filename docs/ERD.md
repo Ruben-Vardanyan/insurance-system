@@ -270,7 +270,8 @@ client; the whole-term total, not necessarily what the first payment charged),
 `NOT NULL`) (Task 17 — the plan as sold: 12 × the monthly instalment, 20 × the yearly one,
 1 × the total for Travel or `once`; `CHECK chk_pp_instalments` requires
 `calculated_price = instalment_amount × instalment_count` and a count of at least 1),
-`rating_inputs` (`JSON`, nullable — the risk inputs the premium was derived from),
+`rating_inputs` (`JSON`, nullable — the risk inputs the premium was derived from, plus
+under `factors` the multiplier each was priced at, Task 18),
 `billing_details` (`JSON`, nullable — a snapshot of who the policy was sold to, since
 `user`'s own billing fields hold only the current address and get overwritten by the next
 purchase), `payment_frequency` (`ENUM('monthly','annual','once')`, `NOT NULL`),

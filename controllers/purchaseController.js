@@ -85,11 +85,19 @@ function buildQuote(policyRow, source) {
     // Throws (err.status = 400) on anything invalid — see shared/pricing.js's assertions.
     const pricing = calculatePremium(policyRow, inputs);
 
+    // The multiplier each chosen option was actually priced at, taken from the engine's own
+    // steps rather than looked up again, e.g. { vehicleAgeBand: 1.1 }. Kept apart from
+    // ratingInputs, which also becomes the checkout's hidden fields (quoteFields).
+    const ratingFactors = Object.fromEntries(
+        pricing.steps.filter((step) => step.type === 'risk').map((step) => [step.key, step.factor])
+    );
+
     return {
         term,
         isTravel,
         paymentFrequency: inputs.paymentFrequency,
         ratingInputs,
+        ratingFactors,
         pricing,
         config,
     };
@@ -407,8 +415,10 @@ async function submitPurchase(req, res, next) {
 
             // 2. The policy itself. calculated_price is the WHOLE-TERM total, computed
             //    above by shared/pricing.js — never a number that came from the client.
-            //    rating_inputs records the risk options it was derived from, so the
-            //    figure stays reproducible long after the fact. instalment_count/amount
+            //    rating_inputs records the risk options it was derived from AND, under
+            //    `factors`, the multiplier each one was priced at (Task 18) — so the figure
+            //    stays reproducible from this row alone, even after a rate in
+            //    shared/pricing.js changes. instalment_count/amount
             //    store the plan itself — chk_pp_instalments rejects the row if the three
             //    figures don't multiply back together.
             const [purchaseResult] = await connection.query(
@@ -430,7 +440,7 @@ async function submitPurchase(req, res, next) {
                     quote.pricing.total,
                     instalmentCount,
                     chargedNow,
-                    JSON.stringify(quote.ratingInputs),
+                    JSON.stringify({ ...quote.ratingInputs, factors: quote.ratingFactors }),
                     JSON.stringify(billingDetails),
                     quote.paymentFrequency,
                     discountPercent,

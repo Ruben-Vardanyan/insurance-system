@@ -347,28 +347,32 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- the two Travel rows (3, 10). Every pair multiplies back to calculated_price exactly
 -- (chk_pp_instalments), and each amount is the same figure as that purchase's first
 -- payment below.
+--
+-- rating_inputs.factors (Task 18): the multiplier each chosen option was priced at, from
+-- shared/pricing.js's RISK_FACTORS — the same shape checkout writes, so every row explains
+-- its own calculated_price without the code.
 INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_date, status_id, calculated_price, instalment_count, instalment_amount, rating_inputs, billing_details, payment_frequency, discount_percent, discount_amount, next_payment_date) VALUES
   -- Արամ — ավտո + բժշկական
   -- next_payment_date is due in 8 days, not start+1 period, because this purchase has TWO
   -- seeded payments (see the payment block below) and is the one with real payment history
   -- to render — it's the flagship "pay now" demo.
-  ('INS-2025-00001', 1, 1, '2026-01-01', '2027-01-01', 1, 594000.00, 12, 49500.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-09-20'),   -- active, due soon
-  ('INS-2025-00002', 1, 4, '2026-03-01', '2027-03-01', 1, 1132200.00, 12, 94350.00, '{"ageBand":"31-45","chronic":false}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-11-01'),   -- active, healthy
+  ('INS-2025-00001', 1, 1, '2026-01-01', '2027-01-01', 1, 594000.00, 12, 49500.00, '{"vehicleAgeBand":"4-10","factors":{"vehicleAgeBand":1.1}}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-09-20'),   -- active, due soon
+  ('INS-2025-00002', 1, 4, '2026-03-01', '2027-03-01', 1, 1132200.00, 12, 94350.00, '{"ageBand":"31-45","chronic":false,"factors":{"ageBand":1.11,"chronic":1}}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-11-01'),   -- active, healthy
   -- Նարինե — ճամփորդություն (ավարտված)
-  ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, 1, 16000.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
-  ('INS-2025-00004', 2, 5,  '2026-02-01', '2027-02-01', 1, 660000.00, 12, 55000.00, '{"ageBand":"18-30","chronic":false}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, '2026-10-15'),  -- active, healthy
+  ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, 1, 16000.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
+  ('INS-2025-00004', 2, 5,  '2026-02-01', '2027-02-01', 1, 660000.00, 12, 55000.00, '{"ageBand":"18-30","chronic":false,"factors":{"ageBand":1,"chronic":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, '2026-10-15'),  -- active, healthy
   -- Վարդան — տուն + ավտո
-  ('INS-2025-00005', 3, 9,  '2026-01-15', '2027-01-15', 1, 1265400.00, 12, 105450.00, '{"buildingAge":"10-30","securitySystem":true}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-12-15'),  -- active, healthy
-  ('INS-2024-00006', 3, 2,  '2025-10-01', '2026-10-01', 1, 1440000.00, 12, 120000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-09-22'), -- active, due soon
+  ('INS-2025-00005', 3, 9,  '2026-01-15', '2027-01-15', 1, 1265400.00, 12, 105450.00, '{"buildingAge":"10-30","securitySystem":true,"factors":{"buildingAge":1.11,"securitySystem":1}}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-12-15'),  -- active, healthy
+  ('INS-2024-00006', 3, 2,  '2025-10-01', '2026-10-01', 1, 1440000.00, 12, 120000.00, '{"vehicleAgeBand":"0-3","factors":{"vehicleAgeBand":1}}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-09-22'), -- active, due soon
   -- Մարի — կյանք
-  ('INS-2024-00007', 4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, 240, 107250.00, '{"ageBand":"31-45","smoker":false}', '{"fullName":"Մարի Ավետիսյան","country":"Հայաստան","city":"Երևան","address":"Սայաթ-Նովայի պող. 18","idDocumentNumber":"AN0456789"}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- still says active, but auto-expires (missed payment) — 20-year term
+  ('INS-2024-00007', 4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, 240, 107250.00, '{"ageBand":"31-45","smoker":false,"factors":{"ageBand":1.43,"smoker":1}}', '{"fullName":"Մարի Ավետիսյան","country":"Հայաստան","city":"Երևան","address":"Սայաթ-Նովայի պող. 18","idDocumentNumber":"AN0456789"}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- still says active, but auto-expires (missed payment) — 20-year term
   -- Հովհաննես — ավտո (չեղյալ)
-  ('INS-2024-00008', 5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, 12, 30000.00, '{"vehicleAgeBand":"11+"}', '{"fullName":"Հովհաննես Գրիգորյան","country":"Հայաստան","city":"Վանաձոր","address":"Տիգրան Մեծի փող. 33","idDocumentNumber":"AN0567890"}', 'monthly', 0.00, 0.00, NULL),  -- cancelled, nothing further due
+  ('INS-2024-00008', 5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, 12, 30000.00, '{"vehicleAgeBand":"11+","factors":{"vehicleAgeBand":1.2}}', '{"fullName":"Հովհաննես Գրիգորյան","country":"Հայաստան","city":"Վանաձոր","address":"Տիգրան Մեծի փող. 33","idDocumentNumber":"AN0567890"}', 'monthly', 0.00, 0.00, NULL),  -- cancelled, nothing further due
   -- Աննա — բժշկական
-  ('INS-2025-00009', 6, 6,  '2026-04-01', '2027-04-01', 1, 758160.00, 12, 63180.00, '{"ageBand":"46-60","chronic":true}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, '2026-09-13'),  -- active, due soon
+  ('INS-2025-00009', 6, 6,  '2026-04-01', '2027-04-01', 1, 758160.00, 12, 63180.00, '{"ageBand":"46-60","chronic":true,"factors":{"ageBand":1.56,"chronic":1.35}}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, '2026-09-13'),  -- active, due soon
   -- Կարեն — ճամփորդություն + ավտո
-  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, 1, 197140.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
-  ('INS-2025-00011', 7, 1,  '2026-02-01', '2027-02-01', 1, 540000.00, 12, 45000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, '2026-10-01');  -- active, healthy
+  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, 1, 197140.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
+  ('INS-2025-00011', 7, 1,  '2026-02-01', '2027-02-01', 1, 540000.00, 12, 45000.00, '{"vehicleAgeBand":"0-3","factors":{"vehicleAgeBand":1}}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, '2026-10-01');  -- active, healthy
 
 -- ============================================================
 -- PAYMENTS

@@ -2147,6 +2147,29 @@ Decisions:
   `STRICT_TRANS_TABLES`, so an INSERT that leaves a NOT NULL column out stores 0 with only a
   warning. The CHECK turns that into an error.
 
+## Task 18 — Risk multipliers stored with each purchase
+
+```
+Data only: no table changes, no UI changes (rendered HTML diffed before/after).
+
+- Checkout writes rating_inputs as the chosen options plus `factors`, the multiplier each
+  was priced at, taken from calculatePremium()'s own `risk` steps:
+    {"ageBand":"46-60","chronic":true,"factors":{"ageBand":1.56,"chronic":1.35}}
+  quote.ratingInputs stays options-only (it also becomes the checkout's hidden fields).
+- Migration docs/db/migrations/task18_rating_factors.sql backfills existing rows with
+  the current RISK_FACTORS (every existing purchase was priced with them — checked).
+  Rows that already have factors are skipped.
+```
+
+Decisions:
+
+- **D57 — Each purchase explains its own price.** The rates stay in shared/pricing.js
+  (the browser and the server run that one file), but the multiplier actually used is
+  snapshotted, like discount_percent. If a rate changes later, an old row still shows
+  `base × term × factors`. Verified by rebuilding all 25 dev-database prices from stored
+  columns alone. Not covered: `policy.base_price` is still read live, so an admin edit to
+  it would leave older rows explainable only alongside the old base price.
+
 ---
 
 ## Working notes for Claude Code

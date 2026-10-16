@@ -253,8 +253,10 @@ CREATE TABLE purchased_policy (
   -- AS instalment x count, so they can never disagree.
   instalment_count  SMALLINT UNSIGNED NOT NULL,
   instalment_amount DECIMAL(10,2)     NOT NULL,
-  -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
-  -- Without this nothing records WHY a price was what it was.
+  -- The risk inputs the premium was derived from, and (Task 18) the multiplier each one was
+  -- priced at, e.g. {"vehicleAgeBand":"11+","factors":{"vehicleAgeBand":1.2}}. Without this
+  -- nothing records WHY a price was what it was; with the factors it stays explainable from
+  -- this row even after a rate in shared/pricing.js's RISK_FACTORS changes.
   rating_inputs    JSON          NULL,
   -- WHO the policy was sold to, as stated at the moment of sale: name, country, city,
   -- address and ID document number. Snapshotted for the same reason rating_inputs and

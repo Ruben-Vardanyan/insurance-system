@@ -222,7 +222,7 @@ Table "purchased_policy" {
   "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
   "instalment_count" "SMALLINT UNSIGNED" [not null, note: "Task 17: how many instalments the term is (1 for Travel/once). CHECK chk_pp_instalments: calculated_price = instalment_amount * instalment_count"]
   "instalment_amount" DECIMAL(10,2) [not null, note: "Task 17: what each instalment charges"]
-  "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
+  "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+', factors: {vehicleAgeBand: 1.2}} (Task 6; factors Task 18)"]
   "billing_details" JSON [note: "who the policy was sold to, snapshotted at sale: name/country/city/address/ID. `user` holds only the CURRENT details and is overwritten by the next purchase (Task 8)"]
   "payment_frequency" purchased_policy_payment_frequency_enum [not null, note: "'monthly'/'annual'/'once' — the plan chosen at checkout (Task 8)"]
   "discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "rate actually applied, snapshotted at sale — not read back from policy.annual_discount_percent, which admins can change"]

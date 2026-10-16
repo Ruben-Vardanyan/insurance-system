@@ -221,7 +221,7 @@ window.I18N.en = {
 				"periodOnce": "Total (paid in full)",
 				"periodCountSub": "{{count}}× over the full term"
 			},
-			"formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest 10 ֏.",
+			"formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest whole dram.",
 			"hint": {
 				"auto": "Older vehicles cost more here — they break down and crash more often, and parts get harder to source.",
 				"health": "Family size is already priced into this product, so it isn't a rating input here.",

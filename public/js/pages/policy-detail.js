@@ -258,7 +258,8 @@ document.addEventListener('DOMContentLoaded', function () {
                 // 1 year") rather than a generic "whole period" -- reads the same text
                 // already shown in the duration <select>, so the two can never disagree.
                 // The sub-caption spells out the instalment arithmetic, which is also what
-                // accounts for any few-dram gap from the subtotal above: the term total is
+                // accounts for any gap from the subtotal above (under 1 ֏ a payment, since each
+                // instalment is rounded to the whole dram): the term total is
                 // the rounded instalment times the number of payments, not a separately
                 // rounded figure.
                 stepNum += 1;

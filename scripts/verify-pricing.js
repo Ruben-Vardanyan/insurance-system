@@ -157,6 +157,18 @@ function run() {
     assert.strictEqual(lifeAnnual.period.count, 20, '20-year term must be 20 annual payments');
     assert.ok(lifeMonthly.period.amount < 150000, 'a single monthly Life payment must be far below the whole-term total');
 
+    // Instalments are rounded to the whole dram, not to 10 ֏. 75,000 x 240 x 2.57 x 1.5 is
+    // 69,390,000, i.e. 240 x 289,125 exactly; rounding each payment to 289,130 used to add
+    // 1,200 ֏ to the term.
+    const lifeSmoker = calculatePremium(policies.lifeShield, { months: 240, paymentFrequency: 'monthly', ageBand: '46-60', smoker: true });
+    assert.strictEqual(lifeSmoker.period.amount, 289125, 'Life 46-60 smoker: 289,125 a month, not rounded to 289,130');
+    assert.strictEqual(lifeSmoker.total, 69390000, 'Life 46-60 smoker: 20 years total 69,390,000');
+    // Every instalment is a whole number of dram, whatever the factors multiply to.
+    for (const [name, policy, inputs] of reconcileCases) {
+        const amount = calculatePremium(policy, inputs).period.amount;
+        assert.ok(Number.isInteger(amount), `${name}: instalment ${amount} must be a whole number of dram`);
+    }
+
     // Travel is paid in full, once, with no discount and no period breakdown.
     const travel = calculatePremium(policies.travelerGlobal, { days: 180, paymentFrequency: 'monthly', travellerAge: 'under65' });
     assert.strictEqual(travel.discountEligible, false, "Travel's annual_discount_percent is always 0");

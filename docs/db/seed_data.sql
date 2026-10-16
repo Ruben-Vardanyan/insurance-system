@@ -413,7 +413,7 @@ INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_dat
   -- Աննա — բժշկական
   ('INS-2025-00009', 6, 6,  @start9, DATE_ADD(@start9, INTERVAL 12 MONTH), 1, 30000.00, 758160.00, 12, 63180.00, '{"ageBand":"46-60","chronic":true,"factors":{"ageBand":1.56,"chronic":1.35}}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, DATE_ADD(@start9, INTERVAL 1 MONTH)),  -- active, due soon
   -- Կարեն — ճամփորդություն + ավտո
-  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 15000.00, 197140.00, 1, 197140.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
+  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 15000.00, 197143.00, 1, 197143.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
   ('INS-2025-00011', 7, 1,  @start11, DATE_ADD(@start11, INTERVAL 12 MONTH), 1, 45000.00, 540000.00, 12, 45000.00, '{"vehicleAgeBand":"0-3","factors":{"vehicleAgeBand":1}}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, DATE_ADD(@start11, INTERVAL 1 MONTH));  -- active, healthy
 
 -- ============================================================
@@ -428,7 +428,9 @@ INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_dat
 --   8: 360,000/12=30,000 (refunded — the one instalment actually paid before cancellation)
 --   9: 758,160/12=63,180   11: 540,000/12=45,000
 -- Rows 3 and 10 (Travel: policy_id 11 and 12) are untouched — Travel has no instalment
--- concept, it is always paid in full, once. provider is the cosmetic card network / wallet
+-- concept, it is always paid in full, once (row 10 is 15,000 / 7 x 92 days = 197,142.86,
+-- i.e. 197,143 now that prices round to the whole dram; it read 197,140 while the engine
+-- rounded to 10 ֏). provider is the cosmetic card network / wallet
 -- name shown on the confirmation page; NULL for bank_transfer/cash, which have none.
 -- card_first4/card_last4 are the truncated record of the card used, and their first digit
 -- matches the network in `provider` the same way the live checkout derives it
@@ -450,7 +452,7 @@ INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_metho
   (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,   107250.00, 1),
   (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',       '4314', '9087',  30000.00, 1),  -- refunded
   (9,  TIMESTAMP(@start9, '13:30:00'), 5, 'card',            'ArCa',       '9860', '4433',  63180.00, 1),
-  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197140.00, 1),
+  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197143.00, 1),
   (11, TIMESTAMP(@start11, '11:30:00'), 5, 'card',            'Visa',       '4118', '6690',  45000.00, 1),
   -- A SECOND instalment on purchase 1 (Task 9.1). Every other purchase here has exactly
   -- one payment, which is what let the confirmation page get away with an unordered

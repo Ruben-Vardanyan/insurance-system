@@ -2217,6 +2217,26 @@ Decisions:
   them for fresh installs, and the startup check catches an existing database where they
   differ, before any constraint silently means the wrong status.
 
+## Task 21 — Prices rounded to the whole dram
+
+```
+shared/pricing.js (and docs/frontend/js/pricing.js): round10 -> roundDram. The instalment
+(or Travel's single payment) is rounded to the nearest 1 ֏ instead of the nearest 10 ֏;
+the term total is still instalment x count. Formula note in all three locales and the two
+policy-detail wireframes updated. Seed purchase #10 (Travel, 92 days) is 197,143, was
+197,140. Purchases already stored keep the price they were sold at.
+```
+
+Decisions:
+
+- **D61 — Round to 1 ֏, not 10 ֏.** Rounding each instalment to 10 ֏ moved it by up to 5 ֏,
+  and over a 240-payment term that showed as a total up to 1,200 ֏ off a hand calculation
+  (75,000 × 240 × 2.57 × 1.5 = 69,390,000, shown as 69,391,200). Removing rounding outright
+  isn't possible: a total doesn't always divide evenly by the payment count, and
+  chk_pp_instalments needs instalment × count to equal the total exactly. Whole dram is
+  the smallest unit actually charged, so this removes the rounding a customer can notice.
+  Supersedes the "nearest 10 AMD" rule in Tasks 6 and 6.8 above.
+
 ---
 
 ## Working notes for Claude Code

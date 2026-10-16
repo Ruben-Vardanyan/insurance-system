@@ -341,28 +341,34 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 --            — the "term simply ended" lapse path, distinct from row 7's.
 -- Rows 3 (expired) and 8 (cancelled) are untouched — they already demonstrate those states
 -- directly via status_id, unaffected by any of this.
-INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_date, status_id, calculated_price, rating_inputs, billing_details, payment_frequency, discount_percent, discount_amount, next_payment_date) VALUES
+--
+-- instalment_count / instalment_amount (Task 17): the plan each row was sold on — 12
+-- monthly instalments for the 1-year rows, 240 for row 7's 20 years, and 1 × the total for
+-- the two Travel rows (3, 10). Every pair multiplies back to calculated_price exactly
+-- (chk_pp_instalments), and each amount is the same figure as that purchase's first
+-- payment below.
+INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_date, status_id, calculated_price, instalment_count, instalment_amount, rating_inputs, billing_details, payment_frequency, discount_percent, discount_amount, next_payment_date) VALUES
   -- Արամ — ավտո + բժշկական
   -- next_payment_date is due in 8 days, not start+1 period, because this purchase has TWO
   -- seeded payments (see the payment block below) and is the one with real payment history
   -- to render — it's the flagship "pay now" demo.
-  ('INS-2025-00001', 1, 1, '2026-01-01', '2027-01-01', 1, 594000.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-09-20'),   -- active, due soon
-  ('INS-2025-00002', 1, 4, '2026-03-01', '2027-03-01', 1, 1132200.00, '{"ageBand":"31-45","chronic":false}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-11-01'),   -- active, healthy
+  ('INS-2025-00001', 1, 1, '2026-01-01', '2027-01-01', 1, 594000.00, 12, 49500.00, '{"vehicleAgeBand":"4-10"}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-09-20'),   -- active, due soon
+  ('INS-2025-00002', 1, 4, '2026-03-01', '2027-03-01', 1, 1132200.00, 12, 94350.00, '{"ageBand":"31-45","chronic":false}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, '2026-11-01'),   -- active, healthy
   -- Նարինե — ճամփորդություն (ավարտված)
-  ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
-  ('INS-2025-00004', 2, 5,  '2026-02-01', '2027-02-01', 1, 660000.00, '{"ageBand":"18-30","chronic":false}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, '2026-10-15'),  -- active, healthy
+  ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 16000.00, 1, 16000.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
+  ('INS-2025-00004', 2, 5,  '2026-02-01', '2027-02-01', 1, 660000.00, 12, 55000.00, '{"ageBand":"18-30","chronic":false}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, '2026-10-15'),  -- active, healthy
   -- Վարդան — տուն + ավտո
-  ('INS-2025-00005', 3, 9,  '2026-01-15', '2027-01-15', 1, 1265400.00, '{"buildingAge":"10-30","securitySystem":true}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-12-15'),  -- active, healthy
-  ('INS-2024-00006', 3, 2,  '2025-10-01', '2026-10-01', 1, 1440000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-09-22'), -- active, due soon
+  ('INS-2025-00005', 3, 9,  '2026-01-15', '2027-01-15', 1, 1265400.00, 12, 105450.00, '{"buildingAge":"10-30","securitySystem":true}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-12-15'),  -- active, healthy
+  ('INS-2024-00006', 3, 2,  '2025-10-01', '2026-10-01', 1, 1440000.00, 12, 120000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, '2026-09-22'), -- active, due soon
   -- Մարի — կյանք
-  ('INS-2024-00007', 4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, '{"ageBand":"31-45","smoker":false}', '{"fullName":"Մարի Ավետիսյան","country":"Հայաստան","city":"Երևան","address":"Սայաթ-Նովայի պող. 18","idDocumentNumber":"AN0456789"}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- still says active, but auto-expires (missed payment) — 20-year term
+  ('INS-2024-00007', 4, 7,  '2024-01-01', '2044-01-01', 1, 25740000.00, 240, 107250.00, '{"ageBand":"31-45","smoker":false}', '{"fullName":"Մարի Ավետիսյան","country":"Հայաստան","city":"Երևան","address":"Սայաթ-Նովայի պող. 18","idDocumentNumber":"AN0456789"}', 'monthly', 0.00, 0.00, '2024-02-01'),  -- still says active, but auto-expires (missed payment) — 20-year term
   -- Հովհաննես — ավտո (չեղյալ)
-  ('INS-2024-00008', 5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, '{"vehicleAgeBand":"11+"}', '{"fullName":"Հովհաննես Գրիգորյան","country":"Հայաստան","city":"Վանաձոր","address":"Տիգրան Մեծի փող. 33","idDocumentNumber":"AN0567890"}', 'monthly', 0.00, 0.00, NULL),  -- cancelled, nothing further due
+  ('INS-2024-00008', 5, 3,  '2024-05-01', '2025-05-01', 3, 360000.00, 12, 30000.00, '{"vehicleAgeBand":"11+"}', '{"fullName":"Հովհաննես Գրիգորյան","country":"Հայաստան","city":"Վանաձոր","address":"Տիգրան Մեծի փող. 33","idDocumentNumber":"AN0567890"}', 'monthly', 0.00, 0.00, NULL),  -- cancelled, nothing further due
   -- Աննա — բժշկական
-  ('INS-2025-00009', 6, 6,  '2026-04-01', '2027-04-01', 1, 758160.00, '{"ageBand":"46-60","chronic":true}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, '2026-09-13'),  -- active, due soon
+  ('INS-2025-00009', 6, 6,  '2026-04-01', '2027-04-01', 1, 758160.00, 12, 63180.00, '{"ageBand":"46-60","chronic":true}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, '2026-09-13'),  -- active, due soon
   -- Կարեն — ճամփորդություն + ավտո
-  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
-  ('INS-2025-00011', 7, 1,  '2026-02-01', '2027-02-01', 1, 540000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, '2026-10-01');  -- active, healthy
+  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 197140.00, 1, 197140.00, '{"travellerAge":"under65"}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
+  ('INS-2025-00011', 7, 1,  '2026-02-01', '2027-02-01', 1, 540000.00, 12, 45000.00, '{"vehicleAgeBand":"0-3"}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, '2026-10-01');  -- active, healthy
 
 -- ============================================================
 -- PAYMENTS
@@ -385,18 +391,20 @@ INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_dat
 -- payment_date values below are shifted by the same whole-year offsets as their purchase's
 -- start_date above (Task 9.2 amendment), so a payment never appears to predate the policy
 -- it belongs to. Rows 3, 7, 8, 10 are untouched — their purchases weren't shifted either.
-INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, provider, card_first4, card_last4, amount) VALUES
-  (1,  '2026-01-01 10:30:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00),
-  (2,  '2026-03-01 11:00:00', 5, 'card',            'ArCa',       '9860', '7715',  94350.00),
-  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,    16000.00),
-  (4,  '2026-02-01 14:20:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,    55000.00),
-  (5,  '2026-01-15 16:00:00', 5, 'card',            'MasterCard', '5375', '2210', 105450.00),
-  (6,  '2025-10-01 10:00:00', 5, 'cash',            NULL,         NULL,   NULL,   120000.00),
-  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,   107250.00),
-  (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',       '4314', '9087',  30000.00),  -- refunded
-  (9,  '2026-04-01 13:30:00', 5, 'card',            'ArCa',       '9860', '4433',  63180.00),
-  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197140.00),
-  (11, '2026-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00),
+-- instalment_no (Task 17): which instalment each row paid — 1 everywhere, except purchase
+-- 1's second payment, which is instalment 2.
+INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_method, provider, card_first4, card_last4, amount, instalment_no) VALUES
+  (1,  '2026-01-01 10:30:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00, 1),
+  (2,  '2026-03-01 11:00:00', 5, 'card',            'ArCa',       '9860', '7715',  94350.00, 1),
+  (3,  '2024-06-01 09:15:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,    16000.00, 1),
+  (4,  '2026-02-01 14:20:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,    55000.00, 1),
+  (5,  '2026-01-15 16:00:00', 5, 'card',            'MasterCard', '5375', '2210', 105450.00, 1),
+  (6,  '2025-10-01 10:00:00', 5, 'cash',            NULL,         NULL,   NULL,   120000.00, 1),
+  (7,  '2024-01-01 09:00:00', 5, 'bank_transfer',   NULL,         NULL,   NULL,   107250.00, 1),
+  (8,  '2024-05-01 12:00:00', 7, 'card',            'Visa',       '4314', '9087',  30000.00, 1),  -- refunded
+  (9,  '2026-04-01 13:30:00', 5, 'card',            'ArCa',       '9860', '4433',  63180.00, 1),
+  (10, '2025-05-10 15:00:00', 5, 'online_wallet',   'Idram',      NULL,   NULL,   197140.00, 1),
+  (11, '2026-02-01 11:30:00', 5, 'card',            'Visa',       '4118', '6690',  45000.00, 1),
   -- A SECOND instalment on purchase 1 (Task 9.1). Every other purchase here has exactly
   -- one payment, which is what let the confirmation page get away with an unordered
   -- `JOIN payment` for so long — with two rows that join returns two and picks one
@@ -404,7 +412,7 @@ INSERT INTO payment (purchased_policy_id, payment_date, status_id, payment_metho
   -- It is also what gives /my-policies/1 a real payment history to render. purchase 1's
   -- next_payment_date is set above to a date soon after "today" to stay consistent with
   -- it: two of twelve monthly instalments paid means the third is what's next.
-  (1,  '2026-02-01 10:05:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00);
+  (1,  '2026-02-01 10:05:00', 5, 'card',            'Visa',       '4118', '3042',  49500.00, 2);
 
 -- ============================================================
 -- CLAIMS

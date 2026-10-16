@@ -120,6 +120,8 @@ erDiagram
         DATE end_date
         SMALLINT_UNSIGNED status_id FK
         DECIMAL_10_2 calculated_price
+        SMALLINT_UNSIGNED instalment_count
+        DECIMAL_10_2 instalment_amount
         JSON rating_inputs
         JSON billing_details
         ENUM payment_frequency
@@ -139,6 +141,8 @@ erDiagram
         CHAR_4 card_first4
         CHAR_4 card_last4
         DECIMAL_10_2 amount
+        SMALLINT_UNSIGNED instalment_no
+        SMALLINT_UNSIGNED paid_instalment_no
     }
     claim {
         INT_UNSIGNED id PK
@@ -262,6 +266,10 @@ can't be written by the same `INSERT` that creates the row — it's filled in by
 `chk_pp_dates`), `status_id` (FK → `status.id`), `calculated_price` (`DECIMAL(10,2)`,
 `NOT NULL` — always server-computed via `shared/pricing.js`, never accepted from the
 client; the whole-term total, not necessarily what the first payment charged),
+`instalment_count` (`SMALLINT UNSIGNED`, `NOT NULL`) / `instalment_amount` (`DECIMAL(10,2)`,
+`NOT NULL`) (Task 17 — the plan as sold: 12 × the monthly instalment, 20 × the yearly one,
+1 × the total for Travel or `once`; `CHECK chk_pp_instalments` requires
+`calculated_price = instalment_amount × instalment_count` and a count of at least 1),
 `rating_inputs` (`JSON`, nullable — the risk inputs the premium was derived from),
 `billing_details` (`JSON`, nullable — a snapshot of who the policy was sold to, since
 `user`'s own billing fields hold only the current address and get overwritten by the next
@@ -284,7 +292,12 @@ trusted from the client; `NULL` for a non-card payment), `card_first4`/`card_las
 "4111 •••• 1111"; no card number, expiry, or CVV is ever stored), `amount`
 (`DECIMAL(10,2)`, `NOT NULL` — what *this* payment charged, not necessarily equal to
 `purchased_policy.calculated_price`, since only the first instalment is charged at
-checkout for a multi-period plan). Indexes on `purchased_policy_id`, `status_id`,
+checkout for a multi-period plan), `instalment_no` (`SMALLINT UNSIGNED`, `NOT NULL`,
+Task 17 — which instalment of the purchase this pays; `CHECK chk_payment_instalment_no`
+requires at least 1), `paid_instalment_no` (generated, `PERSISTENT` — `instalment_no` for a
+`completed` payment, `NULL` otherwise). `UNIQUE (purchased_policy_id, paid_instalment_no)`
+as `uq_payment_instalment`: an instalment can be completed at most once, while failed or
+refunded attempts don't block a retry. Indexes on `purchased_policy_id`, `status_id`,
 `payment_date` (non-unique).
 
 ### `claim`

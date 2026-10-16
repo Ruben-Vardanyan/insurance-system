@@ -135,6 +135,11 @@ A design decision worth being able to defend, because the two numbers differ:
 - `payment.amount` = the **first instalment only** (`period.amount`), or the whole total
   where the term is a single payment (Travel, `once`, or a term that works out to one
   instalment).
+- `purchased_policy.instalment_count` / `instalment_amount` (Task 17) = the plan itself,
+  `period.count` × `period.amount` (1 × the total for a single payment). The CHECK
+  `chk_pp_instalments` rejects the INSERT, and with it the whole purchase transaction,
+  unless `calculated_price = instalment_amount × instalment_count`. The first payment is
+  `instalment_no = 1`.
 
 So a 20-year Life policy on the annual plan stores a 23,423,400 ֏ term total and a
 1,171,170 ֏ payment — the first year. Recording the full term as paid on day one would
@@ -366,10 +371,20 @@ then writes a value derived from them.
   and is rejected with a 409. No new column: `next_payment_date` already changes exactly
   once per instalment, which is precisely what a version token has to do.
 
-Every amount is derived from stored columns — `payment.amount` of the *first* payment,
-`calculated_price`, and how many `completed` payments already exist — never from
-`shared/pricing.js` (decision D28: a committed purchase is never re-priced). Refunded
-payments are excluded from the count, or a refund would read as progress toward the term.
+- **And behind both, the database itself (Task 17).** The new payment row carries
+  `instalment_no` = completed payments + 1, and the UNIQUE `uq_payment_instalment` on
+  `(purchased_policy_id, paid_instalment_no)` rejects a second COMPLETED payment for the
+  same instalment. `paid_instalment_no` is a generated column that copies `instalment_no`
+  only while the payment's status is `completed`, so a failed or refunded attempt never
+  blocks the retry. Should a bug ever let a duplicate past the lock and the token, the
+  INSERT fails and the transaction rolls back. The guarantee lives in the schema, not only
+  in this controller.
+
+Every amount is derived from stored columns — the purchase's `instalment_amount` and
+`instalment_count`, `calculated_price`, and how many `completed` payments already exist —
+never from `shared/pricing.js` (decision D28: a committed purchase is never re-priced).
+Refunded payments are excluded from the count, or a refund would read as progress toward
+the term.
 
 The gateway simulation runs before `beginTransaction()`, same rule as `submitPurchase`: slow
 I/O has no business holding a transaction's locks open.

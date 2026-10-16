@@ -45,7 +45,7 @@ const { durationLabel } = require('../utils/calculatorConfig');
 // aggregates count COMPLETED payments only — the seeded purchase 8 carries a refunded row,
 // and treating a refund as money collected would both overstate progress and let a
 // customer skip an instalment.
-async function loadPaymentState(purchasedPolicyId, calculatedPrice) {
+async function loadPaymentState(purchasedPolicyId, purchase) {
     const [payments] = await pool.query(
         `SELECT pay.id, pay.payment_date, pay.payment_method, pay.provider,
                 pay.card_first4, pay.card_last4, pay.amount, s.name AS status_name
@@ -58,9 +58,9 @@ async function loadPaymentState(purchasedPolicyId, calculatedPrice) {
 
     const completed = payments.filter((p) => p.status_name === 'completed');
     const plan = instalmentPlan({
-        calculatedPrice,
-        // The FIRST payment is the instalment, by the definition in docs/TRANSACTIONS.md §5.
-        firstPaymentAmount: payments.length ? payments[0].amount : 0,
+        calculatedPrice: purchase.calculated_price,
+        instalmentCount: purchase.instalment_count,
+        instalmentAmount: purchase.instalment_amount,
         paidCount: completed.length,
         sumPaid: completed.reduce((sum, p) => sum + Number(p.amount), 0),
     });
@@ -149,7 +149,7 @@ async function myPolicyDetail(req, res, next) {
             }
         }
 
-        const { payments, plan } = await loadPaymentState(id, row.calculated_price);
+        const { payments, plan } = await loadPaymentState(id, row);
 
         // Drives the "Claims for this policy (N)" button. Withdrawn claims are excluded, or
         // the button would promise claims the list it links to deliberately hides.
@@ -334,7 +334,7 @@ async function instalmentCheckout(req, res, next) {
             return next();
         }
 
-        const { plan } = await loadPaymentState(id, row.calculated_price);
+        const { plan } = await loadPaymentState(id, row);
         // Nothing due — send them back to the policy rather than render a form that cannot
         // be submitted. A bookmarked pay link after the last instalment lands here.
         if (!isPayable(row, plan)) {
@@ -363,7 +363,7 @@ async function submitInstalment(req, res, next) {
             return next();
         }
 
-        const { plan } = await loadPaymentState(id, row.calculated_price);
+        const { plan } = await loadPaymentState(id, row);
         if (!isPayable(row, plan)) {
             const err = new Error('There is no instalment due on this policy.');
             err.status = 400;
@@ -414,6 +414,7 @@ async function submitInstalment(req, res, next) {
 
             const [locked] = await connection.query(
                 `SELECT pp.id, pp.next_payment_date, pp.calculated_price, pp.start_date,
+                        pp.instalment_count, pp.instalment_amount,
                         pp.payment_frequency, s.name AS status_name
                  FROM purchased_policy pp
                  JOIN status s ON s.id = pp.status_id
@@ -440,7 +441,8 @@ async function submitInstalment(req, res, next) {
             const lockedCompleted = lockedPayments.filter((p) => p.status_name === 'completed');
             const lockedPlan = instalmentPlan({
                 calculatedPrice: locked[0].calculated_price,
-                firstPaymentAmount: lockedPayments.length ? lockedPayments[0].amount : 0,
+                instalmentCount: locked[0].instalment_count,
+                instalmentAmount: locked[0].instalment_amount,
                 paidCount: lockedCompleted.length,
                 sumPaid: lockedCompleted.reduce((sum, p) => sum + Number(p.amount), 0),
             });
@@ -473,13 +475,17 @@ async function submitInstalment(req, res, next) {
 
             // 1. The payment. The amount is derived server-side from stored columns — there
             //    is no amount field on the form, and there is nothing here to tamper with.
+            //    instalment_no is the next unpaid instalment. uq_payment_instalment is the
+            //    database's own guarantee behind the lock and the token above: should a
+            //    second completed payment for the same instalment ever get this far, the
+            //    INSERT fails and the whole transaction rolls back.
             await connection.query(
                 `INSERT INTO payment
                    (purchased_policy_id, status_id, payment_method, provider,
-                    card_first4, card_last4, amount)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                    card_first4, card_last4, amount, instalment_no)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
                 [id, completedStatusId, CARD_PAYMENT_METHOD, card.brand,
-                    card.first4, card.last4, lockedPlan.amountDue]
+                    card.first4, card.last4, lockedPlan.amountDue, lockedPlan.paidCount + 1]
             );
 
             // 2. Move the due date on. Re-derived from start_date rather than incremented

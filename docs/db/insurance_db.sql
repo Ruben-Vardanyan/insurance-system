@@ -245,6 +245,14 @@ CREATE TABLE purchased_policy (
   -- (calculatePremium()'s `total`), not necessarily what the first payment charged —
   -- see payment.amount and payment_frequency below.
   calculated_price DECIMAL(10,2) NOT NULL,
+  -- The payment plan, as sold (Task 17): how many instalments the term is and what each
+  -- one charges — calculatePremium()'s period.count and period.amount, or 1 x the total for
+  -- Travel and 'once' plans, which are a single payment. Stored rather than re-derived
+  -- (the app used to divide calculated_price by the first payment's amount), and
+  -- chk_pp_instalments below holds the three figures together: the engine builds the total
+  -- AS instalment x count, so they can never disagree.
+  instalment_count  SMALLINT UNSIGNED NOT NULL,
+  instalment_amount DECIMAL(10,2)     NOT NULL,
   -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
   -- Without this nothing records WHY a price was what it was.
   rating_inputs    JSON          NULL,
@@ -297,6 +305,10 @@ CREATE TABLE purchased_policy (
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
   CONSTRAINT fk_pp_status   FOREIGN KEY (status_id)   REFERENCES status(id)    ON UPDATE CASCADE,
   CONSTRAINT chk_pp_dates   CHECK (end_date > start_date),
+  CONSTRAINT chk_pp_instalments CHECK (
+    instalment_count >= 1 AND instalment_amount > 0
+    AND calculated_price = instalment_amount * instalment_count
+  ),
   UNIQUE KEY uq_pp_reference (reference),
   INDEX idx_pp_user     (user_id),
   INDEX idx_pp_policy   (policy_id),
@@ -332,8 +344,23 @@ CREATE TABLE payment (
   -- whole `total` for Travel/'once' plans, which have no period) — see
   -- docs/TRANSACTIONS.md. It is not always equal to purchased_policy.calculated_price.
   amount               DECIMAL(10,2) NOT NULL,
+  -- Which instalment of the purchase this payment is for, 1 to
+  -- purchased_policy.instalment_count (Task 17). Checkout writes 1; each instalment paid
+  -- later writes the next number.
+  instalment_no        SMALLINT UNSIGNED NOT NULL,
+  -- instalment_no for a COMPLETED payment, NULL for any other status — a generated column
+  -- so uq_payment_instalment below can mean "an instalment is paid at most once" while
+  -- still letting a failed or refunded attempt be retried under the same number (MySQL/
+  -- MariaDB have no partial "UNIQUE ... WHERE" index, and a UNIQUE ignores NULLs). Compares
+  -- against the literal id of the 'completed' status seeded below (5), the same way
+  -- chk_claim_complete hardcodes 'draft' — kept in step with utils/statusIds.js.
+  paid_instalment_no   SMALLINT UNSIGNED AS (IF(status_id = 5, instalment_no, NULL)) PERSISTENT,
   CONSTRAINT fk_payment_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_payment_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
+  -- Not redundant with NOT NULL: XAMPP's MariaDB runs without STRICT_TRANS_TABLES, where
+  -- an INSERT that leaves instalment_no out stores 0 with only a warning.
+  CONSTRAINT chk_payment_instalment_no CHECK (instalment_no >= 1),
+  UNIQUE KEY uq_payment_instalment (purchased_policy_id, paid_instalment_no),
   INDEX idx_payment_pp     (purchased_policy_id),
   INDEX idx_payment_status (status_id),
   INDEX idx_payment_date   (payment_date)

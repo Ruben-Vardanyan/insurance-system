@@ -2110,6 +2110,43 @@ Decisions:
   migration points avatar_path at existing flat files instead of moving them; they move to
   the new layout on their next upload.
 
+## Task 17 — Stored instalment plan, numbered payments
+
+```
+Schema only on the read side — no view, CSS, JS or locale changes; every page renders
+byte-for-byte as before (verified by diffing rendered HTML before/after).
+
+- Schema (docs/db/insurance_db.sql, explicit change; migration
+  docs/db/migrations/task17_instalment_tracking.sql):
+    purchased_policy.instalment_count SMALLINT UNSIGNED NOT NULL
+    purchased_policy.instalment_amount DECIMAL(10,2) NOT NULL
+      CHECK chk_pp_instalments: count >= 1, amount > 0,
+                                calculated_price = instalment_amount * instalment_count
+    payment.instalment_no SMALLINT UNSIGNED NOT NULL, CHECK chk_payment_instalment_no (>= 1)
+    payment.paid_instalment_no  generated PERSISTENT: IF(status_id = 5, instalment_no, NULL)
+      UNIQUE uq_payment_instalment (purchased_policy_id, paid_instalment_no)
+- Checkout stores period.count / period.amount (1 x total for Travel and 'once') and writes
+  the first payment as instalment 1. Paying an instalment writes completed count + 1.
+- instalmentPlan() and buildReceipt() read the stored plan instead of dividing
+  calculated_price by the first payment's amount.
+```
+
+Decisions:
+
+- **D54 — Store the plan, and let a CHECK hold it together.** The count and amount were
+  known exactly at checkout but were re-derived on every read from the first payment. They
+  are now snapshotted like `discount_percent` and `payment_frequency`. Storing three figures
+  that depend on each other is only safe because `chk_pp_instalments` makes the database
+  refuse any row where they disagree.
+- **D55 — "Paid at most once" is a database rule.** The lock and due-date token in
+  `submitInstalment` stay, but the UNIQUE on the generated `paid_instalment_no` is what
+  guarantees it. Uniqueness covers completed payments only, since MySQL/MariaDB have no
+  partial index: a failed or refunded attempt keeps its number and the retry reuses it.
+  Status id 5 is hardcoded the same way `chk_claim_complete` hardcodes 12.
+- **D56 — `instalment_no >= 1` is checked explicitly.** XAMPP's MariaDB runs without
+  `STRICT_TRANS_TABLES`, so an INSERT that leaves a NOT NULL column out stores 0 with only a
+  warning. The CHECK turns that into an error.
+
 ---
 
 ## Working notes for Claude Code

@@ -220,6 +220,8 @@ Table "purchased_policy" {
   "end_date" DATE [not null]
   "status_id" "SMALLINT UNSIGNED" [not null]
   "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
+  "instalment_count" "SMALLINT UNSIGNED" [not null, note: "Task 17: how many instalments the term is (1 for Travel/once). CHECK chk_pp_instalments: calculated_price = instalment_amount * instalment_count"]
+  "instalment_amount" DECIMAL(10,2) [not null, note: "Task 17: what each instalment charges"]
   "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
   "billing_details" JSON [note: "who the policy was sold to, snapshotted at sale: name/country/city/address/ID. `user` holds only the CURRENT details and is overwritten by the next purchase (Task 8)"]
   "payment_frequency" purchased_policy_payment_frequency_enum [not null, note: "'monthly'/'annual'/'once' — the plan chosen at checkout (Task 8)"]
@@ -252,11 +254,14 @@ Table "payment" {
   "card_first4" CHAR(4) [note: "truncated PAN for the receipt — only these 4 digits, never the middle ones, expiry or CVV"]
   "card_last4" CHAR(4) [note: "truncated PAN for the receipt; renders as '4111 •••• 1111'"]
   "amount" DECIMAL(10,2) [not null, note: "what THIS payment charged — the first instalment for a live purchase, not always calculated_price (Task 8)"]
+  "instalment_no" "SMALLINT UNSIGNED" [not null, note: "Task 17: which instalment this pays, >= 1 (chk_payment_instalment_no)"]
+  "paid_instalment_no" "SMALLINT UNSIGNED" [note: "generated PERSISTENT: IF(status_id = 5, instalment_no, NULL) — completed payments only"]
 
   Indexes {
     purchased_policy_id [name: "idx_payment_pp"]
     status_id [name: "idx_payment_status"]
     payment_date [name: "idx_payment_date"]
+    (purchased_policy_id, paid_instalment_no) [unique, name: "uq_payment_instalment"]
   }
 }
 

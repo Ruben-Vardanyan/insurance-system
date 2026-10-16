@@ -310,6 +310,9 @@ async function submitPurchase(req, res, next) {
         const chargedNow = quote.pricing.period
             ? quote.pricing.period.amount
             : quote.pricing.total;
+        // The plan as sold (Task 17). Travel has no `period` — it is one payment of the
+        // whole total, which is exactly 1 × chargedNow.
+        const instalmentCount = quote.pricing.period ? quote.pricing.period.count : 1;
 
         // Snapshotted onto the purchase rather than left to be re-derived at display time.
         // The discount rate lives on `policy`, which admins can edit (Task 11) — reading it
@@ -405,13 +408,16 @@ async function submitPurchase(req, res, next) {
             // 2. The policy itself. calculated_price is the WHOLE-TERM total, computed
             //    above by shared/pricing.js — never a number that came from the client.
             //    rating_inputs records the risk options it was derived from, so the
-            //    figure stays reproducible long after the fact.
+            //    figure stays reproducible long after the fact. instalment_count/amount
+            //    store the plan itself — chk_pp_instalments rejects the row if the three
+            //    figures don't multiply back together.
             const [purchaseResult] = await connection.query(
                 `INSERT INTO purchased_policy
                    (user_id, policy_id, start_date, end_date, status_id,
-                    calculated_price, rating_inputs, billing_details, payment_frequency,
+                    calculated_price, instalment_count, instalment_amount,
+                    rating_inputs, billing_details, payment_frequency,
                     discount_percent, discount_amount, next_payment_date)
-                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                 [
                     req.session.user.id,
                     policyRow.id,
@@ -422,6 +428,8 @@ async function submitPurchase(req, res, next) {
                     toIsoDate(endDate),
                     activeStatusId,
                     quote.pricing.total,
+                    instalmentCount,
+                    chargedNow,
                     JSON.stringify(quote.ratingInputs),
                     JSON.stringify(billingDetails),
                     quote.paymentFrequency,
@@ -455,11 +463,12 @@ async function submitPurchase(req, res, next) {
             //    value the form chose. The number it came from stops here: no card number,
             //    expiry or CVV is stored or logged anywhere — only the brand survives, so
             //    the confirmation page can say "Visa" without the app ever holding a card.
+            //    It is instalment 1 of instalment_count.
             await connection.query(
                 `INSERT INTO payment
                    (purchased_policy_id, status_id, payment_method, provider,
-                    card_first4, card_last4, amount)
-                 VALUES (?, ?, ?, ?, ?, ?, ?)`,
+                    card_first4, card_last4, amount, instalment_no)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, 1)`,
                 [
                     purchasedPolicyId,
                     completedStatusId,
@@ -516,7 +525,7 @@ async function confirmationView(req, res, next) {
         // checking afterwards — someone else's purchase id simply returns no rows.
         const [rows] = await pool.query(
             `SELECT pp.id, pp.reference, pp.policy_id, pp.start_date, pp.end_date, pp.calculated_price,
-                    pp.payment_frequency,
+                    pp.instalment_count, pp.instalment_amount, pp.payment_frequency,
                     pp.discount_percent, pp.discount_amount, pp.next_payment_date,
                     s.name AS status_name
              FROM purchased_policy pp
@@ -533,13 +542,12 @@ async function confirmationView(req, res, next) {
         // It used to be a plain `JOIN payment` on the query above, which was correct only
         // for as long as a purchase could have exactly one payment row. Now that a customer
         // can pay an instalment (POST /my-policies/:id/pay), that join returns one row per
-        // payment and `rows[0]` would be an arbitrary one — silently changing both the card
-        // shown on the receipt and buildReceipt's `periodCount` (total / paid).
+        // payment and `rows[0]` would be an arbitrary one — silently changing the card and
+        // amount shown on the receipt.
         //
         // A receipt reports the transaction that CREATED the purchase, so it wants the
-        // first payment, and `paid` stays "one instalment" — which is what makes
-        // `periodCount` mean "how many instalments the term is". id ASC is the tie-break:
-        // payment_date is a TIMESTAMP and two payments can land in the same second.
+        // first payment. id ASC is the tie-break: payment_date is a TIMESTAMP and two
+        // payments can land in the same second.
         const [paymentRows] = await pool.query(
             `SELECT payment_method, provider, amount AS paid_amount,
                     card_first4, card_last4, payment_date

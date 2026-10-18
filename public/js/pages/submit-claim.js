@@ -385,7 +385,7 @@
             const value = amountInput.value.trim();
             if (value === '') {
                 clearError(amountInput);
-            } else if (!/^\d+$/.test(value)) {
+            } else if (!/^\d+$/.test(value) || Number.parseInt(value, 10) < 1) {
                 fail(amountInput, messages.claimEstimatedAmountInvalid);
             } else if (Number.parseInt(value, 10) > maxAmount) {
                 fail(amountInput, messages.claimEstimatedAmountTooLarge);

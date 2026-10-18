@@ -279,7 +279,12 @@ function validateClaimFields(body, { requireComplete = true, t }) {
             errors.estimatedAmount = t('validation.claimEstimatedAmountInvalid');
         } else {
             estimatedAmount = Number.parseInt(estimatedAmountRaw, 10);
-            if (estimatedAmount > MAX_ESTIMATED_AMOUNT) {
+            // "0" is digits too, but a claim for nothing isn't an estimate — leaving the
+            // field blank is how a customer says "not sure". The DB refuses it as well
+            // (chk_claim_estimated_amount), so this keeps it a field error, not a 500.
+            if (estimatedAmount < 1) {
+                errors.estimatedAmount = t('validation.claimEstimatedAmountInvalid');
+            } else if (estimatedAmount > MAX_ESTIMATED_AMOUNT) {
                 errors.estimatedAmount = t('validation.claimEstimatedAmountTooLarge');
             }
         }
@@ -1327,7 +1332,13 @@ async function updateClaim(req, res, next) {
             const setClauses = ['incident_date = ?', 'incident_location = ?', 'estimated_amount = ?', 'description = ?'];
             const setParams = [incidentDate, incidentLocation, estimatedAmount, description];
             if (finalizing) {
-                setClauses.push('status_id = ?');
+                // claim_date is what every page shows as "Submitted". A draft's row was
+                // created whenever it was first saved, so the moment it is submitted is
+                // now — the same CURRENT_TIMESTAMP a fresh submission gets from the
+                // column's DEFAULT, and the same moment the reference's year comes from
+                // below. Only here: a draft re-save or an edit of an already-submitted
+                // claim keeps its date.
+                setClauses.push('status_id = ?', 'claim_date = CURRENT_TIMESTAMP');
                 setParams.push(submittedStatusId);
             }
             const [updateResult] = await connection.query(

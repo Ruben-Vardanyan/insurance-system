@@ -269,7 +269,7 @@ checkout requires all four and writes them back on every purchase),
 `notification_preferences` (`JSON`, nullable — `NULL` means "use the defaults"),
 `avatar_path` (`VARCHAR(500)`, nullable, Task 16 — the profile picture's file relative to
 `storage/uploads/`, e.g. `avatars/12/<uuid>.webp`), `avatar_uploaded_at`
-(`TIMESTAMP NULL DEFAULT NULL` — when it was last uploaded, read as `UNIX_TIMESTAMP()` to
+(`TIMESTAMP NULL` — when it was last uploaded, read as `UNIX_TIMESTAMP()` to
 version the picture's URL), `created_at`, `updated_at`. Both avatar columns `NULL` = no
 picture; `CHECK chk_user_avatar` keeps them set or cleared together. Index on `role`
 (non-unique).
@@ -328,12 +328,15 @@ when a claim is *submitted*, so a draft legitimately has no reference yet),
 `purchased_policy_id` (FK → `purchased_policy.id`, `ON DELETE CASCADE`),
 `incident_location` (nullable — customer-reported, not authoritative),
 `estimated_amount` (`DECIMAL(12,2)`, nullable — same trust level as `description`, never
-server-recalculated), `description` (`TEXT`, nullable), `incident_date` (`DATE`,
-nullable), `claim_date`, `status_id` (FK → `status.id`), `note` (`TEXT`, nullable —
+server-recalculated; NULL means not stated, and `CHECK chk_claim_estimated_amount`
+(Task 25) requires a stated one to be positive), `description` (`TEXT`, nullable),
+`incident_date` (`DATE`, nullable), `claim_date` (when the claim was submitted — what every
+page shows as "Submitted"; a draft carries its creation time until submitting it
+overwrites that), `status_id` (FK → `status.id`), `note` (`TEXT`, nullable —
 admin-authored, visible to both the claim's owner and any admin, never translated since
-it's free text), `is_deleted` (`BOOLEAN`, default `FALSE`), `deleted_at` (`TIMESTAMP NULL
-DEFAULT NULL` — both words matter: under a MariaDB default configuration, a bare nullable
-`TIMESTAMP` column silently becomes `NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
+it's free text), `is_deleted` (`BOOLEAN`, default `FALSE`), `deleted_at` (`TIMESTAMP NULL`
+— the explicit `NULL` matters: under a MariaDB default configuration, a `TIMESTAMP` declared
+without it silently becomes `NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
 CURRENT_TIMESTAMP`, which would stamp every claim as deleted on any unrelated update).
 
 `CHECK chk_claim_complete (status_id = 12 OR (description IS NOT NULL AND incident_date
@@ -349,7 +352,9 @@ queue keeps a full audit trail of withdrawn claims even though the owner's own l
 detail page treat it as gone. This is a boolean flag rather than another `status` row
 because "deleted" is orthogonal to the claim's workflow state — unlike `draft`, which is a
 genuine stage the claim passes through, "deleted" can happen from more than one stage and
-isn't itself a stage.
+isn't itself a stage. `CHECK chk_claim_deleted (is_deleted = (deleted_at IS NOT NULL))`
+(Task 24) keeps the pair moving together, the way `chk_user_avatar` does for the avatar
+columns: `deleted_at` is set exactly when `is_deleted` is `TRUE`.
 
 Indexes on `purchased_policy_id`, `status_id`, `claim_date` (non-unique).
 

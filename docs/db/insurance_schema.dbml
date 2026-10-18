@@ -274,14 +274,14 @@ Table "claim" {
   "reference" VARCHAR(20) [unique, note: "'CLM-2026-00042'. NULL while a draft — assigned on submit"]
   "purchased_policy_id" "INT UNSIGNED" [not null]
   "incident_location" VARCHAR(255)
-  "estimated_amount" "DECIMAL(12,2)"
+  "estimated_amount" "DECIMAL(12,2)" [note: "customer's own estimate; NULL = not stated. CHECK chk_claim_estimated_amount: NULL or > 0"]
   "description" TEXT [note: "nullable since Task 9.1 — drafts may be partial"]
   "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial"]
-  "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "when the claim was SUBMITTED (shown as 'Submitted'); a draft's creation time until it is submitted, then overwritten"]
   "status_id" "SMALLINT UNSIGNED" [not null]
   "note" TEXT [note: "admin-authored, e.g. 'approved for 60% coverage'"]
   "is_deleted" BOOLEAN [not null, default: false]
-  "deleted_at" TIMESTAMP [note: "NULL exactly when is_deleted is FALSE"]
+  "deleted_at" TIMESTAMP [note: "NULL exactly when is_deleted is FALSE. CHECK chk_claim_deleted: is_deleted = (deleted_at IS NOT NULL)"]
 
   Note: '''
   i18n (Task 4.6): deliberately UNCHANGED. description and note are each one

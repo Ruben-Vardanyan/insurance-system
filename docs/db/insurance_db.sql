@@ -398,7 +398,15 @@ CREATE TABLE payment (
 -- customer-reported, not authoritative (nothing recalculates estimated_amount server-side
 -- the way a purchase price is recalculated; it is the customer's own account of their
 -- claim, same trust level as `description`), so both stay NULL-able rather than forcing a
--- number out of an old flow.
+-- number out of an old flow. NULL is how a customer says "not sure"; a stated amount must
+-- be positive (chk_claim_estimated_amount below, Task 25).
+--
+-- claim_date: when the claim was SUBMITTED — every page labels it "Submitted". A fresh
+-- submission gets it from the DEFAULT. A draft gets the same DEFAULT when first saved, and
+-- the finalize UPDATE (claimController.js, draft -> submitted) overwrites it with
+-- CURRENT_TIMESTAMP, so a draft saved in March and submitted in May reads May. Before that
+-- fix, finalized drafts kept their draft-creation time; those rows were left as they are,
+-- since the real moment of submission was never recorded.
 --
 -- note (Task 9, pulled forward from Task 11 — decision D35): admin-authored, e.g. "approved
 -- for 60% coverage — missing repair invoice for the rest." Free text, not translated, same
@@ -453,6 +461,17 @@ CREATE TABLE claim (
   CONSTRAINT chk_claim_complete CHECK (
     status_id = 12 OR (description IS NOT NULL AND incident_date IS NOT NULL)
   ),
+  -- Task 24. The soft-delete pair moves together, the way chk_user_avatar holds the avatar
+  -- pair: deleted_at is set exactly when is_deleted is TRUE. The withdraw route writes
+  -- both in one UPDATE and nothing ever clears them, so this only refuses a hand edit
+  -- that sets one without the other. Compared as is_deleted = (...), not
+  -- (is_deleted = TRUE) = (...): BOOLEAN is TINYINT(1), and this form also refuses a
+  -- stray 2.
+  CONSTRAINT chk_claim_deleted CHECK (is_deleted = (deleted_at IS NOT NULL)),
+  -- Task 25. A stated estimate is a positive amount; "not sure" is NULL, never 0.
+  -- validateClaimFields (claimController.js) refuses 0 first, so a customer sees a field
+  -- error rather than this constraint.
+  CONSTRAINT chk_claim_estimated_amount CHECK (estimated_amount IS NULL OR estimated_amount > 0),
   UNIQUE KEY uq_claim_reference (reference),
   INDEX idx_claim_pp     (purchased_policy_id),
   INDEX idx_claim_status (status_id),
@@ -563,7 +582,9 @@ INSERT INTO schema_migrations (version) VALUES
   ('task20_schema_migrations'),
   ('task21_travel_payment_once'),
   ('task22_policy_checks'),
-  ('task23_drop_user_email_index');
+  ('task23_drop_user_email_index'),
+  ('task24_claim_deleted_check'),
+  ('task25_claim_estimated_amount_check');
 
 -- ============================================================
 -- SEED  — status types & statuses

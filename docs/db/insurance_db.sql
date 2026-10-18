@@ -217,13 +217,13 @@ CREATE TABLE `user` (
   --                      is the version in the picture's URL (/users/<id>/avatar?v=<it>),
   --                      so a new upload shows at once instead of the browser's cached copy.
   -- The file is re-encoded by sharp to a 256×256 WebP with all metadata (e.g. a phone
-  -- photo's GPS location) stripped — see utils/avatar.js. `TIMESTAMP NULL DEFAULT NULL`,
-  -- both words load-bearing, for the same reason as claim.deleted_at below: a bare
-  -- nullable TIMESTAMP under MariaDB's explicit_defaults_for_timestamp = OFF silently
-  -- becomes NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, which would
-  -- give every user a "picture" that is re-stamped on every UPDATE of their row.
+  -- photo's GPS location) stripped — see utils/avatar.js. The explicit NULL on
+  -- avatar_uploaded_at is load-bearing, for the same reason as claim.deleted_at below: a
+  -- TIMESTAMP declared without it under MariaDB's explicit_defaults_for_timestamp = OFF
+  -- silently becomes NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, which
+  -- would give every user a "picture" that is re-stamped on every UPDATE of their row.
   avatar_path        VARCHAR(500) NULL,
-  avatar_uploaded_at TIMESTAMP NULL DEFAULT NULL,
+  avatar_uploaded_at TIMESTAMP NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_user_email (email),
@@ -438,11 +438,12 @@ CREATE TABLE claim (
   status_id            SMALLINT UNSIGNED NOT NULL,  -- draft/submitted/reviewing/approved/rejected
   note                 TEXT          NULL,
   is_deleted           BOOLEAN       NOT NULL DEFAULT FALSE,
-  -- `TIMESTAMP NULL DEFAULT NULL`, both words load-bearing: under
-  -- explicit_defaults_for_timestamp = OFF (the MariaDB/XAMPP default) a bare nullable
-  -- TIMESTAMP silently acquires NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
-  -- CURRENT_TIMESTAMP, which would stamp every claim as deleted-now on any UPDATE.
-  deleted_at           TIMESTAMP     NULL DEFAULT NULL,
+  -- The explicit NULL is load-bearing: under explicit_defaults_for_timestamp = OFF (the
+  -- MariaDB/XAMPP default) a TIMESTAMP declared without it silently acquires NOT NULL
+  -- DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, which would stamp every claim as
+  -- deleted-now on any UPDATE. NULL alone already makes the default NULL (checked on
+  -- MariaDB 10.4), so no DEFAULT NULL is needed — same as purchased_policy.cancelled_at.
+  deleted_at           TIMESTAMP     NULL,
   CONSTRAINT fk_claim_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_claim_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
   -- A CHECK cannot contain a subquery, so this compares against the literal id of the

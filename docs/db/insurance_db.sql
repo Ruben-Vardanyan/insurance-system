@@ -226,7 +226,8 @@ CREATE TABLE `user` (
   avatar_uploaded_at TIMESTAMP NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_user_email (email),
+  -- No separate index on email: its UNIQUE above already is one (Task 23 dropped a
+  -- duplicate idx_user_email that only doubled the write cost).
   INDEX idx_user_role  (role),
   CONSTRAINT chk_user_avatar CHECK ((avatar_path IS NULL) = (avatar_uploaded_at IS NULL))
 );
@@ -561,7 +562,8 @@ INSERT INTO schema_migrations (version) VALUES
   ('task19_purchase_base_price'),
   ('task20_schema_migrations'),
   ('task21_travel_payment_once'),
-  ('task22_policy_checks');
+  ('task22_policy_checks'),
+  ('task23_drop_user_email_index');
 
 -- ============================================================
 -- SEED  — status types & statuses

@@ -259,8 +259,8 @@ stated for this policy," rendered as `—` wherever coverage is compared.
 
 ### `user`
 Backtick-quoted everywhere in application SQL — `user` is a MySQL reserved word. `id`
-(PK), `email` (`NOT NULL`, `UNIQUE`, plus a non-unique `idx_user_email` alongside the
-unique constraint), `phone`, `password` (bcrypt hash, never plaintext), `first_name`/
+(PK), `email` (`NOT NULL`, `UNIQUE`, and that UNIQUE is also its index; there's no
+separate one), `phone`, `password` (bcrypt hash, never plaintext), `first_name`/
 `last_name` (`NOT NULL`), `role` (`ENUM('customer','admin')`, default `'customer'`,
 `NOT NULL` — see `docs/SECURITY.md` for why this is never trusted from client input),
 `is_active` (`BOOLEAN`, default `TRUE`), `country`/`city`/`address`/`id_document_number`

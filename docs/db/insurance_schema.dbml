@@ -210,7 +210,6 @@ Table "user" {
   "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
 
   Indexes {
-    email [name: "idx_user_email"]
     role [name: "idx_user_role"]
   }
 }

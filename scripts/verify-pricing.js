@@ -38,13 +38,13 @@ function run() {
     // the same arithmetic but associate differently in floating point.
     const closeEnough = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-6, `${msg} (got ${a}, want ${b})`);
     for (const days of [7, 14, 30, 60, 90]) {
-        const r = calculatePremium(policies.travelerEurope, { days, paymentFrequency: 'monthly', travellerAge: 'under65' });
+        const r = calculatePremium(policies.travelerEurope, { days, paymentFrequency: 'once', travellerAge: 'under65' });
         closeEnough(r.subtotal, (8000 / 7) * days, `Travel ${days} days must be base/7 x ${days}`);
         assert.strictEqual(r.steps.find((s) => s.type === 'duration').factor, days / 7, `Travel ${days} days factor`);
     }
     // Twice the days is twice the price -- the property the old band table broke.
-    const d30 = calculatePremium(policies.travelerEurope, { days: 30, paymentFrequency: 'monthly', travellerAge: 'under65' }).subtotal;
-    const d60 = calculatePremium(policies.travelerEurope, { days: 60, paymentFrequency: 'monthly', travellerAge: 'under65' }).subtotal;
+    const d30 = calculatePremium(policies.travelerEurope, { days: 30, paymentFrequency: 'once', travellerAge: 'under65' }).subtotal;
+    const d60 = calculatePremium(policies.travelerEurope, { days: 60, paymentFrequency: 'once', travellerAge: 'under65' }).subtotal;
     assert.strictEqual(d60, d30 * 2, 'a 60-day trip must cost exactly twice a 30-day one');
 
     // The DB's day range converts to a month range for the month-priced types.
@@ -170,18 +170,21 @@ function run() {
     }
 
     // Travel is paid in full, once, with no discount and no period breakdown.
-    const travel = calculatePremium(policies.travelerGlobal, { days: 180, paymentFrequency: 'monthly', travellerAge: 'under65' });
+    const travel = calculatePremium(policies.travelerGlobal, { days: 180, paymentFrequency: 'once', travellerAge: 'under65' });
     assert.strictEqual(travel.discountEligible, false, "Travel's annual_discount_percent is always 0");
     assert.strictEqual(travel.discountAmount, 0, 'Travel must never discount');
     assert.strictEqual(travel.period, undefined, 'Travel has no recurring period breakdown');
+    // ...and 'once' is the only plan that says so -- anything else is rejected, not ignored.
+    assert.throws(() => calculatePremium(policies.travelerGlobal, { days: 180, paymentFrequency: 'monthly', travellerAge: 'under65' }), "Travel must reject 'monthly'");
+    assert.throws(() => calculatePremium(policies.travelerGlobal, { days: 180, paymentFrequency: 'annual', travellerAge: 'under65' }), "Travel must reject 'annual'");
 
     // validation must reject outright, never silently clamp or default
     assert.throws(() => calculatePremium(policies.autoStandard, { months: 13, paymentFrequency: 'monthly', vehicleAgeBand: '0-3' }), 'above the month range must reject');
     assert.throws(() => calculatePremium(policies.familyHealth, { months: 2, paymentFrequency: 'monthly', ageBand: '18-30', chronic: false }), 'below the month range must reject');
     assert.throws(() => calculatePremium(policies.autoStandard, { months: 1.5, paymentFrequency: 'monthly', vehicleAgeBand: '0-3' }), 'a fractional month must reject');
     assert.throws(() => calculatePremium(policies.autoStandard, { days: 30, paymentFrequency: 'monthly', vehicleAgeBand: '0-3' }), 'a month-priced type must reject a day term');
-    assert.throws(() => calculatePremium(policies.travelerEurope, { months: 1, paymentFrequency: 'monthly', travellerAge: 'under65' }), 'Travel must reject a month term');
-    assert.throws(() => calculatePremium(policies.travelerEurope, { days: 200, paymentFrequency: 'monthly', travellerAge: 'under65' }), 'above max_duration_days must reject');
+    assert.throws(() => calculatePremium(policies.travelerEurope, { months: 1, paymentFrequency: 'once', travellerAge: 'under65' }), 'Travel must reject a month term');
+    assert.throws(() => calculatePremium(policies.travelerEurope, { days: 200, paymentFrequency: 'once', travellerAge: 'under65' }), 'above max_duration_days must reject');
     assert.throws(() => calculatePremium(policies.autoStandard, { months: 12, paymentFrequency: 'monthly', vehicleAgeBand: 'vintage' }), 'unknown risk option must reject');
     assert.throws(() => calculatePremium(policies.autoStandard, { months: 12, paymentFrequency: 'monthly' }), 'missing risk input must reject');
     assert.throws(() => calculatePremium(policies.autoStandard, { months: 12, vehicleAgeBand: '4-10' }), 'missing paymentFrequency must reject');

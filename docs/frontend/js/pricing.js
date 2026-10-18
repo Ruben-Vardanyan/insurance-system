@@ -160,6 +160,15 @@ function assertPaymentFrequencyForTerm(months, paymentFrequency) {
     }
 }
 
+// Travel is one payment for the whole trip, so 'once' is the only plan that describes it.
+// It used to accept anything (and the app sent 'monthly' by convention), which put a
+// false 'monthly' into purchased_policy.payment_frequency for every Travel sale.
+function assertTravelPaymentFrequency(paymentFrequency) {
+    if (paymentFrequency !== 'once') {
+        throw validationError("Travel is always paid in full -- paymentFrequency must be 'once'.");
+    }
+}
+
 // Returns a descriptor, not just a number — Task 6.3's "Calculation details" panel needs
 // to show the arithmetic ("12 months", "60 days ÷ 7"), and this is the only place that
 // knows which branch produced the factor.
@@ -212,10 +221,9 @@ function periodCount(months, frequency) {
 //   inputs: { months | days, paymentFrequency, ...riskFactorValues }
 //     Term unit follows the product: Travel takes `days`, every other type takes `months`.
 //     Passing the wrong one is rejected rather than guessed at.
-//     paymentFrequency is required for every type, including Travel (Travel's
-//     annual_discount_percent is always 0 in the DB, so the discount is always 0 for it
-//     regardless of which value is passed — the UI never shows Travel a choice, and always
-//     sends 'monthly'). 'annual' requires months >= 12; 'once' requires months < 12.
+//     paymentFrequency is required for every type. Travel must pass 'once' — it is always
+//     one payment, and the UI never shows it a choice. For the month-priced types,
+//     'annual' requires months >= 12; 'once' requires months < 12.
 //
 // Returns a full breakdown, not just the total, so Task 6.3's step-by-step UI and Task 8's
 // purchase flow read the exact same computation instead of re-deriving it separately.
@@ -231,7 +239,9 @@ function calculatePremium(policy, inputs) {
         assertMonths(policy, term);
     }
     assertPaymentFrequency(inputs.paymentFrequency);
-    if (!isTravel) {
+    if (isTravel) {
+        assertTravelPaymentFrequency(inputs.paymentFrequency);
+    } else {
         assertPaymentFrequencyForTerm(term, inputs.paymentFrequency);
     }
 

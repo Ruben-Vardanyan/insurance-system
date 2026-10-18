@@ -351,6 +351,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function currentPaymentFrequency() {
+        if (frequencyRadios.length === 0) {
+            return 'once'; // Travel: no plan choice, always one payment.
+        }
         const checked = frequencyRadios.find(function (radio) { return radio.checked; });
         return checked ? checked.value : 'monthly';
     }

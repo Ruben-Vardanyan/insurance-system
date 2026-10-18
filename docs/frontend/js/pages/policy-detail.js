@@ -411,7 +411,8 @@
 	function calculate() {
 		syncPaymentFrequencyAvailability();
 		const checked = frequencyRadios.find((r) => r.checked);
-		const inputs = {paymentFrequency: checked ? checked.value : 'monthly'};
+		// No radios = Travel: no plan choice, always one payment.
+		const inputs = {paymentFrequency: frequencyRadios.length === 0 ? 'once' : (checked ? checked.value : 'monthly')};
 		inputs[termUnit] = Number(durationSelect.value);
 		riskSelects.forEach((s) => {
 			inputs[s.id] = s.value;

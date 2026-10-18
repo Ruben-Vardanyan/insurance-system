@@ -316,9 +316,10 @@ INSERT INTO `user` (email, phone, password, first_name, last_name, role, is_acti
 -- Repriced a third time: the 500 ֏ service fee is removed outright (Task 6 amendment) --
 -- every row drops by exactly 500.
 --
--- payment_frequency (Task 8): all 11 rows backfilled to 'monthly' — these predate the
+-- payment_frequency (Task 8): the 9 non-Travel rows are 'monthly' — these predate the
 -- monthly/annual/once choice, and the Task 6.5 reprice note already established "monthly
--- plan, no discount" as their computed basis.
+-- plan, no discount" as their computed basis. The two Travel rows (3, 10) are 'once'
+-- (Task 21): Travel is always one payment, and shared/pricing.js accepts nothing else for it.
 -- discount_percent/discount_amount are 0 on every seeded row: they are all monthly-plan
 -- purchases, and the discount only applies to the annual plan.
 --
@@ -401,7 +402,7 @@ INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_dat
   ('INS-2025-00001', 1, 1, @start1, DATE_ADD(@start1, INTERVAL 12 MONTH), 1, 45000.00, 594000.00, 12, 49500.00, '{"vehicleAgeBand":"4-10","factors":{"vehicleAgeBand":1.1}}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, DATE_ADD(@start1, INTERVAL 2 MONTH)),   -- active, due soon
   ('INS-2025-00002', 1, 4, @start2, DATE_ADD(@start2, INTERVAL 12 MONTH), 1, 85000.00, 1132200.00, 12, 94350.00, '{"ageBand":"31-45","chronic":false,"factors":{"ageBand":1.11,"chronic":1}}', '{"fullName":"Արամ Պետրոսյան","country":"Հայաստան","city":"Երևան","address":"Կոմիտասի պող. 14, բն. 22","idDocumentNumber":"AN0123456"}', 'monthly', 0.00, 0.00, DATE_ADD(@start2, INTERVAL 1 MONTH)),   -- active, healthy
   -- Նարինե — ճամփորդություն (ավարտված)
-  ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 8000.00, 16000.00, 1, 16000.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),   -- expired
+  ('INS-2024-00003', 2, 11, '2024-06-01', '2024-06-15', 2, 8000.00, 16000.00, 1, 16000.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'once', 0.00, 0.00, NULL),   -- expired
   ('INS-2025-00004', 2, 5,  @start4, DATE_ADD(@start4, INTERVAL 12 MONTH), 1, 55000.00, 660000.00, 12, 55000.00, '{"ageBand":"18-30","chronic":false,"factors":{"ageBand":1,"chronic":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, DATE_ADD(@start4, INTERVAL 1 MONTH)),  -- active, healthy
   -- Վարդան — տուն + ավտո
   ('INS-2025-00005', 3, 9,  @start5, DATE_ADD(@start5, INTERVAL 12 MONTH), 1, 95000.00, 1265400.00, 12, 105450.00, '{"buildingAge":"10-30","securitySystem":true,"factors":{"buildingAge":1.11,"securitySystem":1}}', '{"fullName":"Վարդան Սարգսյան","country":"Հայաստան","city":"Գյումրի","address":"Աբովյան փող. 7","idDocumentNumber":"AN0345678"}', 'monthly', 0.00, 0.00, DATE_ADD(@start5, INTERVAL 1 MONTH)),  -- active, healthy
@@ -413,7 +414,7 @@ INSERT INTO purchased_policy (reference, user_id, policy_id, start_date, end_dat
   -- Աննա — բժշկական
   ('INS-2025-00009', 6, 6,  @start9, DATE_ADD(@start9, INTERVAL 12 MONTH), 1, 30000.00, 758160.00, 12, 63180.00, '{"ageBand":"46-60","chronic":true,"factors":{"ageBand":1.56,"chronic":1.35}}', '{"fullName":"Աննա Կարապետյան","country":"Հայաստան","city":"Երևան","address":"Բաղրամյան պող. 5, բն. 3","idDocumentNumber":"AN0678901"}', 'monthly', 0.00, 0.00, DATE_ADD(@start9, INTERVAL 1 MONTH)),  -- active, due soon
   -- Կարեն — ճամփորդություն + ավտո
-  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 15000.00, 197143.00, 1, 197143.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'monthly', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
+  ('INS-2025-00010', 7, 12, '2025-05-10', '2025-08-10', 1, 15000.00, 197143.00, 1, 197143.00, '{"travellerAge":"under65","factors":{"travellerAge":1}}', '{"fullName":"Նարինե Հակոբյան","country":"Հայաստան","city":"Երևան","address":"Մաշտոցի պող. 41, բն. 9","idDocumentNumber":"AN0234567"}', 'once', 0.00, 0.00, NULL),  -- still says active, but auto-expires (term ended over a year ago)
   ('INS-2025-00011', 7, 1,  @start11, DATE_ADD(@start11, INTERVAL 12 MONTH), 1, 45000.00, 540000.00, 12, 45000.00, '{"vehicleAgeBand":"0-3","factors":{"vehicleAgeBand":1}}', '{"fullName":"Կարեն Մկրտչյան","country":"Հայաստան","city":"Երևան","address":"Խանջյան փող. 12","idDocumentNumber":"AN0789012"}', 'monthly', 0.00, 0.00, DATE_ADD(@start11, INTERVAL 1 MONTH));  -- active, healthy
 
 -- ============================================================

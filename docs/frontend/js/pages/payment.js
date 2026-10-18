@@ -29,8 +29,8 @@
 		const config = window.CalcConfig.get(policy.policy_type_id);
 		const term = Number.parseInt(query.get('duration'), 10);
 		const inputs = isTravel ? {days: term} : {months: term};
-		// Travel has no plan choice; 'monthly' by convention (the engine ignores it).
-		inputs.paymentFrequency = isTravel ? 'monthly' : query.get('paymentFrequency');
+		// Travel has no plan choice: always one payment, so 'once' (the engine accepts nothing else).
+		inputs.paymentFrequency = isTravel ? 'once' : query.get('paymentFrequency');
 		const ratingInputs = {};
 		config.riskInputs.forEach((input) => {
 			ratingInputs[input.key] = normalizeRiskValue(query.get(input.key));

@@ -274,9 +274,10 @@ CREATE TABLE purchased_policy (
   billing_details  JSON          NULL,
   -- The plan the customer chose at checkout (shared/pricing.js's paymentFrequency).
   -- Nothing else records this, and it's needed to reconstruct the order summary and
-  -- the next-instalment date later. Travel purchases always store 'monthly' by
-  -- convention — the engine ignores the value for Travel (no period/discount), and the
-  -- UI never offers Travel a choice.
+  -- the next-instalment date later. Travel purchases always store 'once': Travel is one
+  -- payment and the UI never offers it a choice, and shared/pricing.js rejects any other
+  -- value for Travel. (Before Task 21 they stored 'monthly' by convention — migration
+  -- task21_travel_payment_once rewrote those rows.)
   payment_frequency ENUM('monthly','annual','once') NOT NULL,
   -- The discount ACTUALLY APPLIED to this purchase, snapshotted at the moment of sale.
   -- Deliberately not read from policy.annual_discount_percent at display time: that
@@ -547,7 +548,8 @@ INSERT INTO schema_migrations (version) VALUES
   ('task17_instalment_tracking'),
   ('task18_rating_factors'),
   ('task19_purchase_base_price'),
-  ('task20_schema_migrations');
+  ('task20_schema_migrations'),
+  ('task21_travel_payment_once');
 
 -- ============================================================
 -- SEED  — status types & statuses

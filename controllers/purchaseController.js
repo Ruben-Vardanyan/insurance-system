@@ -71,10 +71,10 @@ function buildQuote(policyRow, source) {
     const term = Number.parseInt(source.duration, 10);
     const inputs = isTravel ? { days: term } : { months: term };
 
-    // Travel has no plan choice — it is always one payment. The column is NOT NULL, so
-    // 'monthly' is stored by convention (the engine ignores it for Travel: no period, and
-    // annual_discount_percent is 0), rather than trusting whatever the form sent.
-    inputs.paymentFrequency = isTravel ? 'monthly' : source.paymentFrequency;
+    // Travel has no plan choice — it is always one payment, so it is 'once', the value that
+    // says so (and the only one shared/pricing.js accepts for Travel). Set here rather than
+    // trusting whatever the form sent.
+    inputs.paymentFrequency = isTravel ? 'once' : source.paymentFrequency;
 
     const ratingInputs = {};
     for (const input of config.riskInputs) {

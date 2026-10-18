@@ -116,6 +116,16 @@ CREATE TABLE policy (
   created_at          TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_policy_company    FOREIGN KEY (company_id)     REFERENCES insurance_company(id) ON DELETE CASCADE  ON UPDATE CASCADE,
   CONSTRAINT fk_policy_type       FOREIGN KEY (policy_type_id) REFERENCES policy_type(id)       ON UPDATE CASCADE,
+  -- Task 22. No code path in the app writes this table (policies come from seed_data.sql
+  -- or a hand edit in phpMyAdmin), so these CHECKs are the only thing standing between a
+  -- typo and the site: a negative discount would silently turn the annual plan into a
+  -- surcharge, and min > max would leave a policy with no term to buy. The discount stays
+  -- below 100: at 100 the annual price is 0, which purchased_policy's chk_pp_instalments
+  -- (instalment_amount > 0) would refuse at checkout anyway.
+  CONSTRAINT chk_policy_base_price CHECK (base_price > 0),
+  CONSTRAINT chk_policy_coverage   CHECK (max_coverage_amount > 0),
+  CONSTRAINT chk_policy_discount   CHECK (annual_discount_percent >= 0 AND annual_discount_percent < 100),
+  CONSTRAINT chk_policy_duration   CHECK (min_duration_days >= 1 AND min_duration_days <= max_duration_days),
   INDEX idx_policy_active     (is_active),
   INDEX idx_policy_type       (policy_type_id),
   INDEX idx_policy_company    (company_id)
@@ -549,7 +559,8 @@ INSERT INTO schema_migrations (version) VALUES
   ('task18_rating_factors'),
   ('task19_purchase_base_price'),
   ('task20_schema_migrations'),
-  ('task21_travel_payment_once');
+  ('task21_travel_payment_once'),
+  ('task22_policy_checks');
 
 -- ============================================================
 -- SEED  — status types & statuses

@@ -118,11 +118,11 @@ Table "policy" {
   "details_am" TEXT
   "details_en" TEXT
   "details_ru" TEXT
-  "max_coverage_amount" DECIMAL(15,2) [not null]
-  "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30]
+  "max_coverage_amount" DECIMAL(15,2) [not null, note: "CHECK chk_policy_coverage > 0"]
+  "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30, note: "CHECK chk_policy_duration: >= 1 and <= max_duration_days"]
   "max_duration_days" "SMALLINT UNSIGNED" [not null, default: 365]
-  "base_price" DECIMAL(10,2) [not null, note: "MONTHLY list premium at the fixed coverage level; not a user-selectable input (Task 6 D5). Travel is the exception: there it buys 7 days of cover, not a month"]
-  "annual_discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "% taken off the subtotal when the customer pays annually rather than monthly. 0 for Travel, which has no monthly/annual choice"]
+  "base_price" DECIMAL(10,2) [not null, note: "MONTHLY list premium at the fixed coverage level; not a user-selectable input (Task 6 D5). Travel is the exception: there it buys 7 days of cover, not a month. CHECK chk_policy_base_price > 0"]
+  "annual_discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "% taken off the subtotal when the customer pays annually rather than monthly. 0 for Travel, which has no monthly/annual choice. CHECK chk_policy_discount: >= 0 and < 100"]
   "is_active" BOOLEAN [not null, default: TRUE]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
@@ -134,6 +134,10 @@ Table "policy" {
   single ~1.5M-dram lump sum. Terms are now bought in whole months (days only for
   Travel, which is sold per day off its 7-day base price), so min/max_duration_days
   is read as a month range for every type except Travel — see shared/pricing.js.
+
+  Task 22 ADDED four CHECKs (chk_policy_base_price, chk_policy_coverage,
+  chk_policy_discount, chk_policy_duration). No app code writes this table, so they are
+  its only guard against a bad hand-entered value.
   '''
 
   Indexes {

@@ -235,7 +235,11 @@ trip band; coverage itself is not a customer-selectable input), `annual_discount
 (`DECIMAL(5,2)`, default 0 — the discount for paying annually instead of monthly; 0 for
 Travel, which is always paid in full once), `is_active` (`BOOLEAN`, default `TRUE`),
 `created_at`. Indexes on `is_active`, `policy_type_id`, `company_id` (all non-unique, for
-the browse/filter queries).
+the browse/filter queries). Task 22 checks, since no app code writes this table:
+`chk_policy_base_price` (`base_price > 0`), `chk_policy_coverage`
+(`max_coverage_amount > 0`), `chk_policy_discount` (`annual_discount_percent` from 0 to
+below 100) and `chk_policy_duration` (`min_duration_days` at least 1 and not above
+`max_duration_days`).
 
 ### `coverage_feature`
 `id` (PK), `policy_type_id` (FK → `policy_type.id`, `ON DELETE CASCADE`), `label_am`

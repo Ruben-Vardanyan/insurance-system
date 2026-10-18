@@ -125,7 +125,7 @@
             <div class="field-row">
               <div class="field">
                 <label for="idate"><%= t('claims.new.incidentDate') %></label>
-                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= typeof formData !== 'undefined' ? (formData.incidentDate || '') : (isEdit ? claim.incidentDateIso : '') %>" required/>
+                <input id="idate" name="incidentDate" type="date" max="<%= maxIncidentDate %>" value="<%= typeof formData !== 'undefined' ? (formData.incidentDate || '') : (isEdit ? claim.incidentDateIso : '') %>" required/>
                 <% if (typeof errors !== 'undefined' && errors.incidentDate) { %><p class="field-error"><%= errors.incidentDate %></p><% } %>
               </div>
               <div class="field">

@@ -291,6 +291,16 @@
     // claimController.js's MAX_ESTIMATED_AMOUNT that could drift from the server's.
     const maxAmount = amountInput ? Number.parseInt(amountInput.dataset.maxAmount, 10) || 500000000 : 500000000;
 
+    // Today's LOCAL date as 'YYYY-MM-DD', the form a date input's value has, so the two
+    // compare as strings. new Date('YYYY-MM-DD') would parse as UTC midnight instead, which
+    // made today's own date "the future" for the first hours of the day east of UTC.
+    function localTodayIso() {
+        const now = new Date();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${now.getFullYear()}-${month}-${day}`;
+    }
+
     function fieldWrap(input) {
         return input && input.closest('.field');
     }
@@ -374,7 +384,7 @@
                 clearError(dateInput);
             } else if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(value))) {
                 fail(dateInput, messages.claimIncidentDateInvalid);
-            } else if (new Date(value) > new Date()) {
+            } else if (value > localTodayIso()) {
                 fail(dateInput, messages.claimIncidentDateFuture);
             } else {
                 clearError(dateInput);

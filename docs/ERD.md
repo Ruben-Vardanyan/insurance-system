@@ -330,7 +330,8 @@ when a claim is *submitted*, so a draft legitimately has no reference yet),
 `estimated_amount` (`DECIMAL(12,2)`, nullable — same trust level as `description`, never
 server-recalculated; NULL means not stated, and `CHECK chk_claim_estimated_amount`
 (Task 25) requires a stated one to be positive), `description` (`TEXT`, nullable),
-`incident_date` (`DATE`, nullable), `claim_date` (when the claim was submitted — what every
+`incident_date` (`DATE`, nullable; `CHECK chk_claim_incident_date` (Task 26) keeps it on or
+before the submit day, `DATE(claim_date)`, for everything but a draft), `claim_date` (when the claim was submitted — what every
 page shows as "Submitted"; a draft carries its creation time until submitting it
 overwrites that), `status_id` (FK → `status.id`), `note` (`TEXT`, nullable —
 admin-authored, visible to both the claim's owner and any admin, never translated since

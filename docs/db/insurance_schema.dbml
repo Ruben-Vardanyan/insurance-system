@@ -276,7 +276,7 @@ Table "claim" {
   "incident_location" VARCHAR(255)
   "estimated_amount" "DECIMAL(12,2)" [note: "customer's own estimate; NULL = not stated. CHECK chk_claim_estimated_amount: NULL or > 0"]
   "description" TEXT [note: "nullable since Task 9.1 — drafts may be partial"]
-  "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial"]
+  "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial. CHECK chk_claim_incident_date: drafts, or on/before DATE(claim_date)"]
   "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "when the claim was SUBMITTED (shown as 'Submitted'); a draft's creation time until it is submitted, then overwritten"]
   "status_id" "SMALLINT UNSIGNED" [not null]
   "note" TEXT [note: "admin-authored, e.g. 'approved for 60% coverage'"]

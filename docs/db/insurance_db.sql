@@ -472,6 +472,16 @@ CREATE TABLE claim (
   -- validateClaimFields (claimController.js) refuses 0 first, so a customer sees a field
   -- error rather than this constraint.
   CONSTRAINT chk_claim_estimated_amount CHECK (estimated_amount IS NULL OR estimated_amount > 0),
+  -- Task 26. The incident happened on or before the day the claim was submitted — never
+  -- in the future. Drafts are exempt: their claim_date is when the draft was first saved
+  -- (overwritten on submit), and an incident on a later day can legitimately be filled in
+  -- by a later re-save. A NULL incident_date passes here; chk_claim_complete already
+  -- requires one outside drafts. DATE() reads the TIMESTAMP in the session's time zone,
+  -- the server's local zone (SYSTEM) unless a connection changes it — the same "today"
+  -- validateClaimFields checks against. Whether the incident falls inside the policy's
+  -- start_date..end_date is NOT checked here: that needs purchased_policy, and a CHECK
+  -- can only see its own row.
+  CONSTRAINT chk_claim_incident_date CHECK (status_id = 12 OR incident_date <= DATE(claim_date)),
   UNIQUE KEY uq_claim_reference (reference),
   INDEX idx_claim_pp     (purchased_policy_id),
   INDEX idx_claim_status (status_id),
@@ -584,7 +594,8 @@ INSERT INTO schema_migrations (version) VALUES
   ('task22_policy_checks'),
   ('task23_drop_user_email_index'),
   ('task24_claim_deleted_check'),
-  ('task25_claim_estimated_amount_check');
+  ('task25_claim_estimated_amount_check'),
+  ('task26_claim_incident_date_check');
 
 -- ============================================================
 -- SEED  — status types & statuses

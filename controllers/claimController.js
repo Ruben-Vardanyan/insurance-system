@@ -217,6 +217,7 @@ async function newClaimForm(req, res, next) {
             documentChecklist: documentChecklistItems(t),
             maxDocuments: MAX_CLAIM_DOCUMENTS,
             maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            maxIncidentDate: toIsoDate(new Date()),
         });
     } catch (err) {
         next(err);
@@ -255,7 +256,12 @@ function validateClaimFields(body, { requireComplete = true, t }) {
         // field was tampered with or the browser fell back to free text.
         if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
             errors.incidentDate = t('validation.claimIncidentDateInvalid');
-        } else if (new Date(incidentDate) > new Date()) {
+        } else if (incidentDate > toIsoDate(new Date())) {
+            // Compared as 'YYYY-MM-DD' strings against TODAY'S LOCAL date, which sort the
+            // same way the dates do. Not new Date(incidentDate) > new Date(): that parses the
+            // string as UTC midnight, 04:00 in Armenia, so from 00:00 to 04:00 today's own
+            // date read as the future. Same "today" as chk_claim_incident_date's
+            // DATE(claim_date), which the DB server also takes in local time.
             errors.incidentDate = t('validation.claimIncidentDateFuture');
         }
     }
@@ -416,6 +422,7 @@ async function renderClaimFormError(req, res, next, { mode, purchasedPolicyId, c
             documentChecklist,
             maxDocuments: MAX_CLAIM_DOCUMENTS,
             maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            maxIncidentDate: toIsoDate(new Date()),
             error,
             errors,
             formData: req.body,
@@ -457,6 +464,7 @@ async function renderClaimFormError(req, res, next, { mode, purchasedPolicyId, c
         documentChecklist,
         maxDocuments: MAX_CLAIM_DOCUMENTS,
         maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+        maxIncidentDate: toIsoDate(new Date()),
         claim: {
             id: claimRow.id,
             statusName: claimRow.status_name,
@@ -1189,6 +1197,7 @@ async function editClaimForm(req, res, next) {
             documentChecklist: documentChecklistItems(t),
             maxDocuments: MAX_CLAIM_DOCUMENTS,
             maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            maxIncidentDate: toIsoDate(new Date()),
             claim: {
                 id: claimRow.id,
                 statusName: claimRow.status_name,

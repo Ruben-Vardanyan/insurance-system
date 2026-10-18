@@ -6,14 +6,13 @@ const renderPage = require('../utils/renderPage');
 const { avatarVersion } = require('../utils/avatar');
 const { COLUMN_MAX } = require('../utils/columnLimits');
 const { NAME_PATTERN } = require('../utils/nameRule');
+const { BCRYPT_ROUNDS } = require('../utils/passwordHash');
 const { resolveLocale, translate } = require('../middleware/i18n');
 const { homeFor } = require('../middleware/auth');
 const {
     SESSION_MAX_AGE_DEFAULT,
     SESSION_MAX_AGE_REMEMBER,
 } = require('../config/sessionDuration');
-
-const BCRYPT_ROUNDS = 12;
 
 // Login has to take the same time whether or not the email exists. Comparing only
 // when a user was found meant an unknown address skipped bcrypt entirely and got its

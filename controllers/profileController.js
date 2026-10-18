@@ -10,8 +10,7 @@ const { PREFERENCE_DEFS, resolvePreferences } = require('../utils/notificationPr
 const { avatarUrl } = require('../utils/avatar');
 const { COLUMN_MAX } = require('../utils/columnLimits');
 const { NAME_PATTERN } = require('../utils/nameRule');
-
-const BCRYPT_ROUNDS = 12;
+const { BCRYPT_ROUNDS } = require('../utils/passwordHash');
 
 function tReq(req, key, params) {
     return translate(resolveLocale(req), key, params);

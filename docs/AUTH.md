@@ -332,7 +332,8 @@ styled page with the message instead of
 
 ## 11. Password handling
 
-- Hashed with **bcrypt, cost factor 12** (`BCRYPT_ROUNDS` in `authController.js`).
+- Hashed with **bcrypt, cost factor 12** (`BCRYPT_ROUNDS` in `utils/passwordHash.js`, shared by `authController.js` and
+  `profileController.js`).
 - Verified with `bcrypt.compare` — never by comparing hashes directly.
 - Never logged, never stored in the session, never rendered into HTML.
 - The stored value is always a 60-character bcrypt hash (verified across all rows).

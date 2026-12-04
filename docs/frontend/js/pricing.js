@@ -16,10 +16,13 @@
 // FORMULA (exact order — do not reorder):
 //   subtotal = base_price x durationFactor(term, type) x product(risk factors)
 //   discount = subtotal x (policy.annual_discount_percent / 100)   only when paying annually
-//   periodAmount = round10((subtotal - discount) / periodCount)    -- non-Travel only
+//   periodAmount = roundDram((subtotal - discount) / periodCount)  -- non-Travel only
 //   total    = periodAmount x periodCount                          -- the whole-period total
-//            = round10(subtotal - discount)                        -- Travel only (one payment)
-// round10 is applied ONCE, to the figure the customer is actually charged: the instalment.
+//            = roundDram(subtotal - discount)                      -- Travel only (one payment)
+// roundDram (to the whole dram) is applied ONCE, to the figure the customer is actually
+// charged: the instalment. It used to round to the nearest 10 ֏, which over a long term
+// added up to a visible gap — 240 payments of 289,125 rounded to 289,130 made a
+// 69,390,000 term cost 69,391,200.
 // The term total is then what those instalments sum to, so the two always reconcile.
 // There is no service/processing fee (Task 6 amendment: removed outright, not zeroed).
 //
@@ -88,8 +91,10 @@ const RISK_FACTORS = {
 
 const PAYMENT_FREQUENCIES = ['monthly', 'annual', 'once'];
 
-function round10(x) {
-    return Math.round(x / 10) * 10;
+// To the nearest whole dram. toFixed(6) first, so float noise like 289124.99999999997 is
+// treated as the 289125 it stands for and not rounded the wrong way.
+function roundDram(x) {
+    return Math.round(Number(x.toFixed(6)));
 }
 
 function validationError(message) {
@@ -155,6 +160,15 @@ function assertPaymentFrequencyForTerm(months, paymentFrequency) {
     }
 }
 
+// Travel is one payment for the whole trip, so 'once' is the only plan that describes it.
+// It used to accept anything (and the app sent 'monthly' by convention), which put a
+// false 'monthly' into purchased_policy.payment_frequency for every Travel sale.
+function assertTravelPaymentFrequency(paymentFrequency) {
+    if (paymentFrequency !== 'once') {
+        throw validationError("Travel is always paid in full -- paymentFrequency must be 'once'.");
+    }
+}
+
 // Returns a descriptor, not just a number — Task 6.3's "Calculation details" panel needs
 // to show the arithmetic ("12 months", "60 days ÷ 7"), and this is the only place that
 // knows which branch produced the factor.
@@ -207,10 +221,9 @@ function periodCount(months, frequency) {
 //   inputs: { months | days, paymentFrequency, ...riskFactorValues }
 //     Term unit follows the product: Travel takes `days`, every other type takes `months`.
 //     Passing the wrong one is rejected rather than guessed at.
-//     paymentFrequency is required for every type, including Travel (Travel's
-//     annual_discount_percent is always 0 in the DB, so the discount is always 0 for it
-//     regardless of which value is passed — the UI never shows Travel a choice, and always
-//     sends 'monthly'). 'annual' requires months >= 12; 'once' requires months < 12.
+//     paymentFrequency is required for every type. Travel must pass 'once' — it is always
+//     one payment, and the UI never shows it a choice. For the month-priced types,
+//     'annual' requires months >= 12; 'once' requires months < 12.
 //
 // Returns a full breakdown, not just the total, so Task 6.3's step-by-step UI and Task 8's
 // purchase flow read the exact same computation instead of re-deriving it separately.
@@ -226,7 +239,9 @@ function calculatePremium(policy, inputs) {
         assertMonths(policy, term);
     }
     assertPaymentFrequency(inputs.paymentFrequency);
-    if (!isTravel) {
+    if (isTravel) {
+        assertTravelPaymentFrequency(inputs.paymentFrequency);
+    } else {
         assertPaymentFrequencyForTerm(term, inputs.paymentFrequency);
     }
 
@@ -274,19 +289,19 @@ function calculatePremium(policy, inputs) {
     //
     // For everything else the INSTALMENT is the number that gets rounded, and the
     // whole-period total is what those instalments actually add up to. Rounding the two
-    // independently (round10 of the term price, and round10 of the term price / count) let
+    // independently (rounding the term price, and rounding the term price / count) let
     // the panel print two figures that didn't reconcile: 240 monthly payments of 75,050
     // came to 330 ֏ less than the 18,012,330 shown as the 20-year total. A customer is
     // charged the instalment, so the instalment is the source of truth.
     let period = null;
     let total;
     if (isTravel) {
-        total = round10(afterDiscount);
+        total = roundDram(afterDiscount);
     } else {
         // With no fee to hold back, this is the same formula for every frequency --
         // 'once' is simply the count-1 case, not a special one.
         const count = periodCount(term, inputs.paymentFrequency);
-        const amount = round10(afterDiscount / count);
+        const amount = roundDram(afterDiscount / count);
         total = amount * count;
         period = {frequency: inputs.paymentFrequency, count, amount};
     }

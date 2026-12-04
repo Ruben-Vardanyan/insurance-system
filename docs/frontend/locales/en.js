@@ -55,7 +55,35 @@ window.I18N.en = {
 		"activePolicies": "Active policies: {{count}}",
 		"empty": "No companies match your search.",
 		"policies": "Policies",
-		"noPolicies": "This company has no active policies right now."
+		"noPolicies": "This company has no active policies right now.",
+		"reviews": {
+			"title": "Customer Reviews",
+			"count": "Reviews: {{count}}",
+			"noRating": "No reviews yet",
+			"subtitle": "Only customers who have bought a policy from this company can rate it.",
+			"empty": "No reviews yet.",
+			"loginPrompt": "Bought a policy from this company? Log in to rate it.",
+			"notEligible": "You can rate this company once you have bought a policy from it.",
+			"adminNote": "Reviews are moderated from the admin panel.",
+			"adminLink": "Moderate reviews",
+			"formTitle": "Rate this company",
+			"editTitle": "Your review",
+			"editFormTitle": "Edit your review",
+			"starsLabel": "Your rating",
+			"starOption": "{{count}} out of 5",
+			"commentLabel": "Comment (optional)",
+			"commentPlaceholder": "What was your experience with this company?",
+			"save": "Submit Review",
+			"update": "Update Review",
+			"edit": "Edit Review",
+			"delete": "Delete Review",
+			"cancel": "Cancel",
+			"hiddenNote": "An administrator has hidden this review. Other visitors don't see it, and it doesn't count toward the rating.",
+			"errors": {
+				"stars": "Choose a rating from 1 to 5 stars.",
+				"commentTooLong": "Keep your comment under {{max}} characters."
+			}
+		}
 	},
 	"policy": {
 		"maxCoverage": "Max Coverage",
@@ -193,7 +221,7 @@ window.I18N.en = {
 				"periodOnce": "Total (paid in full)",
 				"periodCountSub": "{{count}}× over the full term"
 			},
-			"formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest 10 ֏.",
+			"formulaNote": "Formula: subtotal = base price × duration factor × risk factors. Annual payment (terms of 1 year or longer only) applies this policy's discount to the subtotal; monthly and paying in full never discount. The total for the whole period is then split evenly across however many monthly or annual payments the term works out to — paying in full is always exactly one payment, for terms under a year. Rounding happens once, at the end, to the nearest whole dram.",
 			"hint": {
 				"auto": "Older vehicles cost more here — they break down and crash more often, and parts get harder to source.",
 				"health": "Family size is already priced into this product, so it isn't a rating input here.",
@@ -568,6 +596,7 @@ window.I18N.en = {
 				"logo": "Logo",
 				"name": "Name",
 				"rating": "Rating",
+				"reviews": "Reviews",
 				"actions": "Actions"
 			},
 			"edit": "Edit",
@@ -578,7 +607,7 @@ window.I18N.en = {
 				"nameAm": "Name (Armenian)",
 				"nameEn": "Name (English)",
 				"nameRu": "Name (Russian)",
-				"rating": "Rating (0–10)",
+				"rating": "Rating (from customer reviews)",
 				"siteUrl": "Website",
 				"email": "Email",
 				"phone": "Phone",
@@ -589,11 +618,29 @@ window.I18N.en = {
 			"logoHint": "JPG, PNG, GIF, WEBP, or BMP — up to 2MB.",
 			"save": "Save Changes",
 			"errors": {
+				"logoTooLarge": "That logo is larger than 2 MB.",
+				"logoInvalidType": "Choose a JPG, PNG, GIF, WebP or BMP image.",
 				"nameRequired": "The Armenian name is required.",
 				"tooLong": "That's too long.",
-				"invalidRating": "Enter a rating between 0 and 10.",
 				"invalidUrl": "Enter a valid website address (starting with http:// or https://).",
 				"invalidEmail": "Enter a valid email address."
+			},
+			"ratingHint": "Calculated automatically from visible customer reviews — it can't be edited by hand.",
+			"reviews": {
+				"title": "Customer Reviews",
+				"empty": "This company has no reviews yet.",
+				"hide": "Hide",
+				"unhide": "Unhide",
+				"hidden": "Hidden",
+				"visible": "Visible",
+				"columns": {
+					"author": "Customer",
+					"rating": "Rating",
+					"comment": "Comment",
+					"date": "Date",
+					"status": "Status",
+					"actions": "Actions"
+				}
 			}
 		},
 		"claims": {
@@ -647,7 +694,25 @@ window.I18N.en = {
 	},
 	"profile": {
 		"title": "Profile",
-		"memberSince": "Member since {{date}}",
+		"avatar": {
+			"alt": "Profile picture",
+			"upload": "Upload picture",
+			"change": "Change picture",
+			"save": "Save picture",
+			"remove": "Remove picture",
+			"errors": {
+				"tooLarge": "That picture is larger than 2 MB.",
+				"invalidType": "Choose a JPG, PNG, GIF or WebP image.",
+				"noFile": "Choose a picture first."
+			},
+			"cancel": "Cancel",
+			"removeConfirm": "Remove your profile picture?",
+			"removeYes": "Yes, remove",
+			"edit": "Edit picture",
+			"previewTitle": "New profile picture",
+			"previewText": "It will show on your profile and next to your reviews.",
+			"removeText": "Your initial will be shown instead."
+		},
 		"saveChanges": "Save Changes",
 		"basicInfo": {
 			"title": "Basic Information",
@@ -685,7 +750,9 @@ window.I18N.en = {
 			"new": "New Password",
 			"confirm": "Confirm New Password",
 			"save": "Change Password"
-		}
+		},
+		"saved": "Changes saved.",
+		"passwordChanged": "Password changed."
 	},
 	"errorPage": {
 		"title": "Something went wrong"
@@ -773,7 +840,7 @@ window.I18N.en = {
 			"phoneLabel": "Phone",
 			"phone": "+374 10 123 456",
 			"addressLabel": "Address",
-			"address": "1 Amiryan Street, Yerevan, Armenia",
+			"address": "Teryan 105, Yerevan, Armenia",
 			"hoursLabel": "Support Hours",
 			"hours": "Monday – Friday, 9:00 – 18:00 (AMT)",
 			"note": "For claim-specific questions, include your claim number so we can help faster."

@@ -2,7 +2,11 @@ const express = require('express');
 const router = express.Router();
 
 const renderPage = require('../utils/renderPage');
+const { formatDate } = require('../utils/format');
 const { redirectIfAuthenticated } = require('../middleware/auth');
+
+// Date the legal pages' copy last changed; formatted per locale at render time.
+const LEGAL_LAST_UPDATED = '2026-10-15';
 
 // GET /dashboard moved to routes/dashboard.js in Task 10 — it is DB-backed now, not a
 // static mockup.
@@ -29,7 +33,7 @@ router.get('/privacy-policy', (req, res, next) => {
     renderPage(res, next, 'privacy-policy', {
         title: res.locals.t('legal.privacy.title'),
         activeNav: null,
-        lastUpdated: 'January 15, 2025',
+        lastUpdated: formatDate(LEGAL_LAST_UPDATED, res.locals.locale),
     });
 });
 
@@ -37,7 +41,7 @@ router.get('/terms-of-service', (req, res, next) => {
     renderPage(res, next, 'terms-of-service', {
         title: res.locals.t('legal.terms.title'),
         activeNav: null,
-        lastUpdated: 'January 15, 2025',
+        lastUpdated: formatDate(LEGAL_LAST_UPDATED, res.locals.locale),
     });
 });
 

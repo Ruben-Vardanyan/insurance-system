@@ -1,23 +1,22 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="claims.new.editTitle">Edit Claim — InsureNow</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"/>
-    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
-    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
-    <link rel="shortcut icon" href="icons/favicon.ico"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
-    <link rel="manifest" href="icons/site.webmanifest"/>
-    <link rel="stylesheet" href="css/base.css"/>
-    <!-- Same stylesheet as submit-claim.html: this is the same template in edit mode, not a
-             second design — see that file's own comment on why. -->
-    <link rel="stylesheet" href="css/pages/submit-claim.css"/>
-    <script src="js/data.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/guard.js" data-guard="auth"></script>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="claims.new.editTitle">Edit Claim — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<!-- Same stylesheet as submit-claim.html: this is the same template in edit mode, not a
+			 second design — see that file's own comment on why. -->
+	<link rel="stylesheet" href="css/pages/submit-claim.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="auth"></script>
 </head>
 <body>
 
@@ -27,182 +26,188 @@
 		 own 'draft') — locked the moment an admin starts reviewing it, since a later edit
 		 would invalidate the record the decision was judged against. -->
 <div class="page">
-    <div class="wrap">
+	<div class="wrap">
 
-        <div class="card claim-hero">
-            <h1 class="serif" data-i18n="claims.new.editTitle">Edit Claim</h1>
-            <p data-i18n="claims.new.editIntro">Update the details below. Changes are only allowed before an admin
-                starts reviewing your claim.</p>
-        </div>
+		<div class="card claim-hero">
+			<h1 class="serif" data-i18n="claims.new.editTitle">Edit Claim</h1>
+			<p data-i18n="claims.new.editIntro">Update the details below. Changes are only allowed before an admin
+				starts reviewing your claim.</p>
+		</div>
 
-        <!-- action points at claim-detail.html for this static demo — the real app redirects
-                 back to the claim's own page (POST /claims/:id/edit -> /claims/:id) once the
-                 update commits. -->
-        <form action="claim-detail.html">
+		<!-- action points at claim-detail.html for this static demo — the real app redirects
+				 back to the claim's own page (POST /claims/:id/edit -> /claims/:id) once the
+				 update commits. -->
+		<form id="claimForm" action="claim-detail.html">
 
-            <div class="claim-grid">
+			<div class="claim-grid">
 
-                <aside class="claim-side">
+				<aside class="claim-side">
 
-                    <!-- The policy can't be changed at all in edit mode — the owner's own call —
-                             so there is no "Change Policy" link here, unlike the create-mode form. -->
-                    <div class="card">
-                        <div class="rp-head-row">
-                            <div class="card-label" data-i18n="claims.new.relatedPolicy">Related Policy</div>
-                        </div>
+					<!-- The policy can't be changed at all in edit mode — the owner's own call —
+							 so there is no "Change Policy" link here, unlike the create-mode form. -->
+					<div class="card">
+						<div class="rp-head-row">
+							<div class="card-label" data-i18n="claims.new.relatedPolicy">Related Policy</div>
+						</div>
 
-                        <div class="mp-card rp-selected">
-                            <div class="mp-card-head">
-                                <div class="logo-tile sm" data-initial="1">🏛</div>
-                                <div class="mp-titles">
-                                    <div class="mp-ref">INS-2025-00001</div>
-                                    <div class="rp-name" data-policy="2">Comprehensive Auto Shield</div>
-                                </div>
-                                <span class="status-pill status-active mp-status-badge"
-                                      data-i18n="status.active">Active</span>
-                            </div>
-                            <div class="mp-pills">
-                                <span class="type-pill" data-type-pill="1">🚗 Auto</span>
-                                <span class="tag" data-company-line="1">Ararat Insurance · ★ 9.2</span>
-                            </div>
-                        </div>
-                    </div>
+						<div class="mp-card rp-selected">
+							<div class="mp-card-head">
+								<div class="logo-tile sm" data-initial="1">🏛</div>
+								<div class="mp-titles">
+									<div class="mp-ref">INS-2025-00001</div>
+									<div class="rp-name" data-policy="2">Comprehensive Auto Shield</div>
+								</div>
+								<span class="status-pill status-active mp-status-badge"
+									  data-i18n="status.active">Active</span>
+							</div>
+							<div class="mp-pills">
+								<span class="type-pill" data-type-pill="1">🚗 Auto</span>
+								<span class="tag" data-company-line="1">Ararat Insurance · ★ 4.7</span>
+							</div>
+						</div>
+					</div>
 
-                    <div class="card">
-                        <div class="card-label" data-i18n="claims.new.documentsToInclude">Documents to Include</div>
-                        <div class="doc-row">
-                            <span class="icon-dot yes">✓</span>
-                            <span class="doc-l"
-                                  data-i18n="claims.new.checklist.policeReport">Police or incident report</span>
-                        </div>
-                        <div class="doc-row">
-                            <span class="icon-dot yes">✓</span>
-                            <span class="doc-l" data-i18n="claims.new.checklist.photos">Photos of damage</span>
-                        </div>
-                        <div class="doc-row">
-                            <span class="icon-dot yes">✓</span>
-                            <span class="doc-l"
-                                  data-i18n="claims.new.checklist.invoice">Repair or medical invoice</span>
-                        </div>
-                        <div class="doc-row">
-                            <span class="icon-dot yes">✓</span>
-                            <span class="doc-l"
-                                  data-i18n="claims.new.checklist.idCopy">Driver's license / ID copy</span>
-                        </div>
-                        <div class="doc-row">
-                            <span class="icon-dot yes">✓</span>
-                            <span class="doc-l"
-                                  data-i18n="claims.new.checklist.witness">Witness statements (if any)</span>
-                        </div>
-                    </div>
+					<div class="card">
+						<div class="card-label" data-i18n="claims.new.documentsToInclude">Documents to Include</div>
+						<div class="doc-row">
+							<span class="icon-dot yes">✓</span>
+							<span class="doc-l"
+								  data-i18n="claims.new.checklist.policeReport">Police or incident report</span>
+						</div>
+						<div class="doc-row">
+							<span class="icon-dot yes">✓</span>
+							<span class="doc-l" data-i18n="claims.new.checklist.photos">Photos of damage</span>
+						</div>
+						<div class="doc-row">
+							<span class="icon-dot yes">✓</span>
+							<span class="doc-l"
+								  data-i18n="claims.new.checklist.invoice">Repair or medical invoice</span>
+						</div>
+						<div class="doc-row">
+							<span class="icon-dot yes">✓</span>
+							<span class="doc-l"
+								  data-i18n="claims.new.checklist.idCopy">Driver's license / ID copy</span>
+						</div>
+						<div class="doc-row">
+							<span class="icon-dot yes">✓</span>
+							<span class="doc-l"
+								  data-i18n="claims.new.checklist.witness">Witness statements (if any)</span>
+						</div>
+					</div>
 
-                </aside>
+				</aside>
 
-                <div class="claim-main">
+				<div class="claim-main">
 
-                    <div class="card">
-                        <h2 class="card-title" data-i18n="claims.new.incidentDetails">Incident Details</h2>
-                        <p class="card-sub" data-i18n="claims.new.incidentDetailsSub">Provide accurate information about
-                            the incident.</p>
+					<div class="card">
+						<h2 class="card-title" data-i18n="claims.new.incidentDetails">Incident Details</h2>
+						<p class="card-sub" data-i18n="claims.new.incidentDetailsSub">Provide accurate information about
+							the incident.</p>
 
-                        <div class="field-row">
-                            <div class="field">
-                                <label for="idate" data-i18n="claims.columns.incidentDate">Incident Date</label>
-                                <input id="idate" type="date" max="2026-09-12" value="2026-09-10" required/>
-                            </div>
-                            <div class="field">
-                                <label for="iamt"><span
-                                        data-i18n="claims.columns.estimatedAmount">Estimated Amount</span> (֏)</label>
-                                <input id="iamt" type="number" min="0" step="1" value="15000"/>
-                            </div>
-                        </div>
-                        <div class="field">
-                            <label for="iloc" data-i18n="claims.new.incidentLocation">Incident Location</label>
-                            <input id="iloc" type="text" value="Yerevan, parking lot"/>
-                        </div>
-                        <div class="field">
-                            <label for="idesc" data-i18n="claims.detail.incidentDescription">Incident
-                                Description</label>
-                            <textarea id="idesc" required>An unknown vehicle scratched the right side while parked. Repaint needed on the rear door.</textarea>
-                        </div>
-                    </div>
+						<div class="field-row">
+							<div class="field">
+								<label for="idate" data-i18n="claims.columns.incidentDate">Incident Date</label>
+								<input id="idate" type="date" max="2026-09-12" value="2026-09-10" required/>
+							</div>
+							<div class="field">
+								<label for="iamt"><span
+										data-i18n="claims.columns.estimatedAmount">Estimated Amount</span> (֏)</label>
+								<input id="iamt" type="number" min="0" step="1" value="15000"/>
+							</div>
+						</div>
+						<div class="field">
+							<label for="iloc" data-i18n="claims.new.incidentLocation">Incident Location</label>
+							<input id="iloc" type="text" value="Yerevan, parking lot"/>
+						</div>
+						<div class="field">
+							<label for="idesc" data-i18n="claims.detail.incidentDescription">Incident
+								Description</label>
+							<textarea id="idesc" required>An unknown vehicle scratched the right side while parked. Repaint needed on the rear door.</textarea>
+						</div>
+					</div>
 
-                    <div class="card">
-                        <h2 class="card-title" data-i18n="claims.new.uploadedFiles">Uploaded Files</h2>
+					<div class="card">
+						<h2 class="card-title" data-i18n="claims.new.uploadedFiles">Uploaded Files</h2>
 
-                        <!-- Already-uploaded rows get a plain click-to-remove, same one-click feel
-                                 as a not-yet-uploaded file below — no checkbox to tick. -->
-                        <h3 class="up-label" data-i18n="claims.new.currentFiles">Currently Uploaded</h3>
-                        <div class="file-row">
-                            <div class="file-thumb">🖼️</div>
-                            <div class="file-meta">
-                                <div class="file-name"><span class="file-name-base">scratch_damage_photo</span><span
-                                        class="file-name-ext">.jpg</span></div>
-                                <div class="file-sub"><span data-i18n="claims.fileType.image">Image</span> · 1.4MB</div>
-                            </div>
-                            <div class="file-actions">
-                                <button type="button" class="link-btn file-remove" data-i18n="claims.new.removeFile">
-                                    Remove
-                                </button>
-                            </div>
-                        </div>
+						<!-- Already-uploaded rows get a plain click-to-remove, same one-click feel
+								 as a not-yet-uploaded file below — no checkbox to tick. The hidden
+								 checkbox is what the live form submits (name="removeDocumentIds");
+								 js/pages/claim-edit.js ticks it and hides the row. -->
+						<h3 class="up-label" data-i18n="claims.new.currentFiles">Currently Uploaded</h3>
+						<div class="file-row">
+							<div class="file-thumb">🖼️</div>
+							<div class="file-meta">
+								<div class="file-name"><span class="file-name-base">scratch_damage_photo</span><span
+										class="file-name-ext">.jpg</span></div>
+								<div class="file-sub"><span data-i18n="claims.fileType.image">Image</span> · 1.4MB</div>
+							</div>
+							<div class="file-actions">
+								<input type="checkbox" class="existing-file-remove-input" hidden/>
+								<button type="button" class="link-btn file-remove existing-file-remove" data-i18n="claims.new.removeFile">
+									Remove
+								</button>
+							</div>
+						</div>
 
-                        <label class="dropzone" for="files">
-                            <input id="files" type="file"
-                                   accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm"
-                                   multiple hidden/>
-                            <span class="dropzone-hint" data-i18n="claims.new.dropHint">Upload files here, or click to choose</span>
-                            <span class="dropzone-formats" data-i18n="claims.new.dropFormats">Images, Documents, Audio, or Video</span>
-                        </label>
-                        <h3 class="up-label" data-i18n="claims.new.selectedFiles">Selected Files</h3>
-                        <div id="fileList"></div>
-                    </div>
+						<label class="dropzone" for="files">
+							<input id="files" type="file"
+								   accept=".jpg,.jpeg,.png,.gif,.webp,.bmp,.pdf,.docx,.xlsx,.txt,.mp3,.wav,.ogg,.mp4,.mov,.webm"
+								   multiple hidden/>
+							<span class="dropzone-hint" data-i18n="claims.new.dropHint">Upload files here, or click to choose</span>
+							<span class="dropzone-formats" data-i18n="claims.new.dropFormats">Images, Documents, Audio, or Video</span>
+						</label>
+						<h3 class="up-label" data-i18n="claims.new.selectedFiles">Selected Files</h3>
+						<!-- Built by js/pages/submit-claim.js, as on the claim form. -->
+						<div id="fileList"></div>
+						<!-- "Up to 10 files" message — counts the files already uploaded too. -->
+						<p id="fileListError" class="field-error"></p>
+					</div>
 
-                    <div class="claim-actions">
-                        <a class="btn btn-outline btn-lg" href="claim-detail.html"
-                           data-i18n="claims.new.cancel">Cancel</a>
-                        <button class="btn btn-primary btn-lg" type="submit" data-i18n="claims.new.update">Update
-                            Claim
-                        </button>
-                    </div>
+					<div class="claim-actions" id="claimActions">
+						<a class="btn btn-outline btn-lg" href="claim-detail.html"
+						   data-i18n="claims.new.cancel">Cancel</a>
+						<button class="btn btn-primary btn-lg" type="submit" data-i18n="claims.new.update">Update
+							Claim
+						</button>
+					</div>
 
-                    <!-- Removing an already-uploaded file is permanent (unlike a not-yet-uploaded
-                             pick, which can just be re-added), so submitting with one marked for
-                             removal is gated behind one more inline confirmation — shown here as a
-                             static example of that state:
-                    <div class="claim-delete-confirm">
-                        <span data-i18n="claims.new.confirmFileRemoval">The changes made cannot be undone. Update?</span>
-                        <div class="claim-delete-confirm-actions">
-                            <button type="button" class="btn btn-outline btn-sm" data-i18n="claims.new.cancel">Cancel</button>
-                            <button type="button" class="btn btn-danger btn-sm" data-i18n="claims.new.confirmAndUpdate">Yes, update</button>
-                        </div>
-                    </div>
-                    -->
+					<!-- Removing an already-uploaded file is permanent (unlike a not-yet-uploaded
+							 pick, which can just be re-added), so submitting with one marked for
+							 removal is gated behind one more inline confirmation — js/pages/claim-edit.js
+							 swaps it in for the actions row, as the live views/submit-claim.ejs does. -->
+					<div class="claim-delete-confirm" id="claimFileRemoveConfirm" hidden>
+						<span data-i18n="claims.new.confirmFileRemoval">The changes made cannot be undone. Update?</span>
+						<div class="claim-delete-confirm-actions">
+							<button type="button" class="btn btn-outline btn-sm" id="claimFileRemoveCancel" data-i18n="claims.new.cancel">Cancel</button>
+							<button type="button" class="btn btn-danger btn-sm" id="claimFileRemoveContinue" data-i18n="claims.new.confirmAndUpdate">Yes, update</button>
+						</div>
+					</div>
 
-                </div>
+				</div>
 
-            </div>
+			</div>
 
-        </form>
+		</form>
 
-        <!-- Delete belongs to the claim that already exists, not the form being filled in
-                 above — a separate, quieter row below the primary Cancel/Update actions rather
-                 than a third button competing with them. No window.confirm(): clicking Delete
-                 swaps the button for the inline "are you sure" bar in place. -->
-        <div class="claim-danger-zone">
-            <button type="button" class="btn btn-outline btn-danger" data-i18n="claims.detail.delete">Delete</button>
-            <!-- The confirm state, shown here as a static example rather than toggled live:
-            <div class="claim-delete-confirm">
-                <span data-i18n="claims.detail.deleteConfirm">Delete this claim? This can't be undone.</span>
-                <div class="claim-delete-confirm-actions">
-                    <button type="button" class="btn btn-outline btn-sm" data-i18n="claims.new.cancel">Cancel</button>
-                    <button type="button" class="btn btn-danger btn-sm" data-i18n="claims.detail.deleteConfirmBtn">Yes, delete</button>
-                </div>
-            </div>
-            -->
-        </div>
+		<!-- Delete belongs to the claim that already exists, not the form being filled in
+				 above — a separate, quieter row below the primary Cancel/Update actions rather
+				 than a third button competing with them. No window.confirm(): clicking Delete
+				 swaps the button for the inline "are you sure" bar in place. -->
+		<div class="claim-danger-zone">
+			<button type="button" class="btn btn-outline btn-danger" id="claimDeleteToggle" data-i18n="claims.detail.delete">Delete</button>
+			<!-- Delete swaps for this inline "are you sure" bar (no window.confirm()) — the live
+				 views/partials/claim-delete.ejs. "Yes, delete" goes to My Claims, as the live redirect does;
+				 being a sample page, nothing is actually removed. -->
+			<div class="claim-delete-confirm" id="claimDeleteConfirm" hidden>
+				<span data-i18n="claims.detail.deleteConfirm">Delete this claim? This can't be undone.</span>
+				<div class="claim-delete-confirm-actions">
+					<button type="button" class="btn btn-outline btn-sm" id="claimDeleteCancel" data-i18n="claims.new.cancel">Cancel</button>
+					<a class="btn btn-danger btn-sm" href="claims-list.html" data-i18n="claims.detail.deleteConfirmBtn">Yes, delete</a>
+				</div>
+			</div>
+		</div>
 
-    </div>
+	</div>
 </div>
 
 <div id="site-footer"></div>
@@ -215,6 +220,8 @@
 <script src="js/layout.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/sample.js"></script>
+<script src="js/pages/submit-claim.js"></script>
+<script src="js/pages/claim-edit.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

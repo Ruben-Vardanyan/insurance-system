@@ -11,6 +11,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
 <link rel="manifest" href="icons/site.webmanifest"/>
 <link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/company-detail.css"/>
+<link rel="stylesheet" href="css/pages/profile.css"/>
+<link rel="stylesheet" href="css/pages/admin-users.css"/>
 <link rel="stylesheet" href="css/pages/style-guide.css"/>
 </head>
 <body>
@@ -75,7 +78,9 @@
     <div class="page-head">
       <h1>Style Guide</h1>
       <p>The InsureNow design system: colours, typography, shape and the shared components. Every value
-         here is read from <code>css/base.css</code>, and every sample is the real component.</p>
+         here is read from <code>css/base.css</code>, and every sample is the real component — the last
+         card's review and profile-picture pieces come from their own page stylesheets. For how the
+         pages connect, see <a href="user-flows.html">User Flows</a>.</p>
     </div>
 
     <!-- ── COLOUR ──────────────────────────────────────────── -->
@@ -400,6 +405,7 @@
           <div class="kv"><span class="k">1024px</span><span class="v">Nav → burger + drawer; footer stacks</span></div>
           <div class="kv"><span class="k">1020px</span><span class="v">Two-column pages stack</span></div>
           <div class="kv"><span class="k">900px</span><span class="v">Info grid → 2 columns; field rows stack</span></div>
+          <div class="kv"><span class="k">800px</span><span class="v">My Policies / claim-policy grid → 1 column</span></div>
           <div class="kv"><span class="k">700px / 500px</span><span class="v">Card grids → 1 column; compact search</span></div>
           <div class="kv"><span class="k">480px</span><span class="v">Phone type and spacing step-down</span></div>
         </div>
@@ -442,8 +448,8 @@
         <div class="sg-group-title">Pills, tags &amp; chips</div>
         <div class="sg-row">
           <span class="type-pill">🚗 Auto</span>
-          <span class="tag">Ararat Insurance · ★ 9.2</span>
-          <span class="rating-badge">★ 9.2</span>
+          <span class="tag">Ararat Insurance · ★ 4.7</span>
+          <span class="rating-badge">★ 4.7</span>
           <a class="chip active" href="#">All Types</a>
           <a class="chip" href="#">🏥 Health</a>
         </div>
@@ -455,7 +461,15 @@
           <span class="status-pill status-rejected">Rejected</span>
           <span class="status-pill status-draft">Draft</span>
           <span class="status-pill status-expired">Expired</span>
+          <span class="status-pill status-cancelled">Cancelled</span>
         </div>
+        <div class="sg-row">
+          <span class="status-pill status-completed">Completed</span>
+          <span class="status-pill status-pending">Pending</span>
+          <span class="status-pill status-failed">Failed</span>
+          <span class="status-pill status-refunded">Refunded</span>
+        </div>
+        <p class="sg-note">Policies: active / expired / cancelled. Claims: draft / submitted / reviewing / approved / rejected. Payments: completed / pending / failed / refunded.</p>
         <div class="sg-row">
           <span class="icon-dot yes">✓</span><span>covered</span>
           <span class="icon-dot no">✕</span><span>not covered</span>
@@ -494,6 +508,158 @@
             <div class="kv total"><span class="k">Paying today</span><span class="v">45,000 AMD</span></div>
           </div>
           <p class="form-error" role="alert" style="margin-top:18px">Form-level error message.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FEEDBACK, LINKS & ACCOUNT ───────────────────────── -->
+    <div class="card">
+      <h2 class="card-title">Feedback, Links &amp; Account</h2>
+      <p class="card-sub">How the interface answers an action, links inside a line of text, and the account's own avatar.</p>
+
+      <div class="sg-cols">
+        <div>
+          <div class="sg-group-title">Links in a line</div>
+          <div class="sg-row">
+            <span class="pc-company"><a class="company-link" href="company-detail.html">Ararat Insurance · ★ 4.7</a></span>
+            <a class="tag tag-link" href="company-detail.html">Cascade Life · ★ 4.3</a>
+          </div>
+          <p class="sg-note"><code>.company-link</code> keeps the line's own colour, accent on hover; <code>.tag-link</code> is a tag that links (accent border on hover). Every "Company · ★" line is one.</p>
+        </div>
+        <div>
+          <div class="sg-group-title">Avatars</div>
+          <div class="sg-row">
+            <button type="button" class="avatar" aria-label="Initial avatar">R</button>
+            <button type="button" class="avatar has-photo" aria-label="Avatar with a picture"><img src="avatars/ruben.webp" alt="" width="40" height="40"></button>
+            <span class="co-rv-avatar" aria-hidden="true">N</span>
+            <span class="co-rv-avatar has-photo" aria-hidden="true"><img src="avatars/mari.webp" alt="" width="36" height="36"></span>
+            <span class="admin-user-avatar" aria-hidden="true">T</span>
+          </div>
+          <p class="sg-note">The initial on accent, or the picture once one is uploaded (<code>.has-photo</code>) — nav 40px, reviews 36px, admin list 32px.</p>
+        </div>
+      </div>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Toast</div>
+        <div class="compare-toast show sg-toast">You can compare up to 3 policies at a time.</div>
+        <p class="sg-note">Bottom-centre, 3 seconds, never blocks the page — the site's only pop-up message (no <code>alert()</code>).</p>
+      </div>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Inline confirmation · instead of a confirm() dialog</div>
+        <div class="claim-delete-confirm sg-confirm">
+          <span>Delete this claim? This can't be undone.</span>
+          <div class="claim-delete-confirm-actions">
+            <button type="button" class="btn btn-outline btn-sm">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm">Yes, delete</button>
+          </div>
+        </div>
+        <p class="sg-note">The Delete / Cancel Policy button swaps for this bar in place; the safe choice comes first.</p>
+      </div>
+
+      <div class="sg-group">
+        <div class="sg-group-title">Notification rows · unread and read</div>
+        <div class="sg-box">
+          <div class="nt-row">
+            <span class="nt-dot"></span>
+            <div class="nt-body">
+              <div class="nt-msg">Your "Auto Premium" claim has been approved.</div>
+              <div class="nt-when">September 16, 2026</div>
+            </div>
+            <span class="nt-read-form"><button type="button" class="nt-read-btn">Mark as read</button></span>
+          </div>
+          <div class="nt-row is-read">
+            <span class="nt-dot"></span>
+            <div class="nt-body">
+              <div class="nt-msg">Your "Family Health" claim is under review.</div>
+              <div class="nt-when">September 6, 2026</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REVIEWS & PROFILE PICTURE ───────────────────────── -->
+    <div class="card">
+      <h2 class="card-title">Reviews &amp; Profile Picture</h2>
+      <p class="card-sub">Task 15 and 16 components — styled in <code>css/pages/company-detail.css</code> and
+        <code>css/pages/profile.css</code>, shown here with those files.</p>
+
+      <div class="sg-cols">
+        <div>
+          <div class="sg-group-title">Rating summary</div>
+          <div class="card co-rv-summary sg-flat">
+            <div class="co-rv-score">
+              <div class="co-rv-big">4.3</div>
+              <div class="co-rv-meter" role="img" aria-label="4.3 out of 5">
+                <span class="co-rv-meter-base" aria-hidden="true">★★★★★</span>
+                <span class="co-rv-meter-fill" aria-hidden="true" style="width: 86%">★★★★★</span>
+              </div>
+              <div class="co-rv-total">Reviews: 3</div>
+            </div>
+            <div class="co-rv-bars">
+              <div class="co-rv-bar-row"><span class="co-rv-bar-label">5</span><span class="co-rv-bar"><span class="co-rv-bar-fill" style="width: 33.3%"></span></span></div>
+              <div class="co-rv-bar-row"><span class="co-rv-bar-label">4</span><span class="co-rv-bar"><span class="co-rv-bar-fill" style="width: 66.7%"></span></span></div>
+              <div class="co-rv-bar-row"><span class="co-rv-bar-label">3</span><span class="co-rv-bar"><span class="co-rv-bar-fill" style="width: 0%"></span></span></div>
+              <div class="co-rv-bar-row"><span class="co-rv-bar-label">2</span><span class="co-rv-bar"><span class="co-rv-bar-fill" style="width: 0%"></span></span></div>
+              <div class="co-rv-bar-row"><span class="co-rv-bar-label">1</span><span class="co-rv-bar"><span class="co-rv-bar-fill" style="width: 0%"></span></span></div>
+            </div>
+          </div>
+          <p class="sg-note">The average (0–5, one decimal), the stars filled to that exact fraction, and one bar per star level.</p>
+        </div>
+        <div>
+          <div class="sg-group-title">A review · stars 17px</div>
+          <article class="co-rv-item">
+            <div class="co-rv-author-row">
+              <span class="co-rv-avatar has-photo" aria-hidden="true"><img src="avatars/mari.webp" alt="" width="36" height="36"></span>
+              <span class="co-rv-author">Mari A.</span>
+            </div>
+            <div class="co-rv-meta">
+              <span class="rv-stars" role="img" aria-label="4 out of 5"><span class="rv-stars-on">★★★★</span><span class="rv-stars-off">★</span></span>
+              <span class="co-rv-date">February 10, 2024</span>
+            </div>
+            <p class="co-rv-comment">Got my life insurance set up in one day.</p>
+          </article>
+
+          <div class="sg-group">
+            <div class="sg-group-title">Star picker · radios styled as rating buttons</div>
+            <div class="co-rv-stars">
+              <label class="co-rv-star"><input type="radio" name="sgStars" value="1" aria-label="1 out of 5"/><span>★ 1</span></label>
+              <label class="co-rv-star"><input type="radio" name="sgStars" value="2" aria-label="2 out of 5"/><span>★ 2</span></label>
+              <label class="co-rv-star"><input type="radio" name="sgStars" value="3" aria-label="3 out of 5"/><span>★ 3</span></label>
+              <label class="co-rv-star"><input type="radio" name="sgStars" value="4" checked aria-label="4 out of 5"/><span>★ 4</span></label>
+              <label class="co-rv-star"><input type="radio" name="sgStars" value="5" aria-label="5 out of 5"/><span>★ 5</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sg-cols sg-group">
+        <div>
+          <div class="sg-group-title">Profile picture · 104px, edit badge</div>
+          <div class="sg-row">
+            <div class="prof-avatar-wrap">
+              <span class="prof-avatar has-photo"><img src="avatars/ruben.webp" alt="" width="104" height="104"></span>
+              <span class="prof-avatar-edit" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+            </div>
+            <div class="prof-avatar-wrap">
+              <span class="prof-avatar"><span>R</span></span>
+              <span class="prof-avatar-edit" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+            </div>
+          </div>
+          <p class="sg-note">With a picture the badge opens Change / Remove; without one it opens the file picker.</p>
+        </div>
+        <div>
+          <div class="sg-group-title">Modal · picture, title, one line, buttons</div>
+          <div class="prof-modal sg-modal">
+            <div class="prof-modal-avatar prof-modal-avatar-sm has-photo"><img src="avatars/ruben.webp" alt="" width="88" height="88"></div>
+            <h2 class="prof-modal-title">Remove your profile picture?</h2>
+            <p class="prof-modal-text">Your initial will be shown instead.</p>
+            <div class="prof-modal-actions">
+              <button class="btn btn-outline" type="button">Cancel</button>
+              <button class="btn btn-danger" type="button">Yes, remove</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>

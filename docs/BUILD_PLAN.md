@@ -101,7 +101,8 @@ Set up the Express project skeleton.
 
 - npm init, install: express, ejs, mysql2, express-session, bcrypt, multer,
   express-validator, dotenv, helmet, csurf, cookie-parser, express-rate-limit.
-  Dev: nodemon.
+  Dev: nodemon (later replaced by Node's built-in `node --watch` — see the dependency
+  audit in docs/SECURITY.md §14).
 - Create this structure:
     server.js
     config/db.js
@@ -1962,6 +1963,279 @@ its real destination.
   existing wireframe file plus the inline Terms links in payment.html and
   register.html.
 ```
+
+---
+
+## Task 15 — Company ratings from customer reviews (TRANSACTION)
+
+```
+insurance_company.rating was a number an admin typed in (seeded 9.2 / 8.8 / 8.5 / 8.1 /
+7.9) — nothing in the system produced it. Make it come from the data: customers who have
+bought from a company rate it, and the rating is the average of those reviews, kept in
+sync inside a transaction.
+
+- Schema (docs/db/insurance_db.sql, explicit change): new table company_review
+  (company_id, user_id, stars 1–5, comment, is_hidden, created_at, updated_at),
+  UNIQUE (company_id, user_id); insurance_company gains rating_count. rating moves from
+  the admin-typed 0–10 scale (DECIMAL(3,1)) to the 5-star scale reviews use
+  (DECIMAL(2,1), CONSTRAINT chk_company_rating CHECK 0–5) and becomes a cache:
+  ROUND(AVG(stars), 1) over visible reviews, NULL when there are none. Existing
+  databases: docs/db/migrations/task15_company_review.sql.
+- Seed: the five companies no longer carry a rating. Ten reviews, each from a seeded
+  customer who really bought from that company, then one UPDATE computes the cache:
+  Ararat 4.7 (3), Cascade 4.3 (3), Shield 4.0 (1), VitaSecure 3.5 (2), ProGuard 3.0 (1).
+- utils/companyRating.js: lockCompany(), recomputeCompanyRating(), canReviewCompany().
+- controllers/reviewController.js: POST /companies/:id/review (create or edit),
+  POST /companies/:id/review/delete, POST /admin/reviews/:id/visibility (hide/unhide).
+  Each one is lock company -> write review -> recompute cache -> commit.
+  docs/TRANSACTIONS.md §15.
+- Company page (views/company-detail.ejs): review count beside "Active policies", and a
+  Customer Reviews section, Google Play style:
+    - rating summary: the big average (4.3), stars filled to it, "Reviews: N", and one
+      bar per star value 5 -> 1 (hidden, replaced by "No reviews yet.", with no reviews);
+    - the viewer's card: guest -> log in; admin -> link to moderation; never bought from
+      this company -> explanation; customer -> 5-star radio picker + optional comment, or,
+      once reviewed, their review read-only with Edit Review (reveals the prefilled form,
+      with Cancel) and Delete Review;
+    - the list: written reviews only, excluding the viewer's own (it's in their card) —
+      initial avatar, first name + last initial, stars, date, comment.
+- Browse: the minimum-rating filter becomes ★ 3+ / 4+ / 4.5+ (was 7+ / 8+ / 9+).
+- My Policies / dashboard: the "Company · ★ rating" tag on a policy card links to the
+  company page.
+- Admin: the rating input on the company edit page becomes read-only ("★ 4.3 · Reviews:
+  3") and is no longer accepted by updateCompany; a reviews table below the form hides or
+  unhides each review; the companies list gains a Reviews column.
+- utils/format.js formatRating(): NULL -> "—", applied once in toCompanyTile(), which
+  every "★ x.x" on the site already goes through.
+- Locales: companies.reviews.*, admin.companies.reviews.*, admin.companies.ratingHint;
+  admin.companies.errors.invalidRating removed.
+- Live app only. docs/wireframes/ and docs/frontend/ are mirrored in a follow-up session.
+```
+
+Decisions:
+
+- **D43 — Rate companies, not policies.** Simplest model that gives the number a real
+  source. The policy cards keep showing their company's rating.
+- **D44 — Only the company's customers can review it.** Any purchased_policy of that
+  company counts, whatever its status: an expired or cancelled policy still made them a
+  customer. Checked in SQL inside the write transaction, not only by hiding the form.
+- **D45 — The rating is on the same 0–5 scale customers rate on.** Plain average of the
+  stars, one decimal (`ROUND(AVG(stars), 1)`), shown with the review count beside it so
+  "★ 5.0" from a single review reads as one review. First built as 0–10 (`AVG * 2`) to
+  keep the old admin-typed scale, then switched: the number and the stars under it
+  disagreed (9.0 next to 4½ stars), and "the rating is the average of the stars" is the
+  one-sentence explanation. The ~15 places that print a rating didn't change — they all
+  read the one column; only the browse filter's thresholds did.
+- **D46 — rating is a cache, refreshed in the same transaction as the review.** See
+  TRANSACTIONS.md §15 for why the company row is locked first.
+- **D47 — One review per customer per company, editable and deletable.** UNIQUE key +
+  INSERT … ON DUPLICATE KEY UPDATE. Deleting is a real DELETE: unlike a claim, a review
+  has no audit trail to keep.
+- **D48 — Admins moderate, they don't rate.** Hiding keeps the row (its author still sees
+  it, marked hidden) but drops it from the public list and from the average. Admins can't
+  write reviews, and can no longer type a rating.
+
+---
+
+## Task 16 — Profile pictures
+
+```
+A customer can upload, change and remove a profile picture. It replaces the first-name
+initial in the nav avatar, on the profile page, and next to their reviews on company pages
+(guests see it there too, so pictures are public).
+
+- Schema (docs/db/insurance_db.sql, explicit change): `user`.avatar_path VARCHAR(500)
+  NULL and `user`.avatar_uploaded_at TIMESTAMP NULL DEFAULT NULL — both NULL = no picture,
+  kept in step by CHECK chk_user_avatar. Migrations: docs/db/migrations/task16_user_avatar.sql,
+  then task16b_avatar_folders.sql (D53).
+- utils/avatar.js: every upload is checked by its real bytes (utils/fileSignature.js:
+  JPG, PNG, GIF, WebP — not BMP, which sharp can't decode), then re-encoded with `sharp`
+  (new dependency): EXIF-rotated, cropped to a 256×256 square, written as WebP. Re-encoding
+  drops all metadata, including a phone photo's GPS location.
+- Files: storage/uploads/avatars/<user id>/<uuid>.webp, outside public/; avatar_path
+  stores it relative to storage/uploads/ (avatars/<user id>/<uuid>.webp). The version is
+  UNIX_TIMESTAMP(avatar_uploaded_at), computed by the database, and is the ?v= on every
+  URL — a new picture is a new file and a new URL.
+- controllers/avatarController.js + middleware/uploadAvatar.js:
+    POST /profile/avatar          upload/replace (multipart, CSRF in the query string)
+    POST /profile/avatar/delete   remove
+    GET  /users/:id/avatar        public; cached for good on the versioned URL
+  Upload is a transaction: set the new path and stamp the row, read the version, write the
+  processed file, commit (docs/TRANSACTIONS.md §16). A rejected file (wrong type, over 2 MB, none
+  chosen) re-renders the profile page with a message, not an error page.
+- Session: login stores avatarVersion; upload/remove update it, so the nav changes at once.
+- Profile page hero, minimal: the picture with one edit badge on its corner, nothing else.
+  With a picture the badge opens a small menu — Change picture / Remove picture — built on
+  a native <details> (so it works without JS; profile.js adds closing on an outside click
+  or Escape) and styled like the nav's account menu. Without a picture the menu would hold
+  one item, so the badge opens the file picker directly. Both decisions are modals — a
+  native <dialog> opened with showModal() (dimmed backdrop, focus kept inside, closes on
+  Escape or a backdrop click). Both share one layout — picture, title, one line of
+  explanation, buttons: picking a file opens "New profile picture — It will show on your
+  profile and next to your reviews." with a large preview and Cancel / Save picture (the
+  page's own picture doesn't change until saved); Remove opens a smaller copy of the current
+  picture with "Remove your profile picture? — Your initial will be shown instead." and
+  Cancel / Yes, remove, focus on Cancel. Buttons use the site's focus ring (red on the
+  destructive one); at ≤ 400px they stack, the main action on top. Not window.confirm(). Without
+  JS (or <dialog> support), Save shows under the contact line and Remove removes directly.
+  On phones (≤ 620px) the hero stacks and centres, and email and phone go on separate
+  lines so a number never breaks mid-way. The "Member since" line and the size/format
+  hint were removed from the hero at the same time (requested).
+- Also shown in: the nav avatar, next to the person's reviews on company pages, and in
+  front of each name on /admin/users (initial when there's no picture).
+- Locales: profile.avatar.* (am/en/ru); profile.memberSince removed.
+```
+
+Decisions:
+
+- **D49 — Pictures are public.** They appear next to reviews, which guests read, so
+  `GET /users/:id/avatar` needs no login (like company logos). That is exactly why D50
+  matters.
+- **D50 — Never store an upload as sent.** Re-encoding with `sharp` is the only reliable
+  way to strip metadata, and a public picture must not publish where it was taken. It also
+  makes every stored picture small (a 256×256 WebP is a few KB) and the same shape.
+- **D51 — The version comes from the database, not JavaScript.** Reading the TIMESTAMP back
+  as `UNIX_TIMESTAMP()` can't drift with a time zone or a DST change between writing the
+  file name and later rebuilding it.
+- **D52 — A new picture is a new file.** The old one stays on disk until the row has
+  committed to the new one, so a failed upload can never leave the row pointing at a
+  missing or half-written file; the old file is deleted only after the commit.
+- **D53 — One folder per user, and the path is stored (Task 16b).** Originally the row held
+  only the timestamp and the file name was rebuilt from it (`<user id>-<version>.webp`).
+  Changed to a folder per user like claim documents, `avatars/<user id>/<uuid>.webp`, with
+  that path (relative to `storage/uploads/`) in `avatar_path`, so the database says where
+  the file is and a user's pictures sit in one folder. `avatar_uploaded_at` (renamed from
+  `avatar_updated_at`) stays as the URL's
+  version, so URLs, the session's `avatarVersion` and every view are unchanged. The
+  migration points avatar_path at existing flat files instead of moving them; they move to
+  the new layout on their next upload.
+
+## Task 17 — Stored instalment plan, numbered payments
+
+```
+Schema only on the read side — no view, CSS, JS or locale changes; every page renders
+byte-for-byte as before (verified by diffing rendered HTML before/after).
+
+- Schema (docs/db/insurance_db.sql, explicit change; migration
+  docs/db/migrations/task17_instalment_tracking.sql):
+    purchased_policy.instalment_count SMALLINT UNSIGNED NOT NULL
+    purchased_policy.instalment_amount DECIMAL(10,2) NOT NULL
+      CHECK chk_pp_instalments: count >= 1, amount > 0,
+                                calculated_price = instalment_amount * instalment_count
+    payment.instalment_no SMALLINT UNSIGNED NOT NULL, CHECK chk_payment_instalment_no (>= 1)
+    payment.paid_instalment_no  generated PERSISTENT: IF(status_id = 5, instalment_no, NULL)
+      UNIQUE uq_payment_instalment (purchased_policy_id, paid_instalment_no)
+- Checkout stores period.count / period.amount (1 x total for Travel and 'once') and writes
+  the first payment as instalment 1. Paying an instalment writes completed count + 1.
+- instalmentPlan() and buildReceipt() read the stored plan instead of dividing
+  calculated_price by the first payment's amount.
+```
+
+Decisions:
+
+- **D54 — Store the plan, and let a CHECK hold it together.** The count and amount were
+  known exactly at checkout but were re-derived on every read from the first payment. They
+  are now snapshotted like `discount_percent` and `payment_frequency`. Storing three figures
+  that depend on each other is only safe because `chk_pp_instalments` makes the database
+  refuse any row where they disagree.
+- **D55 — "Paid at most once" is a database rule.** The lock and due-date token in
+  `submitInstalment` stay, but the UNIQUE on the generated `paid_instalment_no` is what
+  guarantees it. Uniqueness covers completed payments only, since MySQL/MariaDB have no
+  partial index: a failed or refunded attempt keeps its number and the retry reuses it.
+  Status id 5 is hardcoded the same way `chk_claim_complete` hardcodes 12.
+- **D56 — `instalment_no >= 1` is checked explicitly.** XAMPP's MariaDB runs without
+  `STRICT_TRANS_TABLES`, so an INSERT that leaves a NOT NULL column out stores 0 with only a
+  warning. The CHECK turns that into an error.
+
+## Task 18 — Risk multipliers stored with each purchase
+
+```
+Data only: no table changes, no UI changes (rendered HTML diffed before/after).
+
+- Checkout writes rating_inputs as the chosen options plus `factors`, the multiplier each
+  was priced at, taken from calculatePremium()'s own `risk` steps:
+    {"ageBand":"46-60","chronic":true,"factors":{"ageBand":1.56,"chronic":1.35}}
+  quote.ratingInputs stays options-only (it also becomes the checkout's hidden fields).
+- Migration docs/db/migrations/task18_rating_factors.sql backfills existing rows with
+  the current RISK_FACTORS (every existing purchase was priced with them — checked).
+  Rows that already have factors are skipped.
+```
+
+Decisions:
+
+- **D57 — Each purchase explains its own price.** The rates stay in shared/pricing.js
+  (the browser and the server run that one file), but the multiplier actually used is
+  snapshotted, like discount_percent. If a rate changes later, an old row still shows
+  `base × term × factors`. Verified by rebuilding all 25 dev-database prices from stored
+  columns alone. The base price itself was still read live from `policy`; Task 19 closes
+  that.
+
+## Task 19 — Base price stored with each purchase
+
+```
+- Schema (docs/db/insurance_db.sql, explicit change; migration
+  docs/db/migrations/task19_purchase_base_price.sql):
+    purchased_policy.base_price DECIMAL(10,2) NOT NULL, CHECK chk_pp_base_price (> 0)
+- Checkout writes the base figure calculatePremium() started from (its `base` step).
+- The migration backfills from policy.base_price, valid because no base price had been
+  edited since any existing purchase (every one repriced exactly before it ran).
+```
+
+Decisions:
+
+- **D58 — A purchase explains its price from its own row.** With base_price, factors,
+  the plan (instalment_count, payment_frequency), the discount and the dates all on
+  purchased_policy, calculated_price can be rebuilt without reading `policy` or
+  shared/pricing.js. Verified on every dev-database purchase. Simulating an admin doubling
+  a policy's base price leaves its existing purchases unchanged.
+
+## Task 20 — Migration tracking, pinned status ids
+
+```
+- New table schema_migrations (version PK, applied_at). insurance_db.sql creates it with
+  every migration already recorded. docs/db/migrations/task20_schema_migrations.sql
+  bootstraps an older database (one-time, by hand).
+- npm run db:migrate (scripts/db-migrate.js): applies pending migration files in numeric
+  order on the .env database, recording each only after it succeeds; stops at the first
+  failure without recording it. `-- --list` shows applied/pending.
+- The status/status_type INSERTs in insurance_db.sql now write their ids out. On startup,
+  server.js runs utils/statusIds.js's assertPinnedStatusIds() (payment 'completed' = 5,
+  claim 'draft' = 12) and refuses to start if the database disagrees.
+- Rule from here on: a schema change = edit insurance_db.sql + add a migration file + add
+  its name to the schema_migrations INSERT in insurance_db.sql.
+```
+
+Decisions:
+
+- **D59 — The database records its own migration history.** Migrations 16b to 19 have to
+  run in order, and nothing showed which ones a database had. A table plus a runner makes
+  that visible and makes re-running safe. A partly failed file can't be rolled back
+  (MySQL/MariaDB commit DDL immediately), so the runner stops there and leaves it
+  unrecorded for a manual fix.
+- **D60 — Literal status ids are pinned, then checked.** Two constraints compare against
+  status ids (a CHECK can't look one up by name). Writing the ids into the seed INSERT fixes
+  them for fresh installs, and the startup check catches an existing database where they
+  differ, before any constraint silently means the wrong status.
+
+## Task 21 — Prices rounded to the whole dram
+
+```
+shared/pricing.js (and docs/frontend/js/pricing.js): round10 -> roundDram. The instalment
+(or Travel's single payment) is rounded to the nearest 1 ֏ instead of the nearest 10 ֏;
+the term total is still instalment x count. Formula note in all three locales and the two
+policy-detail wireframes updated. Seed purchase #10 (Travel, 92 days) is 197,143, was
+197,140. Purchases already stored keep the price they were sold at.
+```
+
+Decisions:
+
+- **D61 — Round to 1 ֏, not 10 ֏.** Rounding each instalment to 10 ֏ moved it by up to 5 ֏,
+  and over a 240-payment term that showed as a total up to 1,200 ֏ off a hand calculation
+  (75,000 × 240 × 2.57 × 1.5 = 69,390,000, shown as 69,391,200). Removing rounding outright
+  isn't possible: a total doesn't always divide evenly by the payment count, and
+  chk_pp_instalments needs instalment × count to equal the total exactly. Whole dram is
+  the smallest unit actually charged, so this removes the rounding a customer can notice.
+  Supersedes the "nearest 10 AMD" rule in Tasks 6 and 6.8 above.
 
 ---
 

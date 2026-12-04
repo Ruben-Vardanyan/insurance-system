@@ -67,7 +67,8 @@ const BASE_FROM = `
 const BASE_SELECT = `
     SELECT pp.id, pp.reference, pp.start_date, pp.end_date, pp.next_payment_date,
            pp.cancelled_at,
-           pp.calculated_price, pp.payment_frequency, pp.discount_percent, pp.discount_amount,
+           pp.calculated_price, pp.instalment_count, pp.instalment_amount,
+           pp.payment_frequency, pp.discount_percent, pp.discount_amount,
            pp.rating_inputs, pp.billing_details, pp.purchased_at,
            s.name AS status_name,
            p.id AS policy_id, p.policy_type_id, p.title_am, p.title_en, p.title_ru,

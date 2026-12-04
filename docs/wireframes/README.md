@@ -7,12 +7,13 @@ all top-nav, footer and cross-page links are wired.
 
 ```
 index.html            ← Home
-*.html                ← 30 other pages, flat (no subfolder — simpler paths)
+*.html                ← 56 other pages, flat (no subfolder — simpler paths)
 css/base.css          ← Design tokens + every shared component
 css/pages/*.css       ← Page-specific layout only (none for pages built purely from base.css)
 js/main.js            ← Menus, chips, toggles, password show/hide, custom selects
 js/pages/*.js         ← One stub per page with TODOs for the real logic
 logos/                ← One SVG logo per company (the same files docs/frontend uses)
+avatars/              ← Sample profile pictures (256×256 WebP, like the app stores them)
 ```
 
 Shared components (nav, footer, buttons, cards, badges, forms, key-value rows, info
@@ -220,3 +221,103 @@ different is listed at the end — on purpose.
 - **Demo states are kept:** the "Compare 2/3" badge, one "✓ Added" card on browse, the "Administration" link in customer R's menu, avatar "R" on the admin pages, — compare's notice banner and "Reference — other states" blocks were later removed (their states now live in `compare-two.html` / `compare-empty.html`), along with the wireframe-only `.cmp-ref-label`/`.cmp-ref` rules.
 - **No i18n** (no `html.i18n-pending` rule, English only); file names stay `company-detail.html` / `policy-detail.html`.
 - Static-demo affordances: login/register/checkout forms keep an `action` so the click-through works. `policy-detail.html` is fully static (no calculator script, no `#calcStrings` block).
+
+### Task 15 — company ratings from customer reviews
+
+The rating is no longer a number an admin types in: it is the average of customers' 1–5 star
+reviews, on the same 0–5 scale (see `docs/BUILD_PLAN.md` Task 15, decisions D43–D48). This
+set was brought in line with the live app, and the company page got one file per review
+state — same convention as `claim-detail-*.html` and `compare-*.html`.
+
+**The review states** — all Cascade Life, with the seeded reviews (Mari 5★, Aram 4★, Narine
+4★ without a comment), comments in English like the rest of this set:
+
+| File | Who's looking | Rating | The review card |
+|---|---|---|---|
+| `company-detail.html` | guest | 4.3 (3) | "Bought a policy from this company? Log in to rate it." + Log In |
+| `company-detail-review.html` **(new)** | customer who bought here, hasn't reviewed | 4.3 (3) | **Rate this company**: ★ 1–5 buttons, optional comment, Submit Review |
+| `company-detail-reviewed.html` **(new)** | customer who reviewed (5★) | 4.5 (4) | **Your review**, read-only: stars, date, comment, Edit Review / Delete Review |
+| `company-detail-review-edit.html` **(new)** | the same, after Edit Review | 4.5 (4) | **Edit your review**: the form open and prefilled, Update Review / Cancel |
+| `company-detail-review-hidden.html` **(new)** | customer whose review an admin hid | 4.3 (3) | Their review with the yellow "An administrator has hidden this review…" note — a hidden review doesn't count, so the rating is back to 4.3 |
+| `company-detail-not-eligible.html` **(new)** | customer who never bought here | 4.3 (3) | "You can rate this company once you have bought a policy from it." — no form |
+| `company-detail-no-reviews.html` **(new)** | customer who bought here, no reviews yet | ★ — | Summary replaced by "No reviews yet."; the empty form; no list |
+| `company-detail-admin.html` **(new)** | admin | 4.3 (3) | "Reviews are moderated from the admin panel." + Moderate reviews → `admin-company-edit.html#reviews` |
+
+Every state has, under Policies, a **Customer Reviews** section: the Google-Play-style summary
+(big average, stars filled to it, "Reviews: N", one bar per star value 5 → 1), the card
+above, and the list of **written** reviews only (avatar initial, first name + last initial,
+stars, date, comment). Stars-only reviews count in the summary but aren't listed, and the
+viewer's own review is in their card, never in the list. The hero reads "Active policies: 3 ·
+Reviews: N", the count linking to `#reviews`.
+
+**Click-through:** the review forms are static GETs that open the next state — Submit Review
+and Update Review open `company-detail-reviewed.html`, Delete Review opens
+`company-detail-review.html`. Edit Review / Cancel toggle in place (`js/pages/company-detail.js`),
+as on the live page. The live page also saves and deletes **without a reload** (fetch, then
+swapping the rating badge, the cards' rating line and the reviews section); a static set has
+no server to send to, so that part is not mirrored.
+
+| Area | Change |
+|---|---|
+| **Ratings everywhere** | 0–10 → 0–5, the seeded averages: Ararat 9.2 → **4.7**, Cascade 8.8 → **4.3**, Shield 8.5 → **4.0**, VitaSecure 8.1 → **3.5**, ProGuard 7.9 → **3.0** (badges, cards, owned-policy tags, compare, checkout, claims, admin, style guide). The company order is unchanged. |
+| `policy-browse.html` | Rating filter **★ 3+ / 4+ / 4.5+** (was 7+ / 8+ / 9+). |
+| **Company links** | Every "Company · ★ rating" (policy cards, policy detail, compare, checkout, confirmation, purchased policy, claim pages, owned-policy tags) links to the company page: guests to `company-detail.html`, a customer to `company-detail-reviewed.html`, an admin to `company-detail-admin.html`. On checkout, instalment payment and the claim form it opens in a **new tab** so the form in progress isn't lost. Not on the claim picker (`claim-select-policy.html`) — its whole card is already a link. |
+| `admin-company-edit.html` | Rating is **read-only** ("★ 4.7 · Reviews: 3", with the hint that it's calculated) and no longer submitted. New **Customer Reviews** moderation table: customer + email, stars, comment, date, Visible / Hidden, Hide / Unhide. One hidden row is included so both buttons show; it doesn't count, so the rating stays 4.7 from 3. |
+| `admin-companies.html` | New **Reviews** column (the count). |
+| `claim-detail*.html`, `purchased-policy.html` | Edit / Delete and Claims / New Claim are the **review buttons' size**: `.btn-sm`, default corners and weight, no pill or shadow, a step smaller again ≤ 620px. |
+| `css/base.css` | `+ .tag-link` (a `.tag` that is a link: accent border on hover) and `+ .company-link` (a text line that is a link: inherits its colour, accent on hover). Nothing existing changed. |
+| `css/pages/company-detail.css`, `admin-company-edit.css` | Replaced by the app's versions (they were identical to the app's before Task 15): the reviews section, summary, star picker, list, and the moderation table. |
+| `css/pages/claim-detail.css`, `purchased-policy.css` | The button changes above. |
+
+### Task 16 — profile pictures
+
+A customer can upload, change and remove a profile picture (`docs/BUILD_PLAN.md` Task 16).
+It replaces the initial in the nav avatar, on the profile page, next to their reviews, and in
+front of their name on the admin users list. The sample pictures live in `avatars/`
+(generated illustrations, 256×256 WebP — the size and format the app re-encodes every upload
+to).
+
+**The profile states** — one file per state, same convention as `company-detail-*.html`:
+
+| File | State |
+|---|---|
+| `profile.html` | No picture: the initial "R" with the edit badge — the badge opens the file picker directly (a menu would hold one item). |
+| `profile-picture.html` **(new)** | With a picture (also in the nav avatar). The badge's menu is closed. |
+| `profile-picture-menu.html` **(new)** | The badge menu open: **Change picture** / **Remove picture** (a native `<details>`, styled like the nav's account menu). |
+| `profile-picture-preview.html` **(new)** | After picking a file: the **New profile picture** modal — large preview, "It will show on your profile and next to your reviews.", Cancel / Save picture. The page's own picture is unchanged until saved. |
+| `profile-picture-remove.html` **(new)** | After Remove picture: the modal with a smaller copy of the current picture (the question leads, not the picture), **Remove your profile picture?**, "Your initial will be shown instead." and Cancel / Yes, remove (focus on Cancel). |
+| `profile-picture-error.html` **(new)** | A rejected upload: "That picture is larger than 2 MB." under the contact line, in red. |
+
+The modals are native `<dialog>`s opened with `showModal()` — one shared layout (picture,
+title, one line of explanation, buttons), the site's focus ring on the buttons (red on the
+destructive one), buttons stacked with the main action on top at ≤ 400px — dimmed backdrop,
+focus kept inside, Escape or a backdrop click closes them, and the page behind doesn't scroll (body, never
+html — see `CLAUDE.md`). On the two modal state pages, `js/pages/profile.js` opens the marked
+dialog on load (`data-open-on-load`, wireframe only). **Click-through:** picking a real file on
+`profile.html` opens the preview modal with it; Save picture opens `profile-picture.html`; Yes,
+remove opens `profile.html`. Without JS, a `<noscript>` Save shows under the contact line, as in
+the app. Phones: the hero stacks and centres, email and phone on separate lines.
+
+| Area | Change |
+|---|---|
+| `profile.html` hero | Rebuilt to match the app: picture + edit badge, name, contact line (no "Member since" — removed in the app too). |
+| `company-detail*.html` | Mari's review shows her picture instead of "M" (the has-photo avatar variant). |
+| `admin-users.html` | Picture or initial in front of each name, inside the Name column (Narine has a picture). |
+| `css/base.css` | `+ .avatar.has-photo` (the nav avatar holding a picture). Nothing existing changed. |
+| `css/pages/profile.css` | The app's version (hero, badge menu, modals, scroll lock). It differs only where this static page has no `<form>` around the password fields. Includes the fix for the upload error showing grey: `.prof-hero p` outranked `.field-error`, in the app too. |
+| `css/pages/company-detail.css`, `admin-users.css` | The app's versions (picture avatars; review stars 17px). |
+| `js/pages/profile.js` | Mirrors the app's script minus the server, plus opening a state page's modal on load. |
+
+### Policy browse — filters opened on a narrow screen
+
+| File | State |
+|---|---|
+| `policy-browse-filters-open.html` **(new)** | `policy-browse.html` with the filter panel **opened** — what tapping "Filters" does below 1020px, where the panel otherwise starts collapsed behind that toggle. The toggle carries `aria-expanded="true"` (chevron flipped) and the panel the `.open` class `js/pages/policy-browse.js` adds. Above 1020px it looks the same as `policy-browse.html` (the filters are always shown there); the toggle still closes and reopens it. |
+
+### User flows and the style guide
+
+| File | What |
+|---|---|
+| `user-flows.html` **(new)** + `css/pages/user-flows.css` | The six main user flows as colour-coded charts, one card each: buying and paying for a policy, comparing policies, leaving a review on a company page, submitting a claim with documents, following the status of claims (with the claim status lifecycle), and notifications. Every page box links to its wireframe, so the page doubles as a map of the set; each arrow is labelled with what the user does. Built from HTML + CSS (no chart library) so it opens from `file://` and imports into Figma as plain layers; on a phone each chart scrolls sideways inside its card. The same flows, step by step, are in `docs/frontend/USER_FLOWS.md`. |
+| `style-guide.html` | Brought up to date: the 800px breakpoint; the cancelled and payment status pills (completed / pending / failed / refunded); a **Feedback, Links & Account** card (`.company-link` / `.tag-link`, avatars with and without a picture, the toast, the inline confirmation bar, unread and read notification rows); and a **Reviews & Profile Picture** card (rating summary, a review with its 17px stars, the star picker, the profile picture with its edit badge, the modal). The last card loads `company-detail.css`, `profile.css` and `admin-users.css`, where those components are styled. |
+

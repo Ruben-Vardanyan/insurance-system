@@ -69,7 +69,7 @@
                           <%= policy.company.initial %>
                         <% } %>
                       </div>
-                      <div class="cp-company"><%= policy.company.name %><br/>★ <%= policy.company.rating %></div>
+                      <div class="cp-company"><a class="company-link" href="/companies/<%= policy.company.id %>"><%= policy.company.name %><br/>★ <%= policy.company.rating %></a></div>
                       <%# The only way to free a slot from this page. The "Compare +"
                           button on a policy card is the only other un-pick control, and
                           once the list is full that card may be on another page of browse

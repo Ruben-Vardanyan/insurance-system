@@ -17,18 +17,15 @@
 .pp-info .info-box { padding: 12px 14px; }
 .pp-info .k { font-size: 11px; }
 .pp-info .v { font-size: 15px; }
-.pp-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-/* .btn shares .info-box's border-radius (both var(--radius-sm)) and, for .btn-outline,
-   a similarly flat/pale fill — sitting right under the info boxes, that read as "one more
-   block in the stack" rather than something to click. Pill-shaped + a lift of its own
-   makes these unmistakably buttons without touching the shared .btn/.info-box classes
-   every other page also uses. */
-.pp-actions .btn { border-radius: 999px; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
-.pp-actions .btn-outline { border-width: 1.5px; }
-/* .btn-light's pale accent fill is close enough in lightness to .info-box's gray that a
-   shadow alone doesn't read as "different color" — an accent-colored border gives it a
-   hue of its own instead of just a lift. */
-.pp-actions .btn-light { border: 1.5px solid var(--accent); }
+.pp-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+/* Claims (N) + New Claim — the same small buttons as claim-detail's Edit / Delete and the
+   company page's review buttons: .btn-sm's size, the default corners and weight (they
+   used to be full-size pills with a shadow). line-height: normal so these <a> buttons
+   come out the same height as a <button> would. */
+.pp-actions .btn { padding: 8px 16px; font-size: 14px; line-height: normal; }
+/* .btn-light's pale accent fill is close enough in lightness to .info-box's gray, right
+   above it, that it could read as one more info box — an accent border keeps it a button. */
+.pp-actions .btn-light { border: 1px solid var(--accent); }
 
 /* Cancellation doesn't flip status_id (see the controller/utils/purchasedPolicy.js), so
    the status pill above still correctly reads "Active" through the courtesy period — this
@@ -132,7 +129,6 @@
   .pp-info .k { font-size: 10px; }
   .pp-info .v { font-size: 13px; }
   .pp-actions { margin-top: 14px; }
-  .pp-actions .btn { flex: 1 1 auto; }
 
   .pp-due { flex-direction: column; align-items: stretch; gap: 12px; padding: 16px 18px; }
   .pp-due-v { font-size: 19px; }
@@ -146,4 +142,11 @@
 
   .pp-cancel-confirm { flex-direction: column; align-items: stretch; text-align: center; }
   .pp-cancel-confirm-actions { justify-content: center; }
+}
+
+/* Phones: a step smaller again — same size as claim-detail's Edit / Delete and the review
+   buttons on the company page at this width. */
+@media (max-width: 620px) {
+  .pp-actions { gap: 8px; }
+  .pp-actions .btn { padding: 7px 12px; font-size: 13px; }
 }

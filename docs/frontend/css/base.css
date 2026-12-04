@@ -415,7 +415,8 @@ nav.topbar {
 	font-family: inherit;
 	font-size: 15px;
 	font-weight: 600;
-	line-height: 1;
+	/* No line-height: 1 here — in this flex-centred circle it parks the initial 1px above the
+	   middle; the font's own line height centres it exactly. */
 	cursor: pointer;
 	display: inline-flex;
 	align-items: center;
@@ -425,6 +426,20 @@ nav.topbar {
 
 .avatar:hover {
 	opacity: .88;
+}
+
+/* The avatar holding a profile picture (Task 16) instead of the initial. */
+.avatar.has-photo {
+	padding: 0;
+	overflow: hidden;
+	background: var(--accent-l);
+}
+
+.avatar.has-photo img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
 }
 
 .avatar:focus-visible {
@@ -885,6 +900,29 @@ html.i18n-pending body {
 	border: 1px solid var(--border);
 	padding: 5px 14px;
 	border-radius: 8px;
+}
+
+/* A .tag that is a link (Task 15): accent border on hover. */
+.tag-link {
+	text-decoration: none;
+	transition: border-color .18s, color .18s;
+}
+
+.tag-link:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+
+/* The "Company · ★ rating" line as a link to the company page (Task 15) — keeps the
+ line's own colour and size, turning accent only on hover. */
+.company-link {
+	color: inherit;
+	text-decoration: none;
+	transition: color .18s;
+}
+
+.company-link:hover {
+	color: var(--accent);
 }
 
 .status-pill {
@@ -1627,8 +1665,12 @@ a.company-card {
 	max-width: 680px;
 }
 
+/* min-width: 0 here and on the input below: a flex item won't shrink below its content's
+ width by default, and a text input's default width (~170px) kept the search row wider
+ than a 320px screen, pushing the Search button off its edge. */
 .search-box {
 	flex: 1;
+	min-width: 0;
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -1640,6 +1682,7 @@ a.company-card {
 
 .search-box input {
 	flex: 1;
+	min-width: 0;
 	border: none;
 	background: none;
 	outline: none;

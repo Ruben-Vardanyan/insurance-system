@@ -29,8 +29,8 @@
 		const config = window.CalcConfig.get(policy.policy_type_id);
 		const term = Number.parseInt(query.get('duration'), 10);
 		const inputs = isTravel ? {days: term} : {months: term};
-		// Travel has no plan choice; 'monthly' by convention (the engine ignores it).
-		inputs.paymentFrequency = isTravel ? 'monthly' : query.get('paymentFrequency');
+		// Travel has no plan choice: always one payment, so 'once' (the engine accepts nothing else).
+		inputs.paymentFrequency = isTravel ? 'once' : query.get('paymentFrequency');
 		const ratingInputs = {};
 		config.riskInputs.forEach((input) => {
 			ratingInputs[input.key] = normalizeRiskValue(query.get(input.key));
@@ -81,7 +81,7 @@
 		<div class="os-policy">
 			${C.logoTile(company, 'sm')}
 			<div>
-				<div class="os-company">${esc(C.companyName(company))} · ★ ${Number(company.rating).toFixed(1)}</div>
+				<div class="os-company">${C.companyLine(company, {newTab: true})}</div>
 				<div class="os-name">${esc(C.policyTitle(policy))}</div>
 			</div>
 		</div>

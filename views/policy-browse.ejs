@@ -157,7 +157,9 @@
             rating. As links they apply immediately — same behaviour as before — and the
             value now rides along in the hidden mirror above like q/type do. %>
         <div class="rating-row">
-          <% [7, 8, 9].forEach(r => { %>
+          <%# Company rating is average stars, 0–5 (Task 15) — was 7+/8+/9+ on the old
+              admin-typed 0–10 scale. %>
+          <% [3, 4, 4.5].forEach(r => { %>
             <a class="rating-btn <%= minRating === r ? 'active' : '' %>" href="<%= buildHref({ minRating: r }) %>">★ <%= r %>+</a>
           <% }) %>
         </div>

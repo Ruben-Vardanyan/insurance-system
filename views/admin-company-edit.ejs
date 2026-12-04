@@ -40,10 +40,14 @@
         </div>
 
         <div class="field-row">
+          <%# Task 15: shown, never edited. No name attribute, so it isn't submitted, and
+              updateCompany ignores a `rating` field anyway — the number is computed from
+              the customer reviews listed below this form. %>
           <div class="field">
             <label for="rating"><%= t('admin.companies.fields.rating') %></label>
-            <input id="rating" name="rating" type="number" min="0" max="10" step="0.1" value="<%= company.rating %>">
-            <% if (errors.rating) { %><p class="field-error"><%= errors.rating %></p><% } %>
+            <input id="rating" type="text" readonly
+                   value="★ <%= ratingPanel.rating %> · <%= t('companies.reviews.count', { count: ratingPanel.reviewCount }) %>">
+            <p class="field-hint"><%= t('admin.companies.ratingHint') %></p>
           </div>
           <div class="field">
             <label for="siteUrl"><%= t('admin.companies.fields.siteUrl') %></label>
@@ -94,6 +98,54 @@
           <button class="btn btn-primary" type="submit"><%= t('admin.companies.save') %></button>
         </div>
       </form>
+    </div>
+
+    <%# Task 15: moderation. Hiding a review takes it out of the public list AND out of
+        the rating, recomputed in the same transaction (reviewController.js). %>
+    <div class="card claims-card admin-reviews" id="reviews">
+      <div class="card-label"><%= t('admin.companies.reviews.title') %></div>
+      <% if (ratingPanel.reviews.length === 0) { %>
+        <p class="co-empty"><%= t('admin.companies.reviews.empty') %></p>
+      <% } else { %>
+      <div class="table-scroll">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th><%= t('admin.companies.reviews.columns.author') %></th>
+            <th><%= t('admin.companies.reviews.columns.rating') %></th>
+            <th><%= t('admin.companies.reviews.columns.comment') %></th>
+            <th><%= t('admin.companies.reviews.columns.date') %></th>
+            <th><%= t('admin.companies.reviews.columns.status') %></th>
+            <th><%= t('admin.companies.reviews.columns.actions') %></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% ratingPanel.reviews.forEach(review => { %>
+            <tr class="<%= review.isHidden ? 'is-hidden' : '' %>">
+              <td>
+                <div class="strong"><%= review.author %></div>
+                <div class="admin-review-email"><%= review.email %></div>
+              </td>
+              <td class="admin-review-stars"><%= review.starsText %></td>
+              <td class="admin-review-comment"><%= review.comment || '—' %></td>
+              <td><%= review.date %></td>
+              <td>
+                <span class="status-pill <%= review.isHidden ? 'status-cancelled' : 'status-active' %>">
+                  <%= review.isHidden ? t('admin.companies.reviews.hidden') : t('admin.companies.reviews.visible') %>
+                </span>
+              </td>
+              <td>
+                <form method="post" action="/admin/reviews/<%= review.id %>/visibility">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="link-btn" type="submit"><%= review.isHidden ? t('admin.companies.reviews.unhide') : t('admin.companies.reviews.hide') %></button>
+                </form>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+      </div>
+      <% } %>
     </div>
 
   </div>

@@ -104,7 +104,7 @@
             <% } %>
           </div>
           <div>
-            <div class="rp-company"><%= claim.relatedPolicy.company.name %> · ★ <%= claim.relatedPolicy.company.rating %></div>
+            <div class="rp-company"><a class="company-link" href="/companies/<%= claim.relatedPolicy.company.id %>"><%= claim.relatedPolicy.company.name %> · ★ <%= claim.relatedPolicy.company.rating %></a></div>
             <div class="rp-name"><%= claim.relatedPolicy.name %></div>
             <div class="type-pill"><%= claim.relatedPolicy.typePill.icon %> <%= claim.relatedPolicy.typePill.label %></div>
           </div>

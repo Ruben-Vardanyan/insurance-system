@@ -1,0 +1,4 @@
+<%# One review's stars, Google Play style: the given stars in the accent colour, the rest
+    in grey — e.g. ★★★★ + ★ for 4 of 5. Used by the company page's own-review card and
+    review list (Task 15). Locals: stars (1–5), t. %>
+<span class="rv-stars" role="img" aria-label="<%= t('companies.reviews.starOption', { count: stars }) %>"><span class="rv-stars-on"><%= '★'.repeat(stars) %></span><span class="rv-stars-off"><%= '★'.repeat(5 - stars) %></span></span>

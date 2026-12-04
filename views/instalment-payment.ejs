@@ -25,7 +25,8 @@
             <% } %>
           </div>
           <div>
-            <div class="rp-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+            <%# New tab: following the link in place would throw away the card details typed below. %>
+            <div class="rp-company"><a class="company-link" href="/companies/<%= policy.company.id %>" target="_blank" rel="noopener"><%= policy.company.name %> · ★ <%= policy.company.rating %></a></div>
             <div class="ip-name"><%= policy.name %></div>
             <div class="ip-ref"><%= policy.reference %></div>
           </div>

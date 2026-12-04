@@ -13,6 +13,7 @@ const { detectFileType } = require('../utils/fileSignature');
 const { formatClaimReference } = require('../utils/references');
 const { isNotificationEnabled } = require('../utils/notifications');
 const { MAX_CLAIM_DOCUMENTS, MAX_ESTIMATED_AMOUNT } = require('../utils/claimLimits');
+const { COLUMN_MAX, TEXT_MAX_CHARS } = require('../utils/columnLimits');
 const {
     fetchPurchasedPolicies,
     fetchPurchasedPolicy,
@@ -216,6 +217,7 @@ async function newClaimForm(req, res, next) {
             documentChecklist: documentChecklistItems(t),
             maxDocuments: MAX_CLAIM_DOCUMENTS,
             maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            maxIncidentDate: toIsoDate(new Date()),
         });
     } catch (err) {
         next(err);
@@ -245,6 +247,8 @@ function validateClaimFields(body, { requireComplete = true, t }) {
     }
     if (requireComplete && !description) {
         errors.description = t('validation.claimDescriptionRequired');
+    } else if (description.length > TEXT_MAX_CHARS) {
+        errors.description = t('validation.tooLong', { max: TEXT_MAX_CHARS });
     }
 
     if (incidentDate && !errors.incidentDate) {
@@ -252,7 +256,12 @@ function validateClaimFields(body, { requireComplete = true, t }) {
         // field was tampered with or the browser fell back to free text.
         if (!/^\d{4}-\d{2}-\d{2}$/.test(incidentDate) || Number.isNaN(Date.parse(incidentDate))) {
             errors.incidentDate = t('validation.claimIncidentDateInvalid');
-        } else if (new Date(incidentDate) > new Date()) {
+        } else if (incidentDate > toIsoDate(new Date())) {
+            // Compared as 'YYYY-MM-DD' strings against TODAY'S LOCAL date, which sort the
+            // same way the dates do. Not new Date(incidentDate) > new Date(): that parses the
+            // string as UTC midnight, 04:00 in Armenia, so from 00:00 to 04:00 today's own
+            // date read as the future. Same "today" as chk_claim_incident_date's
+            // DATE(claim_date), which the DB server also takes in local time.
             errors.incidentDate = t('validation.claimIncidentDateFuture');
         }
     }
@@ -260,6 +269,8 @@ function validateClaimFields(body, { requireComplete = true, t }) {
     const incidentLocation = (body.incidentLocation || '').trim();
     if (requireComplete && !incidentLocation) {
         errors.incidentLocation = t('validation.claimIncidentLocationRequired');
+    } else if (incidentLocation.length > COLUMN_MAX.incidentLocation) {
+        errors.incidentLocation = t('validation.tooLong', { max: COLUMN_MAX.incidentLocation });
     }
 
     // A plain text field on the client (views/submit-claim.ejs), not <input type="number">
@@ -274,7 +285,12 @@ function validateClaimFields(body, { requireComplete = true, t }) {
             errors.estimatedAmount = t('validation.claimEstimatedAmountInvalid');
         } else {
             estimatedAmount = Number.parseInt(estimatedAmountRaw, 10);
-            if (estimatedAmount > MAX_ESTIMATED_AMOUNT) {
+            // "0" is digits too, but a claim for nothing isn't an estimate — leaving the
+            // field blank is how a customer says "not sure". The DB refuses it as well
+            // (chk_claim_estimated_amount), so this keeps it a field error, not a 500.
+            if (estimatedAmount < 1) {
+                errors.estimatedAmount = t('validation.claimEstimatedAmountInvalid');
+            } else if (estimatedAmount > MAX_ESTIMATED_AMOUNT) {
                 errors.estimatedAmount = t('validation.claimEstimatedAmountTooLarge');
             }
         }
@@ -322,7 +338,7 @@ function validateClaimFiles(files, t) {
                 err.status = 400;
                 throw err;
             }
-            return { buffer: file.buffer, ext, originalName: file.originalname };
+            return { buffer: file.buffer, ext, originalName: fitFileName(file.originalname) };
         }
 
         const ext = detectFileType(file.buffer);
@@ -331,8 +347,24 @@ function validateClaimFiles(files, t) {
             err.status = 400;
             throw err;
         }
-        return { buffer: file.buffer, ext, originalName: file.originalname };
+        return { buffer: file.buffer, ext, originalName: fitFileName(file.originalname) };
     });
+}
+
+// claim_document.file_name is for display only (the file on disk is named by a UUID), so a
+// client filename longer than the column is shortened rather than refused — the customer
+// can't easily rename a file from inside the upload dialog, and refusing would lose the
+// whole submission over a label. The base name loses its end; the extension is kept so the
+// shortened name still says what kind of file it is.
+function fitFileName(name) {
+    const max = COLUMN_MAX.documentFileName;
+    // Array.from counts code points, which is what VARCHAR counts — .length would count
+    // an emoji twice and cut it in half
+    if (Array.from(name).length <= max) return name;
+    const { base, ext } = splitFilenameExt(name);
+    const extChars = Array.from(ext);
+    if (extChars.length >= max) return Array.from(name).slice(0, max).join('');
+    return Array.from(base).slice(0, max - extChars.length - 1).join('') + '…' + ext;
 }
 
 // A draft is allowed to be incomplete but not empty (see the comment where this is called,
@@ -390,6 +422,7 @@ async function renderClaimFormError(req, res, next, { mode, purchasedPolicyId, c
             documentChecklist,
             maxDocuments: MAX_CLAIM_DOCUMENTS,
             maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            maxIncidentDate: toIsoDate(new Date()),
             error,
             errors,
             formData: req.body,
@@ -431,6 +464,7 @@ async function renderClaimFormError(req, res, next, { mode, purchasedPolicyId, c
         documentChecklist,
         maxDocuments: MAX_CLAIM_DOCUMENTS,
         maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+        maxIncidentDate: toIsoDate(new Date()),
         claim: {
             id: claimRow.id,
             statusName: claimRow.status_name,
@@ -1043,6 +1077,11 @@ async function updateClaimStatus(req, res, next) {
             throw err;
         }
         const note = (req.body.note || '').trim() || null;
+        if (note && note.length > TEXT_MAX_CHARS) {
+            const err = new Error(res.locals.t('validation.tooLong', { max: TEXT_MAX_CHARS }));
+            err.status = 400;
+            throw err;
+        }
 
         // is_deleted = FALSE: a deleted claim is inert everywhere now (claimDetail's own
         // WHERE 404s it for everyone, admin included) — without this guard here too, a
@@ -1158,6 +1197,7 @@ async function editClaimForm(req, res, next) {
             documentChecklist: documentChecklistItems(t),
             maxDocuments: MAX_CLAIM_DOCUMENTS,
             maxEstimatedAmount: MAX_ESTIMATED_AMOUNT,
+            maxIncidentDate: toIsoDate(new Date()),
             claim: {
                 id: claimRow.id,
                 statusName: claimRow.status_name,
@@ -1301,7 +1341,13 @@ async function updateClaim(req, res, next) {
             const setClauses = ['incident_date = ?', 'incident_location = ?', 'estimated_amount = ?', 'description = ?'];
             const setParams = [incidentDate, incidentLocation, estimatedAmount, description];
             if (finalizing) {
-                setClauses.push('status_id = ?');
+                // claim_date is what every page shows as "Submitted". A draft's row was
+                // created whenever it was first saved, so the moment it is submitted is
+                // now — the same CURRENT_TIMESTAMP a fresh submission gets from the
+                // column's DEFAULT, and the same moment the reference's year comes from
+                // below. Only here: a draft re-save or an edit of an already-submitted
+                // claim keeps its date.
+                setClauses.push('status_id = ?', 'claim_date = CURRENT_TIMESTAMP');
                 setParams.push(submittedStatusId);
             }
             const [updateResult] = await connection.query(

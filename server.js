@@ -32,6 +32,7 @@ const { attachCurrentUser } = require('./middleware/auth');
 const { attachI18n } = require('./middleware/i18n');
 const { attachUnreadNotificationCount } = require('./middleware/notifications');
 const { checkConnection } = require('./config/db');
+const { assertPinnedStatusIds } = require('./utils/statusIds');
 const sessionStore = require('./config/sessionStore');
 const { SESSION_MAX_AGE_DEFAULT } = require('./config/sessionDuration');
 
@@ -182,6 +183,13 @@ function lanAddresses() {
     // fail fast on a bad DB connection instead of serving an app that 500s on every route
     const connected = await checkConnection();
     if (!connected) {
+        process.exit(1);
+    }
+    // ...and on a status table whose ids don't match what the schema's CHECKs assume
+    try {
+        await assertPinnedStatusIds();
+    } catch (err) {
+        console.error(`Database check failed: ${err.message}`);
         process.exit(1);
     }
 

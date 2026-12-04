@@ -116,7 +116,9 @@
             <% } %>
           </div>
           <div>
-            <div class="os-company"><%= policy.company.name %> · ★ <%= policy.company.rating %></div>
+            <%# New tab: this page is the checkout form — following the link in place would throw
+                away the card details already typed. %>
+            <div class="os-company"><a class="company-link" href="/companies/<%= policy.company.id %>" target="_blank" rel="noopener"><%= policy.company.name %> · ★ <%= policy.company.rating %></a></div>
             <div class="os-name"><%= policy.title %></div>
           </div>
         </div>

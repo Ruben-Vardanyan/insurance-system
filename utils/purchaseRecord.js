@@ -106,14 +106,12 @@ function periodLabelKey(paymentFrequency) {
 // different numbers or — if the stored term no longer fits the policy's current range —
 // throw and take the whole page down. Every value below comes from a column instead.
 //
-// The two derived ones are exact rather than approximate:
+// The one derived figure is exact rather than approximate:
 //   subtotal = total + discount, which is how the discount was applied in the first place,
-//              so the three printed figures always reconcile;
-//   count    = total / instalment, exact because shared/pricing.js builds the total AS
-//              instalment x count (Task 6.8) rather than rounding the two separately.
-//
-// `row.paid_amount` must be the FIRST payment's amount — see confirmationView's separate
-// payment query and instalmentPlan() below, which both depend on that meaning.
+//              so the three printed figures always reconcile.
+// The instalment and how many of them the term is are stored on the purchase (Task 17's
+// instalment_amount / instalment_count), held to total = amount × count by
+// chk_pp_instalments.
 function buildReceipt(row, policyRow, { t, locale }) {
     const isTravel = policyRow.policy_type_id === TRAVEL_POLICY_TYPE_ID;
     const termUnit = basePriceTerm(policyRow.policy_type_id).unit;
@@ -123,7 +121,7 @@ function buildReceipt(row, policyRow, { t, locale }) {
 
     const total = Number(row.calculated_price);
     const discount = Number(row.discount_amount);
-    const paid = Number(row.paid_amount);
+    const instalment = Number(row.instalment_amount);
 
     // Travel is one payment and has no recurring figure to name (shared/pricing.js gives
     // it no `period` either), so these stay null and the view drops the row.
@@ -139,40 +137,39 @@ function buildReceipt(row, policyRow, { t, locale }) {
         discountLabel: `−${formatAmd(discount, locale)}`,
         totalLabel: formatAmd(total, locale),
         periodLabel: isTravel ? null : t(periodKey),
-        periodAmountLabel: isTravel ? null : formatAmd(paid, locale),
-        periodCount: isTravel || paid <= 0 ? null : Math.round(total / paid),
+        periodAmountLabel: isTravel ? null : formatAmd(instalment, locale),
+        periodCount: isTravel ? null : Number(row.instalment_count),
         nextPaymentDateLabel: row.next_payment_date
             ? formatDate(row.next_payment_date, locale)
             : null,
     };
 }
 
-// How far through its instalments a purchase is — derived entirely from stored columns and
+// How far through its instalments a purchase is — read from the purchase's stored plan and
 // the payment rows themselves, because D28 forbids re-pricing a committed purchase.
 //
-//   instalment      the FIRST payment's amount. docs/TRANSACTIONS.md §5 defines that as
-//                   exactly one instalment (or the whole total where the term is a single
-//                   payment), which is what makes the division below exact.
-//   instalmentCount total / instalment. Exact, not approximate: Task 6.8 builds the total
-//                   AS instalment × count rather than rounding the two independently.
+//   instalment      purchased_policy.instalment_amount — one instalment (or the whole total
+//                   where the term is a single payment).
+//   instalmentCount purchased_policy.instalment_count. Both stored at checkout (Task 17);
+//                   chk_pp_instalments holds them to total = instalment × count.
 //   paidCount       COMPLETED payments only. The seeded purchase 8 carries a refunded row,
 //                   and counting a refund as money collected would be wrong.
 //   amountDue       one instalment, but never more than the term has left to run. For
 //                   engine-produced rows those are equal; the min() is what makes "we never
 //                   charge past the total" true in code rather than true by assumption.
-function instalmentPlan({ calculatedPrice, firstPaymentAmount, paidCount, sumPaid }) {
+function instalmentPlan({ calculatedPrice, instalmentCount, instalmentAmount, paidCount, sumPaid }) {
     const total = Number(calculatedPrice);
-    const instalment = Number(firstPaymentAmount);
+    const instalment = Number(instalmentAmount);
+    const count = Number(instalmentCount);
 
-    if (!Number.isFinite(instalment) || instalment <= 0) {
+    if (!Number.isFinite(instalment) || instalment <= 0 || !(count >= 1)) {
         return { total, instalment: 0, instalmentCount: 0, paidCount, remaining: 0, amountDue: 0, sumPaid: Number(sumPaid) };
     }
 
-    const instalmentCount = Math.max(1, Math.round(total / instalment));
-    const remaining = Math.max(0, instalmentCount - paidCount);
+    const remaining = Math.max(0, count - paidCount);
     const amountDue = Math.max(0, Math.min(instalment, total - Number(sumPaid)));
 
-    return { total, instalment, instalmentCount, paidCount, remaining, amountDue, sumPaid: Number(sumPaid) };
+    return { total, instalment, instalmentCount: count, paidCount, remaining, amountDue, sumPaid: Number(sumPaid) };
 }
 
 module.exports = {

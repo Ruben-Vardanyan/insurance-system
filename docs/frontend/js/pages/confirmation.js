@@ -63,7 +63,7 @@
 			<div class="conf-policy">
 				${C.logoTile(company)}
 				<div>
-					<div class="cp-company">${esc(C.companyName(company))} · ★ ${Number(company.rating).toFixed(1)}</div>
+					<div class="cp-company">${C.companyLine(company)}</div>
 					<h2 class="cp-title">${esc(C.policyTitle(policy))}</h2>
 				</div>
 			</div>

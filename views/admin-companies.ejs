@@ -27,6 +27,7 @@
             <th><%= t('admin.companies.columns.logo') %></th>
             <th><%= t('admin.companies.columns.name') %></th>
             <th><%= t('admin.companies.columns.rating') %></th>
+            <th><%= t('admin.companies.columns.reviews') %></th>
             <th><%= t('admin.companies.columns.actions') %></th>
           </tr>
         </thead>
@@ -44,6 +45,7 @@
               </td>
               <td class="strong"><%= company.name %></td>
               <td>★ <%= company.rating %></td>
+              <td><%= company.reviewCount %></td>
               <td><a class="link-btn" href="/admin/companies/<%= company.id %>/edit"><%= t('admin.companies.edit') %></a></td>
             </tr>
           <% }) %>

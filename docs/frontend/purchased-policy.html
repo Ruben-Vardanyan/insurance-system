@@ -1,197 +1,196 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="myPolicies.detailTitle">Policy Details — InsureNow</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"/>
-    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
-    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
-    <link rel="shortcut icon" href="icons/favicon.ico"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
-    <link rel="manifest" href="icons/site.webmanifest"/>
-    <link rel="stylesheet" href="css/base.css"/>
-    <link rel="stylesheet" href="css/pages/purchased-policy.css"/>
-    <script src="js/data.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/guard.js" data-guard="auth"></script>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="myPolicies.detailTitle">Policy Details — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<link rel="stylesheet" href="css/pages/purchased-policy.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="auth"></script>
 </head>
 <body>
 
 <div id="site-header"></div>
 
 <div class="page">
-    <div class="wrap">
+	<div class="wrap">
 
-        <!-- Sized to match /my-policies' card scale (Task 9.2) rather than the much larger
-                 hero this page used to carry — it sits right below a page full of smaller cards,
-                 so a dramatically bigger hero read as a jump, not a detail view. -->
-        <div class="card pp-hero">
-            <div class="pp-head">
-                <div class="logo-tile" data-initial="1">🏛</div>
-                <div>
-                    <div class="rp-company" data-company-line="1">Ararat Insurance · ★ 9.2</div>
-                    <h1 class="rp-name" data-policy="2">Comprehensive Auto Shield</h1>
-                    <div class="pp-ref">INS-2025-00001</div>
-                </div>
-                <span class="status-pill status-active" data-i18n="status.active">Active</span>
-            </div>
+		<!-- Sized to match /my-policies' card scale (Task 9.2) rather than the much larger
+				 hero this page used to carry — it sits right below a page full of smaller cards,
+				 so a dramatically bigger hero read as a jump, not a detail view. -->
+		<div class="card pp-hero">
+			<div class="pp-head">
+				<div class="logo-tile" data-initial="1">🏛</div>
+				<div>
+					<div class="rp-company" data-company-line="1">Ararat Insurance · ★ 4.7</div>
+					<h1 class="rp-name" data-policy="2">Comprehensive Auto Shield</h1>
+					<div class="pp-ref">INS-2025-00001</div>
+				</div>
+				<span class="status-pill status-active" data-i18n="status.active">Active</span>
+			</div>
 
-            <!-- Cancellation doesn't flip status_id — the pill above still correctly reads
-                     "Active" through the courtesy period the customer already paid for, so this is
-                     the only place the hero tells the owner cancellation was requested at all.
-                     Shown here as a static example (this page's own default state is "not yet
-                     cancelled" — the Cancel Policy card below), same convention as the confirm-bar
-                     example further down:
-            <p class="cancelled-note" data-i18n="myPolicies.cancelledNote" data-i18n-params='{"date":"@date:2026-09-20"}'>Cancelled — coverage ends September 20, 2026</p>
-            -->
+			<!-- Cancellation doesn't flip status_id — the pill above still correctly reads
+				 "Active" through the courtesy period the customer already paid for, so this is
+				 the only place the hero tells the owner cancellation was requested at all. Shown by
+				 js/pages/purchased-policy.js after "Yes, cancel" (the live POST redirects back here). -->
+			<p class="cancelled-note" id="policyCancelledNote" hidden data-i18n="myPolicies.cancelledNote"
+			   data-i18n-params='{"date":"@date:2026-09-20"}'>Cancelled — coverage ends September 20, 2026</p>
 
-            <div class="info-grid pp-info">
-                <div class="info-box">
-                    <div class="k" data-i18n="checkout.startDate">Start Date</div>
-                    <div class="v" data-date="2026-03-01">March 1, 2026</div>
-                </div>
-                <div class="info-box">
-                    <div class="k" data-i18n="checkout.endDate">End Date</div>
-                    <div class="v" data-date="2027-03-01">March 1, 2027</div>
-                </div>
-                <div class="info-box">
-                    <div class="k" data-i18n="policy.maxCoverage">Max Coverage</div>
-                    <div class="v" data-coverage="10000000">10M ֏</div>
-                </div>
-            </div>
+			<div class="info-grid pp-info">
+				<div class="info-box">
+					<div class="k" data-i18n="checkout.startDate">Start Date</div>
+					<div class="v" data-date="2026-03-01">March 1, 2026</div>
+				</div>
+				<div class="info-box">
+					<div class="k" data-i18n="checkout.endDate">End Date</div>
+					<div class="v" id="policyEndDate" data-date="2027-03-01">March 1, 2027</div>
+				</div>
+				<div class="info-box">
+					<div class="k" data-i18n="policy.maxCoverage">Max Coverage</div>
+					<div class="v" data-coverage="10000000">10M ֏</div>
+				</div>
+			</div>
 
-            <div class="pp-actions">
-                <a class="btn btn-outline" href="claims-list.html" data-i18n="myPolicies.claimsForPolicy"
-                   data-i18n-params='{"count":2}'>Claims for this Policy (2)</a>
-                <a class="btn btn-light" href="submit-claim.html" data-i18n="nav.newClaim">New Claim</a>
-            </div>
-        </div>
+			<div class="pp-actions">
+				<a class="btn btn-outline" href="claims-list.html" data-i18n="myPolicies.claimsForPolicy"
+				   data-i18n-params='{"count":2}'>Claims for this Policy (2)</a>
+				<a class="btn btn-light" href="submit-claim.html" data-i18n="nav.newClaim">New Claim</a>
+			</div>
+		</div>
 
-        <!-- The one thing on this page a customer can act on, so it gets its own band rather
-                 than a row buried in the money table — shown only within 14 days of the due date
-                 (isDueSoon). Paying earlier is still reachable via the Contract card's own "Next
-                 Payment" row, just not surfaced this prominently that far out. -->
-        <div class="card pp-due">
-            <div>
-                <div class="pp-due-k" data-i18n="myPolicies.nextInstalment">Next Instalment</div>
-                <div class="pp-due-v" data-amd="45000">45,000 ֏</div>
-                <div class="pp-due-sub" data-i18n="myPolicies.payBy" data-i18n-params='{"date":"@date:2026-09-20"}'>Pay
-                    by September 20, 2026
-                </div>
-            </div>
-            <a class="btn btn-primary btn-lg" href="instalment-payment.html" data-i18n="myPolicies.payNow">Pay Now</a>
-        </div>
+		<!-- The one thing on this page a customer can act on, so it gets its own band rather
+				 than a row buried in the money table — shown only within 14 days of the due date
+				 (isDueSoon). Paying earlier is still reachable via the Contract card's own "Next
+				 Payment" row, just not surfaced this prominently that far out. -->
+		<div class="card pp-due" id="policyDueBand">
+			<div>
+				<div class="pp-due-k" data-i18n="myPolicies.nextInstalment">Next Instalment</div>
+				<div class="pp-due-v" data-amd="45000">45,000 ֏</div>
+				<div class="pp-due-sub" data-i18n="myPolicies.payBy" data-i18n-params='{"date":"@date:2026-09-20"}'>Pay
+					by September 20, 2026
+				</div>
+			</div>
+			<a class="btn btn-primary btn-lg" href="instalment-payment.html" data-i18n="myPolicies.payNow">Pay Now</a>
+		</div>
 
-        <div class="pp-grid">
+		<div class="pp-grid">
 
-            <div class="card">
-                <h2 class="card-title" data-i18n="myPolicies.coverage">Coverage</h2>
-                <p class="pp-desc" data-policy-details="2"></p>
+			<div class="card">
+				<h2 class="card-title" data-i18n="myPolicies.coverage">Coverage</h2>
+				<p class="pp-desc" data-policy-details="2"></p>
 
-                <h3 class="cov-title" data-i18n="detail.whatsCovered">What's Covered</h3>
-                <ul class="cov-list" data-coverage-list="2" data-covered="yes"></ul>
+				<h3 class="cov-title" data-i18n="detail.whatsCovered">What's Covered</h3>
+				<ul class="cov-list" data-coverage-list="2" data-covered="yes"></ul>
 
-                <h3 class="cov-title mt" data-i18n="detail.notCovered">Not Covered</h3>
-                <ul class="cov-list" data-coverage-list="2" data-covered="no"></ul>
-            </div>
+				<h3 class="cov-title mt" data-i18n="detail.notCovered">Not Covered</h3>
+				<ul class="cov-list" data-coverage-list="2" data-covered="no"></ul>
+			</div>
 
-            <div class="card">
-                <h2 class="card-title" data-i18n="myPolicies.contract">Contract &amp; Payments</h2>
-                <div class="pp-facts">
-                    <div class="kv"><span class="k" data-i18n="myPolicies.policyNumber">Policy #</span><span class="v">INS-2025-00001</span>
-                    </div>
-                    <div class="kv"><span class="k" data-i18n="myPolicies.purchasedOn">Purchased On</span><span
-                            class="v" data-date="2026-03-01">March 1, 2026</span></div>
-                    <div class="kv"><span class="k"
-                                          data-i18n="detail.calc.field.paymentFrequency">Payment Plan</span><span
-                            class="v" data-i18n="detail.calc.paymentFrequency.monthly">Monthly</span></div>
-                    <div class="kv"><span class="k" data-i18n="checkout.totalForTerm">Total for Term</span><span
-                            class="v" data-amd="540000">540,000 ֏</span></div>
-                    <div class="kv"><span class="k"
-                                          data-i18n="checkout.monthlyInstalment">Monthly Instalment</span><span
-                            class="v" data-amd="45000">45,000 ֏</span></div>
-                    <div class="kv"><span class="k" data-i18n="myPolicies.paidSoFar">Paid So Far</span><span class="v">6 / 12</span>
-                    </div>
-                    <div class="kv">
-                        <span class="k" data-i18n="myPolicies.remaining">Remaining</span>
-                        <span class="v">270,000 ֏ <small class="os-count">· <span
-                                data-i18n="detail.calc.duration.months6">6 months</span></small></span>
-                    </div>
-                    <div class="kv total"><span class="k" data-i18n="checkout.nextPayment">Next Payment</span><span
-                            class="v" data-date="2026-09-20">September 20, 2026</span></div>
-                </div>
-            </div>
+			<div class="card">
+				<h2 class="card-title" data-i18n="myPolicies.contract">Contract &amp; Payments</h2>
+				<div class="pp-facts">
+					<div class="kv"><span class="k" data-i18n="myPolicies.policyNumber">Policy #</span><span class="v">INS-2025-00001</span>
+					</div>
+					<div class="kv"><span class="k" data-i18n="myPolicies.purchasedOn">Purchased On</span><span
+							class="v" data-date="2026-03-01">March 1, 2026</span></div>
+					<div class="kv"><span class="k"
+										  data-i18n="detail.calc.field.paymentFrequency">Payment Plan</span><span
+							class="v" data-i18n="detail.calc.paymentFrequency.monthly">Monthly</span></div>
+					<div class="kv"><span class="k" data-i18n="checkout.totalForTerm">Total for Term</span><span
+							class="v" data-amd="540000">540,000 ֏</span></div>
+					<div class="kv"><span class="k"
+										  data-i18n="checkout.monthlyInstalment">Monthly Instalment</span><span
+							class="v" data-amd="45000">45,000 ֏</span></div>
+					<div class="kv"><span class="k" data-i18n="myPolicies.paidSoFar">Paid So Far</span><span class="v">6 / 12</span>
+					</div>
+					<div class="kv">
+						<span class="k" data-i18n="myPolicies.remaining">Remaining</span>
+						<span class="v">270,000 ֏ <small class="os-count">· <span
+								data-i18n="detail.calc.duration.months6">6 months</span></small></span>
+					</div>
+					<div class="kv total"><span class="k" data-i18n="checkout.nextPayment">Next Payment</span><span
+							class="v" data-date="2026-09-20">September 20, 2026</span></div>
+				</div>
+			</div>
 
-            <div class="card pp-payments">
-                <h2 class="card-title" data-i18n="myPolicies.paymentHistory">Payment History</h2>
-                <div class="table-scroll">
-                    <table class="claims-table">
-                        <thead>
-                        <tr>
-                            <th data-i18n="checkout.paymentDate">Payment Date</th>
-                            <th data-i18n="checkout.paymentMethod">Method</th>
-                            <th data-i18n="myPolicies.amount">Amount</th>
-                            <th data-i18n="checkout.status">Status</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        <tr>
-                            <td data-date="2026-08-20">August 20, 2026</td>
-                            <td><span data-i18n="checkout.method.card">Card</span> <span class="pp-card">· Visa · •••• 4242</span>
-                            </td>
-                            <td class="strong" data-amd="45000">45,000 ֏</td>
-                            <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td data-date="2026-07-20">July 20, 2026</td>
-                            <td><span data-i18n="checkout.method.card">Card</span> <span class="pp-card">· Visa · •••• 4242</span>
-                            </td>
-                            <td class="strong" data-amd="45000">45,000 ֏</td>
-                            <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td data-date="2026-03-01">March 1, 2026</td>
-                            <td><span data-i18n="checkout.method.card">Card</span> <span class="pp-card">· Visa · •••• 4242</span>
-                            </td>
-                            <td class="strong" data-amd="45000">45,000 ֏</td>
-                            <td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
-                            </td>
-                        </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+			<div class="card pp-payments">
+				<h2 class="card-title" data-i18n="myPolicies.paymentHistory">Payment History</h2>
+				<div class="table-scroll">
+					<table class="claims-table">
+						<thead>
+						<tr>
+							<th data-i18n="checkout.paymentDate">Payment Date</th>
+							<th data-i18n="checkout.paymentMethod">Method</th>
+							<th data-i18n="myPolicies.amount">Amount</th>
+							<th data-i18n="checkout.status">Status</th>
+						</tr>
+						</thead>
+						<tbody>
+						<tr>
+							<td data-date="2026-08-20">August 20, 2026</td>
+							<td><span data-i18n="checkout.method.card">Card</span> <span class="pp-card">· Visa · •••• 4242</span>
+							</td>
+							<td class="strong" data-amd="45000">45,000 ֏</td>
+							<td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+							</td>
+						</tr>
+						<tr>
+							<td data-date="2026-07-20">July 20, 2026</td>
+							<td><span data-i18n="checkout.method.card">Card</span> <span class="pp-card">· Visa · •••• 4242</span>
+							</td>
+							<td class="strong" data-amd="45000">45,000 ֏</td>
+							<td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+							</td>
+						</tr>
+						<tr>
+							<td data-date="2026-03-01">March 1, 2026</td>
+							<td><span data-i18n="checkout.method.card">Card</span> <span class="pp-card">· Visa · •••• 4242</span>
+							</td>
+							<td class="strong" data-amd="45000">45,000 ֏</td>
+							<td><span class="status-pill status-completed" data-i18n="status.completed">Completed</span>
+							</td>
+						</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
 
-        </div>
+		</div>
 
-        <!-- Its own block, separate from the hero's action row above — cancelling is a bigger
-                 deal than "view claims"/"new claim". Only offered when there's a future payment to
-                 escape (a policy already paid in full, or a 'once' plan, has nothing left for
-                 cancelling to change). No window.confirm(): clicking Cancel Policy swaps the button
-                 for an inline "are you sure" bar, same mechanics as claim-detail.html's own
-                 claim-delete-confirm. -->
-        <div class="card pp-cancel-card">
-            <h2 class="card-title" data-i18n="myPolicies.cancelPolicy">Cancel Policy</h2>
-            <p class="card-sub" data-i18n="myPolicies.cancelPolicySubtitle">Stop future payments on this policy. You'll
-                keep coverage until whatever you've already paid for.</p>
-            <button type="button" class="btn btn-outline btn-danger" data-i18n="myPolicies.cancelPolicy">Cancel Policy
-            </button>
-            <!-- The confirm state, shown here as a static example rather than toggled live:
-            <div class="pp-cancel-confirm">
-                <span>Cancel this policy? You'll keep coverage until September 20, 2026, then it won't renew.</span>
-                <div class="pp-cancel-confirm-actions">
-                    <button type="button" class="btn btn-outline btn-sm" data-i18n="myPolicies.keepPolicy">Keep Policy</button>
-                    <button type="button" class="btn btn-danger btn-sm" data-i18n="myPolicies.cancelPolicyConfirmBtn">Yes, cancel</button>
-                </div>
-            </div>
-            -->
-        </div>
+		<!-- Its own block, separate from the hero's action row above — cancelling is a bigger
+				 deal than "view claims"/"new claim". Only offered when there's a future payment to
+				 escape (a policy already paid in full, or a 'once' plan, has nothing left for
+				 cancelling to change). No window.confirm(): clicking Cancel Policy swaps the button
+				 for an inline "are you sure" bar, same mechanics as claim-detail.html's own
+				 claim-delete-confirm. -->
+		<div class="card pp-cancel-card" id="policyCancelCard">
+			<h2 class="card-title" data-i18n="myPolicies.cancelPolicy">Cancel Policy</h2>
+			<p class="card-sub" data-i18n="myPolicies.cancelPolicySubtitle">Stop future payments on this policy. You'll
+				keep coverage until whatever you've already paid for.</p>
+			<button type="button" class="btn btn-outline btn-danger" id="policyCancelToggle" data-i18n="myPolicies.cancelPolicy">Cancel Policy
+			</button>
+			<!-- Cancel Policy swaps for this inline "are you sure" bar (no window.confirm()), as on the live
+				 page. "Yes, cancel" shows the cancelled state in place; being a sample page, nothing is
+				 saved — a reload shows the policy active again. -->
+			<div class="pp-cancel-confirm" id="policyCancelConfirm" hidden>
+				<span data-i18n="myPolicies.cancelPolicyConfirm" data-i18n-params='{"date":"@date:2026-09-20"}'>Cancel this
+					policy? You'll keep coverage until September 20, 2026, then it won't renew.</span>
+				<div class="pp-cancel-confirm-actions">
+					<button type="button" class="btn btn-outline btn-sm" id="policyCancelDismiss" data-i18n="myPolicies.keepPolicy">Keep Policy</button>
+					<button type="button" class="btn btn-danger btn-sm" id="policyCancelYes" data-i18n="myPolicies.cancelPolicyConfirmBtn">Yes, cancel</button>
+				</div>
+			</div>
+		</div>
 
-    </div>
+	</div>
 </div>
 
 <div id="site-footer"></div>
@@ -205,5 +204,6 @@
 <script src="js/cards.js"></script>
 <script src="js/sample.js"></script>
 <script src="js/main.js"></script>
+<script src="js/pages/purchased-policy.js"></script>
 </body>
 </html>

@@ -1,0 +1,138 @@
+/* USER FLOWS — the six main user flows as colour-coded flow charts (a design-reference page,
+   like style-guide.html). Everything else on the page is base.css; this file only draws the
+   charts. Built from HTML + CSS rather than a chart library, so the page opens from file://
+   and imports into Figma as plain layers.
+
+   One colour per flow, set on the flow card as --c (the line, fills, badges) and --c-l (the
+   light tint). Four come from base.css's palette; teal and pink are page-only, added so six
+   flows stay six distinguishable colours. */
+.uf-body { display: flex; flex-direction: column; gap: 22px; }
+/* Flex items default to min-width: auto — without this a wide chart stretched its card, and
+   the page, past the screen on a phone instead of scrolling inside the card (.uf-chart). */
+.uf-body > * { min-width: 0; }
+
+.uf-c1 { --c: var(--accent); --c-l: var(--accent-l); }
+.uf-c2 { --c: var(--purple); --c-l: var(--purple-l); }
+.uf-c3 { --c: var(--amber);  --c-l: var(--amber-l); }
+.uf-c4 { --c: var(--green);  --c-l: var(--green-l); }
+.uf-c5 { --c: #0D9488;       --c-l: #CCFBF1; }
+.uf-c6 { --c: #DB2777;       --c-l: #FCE7F3; }
+
+/* ── legend ─────────────────────────────────────────────── */
+.uf-legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.uf-legend a {
+  display: flex; align-items: center; gap: 12px; padding: 14px 16px;
+  border: 1px solid var(--border); border-left: 5px solid var(--c); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); text-decoration: none;
+  transition: border-color var(--dur), background var(--dur);
+}
+.uf-legend a:hover { background: var(--c-l); }
+.uf-legend-k { font-size: 13px; color: var(--muted-2); }
+.uf-legend-t { font-weight: 600; }
+
+/* ── flow card ──────────────────────────────────────────── */
+.uf-flow { border-top: 5px solid var(--c); }
+.uf-head { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 22px; }
+.uf-num {
+  flex-shrink: 0; width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--c); color: #fff; font-family: 'DM Serif Display', serif; font-size: 22px;
+}
+.uf-num.sm { width: 30px; height: 30px; border-radius: 8px; font-size: 16px; }
+.uf-head h2 { font-size: 24px; letter-spacing: -.2px; margin-bottom: 4px; }
+.uf-goal { color: var(--muted-2); }
+.uf-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.uf-meta span { font-size: 13px; padding: 4px 12px; border-radius: 100px; background: var(--c-l); color: var(--c); font-weight: 500; }
+
+/* ── the chart: a row of steps joined by labelled arrows ── */
+.uf-chart { overflow-x: auto; padding: 6px 2px 14px; }
+.uf-track { display: flex; align-items: center; gap: 0; min-width: max-content; }
+
+/* a page */
+.uf-node {
+  display: block; width: 150px; padding: 11px 12px; border-radius: var(--radius-sm);
+  background: var(--surface); border: 1.5px solid var(--c); color: var(--text);
+  text-decoration: none; box-shadow: var(--shadow); transition: background var(--dur);
+}
+a.uf-node:hover { background: var(--c-l); }
+.uf-node-t { font-weight: 600; font-size: 14px; line-height: 1.35; }
+.uf-node-f { font-size: 12px; color: var(--c); margin-top: 3px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-wrap: anywhere; }
+.uf-node-d { font-size: 12px; color: var(--muted-2); margin-top: 6px; line-height: 1.45; }
+/* the starting point and the outcome: filled */
+.uf-node.start { background: var(--c-l); }
+.uf-node.end { background: var(--c); color: #fff; border-color: var(--c); }
+.uf-node.end .uf-node-f, .uf-node.end .uf-node-d { color: rgba(255, 255, 255, .85); }
+/* data kept by the system (selection, notifications) — dashed */
+.uf-node.store { border-style: dashed; background: var(--bg); }
+
+/* a decision: a diamond holding its question */
+.uf-decision {
+  flex-shrink: 0; width: 92px; height: 92px; margin: 0 14px;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: 13px; font-weight: 600; line-height: 1.3; color: var(--c);
+  background: var(--c-l); border: 1.5px solid var(--c); border-radius: 12px;
+  transform: rotate(45deg);
+}
+.uf-decision span { transform: rotate(-45deg); max-width: 72px; font-size: 12px; }
+
+/* an arrow, with what the user does on it */
+/* At least 70px, and as wide as its label needs: the label is in the flow (not absolutely
+   positioned), so it sizes the arrow, then is lifted above the line. */
+.uf-arrow {
+  position: relative; flex-shrink: 0; min-width: 70px; height: 2px; margin: 0 6px; padding: 0 12px;
+  background: var(--c);
+}
+.uf-arrow::after {
+  content: ''; position: absolute; right: -1px; top: 50%;
+  border: 6px solid transparent; border-left: 9px solid var(--c); border-right: 0;
+  transform: translateY(-50%);
+}
+.uf-arrow b {
+  display: block; transform: translateY(-22px); text-align: center; line-height: 1.4;
+  font-size: 12px; font-weight: 600; color: var(--c); white-space: nowrap;
+}
+.uf-arrow.back { background: repeating-linear-gradient(90deg, var(--c) 0 6px, transparent 6px 11px); }
+
+/* branches: several tracks stacked, each starting with its own labelled arrow */
+.uf-branch { display: flex; flex-direction: column; gap: 18px; padding-left: 14px; border-left: 2px solid var(--c); }
+.uf-branch > .uf-track { min-width: 0; }
+
+.uf-note { font-size: 13px; color: var(--muted-2); margin-top: 6px; }
+.uf-note strong { color: var(--text); }
+
+/* ── flow 5: the claim status lifecycle ───────────────────── */
+.uf-states { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin-top: 8px; }
+.uf-state {
+  padding: 8px 16px; border-radius: 100px; font-size: 14px; font-weight: 600;
+  border: 1.5px solid transparent; white-space: nowrap;
+}
+.uf-state.draft     { background: #F1F5F9;            color: var(--muted-2); }
+.uf-state.submitted { background: var(--amber-l);     color: var(--amber); }
+.uf-state.reviewing { background: var(--purple-l);    color: var(--purple); }
+.uf-state.approved  { background: var(--green-l);     color: var(--green); }
+.uf-state.rejected  { background: var(--red-l);       color: var(--red); }
+.uf-states .uf-arrow { min-width: 96px; }
+.uf-split { display: flex; flex-direction: column; gap: 16px; }
+.uf-split > div { display: flex; align-items: center; }
+
+/* ── steps under each chart ───────────────────────────────── */
+.uf-steps { margin-top: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; counter-reset: step; }
+.uf-step { position: relative; padding: 14px 16px 14px 50px; border-radius: var(--radius-sm); background: var(--bg); font-size: 14px; line-height: 1.5; color: var(--muted-2); }
+.uf-step::before {
+  counter-increment: step; content: counter(step);
+  position: absolute; left: 14px; top: 13px; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--c); color: #fff; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center;
+}
+.uf-step strong { color: var(--text); }
+
+@media (max-width: 900px) {
+  .uf-legend { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 620px) {
+  .uf-legend { grid-template-columns: 1fr; }
+  .uf-head h2 { font-size: 20px; }
+  .uf-num { width: 38px; height: 38px; font-size: 19px; }
+  /* Phones: the chart stays a row and scrolls sideways inside its card (.uf-chart) — a flow
+     reads left to right, and stacking it would turn every branch into a long column. */
+}

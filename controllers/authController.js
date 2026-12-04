@@ -3,13 +3,16 @@ const crypto = require('crypto');
 const { body, validationResult } = require('express-validator');
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
+const { avatarVersion } = require('../utils/avatar');
+const { COLUMN_MAX } = require('../utils/columnLimits');
+const { NAME_PATTERN } = require('../utils/nameRule');
+const { BCRYPT_ROUNDS } = require('../utils/passwordHash');
 const { resolveLocale, translate } = require('../middleware/i18n');
+const { homeFor } = require('../middleware/auth');
 const {
     SESSION_MAX_AGE_DEFAULT,
     SESSION_MAX_AGE_REMEMBER,
 } = require('../config/sessionDuration');
-
-const BCRYPT_ROUNDS = 12;
 
 // Login has to take the same time whether or not the email exists. Comparing only
 // when a user was found meant an unknown address skipped bcrypt entirely and got its
@@ -28,19 +31,24 @@ const DUMMY_PASSWORD_HASH = bcrypt.hashSync(
 
 // express-validator evaluates withMessage() per-request, so it can resolve the
 // viewer's locale itself — there's no res.locals.t here, only req.
-function tReq(req, key) {
-    return translate(resolveLocale(req), key);
+function tReq(req, key, params) {
+    return translate(resolveLocale(req), key, params);
 }
 
 const registerValidators = [
-    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired')),
-    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired')),
+    body('firstName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.firstNameRequired'))
+        .bail().matches(NAME_PATTERN).withMessage((v, { req }) => tReq(req, 'validation.invalidName'))
+        .isLength({ max: COLUMN_MAX.firstName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.firstName })),
+    body('lastName').trim().notEmpty().withMessage((v, { req }) => tReq(req, 'validation.lastNameRequired'))
+        .bail().matches(NAME_PATTERN).withMessage((v, { req }) => tReq(req, 'validation.invalidName'))
+        .isLength({ max: COLUMN_MAX.lastName }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.lastName })),
     // No normalizeEmail(): it strips dots and +tags from Gmail addresses, which
     // rewrites what the user typed, stores a different address than they entered,
     // and echoes the mangled value back into the form on a validation error.
     // MySQL's case-insensitive collation still makes the UNIQUE index on email
     // catch case-only duplicates.
-    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail')),
+    body('email').trim().isEmail().withMessage((v, { req }) => tReq(req, 'validation.invalidEmail'))
+        .isLength({ max: COLUMN_MAX.email }).withMessage((v, { req }) => tReq(req, 'validation.tooLong', { max: COLUMN_MAX.email })),
     body('phone').trim().matches(/^[0-9+\-() ]{7,20}$/).withMessage((v, { req }) => tReq(req, 'validation.invalidPhone')),
     body('password').isLength({ min: 8 }).withMessage((v, { req }) => tReq(req, 'validation.passwordMinLength')),
     body('acceptTerms').equals('on').withMessage((v, { req }) => tReq(req, 'validation.acceptTermsRequired')),
@@ -101,6 +109,7 @@ async function register(req, res, next) {
                 firstName,
                 lastName,
                 role: 'customer',
+                avatarVersion: null, // a new account has no profile picture yet
             };
             // registration has no "Remember me"; the default lifetime applies
             req.session.save((saveErr) => {
@@ -145,7 +154,9 @@ async function login(req, res, next) {
     try {
         const { email, password } = req.body;
         const [rows] = await pool.query(
-            'SELECT id, email, password, first_name, last_name, role, is_active FROM `user` WHERE email = ?',
+            `SELECT id, email, password, first_name, last_name, role, is_active,
+                    UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version
+             FROM \`user\` WHERE email = ?`,
             [email]
         );
         const user = rows[0];
@@ -174,6 +185,9 @@ async function login(req, res, next) {
                 firstName: user.first_name,
                 lastName: user.last_name,
                 role: user.role,
+                // Profile picture version for the nav avatar (Task 16, utils/avatar.js);
+                // null = no picture. Kept current by avatarController.js.
+                avatarVersion: avatarVersion(user.avatar_version),
             };
 
             // "Remember me" only changes how long the session lives: six months
@@ -184,10 +198,11 @@ async function login(req, res, next) {
                 : SESSION_MAX_AGE_DEFAULT;
 
             // write the session row before redirecting, so the very next request
-            // (the redirect's GET /dashboard) is guaranteed to find it in MySQL
+            // (the redirect's GET /dashboard, or /admin for an admin) is guaranteed to
+            // find it in MySQL
             req.session.save((saveErr) => {
                 if (saveErr) return next(saveErr);
-                res.redirect('/dashboard');
+                res.redirect(homeFor(req.session.user));
             });
         });
     } catch (err) {

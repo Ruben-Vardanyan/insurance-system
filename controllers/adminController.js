@@ -3,9 +3,11 @@ const path = require('path');
 
 const pool = require('../config/db');
 const renderPage = require('../utils/renderPage');
-const { formatAmd } = require('../utils/format');
+const { formatAmd, formatDate, formatRating } = require('../utils/format');
 const { companyTileInitial } = require('../utils/icons');
 const { detectFileType } = require('../utils/fileSignature');
+const { starsText } = require('../utils/companyRating');
+const { avatarUrl } = require('../utils/avatar');
 const { toCompanyTile, LOGO_UPLOAD_ROOT, ALLOWED_LOGO_EXTENSIONS } = require('./companyController');
 
 const USER_ROLE_NAMES = ['customer', 'admin'];
@@ -76,7 +78,8 @@ async function fetchUsersListView({ search, roleFilter, currentUserId }) {
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [rows] = await pool.query(
-        `SELECT id, first_name, last_name, email, role, is_active
+        `SELECT id, first_name, last_name, email, role, is_active,
+                UNIX_TIMESTAMP(avatar_uploaded_at) AS avatar_version
          FROM \`user\`
          ${where}
          ORDER BY first_name, last_name`,
@@ -86,6 +89,9 @@ async function fetchUsersListView({ search, roleFilter, currentUserId }) {
     return rows.map((row) => ({
         id: row.id,
         name: `${row.first_name} ${row.last_name}`,
+        // Profile picture (Task 16), else the first-name initial.
+        avatarUrl: avatarUrl(row.id, row.avatar_version),
+        initial: (row.first_name || row.email).charAt(0).toUpperCase(),
         email: row.email,
         role: row.role,
         isActive: !!row.is_active,
@@ -216,7 +222,7 @@ async function adminCompaniesList(req, res, next) {
         }
 
         const [rows] = await pool.query(
-            `SELECT id, name_am, name_en, name_ru, rating, site_url, email, phone, logo_url
+            `SELECT id, name_am, name_en, name_ru, rating, rating_count, site_url, email, phone, logo_url
              FROM insurance_company
              ${where}
              ORDER BY name_am`,
@@ -227,7 +233,10 @@ async function adminCompaniesList(req, res, next) {
             title: t('admin.companies.title'),
             activeNav: 'Admin',
             search,
-            companies: rows.map((row) => toCompanyTile(row, localize)),
+            companies: rows.map((row) => ({
+                ...toCompanyTile(row, localize),
+                reviewCount: row.rating_count,
+            })),
         });
     } catch (err) {
         next(err);
@@ -244,7 +253,6 @@ function toEditFormCompany(id, values, hasLogo) {
         nameAm: values.nameAm,
         nameEn: values.nameEn || '',
         nameRu: values.nameRu || '',
-        rating: values.rating != null ? values.rating : '',
         siteUrl: values.siteUrl || '',
         email: values.email || '',
         phone: values.phone || '',
@@ -253,8 +261,43 @@ function toEditFormCompany(id, values, hasLogo) {
     };
 }
 
+// The edit page's read-only rating and its review moderation list (Task 15). The rating is
+// no longer a form field: it's computed from these reviews (utils/companyRating.js), so the
+// admin sees where it comes from and can hide a review, but can't type a number over it.
+// Every review is listed, hidden ones included — they're what an admin may want to unhide.
+// Needed by both the GET and updateCompany's error re-render, hence its own function.
+async function loadCompanyRatingPanel(id, locale) {
+    const [[company]] = await pool.query(
+        'SELECT rating, rating_count FROM insurance_company WHERE id = ?',
+        [id]
+    );
+    const [reviewRows] = await pool.query(
+        `SELECT r.id, r.stars, r.comment, r.is_hidden, r.created_at,
+                u.first_name, u.last_name, u.email
+         FROM company_review r
+         JOIN \`user\` u ON u.id = r.user_id
+         WHERE r.company_id = ?
+         ORDER BY r.created_at DESC, r.id DESC`,
+        [id]
+    );
+
+    return {
+        rating: formatRating(company.rating),
+        reviewCount: company.rating_count,
+        reviews: reviewRows.map((row) => ({
+            id: row.id,
+            author: `${row.first_name} ${row.last_name}`,
+            email: row.email,
+            starsText: starsText(row.stars),
+            comment: row.comment,
+            date: formatDate(row.created_at, locale),
+            isHidden: Boolean(row.is_hidden),
+        })),
+    };
+}
+
 async function adminCompanyEditForm(req, res, next) {
-    const { t } = res.locals;
+    const { t, locale } = res.locals;
 
     try {
         const id = Number.parseInt(req.params.id, 10);
@@ -263,7 +306,7 @@ async function adminCompanyEditForm(req, res, next) {
         }
 
         const [rows] = await pool.query(
-            `SELECT id, name_am, name_en, name_ru, rating, site_url, email, phone, logo_url
+            `SELECT id, name_am, name_en, name_ru, site_url, email, phone, logo_url
              FROM insurance_company
              WHERE id = ?`,
             [id]
@@ -283,13 +326,13 @@ async function adminCompanyEditForm(req, res, next) {
                     nameAm: row.name_am,
                     nameEn: row.name_en,
                     nameRu: row.name_ru,
-                    rating: row.rating,
                     siteUrl: row.site_url,
                     email: row.email,
                     phone: row.phone,
                 },
                 !!row.logo_url
             ),
+            ratingPanel: await loadCompanyRatingPanel(id, locale),
         });
     } catch (err) {
         next(err);
@@ -307,7 +350,6 @@ function validateCompanyBody(body, t) {
     const siteUrl = (body.siteUrl || '').trim();
     const email = (body.email || '').trim();
     const phone = (body.phone || '').trim();
-    const ratingRaw = (body.rating || '').trim();
 
     if (!nameAm) {
         errors.nameAm = t('admin.companies.errors.nameRequired');
@@ -317,16 +359,9 @@ function validateCompanyBody(body, t) {
     if (nameEn.length > 150) errors.nameEn = t('admin.companies.errors.tooLong');
     if (nameRu.length > 150) errors.nameRu = t('admin.companies.errors.tooLong');
 
-    // insurance_company.rating is DECIMAL(3,1) CHECK (rating BETWEEN 0 AND 10) — validated
-    // here too so a bad value re-renders the form with a field error instead of a raw
-    // MySQL constraint-violation 500.
-    let rating = null;
-    if (ratingRaw !== '') {
-        rating = Number.parseFloat(ratingRaw);
-        if (!Number.isFinite(rating) || rating < 0 || rating > 10) {
-            errors.rating = t('admin.companies.errors.invalidRating');
-        }
-    }
+    // No rating here (Task 15): insurance_company.rating is computed from customer reviews
+    // (utils/companyRating.js), so this form neither shows it as an input nor accepts one —
+    // a `rating` field in a forged POST body is simply ignored.
 
     if (siteUrl) {
         if (siteUrl.length > 255) {
@@ -352,7 +387,6 @@ function validateCompanyBody(body, t) {
             nameAm,
             nameEn: nameEn || null,
             nameRu: nameRu || null,
-            rating,
             siteUrl: siteUrl || null,
             email: email || null,
             phone: phone || null,
@@ -369,7 +403,7 @@ function validateCompanyBody(body, t) {
 // ---------------------------------------------------------------------------
 
 async function updateCompany(req, res, next) {
-    const { t } = res.locals;
+    const { t, locale } = res.locals;
 
     try {
         const id = Number.parseInt(req.params.id, 10);
@@ -393,6 +427,7 @@ async function updateCompany(req, res, next) {
                 activeNav: 'Admin',
                 errors,
                 company: toEditFormCompany(id, values, !!existingRows[0].logo_url),
+                ratingPanel: await loadCompanyRatingPanel(id, locale),
             });
         }
 
@@ -426,10 +461,10 @@ async function updateCompany(req, res, next) {
         try {
             await pool.query(
                 `UPDATE insurance_company
-                 SET name_am = ?, name_en = ?, name_ru = ?, rating = ?,
+                 SET name_am = ?, name_en = ?, name_ru = ?,
                      site_url = ?, email = ?, phone = ?, logo_url = ?
                  WHERE id = ?`,
-                [values.nameAm, values.nameEn, values.nameRu, values.rating,
+                [values.nameAm, values.nameEn, values.nameRu,
                     values.siteUrl, values.email, values.phone, logoUrl, id]
             );
         } catch (err) {

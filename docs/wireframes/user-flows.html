@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>User Flows — InsureNow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+<link rel="shortcut icon" href="icons/favicon.ico"/>
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+<link rel="stylesheet" href="css/base.css"/>
+<link rel="stylesheet" href="css/pages/user-flows.css"/>
+</head>
+<body>
+
+<!-- Design reference: the six main user flows as colour-coded charts. Every page box links to
+     its wireframe, so this page doubles as a map of the wireframe set. Same flows as
+     docs/frontend/USER_FLOWS.md. -->
+<nav class="topbar">
+  <div class="topbar-inner">
+    <a class="logo" href="index.html">InsureNow</a>
+
+    <div class="nav-links">
+      <a href="policy-browse.html">Policies</a>
+      <a href="company-list.html">Companies</a>
+    </div>
+
+    <div class="nav-actions">
+      <div class="lang-switcher">
+        <button type="button" class="lang-trigger" aria-haspopup="listbox" aria-expanded="false">
+          <span>Eng</span>
+          <svg class="lang-chevron" viewBox="0 0 10 6" width="10" height="6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <ul class="lang-menu" role="listbox" hidden>
+          <li role="option" data-code="am" data-label="Հայ">Հայերեն</li>
+          <li role="option" data-code="en" data-label="Eng" class="active">English</li>
+          <li role="option" data-code="ru" data-label="Рус">Русский</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-compare" href="compare.html">Compare 2/3</a>
+      <a class="btn btn-light" href="login.html">Log In</a>
+      <a class="btn btn-primary" href="register.html">Sign Up</a>
+    </div>
+
+    <button type="button" class="nav-burger" aria-label="Menu" aria-controls="nav-drawer" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-backdrop"></div>
+  <aside class="nav-drawer" id="nav-drawer">
+    <a class="drawer-link" href="index.html">Home</a>
+    <a class="drawer-link" href="policy-browse.html">Policies</a>
+    <a class="drawer-link" href="company-list.html">Companies</a>
+    <a class="btn btn-compare drawer-btn" href="compare.html">Compare 2/3</a>
+
+    <div class="drawer-lang">
+      <button type="button" class="active">Eng</button>
+      <button type="button">Рус</button>
+      <button type="button">Հայ</button>
+    </div>
+
+    <a class="btn btn-light drawer-btn" href="login.html">Log In</a>
+    <a class="btn btn-primary drawer-btn" href="register.html">Sign Up</a>
+  </aside>
+</nav>
+
+<div class="page">
+  <div class="wrap uf-body">
+
+    <div class="page-head">
+      <h1>User Flows</h1>
+      <p>The six main things a customer does on InsureNow, step by step. Each box is a page — click
+         it to open its wireframe; each arrow is what the user does to get to the next one.</p>
+    </div>
+
+    <div class="uf-legend">
+      <a class="uf-c1" href="#flow-buy"><span class="uf-num sm">1</span><div><div class="uf-legend-t">Buying and paying for a policy</div><div class="uf-legend-k">Customer</div></div></a>
+      <a class="uf-c2" href="#flow-compare"><span class="uf-num sm">2</span><div><div class="uf-legend-t">Comparing policies</div><div class="uf-legend-k">Anyone</div></div></a>
+      <a class="uf-c3" href="#flow-review"><span class="uf-num sm">3</span><div><div class="uf-legend-t">Leaving a review on a company page</div><div class="uf-legend-k">Customer who bought from it</div></div></a>
+      <a class="uf-c4" href="#flow-claim"><span class="uf-num sm">4</span><div><div class="uf-legend-t">Submitting a claim with documents</div><div class="uf-legend-k">Customer</div></div></a>
+      <a class="uf-c5" href="#flow-status"><span class="uf-num sm">5</span><div><div class="uf-legend-t">Following the status of claims</div><div class="uf-legend-k">Customer, admin</div></div></a>
+      <a class="uf-c6" href="#flow-notifications"><span class="uf-num sm">6</span><div><div class="uf-legend-t">Notifications</div><div class="uf-legend-k">Customer</div></div></a>
+    </div>
+
+    <!-- ── 1. BUY AND PAY ───────────────────────────────────── -->
+    <section class="card uf-flow uf-c1" id="flow-buy">
+      <div class="uf-head">
+        <span class="uf-num">1</span>
+        <div>
+          <h2 class="serif">Buying and paying for a policy</h2>
+          <p class="uf-goal">Choose a policy, see its exact price, pay the first instalment — and later the next ones.</p>
+          <div class="uf-meta"><span>Customer</span><span>Price recalculated on the server</span><span>One transaction per payment</span></div>
+        </div>
+      </div>
+
+      <div class="card-label">Buy</div>
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="policy-browse.html"><div class="uf-node-t">Browse policies</div><div class="uf-node-f">policy-browse.html</div><div class="uf-node-d">Filter by type, price, coverage, rating</div></a>
+          <div class="uf-arrow"><b>Open</b></div>
+          <a class="uf-node" href="policy-detail.html"><div class="uf-node-t">Policy + calculator</div><div class="uf-node-f">policy-detail.html</div><div class="uf-node-d">Risk inputs, term, payment plan — live price</div></a>
+          <div class="uf-arrow"><b>Buy Policy</b></div>
+          <div class="uf-decision"><span>Logged in?</span></div>
+          <div class="uf-branch">
+            <div class="uf-track">
+              <div class="uf-arrow"><b>no</b></div>
+              <a class="uf-node" href="login.html"><div class="uf-node-t">Log In</div><div class="uf-node-f">login.html</div><div class="uf-node-d">Then on to checkout, same order</div></a>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>yes</b></div>
+              <a class="uf-node" href="payment.html"><div class="uf-node-t">Checkout</div><div class="uf-node-f">payment.html</div><div class="uf-node-d">Card + billing, validated; billing pre-filled</div></a>
+              <div class="uf-arrow"><b>Pay</b></div>
+              <a class="uf-node end" href="confirmation.html"><div class="uf-node-t">Receipt</div><div class="uf-node-f">confirmation.html</div><div class="uf-node-d">Reference INS-YYYY-NNNNN</div></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-label">Pay the next instalment</div>
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="my-policies.html"><div class="uf-node-t">My Policies</div><div class="uf-node-f">my-policies.html</div><div class="uf-node-d">Status, end date, next payment</div></a>
+          <div class="uf-arrow"><b>Open</b></div>
+          <a class="uf-node" href="purchased-policy.html"><div class="uf-node-t">Policy details</div><div class="uf-node-f">purchased-policy.html</div><div class="uf-node-d">Payment history; Pay Now when due within 14 days</div></a>
+          <div class="uf-arrow"><b>Pay Now</b></div>
+          <a class="uf-node" href="instalment-payment.html"><div class="uf-node-t">Instalment payment</div><div class="uf-node-f">instalment-payment.html</div><div class="uf-node-d">Amount, due date, card</div></a>
+          <div class="uf-arrow"><b>Pay</b></div>
+          <a class="uf-node end" href="purchased-policy.html"><div class="uf-node-t">Paid</div><div class="uf-node-f">purchased-policy.html</div><div class="uf-node-d">New payment row, next date moves on</div></a>
+        </div>
+      </div>
+
+      <div class="uf-steps">
+        <div class="uf-step"><strong>Calculator.</strong> Every change re-prices the policy with the same formula the server uses.</div>
+        <div class="uf-step"><strong>Checkout.</strong> The price is never taken from the page — the server recalculates it before saving.</div>
+        <div class="uf-step"><strong>Pay.</strong> Billing, the policy, its first payment and a notification are saved together, or not at all.</div>
+        <div class="uf-step"><strong>Instalments.</strong> Paying twice by double-clicking is impossible: the due date doubles as a version check.</div>
+      </div>
+    </section>
+
+    <!-- ── 2. COMPARE ───────────────────────────────────────── -->
+    <section class="card uf-flow uf-c2" id="flow-compare">
+      <div class="uf-head">
+        <span class="uf-num">2</span>
+        <div>
+          <h2 class="serif">Comparing policies</h2>
+          <p class="uf-goal">Put up to three policies of the same type side by side and pick one.</p>
+          <div class="uf-meta"><span>Anyone, no login</span><span>Max 3 · one type</span><span>Kept in the browser</span></div>
+        </div>
+      </div>
+
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="policy-browse.html"><div class="uf-node-t">Policy cards</div><div class="uf-node-f">home · browse · company page</div><div class="uf-node-d">Or Add to Compare on a policy page</div></a>
+          <div class="uf-arrow"><b>Compare +</b></div>
+          <div class="uf-decision"><span>Room, same type?</span></div>
+          <div class="uf-branch">
+            <div class="uf-track">
+              <div class="uf-arrow"><b>no</b></div>
+              <div class="uf-node store"><div class="uf-node-t">Refused</div><div class="uf-node-d">Message: list full, or a different type</div></div>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>yes</b></div>
+              <div class="uf-node store"><div class="uf-node-t">Added</div><div class="uf-node-d">Button turns ✓ Added; badge shows Compare n/3</div></div>
+              <div class="uf-arrow"><b>Compare</b></div>
+              <a class="uf-node" href="compare-three.html"><div class="uf-node-t">Compare table</div><div class="uf-node-f">compare.html</div><div class="uf-node-d">Best value per row highlighted; × removes</div></a>
+              <div class="uf-arrow"><b>Buy Policy</b></div>
+              <a class="uf-node end" href="policy-detail.html"><div class="uf-node-t">Policy + calculator</div><div class="uf-node-f">policy-detail.html</div><div class="uf-node-d">Flow 1 continues</div></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="uf-steps">
+        <div class="uf-step"><strong>Pick.</strong> Compare + on any card; a second click removes it.</div>
+        <div class="uf-step"><strong>Rules.</strong> At most three, all of one type — a fourth, or another type, is refused with a message.</div>
+        <div class="uf-step"><strong>Compare.</strong> Price, coverage, duration and every feature, side by side; the best value in each row stands out.</div>
+        <div class="uf-step"><strong>Decide.</strong> Buy Policy under a column opens that policy's calculator.</div>
+      </div>
+    </section>
+
+    <!-- ── 3. REVIEW ────────────────────────────────────────── -->
+    <section class="card uf-flow uf-c3" id="flow-review">
+      <div class="uf-head">
+        <span class="uf-num">3</span>
+        <div>
+          <h2 class="serif">Leaving a review on a company page</h2>
+          <p class="uf-goal">A customer who bought from a company rates it 1–5 stars; the company's rating is the average.</p>
+          <div class="uf-meta"><span>Only buyers can rate</span><span>One review per customer</span><span>Rating recomputed on every change</span></div>
+        </div>
+      </div>
+
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="company-detail.html"><div class="uf-node-t">Company page</div><div class="uf-node-f">company-detail.html</div><div class="uf-node-d">Rating, summary bars, reviews</div></a>
+          <div class="uf-arrow"><b>Reviews</b></div>
+          <div class="uf-decision"><span>Who is viewing?</span></div>
+          <div class="uf-branch">
+            <div class="uf-track">
+              <div class="uf-arrow"><b>guest</b></div>
+              <a class="uf-node" href="company-detail.html"><div class="uf-node-t">Log in to rate it</div><div class="uf-node-f">company-detail.html</div></a>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>admin</b></div>
+              <a class="uf-node" href="admin-company-edit.html"><div class="uf-node-t">Moderate reviews</div><div class="uf-node-f">admin-company-edit.html</div><div class="uf-node-d">Hide / Unhide</div></a>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>not a buyer</b></div>
+              <a class="uf-node" href="company-detail-not-eligible.html"><div class="uf-node-t">Not eligible yet</div><div class="uf-node-f">company-detail-not-eligible.html</div></a>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>buyer</b></div>
+              <div class="uf-decision"><span>Reviewed already?</span></div>
+              <div class="uf-branch">
+                <div class="uf-track">
+                  <div class="uf-arrow"><b>no</b></div>
+                  <a class="uf-node" href="company-detail-review.html"><div class="uf-node-t">Rate this company</div><div class="uf-node-f">company-detail-review.html</div><div class="uf-node-d">1–5 stars, optional comment</div></a>
+                  <div class="uf-arrow"><b>Submit</b></div>
+                  <a class="uf-node end" href="company-detail-reviewed.html"><div class="uf-node-t">Rating updated</div><div class="uf-node-f">company-detail-reviewed.html</div></a>
+                </div>
+                <div class="uf-track">
+                  <div class="uf-arrow"><b>yes</b></div>
+                  <a class="uf-node" href="company-detail-reviewed.html"><div class="uf-node-t">Your review</div><div class="uf-node-f">company-detail-reviewed.html</div><div class="uf-node-d">Read-only, Edit / Delete</div></a>
+                  <div class="uf-arrow"><b>Edit · Update</b></div>
+                  <a class="uf-node end" href="company-detail-review-edit.html"><div class="uf-node-t">Rating updated</div><div class="uf-node-f">company-detail-review-edit.html</div><div class="uf-node-d">Or Delete: the review and its stars go</div></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="uf-steps">
+        <div class="uf-step"><strong>Read.</strong> The average, its stars, a bar per star level and the written reviews.</div>
+        <div class="uf-step"><strong>Who may rate.</strong> Only a customer who bought a policy from this company; a guest is asked to log in.</div>
+        <div class="uf-step"><strong>Rate.</strong> Stars required, comment optional; saving updates the badge and every "★" line at once.</div>
+        <div class="uf-step"><strong>Moderate.</strong> An admin can hide a review — it leaves the list and the average.</div>
+      </div>
+    </section>
+
+    <!-- ── 4. CLAIM ─────────────────────────────────────────── -->
+    <section class="card uf-flow uf-c4" id="flow-claim">
+      <div class="uf-head">
+        <span class="uf-num">4</span>
+        <div>
+          <h2 class="serif">Submitting a claim and uploading documents</h2>
+          <p class="uf-goal">Report an incident against an active policy, with evidence — or keep it as a draft.</p>
+          <div class="uf-meta"><span>Customer</span><span>Up to 10 files</span><span>Files checked by their bytes</span></div>
+        </div>
+      </div>
+
+      <div class="card-label">Submit</div>
+      <div class="uf-chart">
+        <div class="uf-track">
+          <div class="uf-node start"><div class="uf-node-t">New Claim</div><div class="uf-node-f">top bar</div></div>
+          <div class="uf-arrow"></div>
+          <a class="uf-node" href="claim-select-policy.html"><div class="uf-node-t">Choose a policy</div><div class="uf-node-f">claim-select-policy.html</div><div class="uf-node-d">Active policies only</div></a>
+          <div class="uf-arrow"><b>Choose</b></div>
+          <a class="uf-node" href="submit-claim-filled.html"><div class="uf-node-t">Claim form + files</div><div class="uf-node-f">submit-claim.html</div><div class="uf-node-d">Date, place, amount, description; pick or drop files</div></a>
+          <div class="uf-branch">
+            <div class="uf-track">
+              <div class="uf-arrow"><b>Save as Draft</b></div>
+              <a class="uf-node" href="claim-detail-draft.html"><div class="uf-node-t">Draft</div><div class="uf-node-f">claim-detail-draft.html</div><div class="uf-node-d">Can be incomplete</div></a>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>Submit Claim</b></div>
+              <a class="uf-node end" href="claim-detail.html"><div class="uf-node-t">Submitted</div><div class="uf-node-f">claim-detail.html</div><div class="uf-node-d">Gets a CLM-… reference</div></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-label">Change or withdraw — only while draft or submitted</div>
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="claim-detail.html"><div class="uf-node-t">Claim details</div><div class="uf-node-f">claim-detail.html</div></a>
+          <div class="uf-branch">
+            <div class="uf-track">
+              <div class="uf-arrow"><b>Edit</b></div>
+              <a class="uf-node" href="claim-edit.html"><div class="uf-node-t">Edit claim</div><div class="uf-node-f">claim-edit.html</div><div class="uf-node-d">Add or remove files</div></a>
+              <div class="uf-arrow"><b>Update</b></div>
+              <a class="uf-node end" href="claim-detail.html"><div class="uf-node-t">Claim details</div><div class="uf-node-f">claim-detail.html</div></a>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>Delete</b></div>
+              <div class="uf-node store"><div class="uf-node-t">Delete this claim?</div><div class="uf-node-d">Inline bar: Cancel / Yes, delete</div></div>
+              <div class="uf-arrow"><b>Yes, delete</b></div>
+              <a class="uf-node end" href="claims-list.html"><div class="uf-node-t">My Claims</div><div class="uf-node-f">claims-list.html</div></a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="uf-steps">
+        <div class="uf-step"><strong>Policy.</strong> Only an active policy can be claimed against.</div>
+        <div class="uf-step"><strong>Documents.</strong> Images, PDF, Word, Excel, text, audio, video — up to 10, each checked by its real content.</div>
+        <div class="uf-step"><strong>Draft or submit.</strong> A draft may be incomplete; Submit needs every field and sends it for review.</div>
+        <div class="uf-step"><strong>Change.</strong> Edit or delete only until an admin starts reviewing it.</div>
+      </div>
+    </section>
+
+    <!-- ── 5. STATUS ────────────────────────────────────────── -->
+    <section class="card uf-flow uf-c5" id="flow-status">
+      <div class="uf-head">
+        <span class="uf-num">5</span>
+        <div>
+          <h2 class="serif">Following the status of claims</h2>
+          <p class="uf-goal">The customer sees where each claim stands; the admin moves it along and explains the decision.</p>
+          <div class="uf-meta"><span>Customer</span><span>Admin</span><span>Status change notifies the customer</span></div>
+        </div>
+      </div>
+
+      <div class="card-label">A claim's statuses</div>
+      <div class="uf-chart">
+        <div class="uf-states">
+          <span class="uf-state draft">Draft</span>
+          <div class="uf-arrow"><b>customer submits</b></div>
+          <span class="uf-state submitted">Submitted</span>
+          <div class="uf-arrow"><b>admin</b></div>
+          <span class="uf-state reviewing">Reviewing</span>
+          <div class="uf-split">
+            <div><div class="uf-arrow"><b>admin</b></div><span class="uf-state approved">Approved</span></div>
+            <div><div class="uf-arrow"><b>admin</b></div><span class="uf-state rejected">Rejected</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="uf-note"><strong>Draft</strong> and <strong>Submitted</strong>: the owner may still edit or delete the claim. From <strong>Reviewing</strong> on it is locked.</p>
+
+      <div class="card-label" style="margin-top:22px">Customer</div>
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="claims-list.html"><div class="uf-node-t">My Claims</div><div class="uf-node-f">claims-list.html</div><div class="uf-node-d">Status chips + search</div></a>
+          <div class="uf-arrow"><b>Open</b></div>
+          <a class="uf-node end" href="claim-detail-approved.html"><div class="uf-node-t">Claim details</div><div class="uf-node-f">claim-detail.html</div><div class="uf-node-d">Status, dates, documents, the admin's note</div></a>
+        </div>
+      </div>
+
+      <div class="card-label">Admin</div>
+      <div class="uf-chart">
+        <div class="uf-track">
+          <a class="uf-node start" href="admin-claims.html"><div class="uf-node-t">Claims queue</div><div class="uf-node-f">admin-claims.html</div><div class="uf-node-d">Every submitted claim; drafts never reach it</div></a>
+          <div class="uf-arrow"><b>Open</b></div>
+          <a class="uf-node" href="claim-detail-admin.html"><div class="uf-node-t">Admin Review</div><div class="uf-node-f">claim-detail-admin.html</div><div class="uf-node-d">Who submitted it; new status + note</div></a>
+          <div class="uf-arrow"><b>Update Claim</b></div>
+          <a class="uf-node end" href="notifications.html"><div class="uf-node-t">Customer notified</div><div class="uf-node-f">notifications.html</div><div class="uf-node-d">Only when the status really changed</div></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 6. NOTIFICATIONS ─────────────────────────────────── -->
+    <section class="card uf-flow uf-c6" id="flow-notifications">
+      <div class="uf-head">
+        <span class="uf-num">6</span>
+        <div>
+          <h2 class="serif">Notifications</h2>
+          <p class="uf-goal">The customer learns what happened to their policies and claims without looking for it.</p>
+          <div class="uf-meta"><span>Customer</span><span>Bell count kept live</span><span>Shown in the reader's language</span></div>
+        </div>
+      </div>
+
+      <div class="uf-chart">
+        <div class="uf-track">
+          <div class="uf-node start"><div class="uf-node-t">Something happens</div><div class="uf-node-d">Purchase · instalment paid · claim submitted · claim status changed</div></div>
+          <div class="uf-arrow"><b>creates</b></div>
+          <div class="uf-node store"><div class="uf-node-t">Notification</div><div class="uf-node-d">Unread; the bell shows the count</div></div>
+          <div class="uf-branch">
+            <div class="uf-track">
+              <div class="uf-arrow"><b>Bell</b></div>
+              <a class="uf-node" href="notifications.html"><div class="uf-node-t">Notifications</div><div class="uf-node-f">notifications.html</div><div class="uf-node-d">Newest first, 10 per page</div></a>
+              <div class="uf-arrow"><b>Mark as read</b></div>
+              <div class="uf-node end"><div class="uf-node-t">Read</div><div class="uf-node-d">Row fades, bell counts down</div></div>
+            </div>
+            <div class="uf-track">
+              <div class="uf-arrow"><b>Dashboard</b></div>
+              <a class="uf-node" href="dashboard.html"><div class="uf-node-t">Latest notifications</div><div class="uf-node-f">dashboard.html</div></a>
+              <div class="uf-arrow"><b>Mark as read</b></div>
+              <div class="uf-node end"><div class="uf-node-t">Read</div><div class="uf-node-d">Same row, same count</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="uf-note"><strong>Preferences:</strong> on <a href="profile.html">profile.html</a> the customer switches categories on or off (claim status updates, payment confirmations, …) — they decide which notifications are created.</p>
+    </section>
+
+  </div>
+</div>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-links">
+      <a href="privacy-policy.html">Privacy Policy</a>
+      <a href="terms-of-service.html">Terms of Service</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-copy">&copy; 2026 InsureNow. All rights reserved.</div>
+  </div>
+</footer>
+
+<script src="js/main.js" defer></script>
+</body>
+</html>

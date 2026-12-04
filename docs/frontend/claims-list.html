@@ -1,151 +1,152 @@
 <!DOCTYPE html>
 <html lang="hy">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title data-i18n="claims.title">My Claims — InsureNow</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
-          rel="stylesheet"/>
-    <link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
-    <link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
-    <link rel="shortcut icon" href="icons/favicon.ico"/>
-    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
-    <link rel="manifest" href="icons/site.webmanifest"/>
-    <link rel="stylesheet" href="css/base.css"/>
-    <link rel="stylesheet" href="css/pages/claims-list.css"/>
-    <script src="js/data.js"></script>
-    <script src="js/store.js"></script>
-    <script src="js/guard.js" data-guard="auth"></script>
+	<meta charset="UTF-8"/>
+	<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+	<title data-i18n="claims.title">My Claims — InsureNow</title>
+	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600;700&display=swap"
+		  rel="stylesheet"/>
+	<link rel="icon" type="image/png" href="icons/favicon-96x96.png" sizes="96x96"/>
+	<link rel="icon" type="image/svg+xml" href="icons/favicon.svg"/>
+	<link rel="shortcut icon" href="icons/favicon.ico"/>
+	<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png"/>
+	<link rel="stylesheet" href="css/base.css"/>
+	<link rel="stylesheet" href="css/pages/claims-list.css"/>
+	<script src="js/data.js"></script>
+	<script src="js/store.js"></script>
+	<script src="js/guard.js" data-guard="auth"></script>
 </head>
 <body>
 
 <div id="site-header"></div>
 
 <section class="mp-head">
-    <div class="wrap">
-        <div class="page-head">
-            <h1 data-i18n="claims.title">My Claims</h1>
-            <p data-i18n="claims.subtitle" data-i18n-params='{"count":7}'>7 claims</p>
-        </div>
+	<div class="wrap">
+		<div class="page-head">
+			<h1 data-i18n="claims.title">My Claims</h1>
+			<p data-filter-count data-i18n="claims.subtitle" data-i18n-params='{"count":7}'>7 claims</p>
+		</div>
 
-        <form class="search-row" method="get" action="claims-list.html">
-            <div class="search-box">
-                <span>🔍</span>
-                <input type="text" placeholder="Search by claim number or policy"/
-                data-i18n-attr="placeholder:claims.searchPlaceholder">
-            </div>
-            <button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
-        </form>
+		<form class="search-row" method="get" action="claims-list.html">
+			<div class="search-box">
+				<span>🔍</span>
+				<input type="text" name="q" placeholder="Search by claim number or policy"/
+				data-i18n-attr="placeholder:claims.searchPlaceholder">
+			</div>
+			<button class="btn-search" type="submit" data-i18n="companies.searchButton">Search</button>
+		</form>
 
-        <!-- Status filter (Task 10): a chip per claim status, "All" plus a colored dot per
-                 chip so a status reads at a glance without reading every label — same colors the
-                 .st-* text in the table below already uses. -->
-        <div class="chip-row">
-            <a class="chip active" href="claims-list.html" data-i18n="claims.filters.all">All</a>
-            <a class="chip" href="claims-list.html?status=draft"><span class="chip-dot chip-dot-draft"></span><span
-                    data-i18n="status.draft">Draft</span></a>
-            <a class="chip" href="claims-list.html?status=submitted"><span
-                    class="chip-dot chip-dot-submitted"></span><span data-i18n="status.submitted">Submitted</span></a>
-            <a class="chip" href="claims-list.html?status=reviewing"><span
-                    class="chip-dot chip-dot-reviewing"></span><span data-i18n="status.reviewing">Reviewing</span></a>
-            <a class="chip" href="claims-list.html?status=approved"><span
-                    class="chip-dot chip-dot-approved"></span><span data-i18n="status.approved">Approved</span></a>
-            <a class="chip" href="claims-list.html?status=rejected"><span
-                    class="chip-dot chip-dot-rejected"></span><span data-i18n="status.rejected">Rejected</span></a>
-        </div>
-    </div>
+		<!-- Status filter (Task 10): a chip per claim status, "All" plus a colored dot per
+				 chip so a status reads at a glance without reading every label — same colors the
+				 .st-* text in the table below already uses. -->
+		<div class="chip-row" data-filter-param="status">
+			<a class="chip active" href="claims-list.html" data-i18n="claims.filters.all" data-value="">All</a>
+			<a class="chip" href="claims-list.html" data-value="draft"><span class="chip-dot chip-dot-draft"></span><span
+					data-i18n="status.draft">Draft</span></a>
+			<a class="chip" href="claims-list.html" data-value="submitted"><span
+					class="chip-dot chip-dot-submitted"></span><span data-i18n="status.submitted">Submitted</span></a>
+			<a class="chip" href="claims-list.html" data-value="reviewing"><span
+					class="chip-dot chip-dot-reviewing"></span><span data-i18n="status.reviewing">Reviewing</span></a>
+			<a class="chip" href="claims-list.html" data-value="approved"><span
+					class="chip-dot chip-dot-approved"></span><span data-i18n="status.approved">Approved</span></a>
+			<a class="chip" href="claims-list.html" data-value="rejected"><span
+					class="chip-dot chip-dot-rejected"></span><span data-i18n="status.rejected">Rejected</span></a>
+		</div>
+	</div>
 </section>
 
 <div class="mp-body">
-    <div class="wrap">
+	<div class="wrap">
 
-        <div class="card claims-card">
-            <div class="table-scroll">
-                <table class="claims-table">
-                    <thead>
-                    <tr>
-                        <th data-i18n="claims.columns.claimNumber">Claim #</th>
-                        <th data-i18n="checkout.status">Status</th>
-                        <th data-i18n="claims.columns.policy">Policy</th>
-                        <th data-i18n="claims.columns.incidentDate">Incident Date</th>
-                        <th data-i18n="claims.columns.submitted">Submitted</th>
-                        <th data-i18n="claims.columns.estimatedAmount">Estimated Amount</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    <!-- A draft (Task 9.1's own scope, D38) has no reference yet — assigned only at
-                             submit — and its incident date/description may still be blank, so the date
-                             cell falls back to the same em dash Estimated Amount already uses when
-                             empty, rather than a formatted "Invalid Date". -->
-                    <tr>
-                        <td><a href="claim-detail.html">#28</a></td>
-                        <td class="st-draft" data-i18n="status.draft">Draft</td>
-                        <td class="strong" data-policy="1">Auto Standard</td>
-                        <td>&mdash;</td>
-                        <td data-date="2026-09-13">September 13, 2026</td>
-                        <td>&mdash;</td>
-                    </tr>
-                    <tr>
-                        <td><a href="claim-detail.html">CLM-2026-00027</a></td>
-                        <td class="st-reviewing" data-i18n="status.reviewing">Reviewing</td>
-                        <td class="strong" data-policy="8">Term Life</td>
-                        <td data-date="2026-09-03">September 3, 2026</td>
-                        <td data-date="2026-09-12">September 12, 2026</td>
-                        <td data-amd="150000">150,000 ֏</td>
-                    </tr>
-                    <tr>
-                        <td><a href="claim-detail.html">CLM-2026-00025</a></td>
-                        <td class="st-approved" data-i18n="status.approved">Approved</td>
-                        <td class="strong" data-policy="1">Auto Standard</td>
-                        <td data-date="2026-09-10">September 10, 2026</td>
-                        <td data-date="2026-09-12">September 12, 2026</td>
-                        <td data-amd="15000">15,000 ֏</td>
-                    </tr>
-                    <tr>
-                        <td><a href="claim-detail.html">CLM-2026-00024</a></td>
-                        <td class="st-submitted" data-i18n="claims.columns.submitted">Submitted</td>
-                        <td class="strong" data-policy="1">Auto Standard</td>
-                        <td data-date="2026-09-10">September 10, 2026</td>
-                        <td data-date="2026-09-12">September 12, 2026</td>
-                        <td data-amd="15000">15,000 ֏</td>
-                    </tr>
-                    <tr>
-                        <td><a href="claim-detail.html">CLM-2026-00023</a></td>
-                        <td class="st-submitted" data-i18n="claims.columns.submitted">Submitted</td>
-                        <td class="strong" data-policy="1">Auto Standard</td>
-                        <td data-date="2026-09-11">September 11, 2026</td>
-                        <td data-date="2026-09-12">September 12, 2026</td>
-                        <td data-amd="2000000">2,000,000 ֏</td>
-                    </tr>
-                    <tr>
-                        <td><a href="claim-detail.html">CLM-2025-00013</a></td>
-                        <td class="st-rejected" data-i18n="status.rejected">Rejected</td>
-                        <td class="strong" data-policy="9">Home Shield Basic</td>
-                        <td data-date="2025-09-05">September 5, 2025</td>
-                        <td data-date="2025-09-06">September 6, 2025</td>
-                        <td>&mdash;</td>
-                    </tr>
-                    <tr>
-                        <td><a href="claim-detail.html">CLM-2025-00007</a></td>
-                        <td class="st-approved" data-i18n="status.approved">Approved</td>
-                        <td class="strong" data-policy="2">Comprehensive Auto Shield</td>
-                        <td data-date="2025-06-10">June 10, 2025</td>
-                        <td data-date="2025-06-11">June 11, 2025</td>
-                        <td data-amd="120000">120,000 ֏</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+		<div class="card claims-card" data-filter-wrap>
+			<div class="table-scroll">
+				<table class="claims-table">
+					<thead>
+					<tr>
+						<th data-i18n="claims.columns.claimNumber">Claim #</th>
+						<th data-i18n="checkout.status">Status</th>
+						<th data-i18n="claims.columns.policy">Policy</th>
+						<th data-i18n="claims.columns.incidentDate">Incident Date</th>
+						<th data-i18n="claims.columns.submitted">Submitted</th>
+						<th data-i18n="claims.columns.estimatedAmount">Estimated Amount</th>
+					</tr>
+					</thead>
+					<tbody data-filter-list>
+					<!-- A draft (Task 9.1's own scope, D38) has no reference yet — assigned only at
+							 submit — and its incident date/description may still be blank, so the date
+							 cell falls back to the same em dash Estimated Amount already uses when
+							 empty, rather than a formatted "Invalid Date". -->
+					<tr data-status="draft">
+						<td><a href="claim-detail.html">#28</a></td>
+						<td class="st-draft" data-i18n="status.draft">Draft</td>
+						<td class="strong" data-policy="1">Auto Standard</td>
+						<td>&mdash;</td>
+						<td data-date="2026-09-13">September 13, 2026</td>
+						<td>&mdash;</td>
+					</tr>
+					<tr data-status="reviewing">
+						<td><a href="claim-detail.html">CLM-2026-00027</a></td>
+						<td class="st-reviewing" data-i18n="status.reviewing">Reviewing</td>
+						<td class="strong" data-policy="8">Term Life</td>
+						<td data-date="2026-09-03">September 3, 2026</td>
+						<td data-date="2026-09-12">September 12, 2026</td>
+						<td data-amd="150000">150,000 ֏</td>
+					</tr>
+					<tr data-status="approved">
+						<td><a href="claim-detail-approved.html">CLM-2026-00025</a></td>
+						<td class="st-approved" data-i18n="status.approved">Approved</td>
+						<td class="strong" data-policy="1">Auto Standard</td>
+						<td data-date="2026-09-10">September 10, 2026</td>
+						<td data-date="2026-09-12">September 12, 2026</td>
+						<td data-amd="15000">15,000 ֏</td>
+					</tr>
+					<tr data-status="submitted">
+						<td><a href="claim-detail.html">CLM-2026-00024</a></td>
+						<td class="st-submitted" data-i18n="claims.columns.submitted">Submitted</td>
+						<td class="strong" data-policy="1">Auto Standard</td>
+						<td data-date="2026-09-10">September 10, 2026</td>
+						<td data-date="2026-09-12">September 12, 2026</td>
+						<td data-amd="15000">15,000 ֏</td>
+					</tr>
+					<tr data-status="submitted">
+						<td><a href="claim-detail.html">CLM-2026-00023</a></td>
+						<td class="st-submitted" data-i18n="claims.columns.submitted">Submitted</td>
+						<td class="strong" data-policy="1">Auto Standard</td>
+						<td data-date="2026-09-11">September 11, 2026</td>
+						<td data-date="2026-09-12">September 12, 2026</td>
+						<td data-amd="2000000">2,000,000 ֏</td>
+					</tr>
+					<tr data-status="rejected">
+						<td><a href="claim-detail.html">CLM-2025-00013</a></td>
+						<td class="st-rejected" data-i18n="status.rejected">Rejected</td>
+						<td class="strong" data-policy="9">Home Shield Basic</td>
+						<td data-date="2025-09-05">September 5, 2025</td>
+						<td data-date="2025-09-06">September 6, 2025</td>
+						<td>&mdash;</td>
+					</tr>
+					<tr data-status="approved">
+						<td><a href="claim-detail-approved.html">CLM-2025-00007</a></td>
+						<td class="st-approved" data-i18n="status.approved">Approved</td>
+						<td class="strong" data-policy="2">Comprehensive Auto Shield</td>
+						<td data-date="2025-06-10">June 10, 2025</td>
+						<td data-date="2025-06-11">June 11, 2025</td>
+						<td data-amd="120000">120,000 ֏</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+		<!-- Shown by js/list-filter.js when the search / chip matches nothing. -->
+		<p class="co-empty" data-filter-empty hidden><span data-i18n="claims.emptyFiltered">No claims match your search.</span> <a href="claims-list.html" data-filter-clear data-i18n="claims.clearFilters">Clear filters</a></p>
 
-        <!-- Two empty states, not one — telling someone with real claims that they have
-                 none, just because their search matched nothing, is the classic bug of
-                 collapsing "no results" into "nothing exists":
-        <p class="co-empty">You haven't filed a claim yet. <a href="claim-select-policy.html" data-i18n="nav.newClaim">New Claim</a></p>
-        <p class="co-empty">No claim matches your search. <a href="claims-list.html" data-i18n="claims.clearFilters">Clear filters</a></p>
-        -->
+		<!-- Two empty states, not one — telling someone with real claims that they have
+				 none, just because their search matched nothing, is the classic bug of
+				 collapsing "no results" into "nothing exists":
+		<p class="co-empty">You haven't filed a claim yet. <a href="claim-select-policy.html" data-i18n="nav.newClaim">New Claim</a></p>
+		<p class="co-empty">No claim matches your search. <a href="claims-list.html" data-i18n="claims.clearFilters">Clear filters</a></p>
+		-->
 
-    </div>
+	</div>
 </div>
 
 <div id="site-footer"></div>
@@ -158,6 +159,7 @@
 <script src="js/layout.js"></script>
 <script src="js/cards.js"></script>
 <script src="js/sample.js"></script>
+<script src="js/list-filter.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

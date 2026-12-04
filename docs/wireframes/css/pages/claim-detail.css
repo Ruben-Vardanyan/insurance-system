@@ -14,9 +14,12 @@
 
 /* Edit + Delete (only the claim's own owner sees this, and only while it's still
    editable) — same treatment as purchased-policy's .pp-actions. */
-.cd-actions { display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
-.cd-actions .btn { border-radius: 999px; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
-.cd-actions .btn-outline { border-width: 1.5px; }
+.cd-actions { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+/* Edit + Delete — the same small buttons as Edit Review / Delete Review on the company
+   page: .btn-sm's size, the default corners and weight. line-height: normal because Edit
+   is an <a> (inherits body's 1.6) and Delete a <button>; without it the link sits a few
+   pixels taller than the button beside it. */
+.cd-actions .btn { padding: 8px 16px; font-size: 14px; line-height: normal; }
 
 /* Withdrawn notice — admin-only (the owner 404s on a withdrawn claim), replaces the
    Edit/Delete row entirely rather than sitting alongside it. */
@@ -86,4 +89,11 @@
      follows base.css's own phone-scale step-down for .kv (13px -> 10px) — the
      Location/Estimated Amount .kv rows right below already shrink to it. */
   .cd-desc { font-size: 13px; padding-bottom: 10px; }
+}
+
+/* Phones: a step smaller again — same size as the review buttons on the company page and
+   the .btn-sm actions on a My Policies card at this width. */
+@media (max-width: 620px) {
+  .cd-actions { gap: 8px; }
+  .cd-actions .btn { padding: 7px 12px; font-size: 13px; }
 }

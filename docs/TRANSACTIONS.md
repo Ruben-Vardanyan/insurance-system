@@ -135,6 +135,11 @@ A design decision worth being able to defend, because the two numbers differ:
 - `payment.amount` = the **first instalment only** (`period.amount`), or the whole total
   where the term is a single payment (Travel, `once`, or a term that works out to one
   instalment).
+- `purchased_policy.instalment_count` / `instalment_amount` (Task 17) = the plan itself,
+  `period.count` × `period.amount` (1 × the total for a single payment). The CHECK
+  `chk_pp_instalments` rejects the INSERT, and with it the whole purchase transaction,
+  unless `calculated_price = instalment_amount × instalment_count`. The first payment is
+  `instalment_no = 1`.
 
 So a 20-year Life policy on the annual plan stores a 23,423,400 ֏ term total and a
 1,171,170 ֏ payment — the first year. Recording the full term as paid on day one would
@@ -166,7 +171,8 @@ Four values are copied onto the purchase at the moment of sale rather than read 
 |---|---|
 | `discount_percent` / `discount_amount` | `policy.annual_discount_percent` is admin-editable. Reading it back would restate what an existing customer paid the moment the rate changed. |
 | `billing_details` (JSON) | `user` holds only the CURRENT address and the customer's next purchase overwrites it. An old policy would appear to have been sold to an address that did not exist then. |
-| `rating_inputs` (JSON) | Records WHY the price was what it was, so the figure stays reproducible. |
+| `base_price` | The policy's base price at the moment of sale (Task 19). `policy.base_price` is admin-editable, so the price is never explained from the live value. |
+| `rating_inputs` (JSON) | Records WHY the price was what it was: the options chosen and, under `factors`, the multiplier each was priced at (Task 18), so the figure stays reproducible even after a rate changes. |
 | `card_first4` / `card_last4` / `provider` | The card is gone after the request; these eight digits and the network name are all that remain for the receipt. |
 
 `billing_details` is JSON rather than five more columns for the same reason `rating_inputs`
@@ -224,12 +230,14 @@ min/max-duration range check is not, and never can be with a plain `CHECK`.
 
 ## 9. Where the other multi-table writes are
 
-The purchase transaction above is not the only one. Five more multi-table writes each get
-their own explicit `beginTransaction`/`commit`/`rollback`, for the same reason: claim
-submission, an admin changing a claim's status, editing a claim, paying an instalment, and
-cancelling a policy. All six are covered below, each with the same shape — a single commit
-on success, a single rollback per failure path, and the connection released in a `finally`
-that always runs.
+The purchase transaction above is not the only one. More writes each get their own
+explicit `beginTransaction`/`commit`/`rollback`, for the same reason: claim submission, an
+admin changing a claim's status, editing a claim, paying an instalment, cancelling a policy,
+(Task 15) every write to a company review — saving, deleting, or an admin hiding one — and
+(Task 16) uploading a profile picture.
+All of them are covered below, each with the same shape — a single commit on success, a
+single rollback per failure path, and the connection released in a `finally` that always
+runs.
 
 Two writes that are deliberately **not** transactions: `adminController.js`'s
 `updateUserAccount` and `updateCompany`, and `claimController.js`'s `deleteClaim`. Each is
@@ -364,10 +372,20 @@ then writes a value derived from them.
   and is rejected with a 409. No new column: `next_payment_date` already changes exactly
   once per instalment, which is precisely what a version token has to do.
 
-Every amount is derived from stored columns — `payment.amount` of the *first* payment,
-`calculated_price`, and how many `completed` payments already exist — never from
-`shared/pricing.js` (decision D28: a committed purchase is never re-priced). Refunded
-payments are excluded from the count, or a refund would read as progress toward the term.
+- **And behind both, the database itself (Task 17).** The new payment row carries
+  `instalment_no` = completed payments + 1, and the UNIQUE `uq_payment_instalment` on
+  `(purchased_policy_id, paid_instalment_no)` rejects a second COMPLETED payment for the
+  same instalment. `paid_instalment_no` is a generated column that copies `instalment_no`
+  only while the payment's status is `completed`, so a failed or refunded attempt never
+  blocks the retry. Should a bug ever let a duplicate past the lock and the token, the
+  INSERT fails and the transaction rolls back. The guarantee lives in the schema, not only
+  in this controller.
+
+Every amount is derived from stored columns — the purchase's `instalment_amount` and
+`instalment_count`, `calculated_price`, and how many `completed` payments already exist —
+never from `shared/pricing.js` (decision D28: a committed purchase is never re-priced).
+Refunded payments are excluded from the count, or a refund would read as progress toward
+the term.
 
 The gateway simulation runs before `beginTransaction()`, same rule as `submitPurchase`: slow
 I/O has no business holding a transaction's locks open.
@@ -432,3 +450,97 @@ open. An ineligible-to-cancel row instead throws a 409, letting the surrounding 
 roll back once — no rollback is called before that throw, since a connection that's
 already been rolled back doesn't need rolling back a second time. `submitInstalment` (§12)
 follows the identical rule for its own two 409 guards.
+
+---
+
+## 15. Company review → rating recompute
+
+Code: `controllers/reviewController.js` — `saveReview()` (`POST /companies/:id/review`),
+`deleteReview()` (`POST /companies/:id/review/delete`), `toggleReviewVisibility()`
+(`POST /admin/reviews/:id/visibility`); shared steps in `utils/companyRating.js`.
+
+`insurance_company.rating` is no longer typed in by an admin. It is a **cache** of the
+company's visible reviews in `company_review`: `ROUND(AVG(stars), 1)` — the average of the
+1–5 stars, e.g. 4.3 — plus `rating_count`. A cache, not computed on every read, because
+~15 pages, the browse page's "★ 4+" filter and three `ORDER BY c.rating` queries all read
+it — they stay a plain column read and didn't change.
+
+A cache is only safe if it can never disagree with what it caches. So every write to
+`company_review` and the refresh of `insurance_company.rating` happen in **one
+transaction**, always in this order:
+
+```
+BEGIN
+  SELECT id FROM insurance_company WHERE id = ? FOR UPDATE        -- 1. lock the company
+  (saveReview only) re-check: has this user bought from this company? 403 if not
+  INSERT … ON DUPLICATE KEY UPDATE / DELETE / UPDATE is_hidden     -- 2. the review write
+  UPDATE insurance_company SET rating = (SELECT ROUND(AVG…)),      -- 3. refresh the cache
+                              rating_count = (SELECT COUNT(*)…)
+COMMIT          (any error → ROLLBACK: neither the review nor the rating changes)
+```
+
+**Why the lock, and why first.** Two customers of the same company submitting at the same
+moment would otherwise both compute the average before either commits, and the second
+`UPDATE` would overwrite the first with an average that is missing the first review. With
+the company row locked, the second request waits at step 1 until the first commits. Lock
+order matters too: under REPEATABLE READ, InnoDB fixes a transaction's snapshot at its first
+plain (non-locking) read. If a plain `SELECT` came before the lock, the waiting transaction
+would keep a snapshot taken *before* the other review committed, and step 3 would still
+miss it. A locking read first means the snapshot is taken after the lock is granted. (For
+the same reason `toggleReviewVisibility` looks up the review's `company_id` *before*
+`BEGIN`: a review never changes company, so that value can't go stale.) Verified against
+MariaDB 10.4: two parallel saves for company 1 both ended up in the average.
+
+**What the rollback guarantees.** Verified by injecting a failure after steps 2 and 3:
+inside the transaction the company read 2.0 (2 reviews); after `ROLLBACK` it was back to
+3.0 (1 review) with no review row left behind. (Run on the original 0–10 scale, where it
+read 4.0 -> 6.0; the transaction logic is identical.)
+
+**Eligibility is checked inside the transaction, not only in the UI.** The company page
+only shows the form to someone who has bought a policy from that company (any status: an
+expired or cancelled policy still made them a customer). But a POST can be sent without
+the form, so `saveReview` re-runs the same `EXISTS (purchased_policy JOIN policy)` check
+after taking the lock and throws 403 if it fails. `user_id` always comes from the session,
+never from the form, and one review per customer per company is a `UNIQUE (company_id,
+user_id)` key, so submitting again edits the review instead of adding a second one.
+
+**`ON DUPLICATE KEY UPDATE … VALUES(col)`,** not the MySQL 8.0.19+ row-alias syntax
+(`AS new … new.col`), which MariaDB (the XAMPP default this project runs on) doesn't support.
+
+`adminController.js`'s `updateCompany` no longer writes `rating` at all: the field is gone
+from the form, and a `rating` value in a forged POST body is ignored.
+
+---
+
+## 16. Profile picture upload
+
+Code: `controllers/avatarController.js`, `uploadAvatar()`, `POST /profile/avatar`; storage
+rules in `utils/avatar.js`.
+
+One table (`` `user` ``) plus one file — the file is the reason for the transaction. A
+picture is stored as `storage/uploads/avatars/<user id>/<uuid>.webp`; the row holds that path
+in `avatar_path`, and `UNIX_TIMESTAMP(avatar_uploaded_at)` is the version in its URL. The
+row and the file have to agree: a row pointing at a file that isn't there is a broken image
+on every page that shows this user.
+
+```
+(outside the transaction) check the bytes, re-encode with sharp, pick a new random path
+BEGIN
+  UPDATE `user` SET avatar_path = ?, avatar_uploaded_at = CURRENT_TIMESTAMP
+   WHERE id = ?                                                         -- row lock
+  SELECT UNIX_TIMESTAMP(avatar_uploaded_at) …                           -- the version
+  write the file -> avatars/<id>/<uuid>.webp
+COMMIT          (any error -> ROLLBACK + delete the new file)
+(after the commit) delete this user's other picture files
+```
+
+**Why the write is inside.** If writing the file fails, the transaction rolls
+back and the row keeps the old version — whose file is still on disk, untouched, because a
+new picture is always a new file name, never an overwrite. Only after the commit is the old
+file deleted, so there is no moment when the committed row points at a file that doesn't
+exist. **Why the slow part is outside.** Decoding and re-encoding the image can take a while
+on a large photo; doing it before `BEGIN` keeps the row lock short. The `UPDATE`'s row lock
+also queues two uploads from the same account one behind the other.
+
+Removing a picture is a single-statement `UPDATE … SET avatar_path = NULL, avatar_uploaded_at = NULL` (no
+transaction needed, same as §9's single-statement writes), with the files deleted after it.

@@ -23,7 +23,7 @@
 
   <div class="mp-pills">
     <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
-    <span class="tag"><%= policy.company.name %> · ★ <%= policy.company.rating %></span>
+    <a class="tag tag-link" href="/companies/<%= policy.company.id %>"><%= policy.company.name %> · ★ <%= policy.company.rating %></a>
   </div>
 
   <% if (!compact) { %>

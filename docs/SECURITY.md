@@ -16,7 +16,7 @@ full, non-security-focused version of this list):
 | # | Middleware | What it enforces |
 |---|---|---|
 | 1 | `helmet()` | Security headers — see §2 |
-| 4 | `express.urlencoded()` / `.json()` | Populates `req.body` — must run before CSRF, which reads the token out of it |
+| 5 | `express.urlencoded()` / `.json()` | Populates `req.body` — must run before CSRF, which reads the token out of it |
 | 6 | `session()` | Loads the session from MySQL by its signed cookie id |
 | 10 | `csrf()` | Rejects any state-changing request without a valid token — see §4 |
 | 12 | every feature router | Each route's own `requireAuth`/`requireAdmin`/`redirectIfAuthenticated` guard runs here, plus any rate limiter |
@@ -68,7 +68,8 @@ login comparison and the generic failure message.
 against a secret stored in the session. `res.locals.csrfToken` makes a fresh token
 available to every view for a hidden `_csrf` field.
 
-Two multipart forms (claim submission/edit, admin company-logo upload) carry the token in
+Three multipart forms (claim submission/edit, admin company-logo upload, profile picture
+upload — Task 16) carry the token in
 the POST action's **query string** instead of a hidden field: `csurf` runs as global
 middleware ahead of multer, so for a `multipart/form-data` request it can only ever read
 `req.query._csrf` at verification time — `req.body._csrf` doesn't exist yet, since multer
@@ -143,6 +144,35 @@ user text spliced into the statement; the actual values still travel through the
 parameters array. `` `user` `` is backticked at every reference, since it's a MySQL
 reserved word.
 
+### Strict `sql_mode`
+
+XAMPP's MariaDB 10.4 ships with a global `sql_mode` of only
+`NO_ZERO_IN_DATE,NO_ZERO_DATE,NO_ENGINE_SUBSTITUTION`, with no `STRICT_TRANS_TABLES`. In that
+mode MariaDB *repairs* a bad write instead of refusing it, and only leaves a warning:
+
+| The write | Non-strict (server default) | Strict (what the app uses) |
+|---|---|---|
+| `INSERT` that leaves a `NOT NULL` column out | stores `''` / `0`, warning 1364 | `ER_NO_DEFAULT_FOR_FIELD`, nothing stored |
+| a 34-char phone into `user.phone VARCHAR(30)` | stores the first 30 chars, warning 1265 | `ER_DATA_TOO_LONG`, nothing stored |
+
+So every connection the project opens sets its own session mode
+(`config/sqlMode.js`): the app pool runs `SET SESSION sql_mode = ?` from the pool's
+`connection` event (`config/db.js`), once for each physical connection, before that
+connection serves its first query. `scripts/db-setup.js` and `scripts/db-seed.js` set it
+right after connecting. The session store shares the app pool. Nobody has to edit `my.ini`,
+and the mode is an explicit list rather than `@@sql_mode` plus a flag, so the app behaves
+the same on any server. If the `SET` fails, the connection is destroyed rather than used
+non-strict. The startup log prints the mode the pool actually got:
+`Database connected (…, sql_mode=IGNORE_SPACE,STRICT_TRANS_TABLES,…)`.
+
+A strict database turns "too long" from a silent cut into an error, so every free-text
+column a form writes is length-checked first and the user gets a field error, not a 500.
+The limits live in `utils/columnLimits.js`, mirroring the column sizes: names, email,
+billing address, claim location, and claim description / admin note (TEXT, capped at
+16,000 characters, which always fits in 65,535 bytes of utf8mb4). The one exception is a
+claim document's original filename, which is display-only, so an over-long one is
+shortened (extension kept) rather than refused. Company fields already had these checks.
+
 ## 11. Output escaping (XSS)
 
 EJS's `<%= %>` HTML-escapes its output; `<%- %>` does not and is used exactly where it's
@@ -152,8 +182,9 @@ case where raw, unescaped user input reaches the page.
 
 ## 12. Uploads
 
-Two upload paths (`middleware/upload.js` for claim documents, `middleware/uploadLogo.js`
-for a company logo), both `multer.memoryStorage()` — nothing touches disk until the code
+Three upload paths (`middleware/upload.js` for claim documents, `middleware/uploadLogo.js`
+for a company logo, `middleware/uploadAvatar.js` for a profile picture), all
+`multer.memoryStorage()` — nothing touches disk until the code
 has validated the file. The client's declared filename, extension, and MIME type are all
 untrusted and discarded:
 
@@ -164,15 +195,26 @@ untrusted and discarded:
   actually is, not what it's called — a PDF renamed to `photo.png` is still detected and
   stored as a PDF.
 - **The on-disk filename is always server-generated** (a random UUID for a claim document,
-  a deterministic `<id>.<ext>` for a company logo) — the client's original filename is
+  a deterministic `<id>.<ext>` for a company logo, `<user id>/<uuid>.webp` for a profile
+  picture) — the client's original filename is
   kept only in a database column for display, never used to build a filesystem path,
   which closes off path traversal entirely.
 - **Files live under `storage/`, never `public/`.** There is no static mount serving that
-  directory; the only way to reach an uploaded file is through a route that checks
-  ownership (or admin) in its query *before* touching the filesystem —
+  directory; every uploaded file is reached through a route of its own. A claim document's
+  route checks ownership (or admin) in its query *before* touching the filesystem —
   `GET /claims/:claimId/documents/:docId` (forces a download) and its `/preview` sibling
-  (serves an already-verified image inline). Both routes also exclude a soft-deleted
+  (serves an already-verified image inline). Company logos (`GET /companies/:id/logo`) and
+  profile pictures (`GET /users/:id/avatar`) are public on purpose — they are shown on
+  public pages — a logo's route builds the path only from the numeric id, and a picture's
+  route uses the `avatar_path` the server itself stored for that id, never anything else
+  the request sends. Both routes also exclude a soft-deleted
   claim's documents, matching the rule that a withdrawn claim is inert everywhere.
+- **Profile pictures are re-encoded, never stored as sent** (Task 16, `utils/avatar.js`).
+  They are public — `GET /users/:id/avatar` needs no login, because pictures appear next to
+  reviews — so the upload is decoded and rewritten by `sharp` as a 256×256 WebP. That drops
+  every byte of metadata, in particular the GPS position a phone writes into a photo's
+  EXIF, which would otherwise be published with it. `limitInputPixels` caps what a small
+  file may claim to decode to (a decompression bomb). Only JPG/PNG/GIF/WebP are accepted.
 
 ## 13. Error handling
 
@@ -187,6 +229,23 @@ console log.
 
 See `docs/TECH_STACK.md` for what each dependency is and why it was chosen; the security-
 relevant ones are `helmet`, `csurf`, `cookie-parser`, `bcrypt`, `express-validator`,
-`express-rate-limit`, `multer`, and `express-mysql-session`. This document describes how
+`express-rate-limit`, `multer`, `sharp` (profile pictures are re-encoded to strip their
+metadata), and `express-mysql-session`. This document describes how
 each is actually *configured* in this app; TECH_STACK.md explains what each one is for in
 plain terms.
+
+**Dependency audit (2026-10-14).** `npm audit` reported 12 advisories (1 critical, 6 high,
+3 moderate, 2 low), all in dependencies, none in the app's own code. Now 0:
+
+| Package | Was | Fix |
+|---|---|---|
+| `proxy-addr` (via express) — critical, IP spoofing via IPv4-mapped IPv6 | 2.0.7 | 2.0.8 (`npm audit fix`) |
+| `multer` — DoS on crafted field names / aborted uploads, size-limit race | 2.2.0 | 2.4.0 (same 2.x API; the upload middlewares are unchanged) |
+| `qs` (via express), `ip-address` (via express-rate-limit) | 6.15.3, 10.5.0 | 6.16.0, 10.7.4 (`npm audit fix`) |
+| `mysql2` inside `express-mysql-session` — credential leak via auth-plugin downgrade, zlib bomb | 3.10.2 (pinned exactly by express-mysql-session 3.0.3, its latest release) | `overrides` → the project's own `mysql2` (3.24.2). `npm audit fix --force` would have *downgraded* express-mysql-session to 2.x instead. |
+| `cookie` inside `csurf` | 0.4.0 | `overrides` → 0.7.2 (what Express uses; same API, and csurf here keeps its secret in the session, not a cookie) |
+| `nodemon` → `chokidar` → `braces`, `brace-expansion` (dev only) | — | nodemon removed; `npm run dev` is `node --watch server.js` |
+
+`csurf` itself is **deprecated upstream** (no longer maintained). It has no open advisory
+after the override and still works, so it stays for now — replacing it (e.g. with a
+synchronizer-token middleware of our own on the session) is a separate task.

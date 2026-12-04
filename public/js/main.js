@@ -121,6 +121,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Type/filter chips — single select within a row
   document.querySelectorAll('.chip-row').forEach(row => {
+    // Not a row of radio-backed chips (the calculator's payment plan): those are styled by
+    // :checked, which is always right. A click-only .active there went stale whenever the
+    // page changed the radio in code, so two chips showed as selected at once.
+    if (row.querySelector('input[type="radio"]')) return;
     row.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', () => {
         row.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));

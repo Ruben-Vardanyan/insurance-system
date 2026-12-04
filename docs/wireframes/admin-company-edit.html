@@ -133,9 +133,12 @@
         </div>
 
         <div class="field-row">
+          <!-- Shown, never edited (Task 15): no name attribute, so it isn't submitted — the
+               number is computed from the customer reviews listed below this form. -->
           <div class="field">
-            <label for="rating">Rating (0–10)</label>
-            <input id="rating" type="number" min="0" max="10" step="0.1" value="9.2"/>
+            <label for="rating">Rating (from customer reviews)</label>
+            <input id="rating" type="text" readonly value="★ 4.7 · Reviews: 3"/>
+            <p class="field-hint">Calculated automatically from visible customer reviews — it can't be edited by hand.</p>
           </div>
           <div class="field">
             <label for="siteUrl">Website</label>
@@ -176,6 +179,105 @@
           <button class="btn btn-primary" type="submit">Save Changes</button>
         </div>
       </form>
+    </div>
+
+    <!-- Task 15: moderation. Hiding a review takes it out of the public list AND out of
+         the rating (recomputed in the same transaction). One hidden row is shown here so
+         both buttons appear; it doesn't count, so the rating above stays 4.7 from 3. -->
+    <div class="card claims-card admin-reviews" id="reviews">
+      <div class="card-label">Customer Reviews</div>
+      <div class="table-scroll">
+      <table class="claims-table">
+        <thead>
+          <tr>
+            <th>Customer</th>
+            <th>Rating</th>
+            <th>Comment</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div class="strong">Aram Petrosyan</div>
+              <div class="admin-review-email">aram.petrosyan@mail.am</div>
+            </td>
+            <td class="admin-review-stars">★★★★★</td>
+            <td class="admin-review-comment">After the accident my claim was approved quickly, and the staff were very helpful.</td>
+            <td>March 25, 2025</td>
+            <td>
+              <span class="status-pill status-active">
+                Visible
+              </span>
+            </td>
+            <td>
+              <form method="get" action="admin-company-edit.html">
+                <button class="link-btn" type="submit">Hide</button>
+              </form>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="strong">Vardan Sargsyan</div>
+              <div class="admin-review-email">vardan.sargsyan@mail.am</div>
+            </td>
+            <td class="admin-review-stars">★★★★★</td>
+            <td class="admin-review-comment">Clear terms, and they always answer the phone.</td>
+            <td>November 2, 2025</td>
+            <td>
+              <span class="status-pill status-active">
+                Visible
+              </span>
+            </td>
+            <td>
+              <form method="get" action="admin-company-edit.html">
+                <button class="link-btn" type="submit">Hide</button>
+              </form>
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <div class="strong">Karen Mkrtchyan</div>
+              <div class="admin-review-email">karen.mkrtchyan@mail.am</div>
+            </td>
+            <td class="admin-review-stars">★★★★☆</td>
+            <td class="admin-review-comment">My scratch claim was rejected, but they explained why in detail.</td>
+            <td>March 20, 2025</td>
+            <td>
+              <span class="status-pill status-active">
+                Visible
+              </span>
+            </td>
+            <td>
+              <form method="get" action="admin-company-edit.html">
+                <button class="link-btn" type="submit">Hide</button>
+              </form>
+            </td>
+          </tr>
+          <tr class="is-hidden">
+            <td>
+              <div class="strong">Ruben Vardanyan</div>
+              <div class="admin-review-email">ruben@example.am</div>
+            </td>
+            <td class="admin-review-stars">★☆☆☆☆</td>
+            <td class="admin-review-comment">test test test</td>
+            <td>October 13, 2026</td>
+            <td>
+              <span class="status-pill status-cancelled">
+                Hidden
+              </span>
+            </td>
+            <td>
+              <form method="get" action="admin-company-edit.html">
+                <button class="link-btn" type="submit">Unhide</button>
+              </form>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
     </div>
 
   </div>

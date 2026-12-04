@@ -90,7 +90,8 @@ Table "insurance_company" {
   "name_am" VARCHAR(150) [not null, note: "source of truth"]
   "name_en" VARCHAR(150) [note: "nullable, falls back to name_am"]
   "name_ru" VARCHAR(150) [note: "nullable, falls back to name_am"]
-  "rating" DECIMAL(3,1) [note: "CHECK (rating BETWEEN 0 AND 10)"]
+  "rating" DECIMAL(2,1) [note: "CONSTRAINT chk_company_rating CHECK (rating BETWEEN 0 AND 5). Task 15: cache = ROUND(AVG(visible company_review.stars), 1); NULL with no reviews"]
+  "rating_count" "INT UNSIGNED" [not null, default: 0, note: "Task 15: count of visible company_review rows"]
   "site_url" VARCHAR(255)
   "email" VARCHAR(150)
   "phone" VARCHAR(30)
@@ -117,11 +118,11 @@ Table "policy" {
   "details_am" TEXT
   "details_en" TEXT
   "details_ru" TEXT
-  "max_coverage_amount" DECIMAL(15,2) [not null]
-  "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30]
+  "max_coverage_amount" DECIMAL(15,2) [not null, note: "CHECK chk_policy_coverage > 0"]
+  "min_duration_days" "SMALLINT UNSIGNED" [not null, default: 30, note: "CHECK chk_policy_duration: >= 1 and <= max_duration_days"]
   "max_duration_days" "SMALLINT UNSIGNED" [not null, default: 365]
-  "base_price" DECIMAL(10,2) [not null, note: "MONTHLY list premium at the fixed coverage level; not a user-selectable input (Task 6 D5). Travel is the exception: there it buys 7 days of cover, not a month"]
-  "annual_discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "% taken off the subtotal when the customer pays annually rather than monthly. 0 for Travel, which has no monthly/annual choice"]
+  "base_price" DECIMAL(10,2) [not null, note: "MONTHLY list premium at the fixed coverage level; not a user-selectable input (Task 6 D5). Travel is the exception: there it buys 7 days of cover, not a month. CHECK chk_policy_base_price > 0"]
+  "annual_discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "% taken off the subtotal when the customer pays annually rather than monthly. 0 for Travel, which has no monthly/annual choice. CHECK chk_policy_discount: >= 0 and < 100"]
   "is_active" BOOLEAN [not null, default: TRUE]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
 
@@ -133,6 +134,10 @@ Table "policy" {
   single ~1.5M-dram lump sum. Terms are now bought in whole months (days only for
   Travel, which is sold per day off its 7-day base price), so min/max_duration_days
   is read as a month range for every type except Travel — see shared/pricing.js.
+
+  Task 22 ADDED four CHECKs (chk_policy_base_price, chk_policy_coverage,
+  chk_policy_discount, chk_policy_duration). No app code writes this table, so they are
+  its only guard against a bad hand-entered value.
   '''
 
   Indexes {
@@ -199,11 +204,12 @@ Table "user" {
   "address" VARCHAR(255) [note: "billing field (Task 8), nullable"]
   "id_document_number" VARCHAR(50) [note: "passport or national/social ID, plain text (Task 8), nullable"]
   "notification_preferences" JSON [note: "which notification categories this customer wants (Task 10), nullable; enforced for claimStatus and paymentConfirmation only (see insurance_db.sql), the rest gate nothing yet"]
+  "avatar_path" VARCHAR(500) [null, note: "Task 16: profile picture relative to storage/uploads/, e.g. avatars/<user id>/<uuid>.webp; NULL = no picture"]
+  "avatar_uploaded_at" TIMESTAMP [null, note: "Task 16: NULL = no picture; UNIX_TIMESTAMP() of it is the ?v= version in the picture's URL. CHECK chk_user_avatar: set together with avatar_path or neither"]
   "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
   "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
 
   Indexes {
-    email [name: "idx_user_email"]
     role [name: "idx_user_role"]
   }
 }
@@ -216,8 +222,11 @@ Table "purchased_policy" {
   "start_date" DATE [not null]
   "end_date" DATE [not null]
   "status_id" "SMALLINT UNSIGNED" [not null]
+  "base_price" DECIMAL(10,2) [not null, note: "Task 19: policy.base_price at the moment of sale (admins can edit the policy's own). CHECK chk_pp_base_price > 0"]
   "calculated_price" DECIMAL(10,2) [not null, note: "always server-computed via shared/pricing.js, never accepted from the client"]
-  "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+'} (Task 6)"]
+  "instalment_count" "SMALLINT UNSIGNED" [not null, note: "Task 17: how many instalments the term is (1 for Travel/once). CHECK chk_pp_instalments: calculated_price = instalment_amount * instalment_count"]
+  "instalment_amount" DECIMAL(10,2) [not null, note: "Task 17: what each instalment charges"]
+  "rating_inputs" JSON [note: "risk inputs the premium was derived from, e.g. {vehicleAgeBand: '11+', factors: {vehicleAgeBand: 1.2}} (Task 6; factors Task 18)"]
   "billing_details" JSON [note: "who the policy was sold to, snapshotted at sale: name/country/city/address/ID. `user` holds only the CURRENT details and is overwritten by the next purchase (Task 8)"]
   "payment_frequency" purchased_policy_payment_frequency_enum [not null, note: "'monthly'/'annual'/'once' — the plan chosen at checkout (Task 8)"]
   "discount_percent" DECIMAL(5,2) [not null, default: 0.00, note: "rate actually applied, snapshotted at sale — not read back from policy.annual_discount_percent, which admins can change"]
@@ -249,11 +258,14 @@ Table "payment" {
   "card_first4" CHAR(4) [note: "truncated PAN for the receipt — only these 4 digits, never the middle ones, expiry or CVV"]
   "card_last4" CHAR(4) [note: "truncated PAN for the receipt; renders as '4111 •••• 1111'"]
   "amount" DECIMAL(10,2) [not null, note: "what THIS payment charged — the first instalment for a live purchase, not always calculated_price (Task 8)"]
+  "instalment_no" "SMALLINT UNSIGNED" [not null, note: "Task 17: which instalment this pays, >= 1 (chk_payment_instalment_no)"]
+  "paid_instalment_no" "SMALLINT UNSIGNED" [note: "generated PERSISTENT: IF(status_id = 5, instalment_no, NULL) — completed payments only"]
 
   Indexes {
     purchased_policy_id [name: "idx_payment_pp"]
     status_id [name: "idx_payment_status"]
     payment_date [name: "idx_payment_date"]
+    (purchased_policy_id, paid_instalment_no) [unique, name: "uq_payment_instalment"]
   }
 }
 
@@ -262,14 +274,14 @@ Table "claim" {
   "reference" VARCHAR(20) [unique, note: "'CLM-2026-00042'. NULL while a draft — assigned on submit"]
   "purchased_policy_id" "INT UNSIGNED" [not null]
   "incident_location" VARCHAR(255)
-  "estimated_amount" "DECIMAL(12,2)"
+  "estimated_amount" "DECIMAL(12,2)" [note: "customer's own estimate; NULL = not stated. CHECK chk_claim_estimated_amount: NULL or > 0"]
   "description" TEXT [note: "nullable since Task 9.1 — drafts may be partial"]
-  "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial"]
-  "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "incident_date" DATE [note: "nullable since Task 9.1 — drafts may be partial. CHECK chk_claim_incident_date: drafts, or on/before DATE(claim_date)"]
+  "claim_date" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "when the claim was SUBMITTED (shown as 'Submitted'); a draft's creation time until it is submitted, then overwritten"]
   "status_id" "SMALLINT UNSIGNED" [not null]
   "note" TEXT [note: "admin-authored, e.g. 'approved for 60% coverage'"]
   "is_deleted" BOOLEAN [not null, default: false]
-  "deleted_at" TIMESTAMP [note: "NULL exactly when is_deleted is FALSE"]
+  "deleted_at" TIMESTAMP [note: "NULL exactly when is_deleted is FALSE. CHECK chk_claim_deleted: is_deleted = (deleted_at IS NOT NULL)"]
 
   Note: '''
   i18n (Task 4.6): deliberately UNCHANGED. description and note are each one
@@ -325,6 +337,31 @@ Table "notification" {
   }
 }
 
+Table "company_review" {
+  "id" "INT UNSIGNED" [pk, increment]
+  "company_id" "INT UNSIGNED" [not null]
+  "user_id" "INT UNSIGNED" [not null]
+  "stars" "TINYINT UNSIGNED" [not null, note: "CHECK (stars BETWEEN 1 AND 5)"]
+  "comment" TEXT [note: "customer's own words, not translated"]
+  "is_hidden" BOOLEAN [not null, default: FALSE, note: "admin moderation; excluded from the rating"]
+  "created_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+  "updated_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`, note: "ON UPDATE CURRENT_TIMESTAMP"]
+
+  Note: '''
+  Task 15. A customer's 1–5 star review of an insurance company. Only someone who
+  has bought a policy from that company may write one — checked inside the write
+  transaction (spans purchased_policy -> policy, so no constraint can express it).
+  Every write here also refreshes insurance_company.rating / rating_count in the
+  same transaction (docs/TRANSACTIONS.md section 15).
+  '''
+
+  Indexes {
+    (company_id, user_id) [unique, name: "uq_review_company_user"]
+    (company_id, is_hidden, created_at) [name: "idx_review_company"]
+    user_id [name: "idx_review_user"]
+  }
+}
+
 Table "sessions" {
   "session_id" VARCHAR(128) [pk, not null, note: "COLLATE utf8mb4_bin"]
   "expires" "INT UNSIGNED" [not null, note: "unix timestamp"]
@@ -344,6 +381,13 @@ Table "sessions" {
   CREATE TABLE IF NOT EXISTS / ENGINE=InnoDB / DEFAULT CHARSET=utf8mb4 /
   COLLATE=utf8mb4_bin.
   '''
+}
+
+Table "schema_migrations" {
+  "version" VARCHAR(100) [pk, not null, note: "migration file name without .sql, e.g. task19_purchase_base_price"]
+  "applied_at" TIMESTAMP [not null, default: `CURRENT_TIMESTAMP`]
+
+  Note: 'Task 20: which docs/db/migrations/ files this database has had; maintained by npm run db:migrate'
 }
 
 Ref "fk_status_type":"status_type"."id" < "status"."status_type_id" [update: cascade]
@@ -375,3 +419,7 @@ Ref "fk_claim_status":"status"."id" < "claim"."status_id" [update: cascade]
 Ref "fk_doc_claim":"claim"."id" < "claim_document"."claim_id" [update: cascade, delete: cascade]
 
 Ref "fk_notif_user":"user"."id" < "notification"."user_id" [update: cascade, delete: cascade]
+
+Ref "fk_review_company":"insurance_company"."id" < "company_review"."company_id" [update: cascade, delete: cascade]
+
+Ref "fk_review_user":"user"."id" < "company_review"."user_id" [update: cascade, delete: cascade]

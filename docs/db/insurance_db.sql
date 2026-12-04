@@ -57,17 +57,30 @@ CREATE TABLE policy_type (
 --    translation (e.g. "Կասկադ Լայֆ" -> "Cascade Life") — the site still needs a
 --    readable name in each script. name_am is the source of truth and NOT NULL;
 --    name_en/name_ru are nullable, with fallback to name_am in the application.
+--
+--    rating / rating_count (Task 15) are a CACHE, never typed in by anyone. They are the
+--    average stars (0–5, one decimal, e.g. 4.3) and count of this company's visible
+--    customer reviews (company_review below): rating = ROUND(AVG(stars), 1) over the rows
+--    with is_hidden = FALSE — the same 5-star scale customers rate on. (Before Task 15
+--    this was an admin-typed 0–10 number, DECIMAL(3,1).) Kept
+--    as columns rather than computed on every read because ~15 pages, the browse filter
+--    and three ORDER BYs all read c.rating — so they stay a plain column read. Recomputed
+--    by utils/companyRating.js's recomputeCompanyRating() inside the SAME transaction as
+--    every write to company_review, so the cache can never disagree with the reviews.
+--    NULL rating = no visible reviews yet.
 -- ============================================================
 CREATE TABLE insurance_company (
   id       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name_am  VARCHAR(150) NOT NULL,
   name_en  VARCHAR(150),
   name_ru  VARCHAR(150),
-  rating   DECIMAL(3,1)  CHECK (rating BETWEEN 0 AND 10),
+  rating   DECIMAL(2,1),
+  rating_count INT UNSIGNED NOT NULL DEFAULT 0,
   site_url VARCHAR(255),
   email    VARCHAR(150),
   phone    VARCHAR(30),
   logo_url VARCHAR(255),
+  CONSTRAINT chk_company_rating CHECK (rating BETWEEN 0 AND 5),
   INDEX idx_company_name_am (name_am)
 );
 
@@ -103,6 +116,16 @@ CREATE TABLE policy (
   created_at          TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_policy_company    FOREIGN KEY (company_id)     REFERENCES insurance_company(id) ON DELETE CASCADE  ON UPDATE CASCADE,
   CONSTRAINT fk_policy_type       FOREIGN KEY (policy_type_id) REFERENCES policy_type(id)       ON UPDATE CASCADE,
+  -- Task 22. No code path in the app writes this table (policies come from seed_data.sql
+  -- or a hand edit in phpMyAdmin), so these CHECKs are the only thing standing between a
+  -- typo and the site: a negative discount would silently turn the annual plan into a
+  -- surcharge, and min > max would leave a policy with no term to buy. The discount stays
+  -- below 100: at 100 the annual price is 0, which purchased_policy's chk_pp_instalments
+  -- (instalment_amount > 0) would refuse at checkout anyway.
+  CONSTRAINT chk_policy_base_price CHECK (base_price > 0),
+  CONSTRAINT chk_policy_coverage   CHECK (max_coverage_amount > 0),
+  CONSTRAINT chk_policy_discount   CHECK (annual_discount_percent >= 0 AND annual_discount_percent < 100),
+  CONSTRAINT chk_policy_duration   CHECK (min_duration_days >= 1 AND min_duration_days <= max_duration_days),
   INDEX idx_policy_active     (is_active),
   INDEX idx_policy_type       (policy_type_id),
   INDEX idx_policy_company    (company_id)
@@ -185,10 +208,28 @@ CREATE TABLE `user` (
   -- code path in this app writes a renewal reminder or a promotional notification — same
   -- kind of documented limitation as "no billing scheduler" elsewhere in this file.
   notification_preferences JSON NULL,
+  -- Profile picture (Task 16). Both NULL = no picture; the app shows the first-name
+  -- initial instead. Both set together, or neither (chk_user_avatar below).
+  --   avatar_path        where the file is, relative to storage/uploads/, e.g.
+  --                      avatars/<user id>/<uuid>.webp.
+  --                      Never in public/; served only by GET /users/<id>/avatar.
+  --   avatar_uploaded_at the moment of the last upload. UNIX_TIMESTAMP() of it (seconds)
+  --                      is the version in the picture's URL (/users/<id>/avatar?v=<it>),
+  --                      so a new upload shows at once instead of the browser's cached copy.
+  -- The file is re-encoded by sharp to a 256×256 WebP with all metadata (e.g. a phone
+  -- photo's GPS location) stripped — see utils/avatar.js. The explicit NULL on
+  -- avatar_uploaded_at is load-bearing, for the same reason as claim.deleted_at below: a
+  -- TIMESTAMP declared without it under MariaDB's explicit_defaults_for_timestamp = OFF
+  -- silently becomes NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, which
+  -- would give every user a "picture" that is re-stamped on every UPDATE of their row.
+  avatar_path        VARCHAR(500) NULL,
+  avatar_uploaded_at TIMESTAMP NULL,
   created_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at   TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_user_email (email),
-  INDEX idx_user_role  (role)
+  -- No separate index on email: its UNIQUE above already is one (Task 23 dropped a
+  -- duplicate idx_user_email that only doubled the write cost).
+  INDEX idx_user_role  (role),
+  CONSTRAINT chk_user_avatar CHECK ((avatar_path IS NULL) = (avatar_uploaded_at IS NULL))
 );
 
 -- ============================================================
@@ -214,9 +255,25 @@ CREATE TABLE purchased_policy (
   -- from the client — see docs/BUILD_PLAN.md Task 8. This is the WHOLE-TERM total
   -- (calculatePremium()'s `total`), not necessarily what the first payment charged —
   -- see payment.amount and payment_frequency below.
+  -- The policy's base_price at the moment of sale (Task 19), the starting figure the price
+  -- was calculated from. Snapshotted for the same reason as discount_percent:
+  -- policy.base_price is admin-editable, and reading it back later would make an old
+  -- calculated_price impossible to explain. With rating_inputs.factors, this row alone
+  -- reproduces the price.
+  base_price       DECIMAL(10,2) NOT NULL,
   calculated_price DECIMAL(10,2) NOT NULL,
-  -- The risk inputs the premium was derived from, e.g. {"vehicleAgeBand":"11+"}.
-  -- Without this nothing records WHY a price was what it was.
+  -- The payment plan, as sold (Task 17): how many instalments the term is and what each
+  -- one charges — calculatePremium()'s period.count and period.amount, or 1 x the total for
+  -- Travel and 'once' plans, which are a single payment. Stored rather than re-derived
+  -- (the app used to divide calculated_price by the first payment's amount), and
+  -- chk_pp_instalments below holds the three figures together: the engine builds the total
+  -- AS instalment x count, so they can never disagree.
+  instalment_count  SMALLINT UNSIGNED NOT NULL,
+  instalment_amount DECIMAL(10,2)     NOT NULL,
+  -- The risk inputs the premium was derived from, and (Task 18) the multiplier each one was
+  -- priced at, e.g. {"vehicleAgeBand":"11+","factors":{"vehicleAgeBand":1.2}}. Without this
+  -- nothing records WHY a price was what it was; with the factors it stays explainable from
+  -- this row even after a rate in shared/pricing.js's RISK_FACTORS changes.
   rating_inputs    JSON          NULL,
   -- WHO the policy was sold to, as stated at the moment of sale: name, country, city,
   -- address and ID document number. Snapshotted for the same reason rating_inputs and
@@ -228,9 +285,10 @@ CREATE TABLE purchased_policy (
   billing_details  JSON          NULL,
   -- The plan the customer chose at checkout (shared/pricing.js's paymentFrequency).
   -- Nothing else records this, and it's needed to reconstruct the order summary and
-  -- the next-instalment date later. Travel purchases always store 'monthly' by
-  -- convention — the engine ignores the value for Travel (no period/discount), and the
-  -- UI never offers Travel a choice.
+  -- the next-instalment date later. Travel purchases always store 'once': Travel is one
+  -- payment and the UI never offers it a choice, and shared/pricing.js rejects any other
+  -- value for Travel. (Before Task 21 they stored 'monthly' by convention — migration
+  -- task21_travel_payment_once rewrote those rows.)
   payment_frequency ENUM('monthly','annual','once') NOT NULL,
   -- The discount ACTUALLY APPLIED to this purchase, snapshotted at the moment of sale.
   -- Deliberately not read from policy.annual_discount_percent at display time: that
@@ -267,6 +325,11 @@ CREATE TABLE purchased_policy (
   CONSTRAINT fk_pp_policy   FOREIGN KEY (policy_id)   REFERENCES policy(id)    ON UPDATE CASCADE,
   CONSTRAINT fk_pp_status   FOREIGN KEY (status_id)   REFERENCES status(id)    ON UPDATE CASCADE,
   CONSTRAINT chk_pp_dates   CHECK (end_date > start_date),
+  CONSTRAINT chk_pp_base_price CHECK (base_price > 0),
+  CONSTRAINT chk_pp_instalments CHECK (
+    instalment_count >= 1 AND instalment_amount > 0
+    AND calculated_price = instalment_amount * instalment_count
+  ),
   UNIQUE KEY uq_pp_reference (reference),
   INDEX idx_pp_user     (user_id),
   INDEX idx_pp_policy   (policy_id),
@@ -302,8 +365,26 @@ CREATE TABLE payment (
   -- whole `total` for Travel/'once' plans, which have no period) — see
   -- docs/TRANSACTIONS.md. It is not always equal to purchased_policy.calculated_price.
   amount               DECIMAL(10,2) NOT NULL,
+  -- Which instalment of the purchase this payment is for, 1 to
+  -- purchased_policy.instalment_count (Task 17). Checkout writes 1; each instalment paid
+  -- later writes the next number.
+  instalment_no        SMALLINT UNSIGNED NOT NULL,
+  -- instalment_no for a COMPLETED payment, NULL for any other status — a generated column
+  -- so uq_payment_instalment below can mean "an instalment is paid at most once" while
+  -- still letting a failed or refunded attempt be retried under the same number (MySQL/
+  -- MariaDB have no partial "UNIQUE ... WHERE" index, and a UNIQUE ignores NULLs). Compares
+  -- against the literal id of the 'completed' status seeded below (5), the same way
+  -- chk_claim_complete hardcodes 'draft' — kept in step with utils/statusIds.js.
+  paid_instalment_no   SMALLINT UNSIGNED AS (IF(status_id = 5, instalment_no, NULL)) PERSISTENT,
   CONSTRAINT fk_payment_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_payment_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
+  -- Not redundant with NOT NULL. XAMPP's MariaDB defaults to a non-strict sql_mode, where an
+  -- INSERT that leaves instalment_no out stores 0 with only a warning. The app's own
+  -- connections now run strict (config/sqlMode.js), so for them that INSERT already fails
+  -- on NOT NULL; this CHECK still covers anything else that writes here (phpMyAdmin, a
+  -- hand-run script) under the server default, and an explicit 0.
+  CONSTRAINT chk_payment_instalment_no CHECK (instalment_no >= 1),
+  UNIQUE KEY uq_payment_instalment (purchased_policy_id, paid_instalment_no),
   INDEX idx_payment_pp     (purchased_policy_id),
   INDEX idx_payment_status (status_id),
   INDEX idx_payment_date   (payment_date)
@@ -317,7 +398,15 @@ CREATE TABLE payment (
 -- customer-reported, not authoritative (nothing recalculates estimated_amount server-side
 -- the way a purchase price is recalculated; it is the customer's own account of their
 -- claim, same trust level as `description`), so both stay NULL-able rather than forcing a
--- number out of an old flow.
+-- number out of an old flow. NULL is how a customer says "not sure"; a stated amount must
+-- be positive (chk_claim_estimated_amount below, Task 25).
+--
+-- claim_date: when the claim was SUBMITTED — every page labels it "Submitted". A fresh
+-- submission gets it from the DEFAULT. A draft gets the same DEFAULT when first saved, and
+-- the finalize UPDATE (claimController.js, draft -> submitted) overwrites it with
+-- CURRENT_TIMESTAMP, so a draft saved in March and submitted in May reads May. Before that
+-- fix, finalized drafts kept their draft-creation time; those rows were left as they are,
+-- since the real moment of submission was never recorded.
 --
 -- note (Task 9, pulled forward from Task 11 — decision D35): admin-authored, e.g. "approved
 -- for 60% coverage — missing repair invoice for the rest." Free text, not translated, same
@@ -358,11 +447,12 @@ CREATE TABLE claim (
   status_id            SMALLINT UNSIGNED NOT NULL,  -- draft/submitted/reviewing/approved/rejected
   note                 TEXT          NULL,
   is_deleted           BOOLEAN       NOT NULL DEFAULT FALSE,
-  -- `TIMESTAMP NULL DEFAULT NULL`, both words load-bearing: under
-  -- explicit_defaults_for_timestamp = OFF (the MariaDB/XAMPP default) a bare nullable
-  -- TIMESTAMP silently acquires NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
-  -- CURRENT_TIMESTAMP, which would stamp every claim as deleted-now on any UPDATE.
-  deleted_at           TIMESTAMP     NULL DEFAULT NULL,
+  -- The explicit NULL is load-bearing: under explicit_defaults_for_timestamp = OFF (the
+  -- MariaDB/XAMPP default) a TIMESTAMP declared without it silently acquires NOT NULL
+  -- DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP, which would stamp every claim as
+  -- deleted-now on any UPDATE. NULL alone already makes the default NULL (checked on
+  -- MariaDB 10.4), so no DEFAULT NULL is needed — same as purchased_policy.cancelled_at.
+  deleted_at           TIMESTAMP     NULL,
   CONSTRAINT fk_claim_pp     FOREIGN KEY (purchased_policy_id) REFERENCES purchased_policy(id) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT fk_claim_status FOREIGN KEY (status_id)           REFERENCES status(id)           ON UPDATE CASCADE,
   -- A CHECK cannot contain a subquery, so this compares against the literal id of the
@@ -371,6 +461,27 @@ CREATE TABLE claim (
   CONSTRAINT chk_claim_complete CHECK (
     status_id = 12 OR (description IS NOT NULL AND incident_date IS NOT NULL)
   ),
+  -- Task 24. The soft-delete pair moves together, the way chk_user_avatar holds the avatar
+  -- pair: deleted_at is set exactly when is_deleted is TRUE. The withdraw route writes
+  -- both in one UPDATE and nothing ever clears them, so this only refuses a hand edit
+  -- that sets one without the other. Compared as is_deleted = (...), not
+  -- (is_deleted = TRUE) = (...): BOOLEAN is TINYINT(1), and this form also refuses a
+  -- stray 2.
+  CONSTRAINT chk_claim_deleted CHECK (is_deleted = (deleted_at IS NOT NULL)),
+  -- Task 25. A stated estimate is a positive amount; "not sure" is NULL, never 0.
+  -- validateClaimFields (claimController.js) refuses 0 first, so a customer sees a field
+  -- error rather than this constraint.
+  CONSTRAINT chk_claim_estimated_amount CHECK (estimated_amount IS NULL OR estimated_amount > 0),
+  -- Task 26. The incident happened on or before the day the claim was submitted — never
+  -- in the future. Drafts are exempt: their claim_date is when the draft was first saved
+  -- (overwritten on submit), and an incident on a later day can legitimately be filled in
+  -- by a later re-save. A NULL incident_date passes here; chk_claim_complete already
+  -- requires one outside drafts. DATE() reads the TIMESTAMP in the session's time zone,
+  -- the server's local zone (SYSTEM) unless a connection changes it — the same "today"
+  -- validateClaimFields checks against. Whether the incident falls inside the policy's
+  -- start_date..end_date is NOT checked here: that needs purchased_policy, and a CHECK
+  -- can only see its own row.
+  CONSTRAINT chk_claim_incident_date CHECK (status_id = 12 OR incident_date <= DATE(claim_date)),
   UNIQUE KEY uq_claim_reference (reference),
   INDEX idx_claim_pp     (purchased_policy_id),
   INDEX idx_claim_status (status_id),
@@ -413,7 +524,38 @@ CREATE TABLE notification (
 );
 
 -- ============================================================
--- 14. SESSION  (server-side session storage)
+-- 14. COMPANY REVIEW  (Task 15)
+--    A customer's 1–5 star rating of an insurance company, with an optional comment.
+--    Only a customer who has bought at least one policy from the company (any status —
+--    an expired or cancelled policy still counts as having been their customer) may
+--    write one; that is checked in the INSERT's transaction (utils/companyRating.js's
+--    canReviewCompany), not by a constraint, since it spans purchased_policy -> policy.
+--    UNIQUE (company_id, user_id): one review per customer per company — submitting
+--    again edits it (INSERT … ON DUPLICATE KEY UPDATE).
+--    comment is the customer's own words: free text, not translated (same reasoning as
+--    claim.description).
+--    is_hidden: admin moderation. A hidden review is kept (the author still sees it on
+--    the company page, marked hidden) but left out of insurance_company.rating.
+-- ============================================================
+CREATE TABLE company_review (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company_id  INT UNSIGNED     NOT NULL,
+  user_id     INT UNSIGNED     NOT NULL,
+  stars       TINYINT UNSIGNED NOT NULL,
+  comment     TEXT             NULL,
+  is_hidden   BOOLEAN          NOT NULL DEFAULT FALSE,
+  created_at  TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP        NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_review_company FOREIGN KEY (company_id) REFERENCES insurance_company(id) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT fk_review_user    FOREIGN KEY (user_id)    REFERENCES `user`(id)            ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT chk_review_stars  CHECK (stars BETWEEN 1 AND 5),
+  UNIQUE KEY uq_review_company_user (company_id, user_id),
+  INDEX idx_review_company (company_id, is_hidden, created_at),
+  INDEX idx_review_user    (user_id)
+);
+
+-- ============================================================
+-- 15. SESSION  (server-side session storage)
 --     Written/read by express-mysql-session, not by application SQL.
 --     Sessions live in the database rather than in the Node process's memory so
 --     that a login (and the CSRF secret stored alongside it) survives a server
@@ -427,31 +569,64 @@ CREATE TABLE IF NOT EXISTS sessions (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
 
 -- ============================================================
--- SEED  — status types & statuses
+-- 16. SCHEMA MIGRATIONS  (which migration scripts a database has had)
+--     One row per file in docs/db/migrations/, named after the file without .sql.
+--     `npm run db:migrate` (scripts/db-migrate.js) runs the files in order, skips any
+--     listed here, and adds the row only after a file has run successfully. A fresh
+--     install from this file already contains every change below, so it starts with all
+--     of them recorded. Adding a schema change = edit this file, add a migration file,
+--     and add its name to this INSERT.
 -- ============================================================
-INSERT INTO status_type (name) VALUES ('purchase'), ('payment'), ('claim');
+CREATE TABLE schema_migrations (
+  version     VARCHAR(100) NOT NULL PRIMARY KEY,
+  applied_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
 
-INSERT INTO status (status_type_id, name, description) VALUES
+INSERT INTO schema_migrations (version) VALUES
+  ('task15_company_review'),
+  ('task16_user_avatar'),
+  ('task16b_avatar_folders'),
+  ('task17_instalment_tracking'),
+  ('task18_rating_factors'),
+  ('task19_purchase_base_price'),
+  ('task20_schema_migrations'),
+  ('task21_travel_payment_once'),
+  ('task22_policy_checks'),
+  ('task23_drop_user_email_index'),
+  ('task24_claim_deleted_check'),
+  ('task25_claim_estimated_amount_check'),
+  ('task26_claim_incident_date_check');
+
+-- ============================================================
+-- SEED  — status types & statuses
+--   Ids are written out, not left to AUTO_INCREMENT order: two constraints in this file
+--   compare against literal ids (chk_claim_complete: 12 = claim 'draft';
+--   payment.paid_instalment_no: 5 = payment 'completed'), and every seeded row references
+--   a status by number. Pinned here, those numbers can't shift if a row is ever added or
+--   reordered. utils/statusIds.js's assertPinnedStatusIds() also checks them when the
+--   server starts, so an older database that disagrees is caught before it serves a page.
+-- ============================================================
+INSERT INTO status_type (id, name) VALUES (1, 'purchase'), (2, 'payment'), (3, 'claim');
+
+INSERT INTO status (id, status_type_id, name, description) VALUES
   -- purchase statuses (type 1)
-  (1, 'active',    'Policy is currently active'),
-  (1, 'expired',   'Policy period has ended'),
-  (1, 'cancelled', 'Policy was cancelled by customer or system'),
+  (1,  1, 'active',    'Policy is currently active'),
+  (2,  1, 'expired',   'Policy period has ended'),
+  (3,  1, 'cancelled', 'Policy was cancelled by customer or system'),
   -- payment statuses (type 2)
-  (2, 'pending',   'Payment initiated but not confirmed'),
-  (2, 'completed', 'Payment successfully processed'),
-  (2, 'failed',    'Payment attempt failed'),
-  (2, 'refunded',  'Payment was refunded'),
+  (4,  2, 'pending',   'Payment initiated but not confirmed'),
+  (5,  2, 'completed', 'Payment successfully processed'),
+  (6,  2, 'failed',    'Payment attempt failed'),
+  (7,  2, 'refunded',  'Payment was refunded'),
   -- claim statuses (type 3)
-  (3, 'submitted', 'Claim submitted, awaiting review'),
-  (3, 'reviewing', 'Claim is under review'),
-  (3, 'approved',  'Claim approved for payout'),
-  (3, 'rejected',  'Claim was rejected'),
-  -- Appended rather than inserted in workflow order ON PURPOSE (Task 9.1, D38): every
-  -- seeded claim/purchase/payment row references a status by its literal id, so slotting
-  -- 'draft' in at position 8 would silently repoint all of them. It gets id 12, which is
-  -- also the number chk_claim_complete above hardcodes. Display order is a view concern
+  (8,  3, 'submitted', 'Claim submitted, awaiting review'),
+  (9,  3, 'reviewing', 'Claim is under review'),
+  (10, 3, 'approved',  'Claim approved for payout'),
+  (11, 3, 'rejected',  'Claim was rejected'),
+  -- Last ON PURPOSE (Task 9.1, D38): added after the others, so every seeded row's
+  -- literal status id stayed the same. Display order is a view concern
   -- (CLAIM_STATUS_NAMES lists it first); storage order is not.
-  (3, 'draft',     'Claim saved by the customer but not yet submitted');
+  (12, 3, 'draft',     'Claim saved by the customer but not yet submitted');
 
 -- ============================================================
 -- SEED  — policy types

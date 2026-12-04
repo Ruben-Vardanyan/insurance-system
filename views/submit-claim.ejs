@@ -98,7 +98,8 @@
               </div>
               <div class="mp-pills">
                 <span class="type-pill"><%= policy.typePill.icon %> <%= policy.typePill.label %></span>
-                <span class="tag"><%= policy.company.name %> · ★ <%= policy.company.rating %></span>
+                <%# New tab: following the link in place would throw away the claim being typed. %>
+                <a class="tag tag-link" href="/companies/<%= policy.company.id %>" target="_blank" rel="noopener"><%= policy.company.name %> · ★ <%= policy.company.rating %></a>
               </div>
             </div>
           </div>
@@ -124,7 +125,7 @@
             <div class="field-row">
               <div class="field">
                 <label for="idate"><%= t('claims.new.incidentDate') %></label>
-                <input id="idate" name="incidentDate" type="date" max="<%= new Date().toISOString().slice(0, 10) %>" value="<%= typeof formData !== 'undefined' ? (formData.incidentDate || '') : (isEdit ? claim.incidentDateIso : '') %>" required/>
+                <input id="idate" name="incidentDate" type="date" max="<%= maxIncidentDate %>" value="<%= typeof formData !== 'undefined' ? (formData.incidentDate || '') : (isEdit ? claim.incidentDateIso : '') %>" required/>
                 <% if (typeof errors !== 'undefined' && errors.incidentDate) { %><p class="field-error"><%= errors.incidentDate %></p><% } %>
               </div>
               <div class="field">

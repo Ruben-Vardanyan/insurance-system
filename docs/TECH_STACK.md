@@ -15,6 +15,7 @@ Commands you type in the terminal to do something with the project.
 | `npm start` | Starts the server for **production**. No auto-restart. Use this on the real deployed server. |
 | `npm run db:setup` | Creates the MySQL database and all its tables, from `docs/db/insurance_db.sql`. Run once, or whenever you want to rebuild the schema from scratch. |
 | `npm run db:seed` | Fills the database with demo data (companies, policies, users), from `docs/db/seed_data.sql`. Run after `db:setup`. Refuses to run twice without `--force` — see `scripts/db-seed.js`'s own comment for why. |
+| `npm run db:migrate` | Brings an existing database up to date: runs the files in `docs/db/migrations/` it hasn't had yet, in order, and records each in `schema_migrations`. `-- --list` shows what's applied or pending. Not needed after a fresh `db:setup`. |
 | `npm test` | Runs `verify:pricing` (below) — real assertions, not a placeholder. |
 | `npm run verify:pricing` | Runs `scripts/verify-pricing.js`, which checks `shared/pricing.js`'s `calculatePremium` against a set of worked examples with known correct totals — the same formula the server and the browser's live calculator both use, so this is the one regression check the project has. |
 
@@ -58,7 +59,10 @@ separate frontend build step — the server just fills in a template.
 queries and get results back. This project uses its `mysql2/promise` variant,
 which lets you `await` a query instead of dealing with callbacks.
 **Why here:** All policy, user, claim, and payment data lives in MySQL. `config/db.js`
-sets up the shared connection pool that every route uses to run queries.
+sets up the shared connection pool that every route uses to run queries. Each connection
+in it switches to a **strict `sql_mode`** as soon as it opens (`config/sqlMode.js`), because
+XAMPP's MariaDB default quietly turns a missing value into 0 and cuts an over-long string
+to fit. Strict mode makes both an error instead. See `docs/SECURITY.md` §10.
 
 ### dotenv
 **What:** Loads settings from a `.env` file (database password, session secret,
@@ -78,7 +82,7 @@ the server would forget you're logged in the moment you click a new link.
 keeps every logged-in session in the Node process's memory; this package moves
 them into a MySQL table (`sessions`) instead.
 **Why here:** Memory-held sessions vanish every time the server restarts — and
-`nodemon` restarts it on every file save. That logged you out constantly, and
+the dev server (`node --watch`) restarts it on every file save. That logged you out constantly, and
 because the CSRF secret lives inside the session too, every already-open page's
 form token went stale and submits failed with "403 invalid csrf token". Keeping
 sessions in the database survives restarts, so both problems disappear.
@@ -140,17 +144,32 @@ code has verified the file's *actual* content (via `utils/fileSignature.js`, whi
 the file's real byte signature rather than trusting the extension or the browser's claimed
 MIME type) and, for claims, until the database row it belongs to actually exists. Only
 then is it written to `storage/uploads/`, never `public/`, so it can't be reached by
-guessing a URL — a server route checks ownership first.
+guessing a URL — a server route checks ownership first. A third, smaller flow came with
+Task 16: the profile picture (`middleware/uploadAvatar.js`, one image, up to 2 MB).
+
+### sharp
+**What:** An image-processing library — decodes an image, resizes/crops/rotates it and
+encodes it again (here as WebP). Ships prebuilt binaries, so nothing needs compiling.
+**Why here:** Profile pictures (Task 16) are public — they show next to reviews — and a
+photo straight from a phone carries EXIF metadata, often including the GPS position it was
+taken at. Re-encoding every upload with sharp (`utils/avatar.js`) drops all of that, and
+also turns any picture into a small 256×256 square, so every avatar is the same shape and a
+few KB instead of a multi-megabyte original. Company logos and claim documents are not
+re-encoded: logos are admin-supplied marketing images, and claim documents must stay
+exactly as the customer sent them, as evidence.
 
 ---
 
-## Dev dependency (only needed while coding, not in production)
+## Dev server (no dev dependency)
 
-### nodemon
-**What:** Watches your files and automatically restarts the server every time you
-save a change, instead of you manually stopping and restarting it.
+### `node --watch`
+**What:** Node.js's built-in file watcher: it restarts the server every time you save
+a change, instead of you manually stopping and restarting it.
 **Why here:** Used only by `npm run dev`. `npm start` (production) runs plain
 `node server.js` without it — production servers don't need to "watch for edits."
+It replaced `nodemon`, whose file-watching dependencies (`chokidar` → `braces`) carry
+advisories that no nodemon release fixes; Node has had the same feature built in since
+v18.11 (stable since v22), so `npm run dev` needs at least Node 18.11.
 
 ---
 
@@ -165,4 +184,5 @@ save a change, instead of you manually stopping and restarting it.
 | `license` | `ISC` — a permissive open-source license type. Not critical for a course project. |
 | `type: "commonjs"` | Tells Node.js to use the classic `require(...)` / `module.exports` syntax (as opposed to the newer `import`/`export` syntax). Every file in this project uses `require`. |
 | `allowScripts` | A setting some package managers use to explicitly approve a package (`bcrypt`) running native build scripts during install, since `bcrypt` compiles some C++ code on your machine. |
+| `overrides` | Forces a version of a package that another package depends on. Two are set, both to clear `npm audit` advisories: `express-mysql-session` pins an old, vulnerable `mysql2` (3.10.2), so it is pointed at the project's own `mysql2` (`$mysql2`); `csurf` pulls an old `cookie` (0.4.0), so it gets the `0.7.2` that Express already uses. See `docs/SECURITY.md` §14. |
 | `keywords`, `author` | Empty/unset — optional npm metadata, not required for the project to work. |

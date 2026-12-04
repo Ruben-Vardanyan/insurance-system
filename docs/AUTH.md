@@ -101,7 +101,7 @@ Two details worth knowing:
 4. **Hash the password** with bcrypt, cost factor 12.
 5. **Insert** the user. `role` is written as a **literal `'customer'` in the SQL string**,
    never bound from `req.body`.
-6. **Regenerate** the session id, store the user, **save**, redirect to `/dashboard`.
+6. **Regenerate** the session id, store the user, **save**, redirect to the user's home — `/admin` for an admin, `/dashboard` for a customer (`homeFor`, `middleware/auth.js`).
 
 ### Why `role` is a SQL literal
 
@@ -137,7 +137,8 @@ rather than a 500 that leaks the constraint name.
 4. **`bcrypt.compare`** the submitted password against the stored hash — or against a
    throwaway hash when no user was found, so both paths cost the same (see below).
 5. Reject if the user doesn't exist, the password is wrong, **or the account is inactive**.
-6. On success: **regenerate** the session id, store `{id, email, firstName, lastName, role}`,
+6. On success: **regenerate** the session id, store `{id, email, firstName, lastName, role, avatarVersion}`
+   (`avatarVersion` — Task 16 — versions the nav's profile-picture URL; `null` with none),
    apply the "Remember me" lifetime, **save**, redirect.
 
 ### One generic failure message
@@ -214,7 +215,7 @@ Sessions are stored in MySQL (`sessions` table) via `express-mysql-session`, con
 
 `express-session`'s default `MemoryStore` keeps sessions in the Node process's RAM. Its own
 documentation marks it dev-only: it leaks memory, and **every restart drops every session**.
-In practice that meant being logged out on each `nodemon` reload, and — because `csurf`
+In practice that meant being logged out on each dev-server reload, and — because `csurf`
 keeps its secret inside the session — every already-open page's CSRF token became invalid,
 producing "403 invalid csrf token" on the next submit.
 
@@ -258,7 +259,7 @@ The cookie is signed with `SESSION_SECRET` from `.env`, so a tampered id is reje
 | `attachCurrentUser` | Sets `res.locals.currentUser` and `res.locals.loggedIn` on every request |
 | `requireAuth` | Redirects to `/login` if there is no session user |
 | `requireAdmin` | Responds 403 unless `req.session.user.role === 'admin'` |
-| `redirectIfAuthenticated` | The mirror image of `requireAuth`: redirects an already-logged-in session to `/dashboard`. Guards `GET`/`POST /login` and `GET`/`POST /register` (`routes/pages.js`, `routes/auth.js`). Without it, an already-logged-in session could still load the login/register forms via a bookmark or the back button, or resubmit valid credentials for a *different* account and silently switch identity mid-session, since `register()`/`login()` both call `req.session.regenerate()` unconditionally with no "already logged in" check of their own. |
+| `redirectIfAuthenticated` | The mirror image of `requireAuth`: redirects an already-logged-in session to its home — `/admin` for an admin, `/dashboard` otherwise (`homeFor`). Guards `GET`/`POST /login` and `GET`/`POST /register` (`routes/pages.js`, `routes/auth.js`). Without it, an already-logged-in session could still load the login/register forms via a bookmark or the back button, or resubmit valid credentials for a *different* account and silently switch identity mid-session, since `register()`/`login()` both call `req.session.regenerate()` unconditionally with no "already logged in" check of their own. |
 
 `requireAuth` guards every route that needs a logged-in customer: `GET /dashboard`
 (`routes/dashboard.js`), the profile routes (`routes/profile.js`), and every
@@ -331,7 +332,8 @@ styled page with the message instead of
 
 ## 11. Password handling
 
-- Hashed with **bcrypt, cost factor 12** (`BCRYPT_ROUNDS` in `authController.js`).
+- Hashed with **bcrypt, cost factor 12** (`BCRYPT_ROUNDS` in `utils/passwordHash.js`, shared by `authController.js` and
+  `profileController.js`).
 - Verified with `bcrypt.compare` — never by comparing hashes directly.
 - Never logged, never stored in the session, never rendered into HTML.
 - The stored value is always a 60-character bcrypt hash (verified across all rows).

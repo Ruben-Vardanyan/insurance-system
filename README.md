@@ -24,7 +24,7 @@ shared/                   ← shared/pricing.js — the ONE pricing engine, used
                              the server and the browser's live calculator preview
 utils/ locales/           ← helpers, and the am/en/ru translation JSON files
 storage/                  ← claim document uploads (outside public/, never served directly)
-scripts/                  ← db:setup / db:seed / verify:pricing, see below
+scripts/                  ← db:setup / db:seed / db:migrate / verify:pricing, see below
 
 CLAUDE.md                 ← Rules for Claude Code. Loaded automatically every session.
 docs/
@@ -73,14 +73,14 @@ transactions and UI simplicity.
 ```bash
 npm install
 npm run db:setup && npm run db:seed   # first time only — see "Database quick start" below
-npm run dev                           # nodemon, restarts on save
+npm run dev                           # node --watch, restarts on save
 ```
 
 Other scripts:
 
 | Command | What it does |
 |---|---|
-| `npm start` | Runs the server without nodemon (`node server.js`) |
+| `npm start` | Runs the server without the file watcher (`node server.js`) |
 | `npm test` | Runs `verify:pricing` — regression-tests `shared/pricing.js` against the worked examples in BUILD_PLAN.md's pricing spec |
 | `npm run verify:pricing` | Same as `npm test`, callable directly |
 
@@ -122,6 +122,10 @@ anything, and refuses to run again without an explicit `--force`: a raw SQL impo
 such guard, and re-running it against an already-seeded database inserts a second copy of
 everything (this happened once during development — see the comment at the top of
 `scripts/db-seed.js`).
+
+**Already have a database from an earlier task?** Run `npm run db:migrate` instead of
+rebuilding it: it applies only the migrations the database is missing (see
+`docs/db/migrations/`). `npm run db:migrate -- --list` shows what it has.
 
 If you do need the raw SQL path (e.g. importing into a tool that expects a plain `.sql`
 file, or a completely fresh database with no guard to worry about):

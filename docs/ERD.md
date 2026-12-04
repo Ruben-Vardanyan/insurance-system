@@ -1,6 +1,6 @@
 # Entity-Relationship Diagram & Constraints
 
-The schema behind InsureNow: 14 tables, defined in `docs/db/insurance_db.sql` (the single
+The schema behind InsureNow: 16 tables, defined in `docs/db/insurance_db.sql` (the single
 source of truth — this document describes it, never the other way around).
 
 ---
@@ -24,6 +24,8 @@ erDiagram
     status ||--o{ claim : "status_id"
     claim ||--o{ claim_document : "claim_id"
     "user" ||--o{ notification : "user_id"
+    insurance_company ||--o{ company_review : "company_id"
+    "user" ||--o{ company_review : "user_id"
 
     status_type {
         TINYINT_UNSIGNED id PK
@@ -49,7 +51,8 @@ erDiagram
         VARCHAR_150 name_am
         VARCHAR_150 name_en
         VARCHAR_150 name_ru
-        DECIMAL_3_1 rating
+        DECIMAL_2_1 rating
+        INT_UNSIGNED rating_count
         VARCHAR_255 site_url
         VARCHAR_150 email
         VARCHAR_30 phone
@@ -103,6 +106,8 @@ erDiagram
         VARCHAR_255 address
         VARCHAR_50 id_document_number
         JSON notification_preferences
+        VARCHAR_500 avatar_path
+        TIMESTAMP avatar_uploaded_at
         TIMESTAMP created_at
         TIMESTAMP updated_at
     }
@@ -114,7 +119,10 @@ erDiagram
         DATE start_date
         DATE end_date
         SMALLINT_UNSIGNED status_id FK
+        DECIMAL_10_2 base_price
         DECIMAL_10_2 calculated_price
+        SMALLINT_UNSIGNED instalment_count
+        DECIMAL_10_2 instalment_amount
         JSON rating_inputs
         JSON billing_details
         ENUM payment_frequency
@@ -134,6 +142,8 @@ erDiagram
         CHAR_4 card_first4
         CHAR_4 card_last4
         DECIMAL_10_2 amount
+        SMALLINT_UNSIGNED instalment_no
+        SMALLINT_UNSIGNED paid_instalment_no
     }
     claim {
         INT_UNSIGNED id PK
@@ -165,10 +175,21 @@ erDiagram
         BOOLEAN is_read
         TIMESTAMP created_at
     }
+    company_review {
+        INT_UNSIGNED id PK
+        INT_UNSIGNED company_id FK
+        INT_UNSIGNED user_id FK
+        TINYINT_UNSIGNED stars
+        TEXT comment
+        BOOLEAN is_hidden
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
 ```
 
-`sessions` (written and read by `express-mysql-session`, never by application SQL) has no
-relationship to any other table and is omitted from the diagram — see §2 for its columns.
+`sessions` (written and read by `express-mysql-session`, never by application SQL) and
+`schema_migrations` (bookkeeping for `npm run db:migrate`) have no relationship to any other
+table and are omitted from the diagram — see §2 for their columns.
 
 ## 2. Tables, column by column
 
@@ -182,7 +203,9 @@ helper falls back to `_am` when a translation is missing (`docs/I18N.md`).
 
 ### `status`
 `id` (PK), `status_type_id` (FK → `status_type.id`), `name` (`NOT NULL`),
-`description` (nullable). `UNIQUE (status_type_id, name)`. Deliberately not translated at
+`description` (nullable). `UNIQUE (status_type_id, name)`. Ids are written out in the INSERT
+(Task 20), since `chk_claim_complete` (12 = draft) and `payment.paid_instalment_no` (5 =
+completed) compare against them literally; the server checks both at startup. Deliberately not translated at
 this level — a small, fixed vocabulary (11 rows, never added to at runtime), translated
 through `locales/*.json` keyed by `status.name`, the same way any other UI label is.
 
@@ -192,9 +215,14 @@ through `locales/*.json` keyed by `status.name`, the same way any other UI label
 not admin-editable.
 
 ### `insurance_company`
-`id` (PK), `name_am` (`NOT NULL`), `name_en`, `name_ru`, `rating` (`DECIMAL(3,1)`,
-`CHECK (rating BETWEEN 0 AND 10)`), `site_url`, `email`, `phone`, `logo_url` (all
-nullable). Index on `name_am` (non-unique, for search).
+`id` (PK), `name_am` (`NOT NULL`), `name_en`, `name_ru`, `rating` (`DECIMAL(2,1)`,
+`CONSTRAINT chk_company_rating CHECK (rating BETWEEN 0 AND 5)`), `rating_count` (`INT
+UNSIGNED NOT NULL DEFAULT 0`),
+`site_url`, `email`, `phone`, `logo_url` (all nullable). Index on `name_am` (non-unique,
+for search). Task 15: `rating`/`rating_count` are a cache of the company's visible
+`company_review` rows — `ROUND(AVG(stars), 1)` (0–5) and `COUNT(*)`, `NULL`/0 with none —
+refreshed in the same transaction as every review write (`docs/TRANSACTIONS.md` §15).
+Never typed in.
 
 ### `policy`
 `id` (PK), `company_id` (FK → `insurance_company.id`, `ON DELETE CASCADE`),
@@ -207,7 +235,11 @@ trip band; coverage itself is not a customer-selectable input), `annual_discount
 (`DECIMAL(5,2)`, default 0 — the discount for paying annually instead of monthly; 0 for
 Travel, which is always paid in full once), `is_active` (`BOOLEAN`, default `TRUE`),
 `created_at`. Indexes on `is_active`, `policy_type_id`, `company_id` (all non-unique, for
-the browse/filter queries).
+the browse/filter queries). Task 22 checks, since no app code writes this table:
+`chk_policy_base_price` (`base_price > 0`), `chk_policy_coverage`
+(`max_coverage_amount > 0`), `chk_policy_discount` (`annual_discount_percent` from 0 to
+below 100) and `chk_policy_duration` (`min_duration_days` at least 1 and not above
+`max_duration_days`).
 
 ### `coverage_feature`
 `id` (PK), `policy_type_id` (FK → `policy_type.id`, `ON DELETE CASCADE`), `label_am`
@@ -227,15 +259,20 @@ stated for this policy," rendered as `—` wherever coverage is compared.
 
 ### `user`
 Backtick-quoted everywhere in application SQL — `user` is a MySQL reserved word. `id`
-(PK), `email` (`NOT NULL`, `UNIQUE`, plus a non-unique `idx_user_email` alongside the
-unique constraint), `phone`, `password` (bcrypt hash, never plaintext), `first_name`/
+(PK), `email` (`NOT NULL`, `UNIQUE`, and that UNIQUE is also its index; there's no
+separate one), `phone`, `password` (bcrypt hash, never plaintext), `first_name`/
 `last_name` (`NOT NULL`), `role` (`ENUM('customer','admin')`, default `'customer'`,
 `NOT NULL` — see `docs/SECURITY.md` for why this is never trusted from client input),
 `is_active` (`BOOLEAN`, default `TRUE`), `country`/`city`/`address`/`id_document_number`
 (billing fields, all nullable — a seeded or freshly-registered account predates them;
 checkout requires all four and writes them back on every purchase),
 `notification_preferences` (`JSON`, nullable — `NULL` means "use the defaults"),
-`created_at`, `updated_at`. Index on `role` (non-unique).
+`avatar_path` (`VARCHAR(500)`, nullable, Task 16 — the profile picture's file relative to
+`storage/uploads/`, e.g. `avatars/12/<uuid>.webp`), `avatar_uploaded_at`
+(`TIMESTAMP NULL` — when it was last uploaded, read as `UNIX_TIMESTAMP()` to
+version the picture's URL), `created_at`, `updated_at`. Both avatar columns `NULL` = no
+picture; `CHECK chk_user_avatar` keeps them set or cleared together. Index on `role`
+(non-unique).
 
 ### `purchased_policy`
 `id` (PK), `reference` (`VARCHAR(20)`, nullable, `UNIQUE` — permits multiple `NULL`s; the
@@ -244,10 +281,17 @@ can't be written by the same `INSERT` that creates the row — it's filled in by
 `UPDATE` inside the same transaction, and no committed row is ever actually missing it),
 `user_id` (FK → `` `user`.id ``, `ON DELETE CASCADE`), `policy_id` (FK → `policy.id`),
 `start_date`/`end_date` (`DATE`, `NOT NULL`, `CHECK (end_date > start_date)` as
-`chk_pp_dates`), `status_id` (FK → `status.id`), `calculated_price` (`DECIMAL(10,2)`,
+`chk_pp_dates`), `status_id` (FK → `status.id`), `base_price` (`DECIMAL(10,2)`, `NOT NULL`,
+`CHECK chk_pp_base_price > 0` — Task 19: the policy's base price at the moment of sale,
+snapshotted because `policy.base_price` is admin-editable), `calculated_price` (`DECIMAL(10,2)`,
 `NOT NULL` — always server-computed via `shared/pricing.js`, never accepted from the
 client; the whole-term total, not necessarily what the first payment charged),
-`rating_inputs` (`JSON`, nullable — the risk inputs the premium was derived from),
+`instalment_count` (`SMALLINT UNSIGNED`, `NOT NULL`) / `instalment_amount` (`DECIMAL(10,2)`,
+`NOT NULL`) (Task 17 — the plan as sold: 12 × the monthly instalment, 20 × the yearly one,
+1 × the total for Travel or `once`; `CHECK chk_pp_instalments` requires
+`calculated_price = instalment_amount × instalment_count` and a count of at least 1),
+`rating_inputs` (`JSON`, nullable — the risk inputs the premium was derived from, plus
+under `factors` the multiplier each was priced at, Task 18),
 `billing_details` (`JSON`, nullable — a snapshot of who the policy was sold to, since
 `user`'s own billing fields hold only the current address and get overwritten by the next
 purchase), `payment_frequency` (`ENUM('monthly','annual','once')`, `NOT NULL`),
@@ -269,7 +313,12 @@ trusted from the client; `NULL` for a non-card payment), `card_first4`/`card_las
 "4111 •••• 1111"; no card number, expiry, or CVV is ever stored), `amount`
 (`DECIMAL(10,2)`, `NOT NULL` — what *this* payment charged, not necessarily equal to
 `purchased_policy.calculated_price`, since only the first instalment is charged at
-checkout for a multi-period plan). Indexes on `purchased_policy_id`, `status_id`,
+checkout for a multi-period plan), `instalment_no` (`SMALLINT UNSIGNED`, `NOT NULL`,
+Task 17 — which instalment of the purchase this pays; `CHECK chk_payment_instalment_no`
+requires at least 1), `paid_instalment_no` (generated, `PERSISTENT` — `instalment_no` for a
+`completed` payment, `NULL` otherwise). `UNIQUE (purchased_policy_id, paid_instalment_no)`
+as `uq_payment_instalment`: an instalment can be completed at most once, while failed or
+refunded attempts don't block a retry. Indexes on `purchased_policy_id`, `status_id`,
 `payment_date` (non-unique).
 
 ### `claim`
@@ -279,12 +328,16 @@ when a claim is *submitted*, so a draft legitimately has no reference yet),
 `purchased_policy_id` (FK → `purchased_policy.id`, `ON DELETE CASCADE`),
 `incident_location` (nullable — customer-reported, not authoritative),
 `estimated_amount` (`DECIMAL(12,2)`, nullable — same trust level as `description`, never
-server-recalculated), `description` (`TEXT`, nullable), `incident_date` (`DATE`,
-nullable), `claim_date`, `status_id` (FK → `status.id`), `note` (`TEXT`, nullable —
+server-recalculated; NULL means not stated, and `CHECK chk_claim_estimated_amount`
+(Task 25) requires a stated one to be positive), `description` (`TEXT`, nullable),
+`incident_date` (`DATE`, nullable; `CHECK chk_claim_incident_date` (Task 26) keeps it on or
+before the submit day, `DATE(claim_date)`, for everything but a draft), `claim_date` (when the claim was submitted — what every
+page shows as "Submitted"; a draft carries its creation time until submitting it
+overwrites that), `status_id` (FK → `status.id`), `note` (`TEXT`, nullable —
 admin-authored, visible to both the claim's owner and any admin, never translated since
-it's free text), `is_deleted` (`BOOLEAN`, default `FALSE`), `deleted_at` (`TIMESTAMP NULL
-DEFAULT NULL` — both words matter: under a MariaDB default configuration, a bare nullable
-`TIMESTAMP` column silently becomes `NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
+it's free text), `is_deleted` (`BOOLEAN`, default `FALSE`), `deleted_at` (`TIMESTAMP NULL`
+— the explicit `NULL` matters: under a MariaDB default configuration, a `TIMESTAMP` declared
+without it silently becomes `NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE
 CURRENT_TIMESTAMP`, which would stamp every claim as deleted on any unrelated update).
 
 `CHECK chk_claim_complete (status_id = 12 OR (description IS NOT NULL AND incident_date
@@ -300,7 +353,9 @@ queue keeps a full audit trail of withdrawn claims even though the owner's own l
 detail page treat it as gone. This is a boolean flag rather than another `status` row
 because "deleted" is orthogonal to the claim's workflow state — unlike `draft`, which is a
 genuine stage the claim passes through, "deleted" can happen from more than one stage and
-isn't itself a stage.
+isn't itself a stage. `CHECK chk_claim_deleted (is_deleted = (deleted_at IS NOT NULL))`
+(Task 24) keeps the pair moving together, the way `chk_user_avatar` does for the avatar
+columns: `deleted_at` is set exactly when `is_deleted` is `TRUE`.
 
 Indexes on `purchased_policy_id`, `status_id`, `claim_date` (non-unique).
 
@@ -319,6 +374,17 @@ bytes, never the client's claimed one; see `docs/SECURITY.md`), `uploaded_at`. I
 message column at all — see `docs/I18N.md` §4 for how the actual sentence is produced at
 read time. Indexes on `user_id`, `is_read` (non-unique).
 
+### `company_review`
+Task 15. `id` (PK), `company_id` (FK → `insurance_company.id`, `ON DELETE CASCADE`),
+`user_id` (FK → `` `user`.id ``, `ON DELETE CASCADE`), `stars` (`TINYINT UNSIGNED NOT
+NULL`, `CHECK (stars BETWEEN 1 AND 5)`), `comment` (`TEXT`, nullable, the customer's own
+words — not translated), `is_hidden` (`BOOLEAN`, default `FALSE` — admin moderation;
+excluded from the rating), `created_at`, `updated_at`. `UNIQUE (company_id, user_id)` —
+one review per customer per company; resubmitting edits it. Indexes on
+`(company_id, is_hidden, created_at)` and `user_id`. "Only the company's customers may
+review it" spans `purchased_policy → policy`, so it's checked in the write transaction,
+not by a constraint.
+
 ### `sessions`
 `session_id` (`VARCHAR(128)`, `PRIMARY KEY`), `expires` (`INT UNSIGNED`, `NOT NULL`),
 `data` (`MEDIUMTEXT`, nullable). `CREATE TABLE IF NOT EXISTS`, with an explicit
@@ -326,6 +392,13 @@ read time. Indexes on `user_id`, `is_read` (non-unique).
 because its shape is dictated entirely by `express-mysql-session`, not by this project's
 own schema conventions. No foreign key to `user`: the logged-in user's identity lives
 inside the serialized session `data` blob, not as a separate relational column.
+
+### `schema_migrations`
+`version` (`VARCHAR(100)`, `PRIMARY KEY` — a file name in `docs/db/migrations/` without
+`.sql`), `applied_at` (`TIMESTAMP`, `DEFAULT CURRENT_TIMESTAMP`). Task 20: which migration
+scripts this database has had. `npm run db:migrate` applies the missing ones in order and
+adds a row only after a file has run successfully; a fresh install from `insurance_db.sql`
+starts with every migration recorded.
 
 ## 3. Every foreign key, with its delete/update behavior
 
@@ -346,6 +419,8 @@ inside the serialized session `data` blob, not as a separate relational column.
 | `claim.status_id` | `status.id` | RESTRICT (default) | CASCADE |
 | `claim_document.claim_id` | `claim.id` | CASCADE | CASCADE |
 | `notification.user_id` | `` `user`.id `` | CASCADE | CASCADE |
+| `company_review.company_id` | `insurance_company.id` | CASCADE | CASCADE |
+| `company_review.user_id` | `` `user`.id `` | CASCADE | CASCADE |
 
 The pattern is consistent: a row that exists **because of** another row (a policy because
 of its company, a purchase because of its user, a claim document because of its claim)

@@ -9,6 +9,7 @@ trying to understand.
 
 | Doc | What it covers |
 |---|---|
+| [`SETUP.md`](SETUP.md) | Installing and running the app locally: prerequisites, `.env`, npm scripts, demo accounts, opening it on a phone, and how the database setup/seed/migrate scripts behave. |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | How the codebase is organized, how a request flows from `server.js` through to a rendered page, and where the global/shared pieces (DB pool, session store, layout, error handlers) live. Read this first. |
 | [`PAGES.md`](PAGES.md) | Every page in the app: its route(s), controller, the data it needs, the partials it composes, and notable design/logic points. The per-page detail underneath `ARCHITECTURE.md`'s general shape. |
 

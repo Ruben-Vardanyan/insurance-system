@@ -1,139 +1,87 @@
-# InsureNow — Ticket #48
+<div align="center">
 
-Online insurance system. University course project.
+# InsureNow
 
-**Stack:** Node.js · Express · EJS · MySQL · vanilla JS · Figma
+**Find your insurance simply and fast.**
 
----
+Compare policies from different companies, calculate your premium, buy a policy
+and file claims — all in one place.
 
-## What's in here right now
+![Node.js](https://img.shields.io/badge/Node.js-20+-339933?logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL%20%2F%20MariaDB-4479A1?logo=mysql&logoColor=white)
+![EJS](https://img.shields.io/badge/EJS-templates-B4CA65)
+![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
-The app is fully built and running: authentication, three-language UI (Armenian/English/
-Russian), policy browse/compare/purchase with a real server-side pricing engine, claims
-(submission, file uploads, admin review), an admin panel, notifications, and a customer
-dashboard. `docs/BUILD_PLAN.md` is the build log this was built from — read it for the
-reasoning behind specific decisions, not as a "start here" checklist.
+[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Documentation](docs/README.md)
 
-```
-server.js                 ← Express app entry point
-config/                   ← DB pool, session store, session duration
-controllers/ routes/      ← one pair per feature area (auth, policies, claims, admin, ...)
-middleware/               ← auth guards, i18n, rate limiting, uploads, error handlers
-views/ public/            ← EJS templates + CSS/client JS
-shared/                   ← shared/pricing.js — the ONE pricing engine, used by both
-                             the server and the browser's live calculator preview
-utils/ locales/           ← helpers, and the am/en/ru translation JSON files
-storage/                  ← claim document uploads (outside public/, never served directly)
-scripts/                  ← db:setup / db:seed / db:migrate / verify:pricing, see below
+<img src="docs/screenshots/home.png" alt="InsureNow home page" width="900">
 
-CLAUDE.md                 ← Rules for Claude Code. Loaded automatically every session.
-docs/
-  README.md               ← Index of everything below, with a guide to where to start
-  BUILD_PLAN.md           ← The full build log: every task, decision, and amendment
-  WORKFLOW.md             ← How Claude Code sessions are run on this project
-  AUTH.md                 ← Auth/session/CSRF architecture in detail
-  TRANSACTIONS.md         ← Every multi-table write and why it's (or isn't) a transaction
-  TECH_STACK.md           ← What each dependency is for
-  ERD.md                  ← Schema diagram and constraints
-  ARCHITECTURE.md         ← MVC layering and the request lifecycle
-  PAGES.md                ← Every page: route, controller, data, design notes
-  SECURITY.md             ← The security system end to end
-  I18N.md                 ← How the multi-language system works
-  PRODUCTION-GAPS.md      ← What's deliberately out of scope for this coursework, and why
-  wireframes/             ← The original visual reference (open index.html)
-  db/
-    insurance_db.sql       ← schema: 14 tables, PK/FK/UNIQUE/CHECK/INDEX
-    insurance_schema.dbml  ← same schema, dbdiagram.io format
-    seed_data.sql          ← Armenian sample data + admin accounts
-```
+</div>
 
-## Start here
+## About
 
-1. Follow "Running the app" below to install, seed the database, and start the dev server.
-2. Log in with a demo account (see "Running the app") and click through the app itself —
-   it's the real thing, not a mockup.
-3. For the reasoning behind how something works, start at `docs/README.md` — it indexes
-   every document below and points to the right one for what you're looking for.
+InsureNow is a full-stack web app for buying and managing insurance online. It was built as
+a university course project, graded on two things: **reliable database transactions** and
+**a simple, clean UI**.
 
-## The two things this project is graded on
+## Features
 
-The ticket title is *"տվյալների բազայի տրանզակցիաներ և UI-ի պարզություն"* — database
-transactions and UI simplicity.
+| | For customers | | For admins |
+|---|---|---|---|
+| 🔍 | Browse and filter policies by type, price and coverage | 📊 | Platform dashboard |
+| ⚖️ | Compare up to 3 policies side by side | 🏢 | Edit insurance companies and moderate reviews |
+| 🧮 | Live premium calculator that shows every step | 👥 | Manage user accounts |
+| 💳 | Buy a policy, pay monthly or annually | ✅ | Review claims and approve or reject them |
+| 📄 | Submit claims with documents and track their status | | |
+| ⭐ | Rate companies and get notifications | | |
 
-1. **Transactions.** Every multi-table write — buying a policy, submitting or editing a
-   claim, an admin changing a claim's status, paying an instalment, cancelling a policy —
-   is wrapped in an explicit `beginTransaction`/`commit`/`rollback` block, so a failure
-   partway through never leaves the database in a state no later request can make sense of.
-   See `docs/TRANSACTIONS.md` for every one of them, in detail.
-2. **UI simplicity.** Solved by the original wireframes (`docs/wireframes/`) and preserved
-   through the build — every page still matches that markup and CSS.
+## Screenshots
 
-## Running the app
+| Browse policies | Compare policies |
+|:---:|:---:|
+| ![Browse policies](docs/screenshots/policy-browse.png) | ![Compare policies](docs/screenshots/compare.png) |
+| **Premium calculator** | **Customer dashboard** |
+| ![Premium calculator](docs/screenshots/premium-calculator.png) | ![Customer dashboard](docs/screenshots/dashboard.png) |
+| **Submit a claim** | **Admin: claims** |
+| ![Submit a claim](docs/screenshots/submit-claim.png) | ![Admin claims list](docs/screenshots/admin-claims.png) |
+
+## Quick start
+
+You need **Node.js 20.9+** and **MySQL or MariaDB**.
 
 ```bash
+git clone https://github.com/Ruben-Vardanyan/insurance-system.git
+cd insurance-system
 npm install
-npm run db:setup && npm run db:seed   # first time only — see "Database quick start" below
-npm run dev                           # node --watch, restarts on save
+cp .env.example .env        # then fill in your database settings
+npm run db:setup && npm run db:seed
+npm run dev
 ```
 
-Other scripts:
+Open **http://localhost:3000** and log in with a demo account (password `InsureNow2026!`):
 
-| Command | What it does |
+| Role | Email |
 |---|---|
-| `npm start` | Runs the server without the file watcher (`node server.js`) |
-| `npm test` | Runs `verify:pricing` — regression-tests `shared/pricing.js` against the worked examples in BUILD_PLAN.md's pricing spec |
-| `npm run verify:pricing` | Same as `npm test`, callable directly |
+| Customer | `aram.petrosyan@mail.am` |
+| Admin | `admin@insurenow.am` |
 
-On startup the server prints every URL it can be reached on:
+All npm scripts, migrations and how to open the app on your phone: [docs/SETUP.md](docs/SETUP.md).
 
-```
-InsureNow running:
-  Local:    http://localhost:3000
-  Network:  http://192.168.x.x:3000
-```
+## Under the hood
 
-Demo login for all seeded accounts — password **`InsureNow2026!`**:
-- `aram.petrosyan@mail.am` — customer (one of 8 seeded customer accounts)
-- `admin@insurenow.am` or `moderator@insurenow.am` — admin (two seeded admin accounts)
+- **Tech:** Node.js, Express 5, EJS, MySQL with raw SQL (`mysql2`), plain JavaScript.
+  No frontend framework and no ORM, so every query is easy to read.
+- **Transactions:** buying a policy, filing a claim, paying an instalment and every other
+  multi-table write runs in one database transaction, so a failure never leaves half-saved
+  data. → [docs/TRANSACTIONS.md](docs/TRANSACTIONS.md)
+- **One pricing engine:** [`shared/pricing.js`](shared/pricing.js) powers the live calculator
+  in the browser, and the server recalculates every price with it before saving.
+- **Security:** hashed passwords, CSRF protection, parameterized SQL, rate limiting, and
+  uploads kept out of the public folder. → [docs/SECURITY.md](docs/SECURITY.md)
 
-### Viewing it on your phone
+Full documentation: [docs/README.md](docs/README.md)
 
-Use the `Network:` URL from the banner, with the phone on the same Wi-Fi. The address is
-DHCP-assigned, so re-read the banner if it stops working — or reserve a fixed IP in your
-router.
+## License
 
-If the page loads but appears unstyled, or the phone can't connect:
-
-- **Type `http://` explicitly.** Phone browsers like to auto-upgrade to `https://`, which
-  this dev server doesn't speak.
-- **Don't set `IS_PRODUCTION=1` while testing over the network.** That flips the session
-  cookie to `secure: true` (HTTPS-only), so the cookie is never sent and **login fails
-  silently** with no error message.
-- **Check the phone is on Wi-Fi, not mobile data**, and not on a guest SSID — many routers
-  isolate guest clients from each other.
-- **Windows Firewall** must allow inbound TCP for `node.exe` (usually prompted for on first
-  run).
-
-## Database quick start
-
-**Prefer the npm scripts** — `npm run db:setup && npm run db:seed`. `db:seed`
-(`scripts/db-seed.js`) checks whether the database already has data before inserting
-anything, and refuses to run again without an explicit `--force`: a raw SQL import has no
-such guard, and re-running it against an already-seeded database inserts a second copy of
-everything (this happened once during development — see the comment at the top of
-`scripts/db-seed.js`).
-
-**Already have a database from an earlier task?** Run `npm run db:migrate` instead of
-rebuilding it: it applies only the migrations the database is missing (see
-`docs/db/migrations/`). `npm run db:migrate -- --list` shows what it has.
-
-If you do need the raw SQL path (e.g. importing into a tool that expects a plain `.sql`
-file, or a completely fresh database with no guard to worry about):
-
-```bash
-mysql -u root -p < docs/db/insurance_db.sql
-mysql -u root -p < docs/db/seed_data.sql
-```
-
-Note: `user` is a MySQL reserved word, so it must be backticked in every query —
-``SELECT * FROM `user` WHERE role = ?``
+[MIT](LICENSE) © 2026 Ruben Vardanyan
